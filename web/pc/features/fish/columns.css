@@ -1,0 +1,22 @@
+/* Semantic columns override legacy positional widths/alignment after settings changes. */
+html[data-app-kind="fish"] table.fish-flex-table{min-width:0!important;max-width:none;table-layout:fixed!important}
+html[data-app-kind="fish"] .fish-flex-table th,html[data-app-kind="fish"] .fish-flex-table td{width:auto!important;min-width:0!important;white-space:normal;overflow-wrap:anywhere;vertical-align:top;font-weight:400;position:static;z-index:auto}
+html[data-app-kind="fish"] .fish-flex-table th{position:sticky;top:0;z-index:2;font-weight:600;white-space:nowrap;overflow-wrap:normal}
+html[data-app-kind="fish"] .fish-flex-table td.fish-number{white-space:nowrap}
+html[data-app-kind="fish"] .fish-flex-table td.profit-positive,html[data-app-kind="fish"] .fish-flex-table td.profit-negative{font-weight:700}
+html[data-app-kind="fish"] #pond-table.fish-flex-table td{color:inherit}
+html[data-app-kind="fish"] #pond-table.fish-flex-table td[data-column-id="income"]{color:#17603d;font-weight:700}
+
+
+
+html[data-app-kind="fish"] .fish-flex-table th button{display:inline;width:auto;max-width:100%;vertical-align:middle;font-size:13px}
+
+@media (max-width:760px),(pointer:coarse) and (max-width:1100px){
+ body main{padding:12px 10px 28px}main .scroll{max-height:none;max-width:100%;overflow:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+ .tools{align-items:stretch;gap:12px;padding:12px}.tools label{flex-wrap:wrap;min-width:0}.tools input[type=search]{width:100%;min-width:0}
+ #habitat-dialog,#pond-dialog,#site-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:12px;overflow:auto;overscroll-behavior:contain}
+ .habitat-dialog-head,.pond-dialog-head{position:sticky;top:-12px;background:#fbfdf9;z-index:5;gap:10px;padding:8px 0}.habitat-dialog-head h2,.pond-dialog-head h2{font-size:18px;margin:0;min-width:0;overflow-wrap:anywhere}.habitat-dialog-head button,.pond-dialog-head button{min-height:44px;white-space:nowrap}
+ #habitat-dialog .scroll,#pond-dialog .scroll,#site-dialog .scroll{max-height:none;overflow:auto}#habitat-dialog .tools,#pond-dialog .tools,#site-dialog .tools{max-width:100%;flex-wrap:wrap}
+ .site-filter-panel{max-width:100%}.site-filter-row{align-items:stretch}.site-filter-row label,.site-time-range{flex-wrap:wrap}.site-time-range select{min-width:0}.site-more-menu{position:static!important;max-height:none!important;width:auto!important;min-width:0!important;box-shadow:none!important}
+ .fishing-site-table .site-open,#pond-body button,#pond-material-body button,.habitat-open{min-height:44px;min-width:44px}.pond-tabs button{min-height:44px}
+}

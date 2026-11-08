@@ -1,0 +1,31 @@
+details.device-picker{position:relative;margin:0;padding:0;min-width:170px;max-width:100%;border:0;background:transparent}
+.device-picker[hidden]{display:none!important}
+.device-picker[open]{z-index:60}
+.device-picker>summary{padding:8px 10px;border:1px solid var(--guide-control-border);border-radius:7px;background:#fff;cursor:pointer;font-weight:400;line-height:1.65;list-style:revert}
+.device-picker>summary:focus-visible{outline:2px solid #779b63}
+.device-picker-panel{position:absolute;top:100%;left:0;z-index:60;width:min(440px,85vw);box-sizing:border-box;padding:12px;background:white;border:1px solid var(--guide-control-border);border-radius:8px;box-shadow:0 7px 24px #203c2a26}
+.device-picker-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.device-picker-actions button{padding:5px 9px;border:1px solid #ccd8c9;border-radius:6px;background:#f4f8f0;font:inherit;line-height:1.65;color:inherit;cursor:pointer}
+.device-picker-options{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:8px;max-height:300px;overflow:auto}
+.device-picker-options label{display:flex;align-items:center;gap:8px;padding:5px;margin:0!important;cursor:pointer;white-space:nowrap!important;flex-wrap:nowrap!important;font-size:13px;line-height:1.65}
+.device-picker-options label:hover{background:#edf4e9}
+.device-picker-options input[type=checkbox]{flex:0 0 auto;width:auto;max-width:none;margin:0;padding:0;accent-color:#416d43}
+.device-picker-options span{white-space:nowrap}
+.device-picker-group{grid-column:1/-1;padding:8px 5px 2px;border-top:1px solid #dce5db;font-size:12px;color:#60785e}
+.device-picker-options label[data-device-picker-wide]{grid-column:1/-1;white-space:normal!important;align-items:flex-start}
+.device-picker-options label[data-device-picker-wide] input{margin-top:5px!important}
+.device-picker-options label[data-device-picker-wide] span{white-space:normal;overflow-wrap:anywhere}
+details.device-picker.device-picker-filter:not([hidden]){min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.device-picker.device-picker-filter>summary{display:flex;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;list-style:none;white-space:nowrap}
+.device-picker-filter>summary::-webkit-details-marker{display:none}
+.device-picker-filter-label{font-weight:400}
+.device-picker-filter-value,.device-picker-field-value{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;box-sizing:border-box;min-height:var(--guide-filter-height,39px);border:1px solid var(--guide-filter-border,var(--guide-control-border));border-radius:var(--guide-filter-radius,7px);padding:var(--guide-filter-padding,8px 10px);background:white;color:var(--guide-filter-color,#203c2a);font:inherit;line-height:normal}
+.device-picker-filter-value::after,.device-picker-field-value::after{content:'';flex:none;width:5px;height:5px;margin-top:-3px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+details.device-picker.device-picker-field:not([hidden]){min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.device-picker.device-picker-field>summary{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border:0;border-radius:0;background:transparent;list-style:none;white-space:normal}
+.device-picker-field>summary::-webkit-details-marker{display:none}
+.device-picker-field-label{color:#61745c;font-size:12px;font-weight:400;line-height:1.5}
+.device-picker-field-value{min-height:40px;color:#243c2c;font-size:14px;line-height:1.5}
+@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.device-picker-field>summary{gap:7px}.device-picker-field-label{font-size:14px}.device-picker-field-value{min-height:44px;font-size:16px}.guide-control-body>.device-picker-field{width:100%}}
+:root button.guide-filter-reset{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:38px;margin:0;padding:8px 10px;border:1px solid var(--guide-control-border,#cbd7cc);border-radius:7px;background:#fff;color:var(--guide-filter-color,#24392d);font:inherit;line-height:normal;white-space:nowrap}
+@media(max-width:760px),(pointer:coarse) and (max-width:1100px){:root button.guide-filter-reset{min-height:44px;font-size:16px}}

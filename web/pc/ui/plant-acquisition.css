@@ -1,0 +1,10 @@
+.plant-acquisition-link{display:inline;background:none;border:0;border-radius:0;padding:0!important;color:#356137;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#a8bea1;text-underline-offset:3px;white-space:normal}
+.plant-acquisition-link:hover{color:#173e23;text-decoration-color:currentColor}
+.plant-acquisition-link:focus-visible{outline:2px solid var(--guide-focus-ring);outline-offset:4px}
+.plant-acquisition-cell{font-weight:400;white-space:normal;line-height:1.6}
+#plant-acquisition-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:24px;border:1px solid #bbcdb4;border-radius:12px;color:#253c2c;background:#fff}
+#plant-acquisition-dialog::backdrop{background:#15291966}
+#plant-acquisition-dialog h2{font-size:21px;line-height:1.4;margin:0 0 12px}
+#plant-acquisition-dialog h3{font-size:16px;margin:18px 0 8px}
+#plant-acquisition-dialog p{line-height:1.75;margin:10px 0;overflow-wrap:anywhere}
+#plant-acquisition-dialog .plant-acquisition-summary{font-weight:600;color:#355539}

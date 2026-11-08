@@ -1,0 +1,153 @@
+{
+  "sourceId": "2026-10-03-woody-acquisition",
+  "capturedAt": "2026-10-02T16:05:25.221567+00:00",
+  "gameVersion": "1.6.15 build 24356",
+  "gameRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+  "assemblies": {
+    "game": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee"
+    },
+    "sns": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\SwordAndSorcerySMAPI.dll",
+      "sha256": "32f84d01327df58902af92bba265c23e311a56f5f9c5eea90ceaec5a9c30eead"
+    },
+    "sve": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\Stardew Valley Expanded Code\\StardewValleyExpanded.dll",
+      "sha256": "bc993560f7603cbfaaa31aa56a0521008930e4f49d67900f1acb46f44c8ef886"
+    },
+    "es": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp C#\\EastScarp.dll",
+      "sha256": "e6087a88f37cbce43b039d4f8f77073b36ac8130ae0dfd10f0127ccb1262e774"
+    },
+    "tmx": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\smapi-internal\\TMXTile.dll",
+      "sha256": "e71ff780e56da8dfb9f8fcd169a9f56d6556538374e8b080709ca0b0772e0167"
+    }
+  },
+  "files": {
+    "Data_Events_Sunroom.json": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\Events\\Sunroom.xnb",
+      "sourceSha256": "d9870c872147e7668d0fde0946f11fa2e5ceab80afcdb5d67176844a01fd756e",
+      "sha256": "72853adb383b1b992cd02d60a69db11c5dd974b43777575341e5fcae401b6de2",
+      "bytes": 2667,
+      "asset": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\Events\\Sunroom.xnb",
+      "assetSha256": "d9870c872147e7668d0fde0946f11fa2e5ceab80afcdb5d67176844a01fd756e",
+      "extraction": "MonoGame ContentManager / System.Text.Json"
+    },
+    "Data_mail.json": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\mail.xnb",
+      "sourceSha256": "171ac54058533dc69030235cd79bfffb49e6c4977c12b315a0ddbcf507f2d504",
+      "sha256": "1dd204b056f04f23454277e6862c40b0e5363cfa5216c2229e081f1028ef5b69",
+      "bytes": 48170,
+      "asset": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\mail.xnb",
+      "assetSha256": "171ac54058533dc69030235cd79bfffb49e6c4977c12b315a0ddbcf507f2d504",
+      "extraction": "MonoGame ContentManager / System.Text.Json"
+    },
+    "SnS_DruidicsSkill.cs": {
+      "source": "outputs\\woody-SnS-DruidicsSkill.cs",
+      "sourceSha256": "e72e1348e00410d17b0a6afa83b00ef038bccbcdf07ca979373de96987bd2b1f",
+      "sha256": "e72e1348e00410d17b0a6afa83b00ef038bccbcdf07ca979373de96987bd2b1f",
+      "bytes": 9293,
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\SwordAndSorcerySMAPI.dll",
+      "sourceAssemblySha256": "32f84d01327df58902af92bba265c23e311a56f5f9c5eea90ceaec5a9c30eead",
+      "extraction": "ILSpy 8.2 type decompilation"
+    },
+    "Game_IslandNorth.cs": {
+      "source": "outputs\\woody-IslandNorth.cs",
+      "sourceSha256": "34aea705723a9553ed3aa4e4aeee86bc346f0278e9d72d45eef9b8318612ff55",
+      "sha256": "34aea705723a9553ed3aa4e4aeee86bc346f0278e9d72d45eef9b8318612ff55",
+      "bytes": 30368,
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sourceAssemblySha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee",
+      "extraction": "ILSpy 8.2 type decompilation"
+    },
+    "SVE_ActionProperties.cs": {
+      "source": "outputs\\woody-SVE-ActionProperties.cs",
+      "sourceSha256": "24b8e6166c64734fe5e7eaa8cb270bf7753b087a18c790b37c45b0e6ad7b599f",
+      "sha256": "24b8e6166c64734fe5e7eaa8cb270bf7753b087a18c790b37c45b0e6ad7b599f",
+      "bytes": 6246,
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\Stardew Valley Expanded Code\\StardewValleyExpanded.dll",
+      "sourceAssemblySha256": "bc993560f7603cbfaaa31aa56a0521008930e4f49d67900f1acb46f44c8ef886",
+      "extraction": "ILSpy 8.2 type decompilation"
+    },
+    "ES_FruitTreePatches.cs": {
+      "source": "outputs\\woody-ES-FruitTreePatches.cs",
+      "sourceSha256": "a03525d6827c2fbc6438556cfbfc10d20a94bdf8939239eecb6278eaec9bbca0",
+      "sha256": "a03525d6827c2fbc6438556cfbfc10d20a94bdf8939239eecb6278eaec9bbca0",
+      "bytes": 6831,
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp C#\\EastScarp.dll",
+      "sourceAssemblySha256": "e6087a88f37cbce43b039d4f8f77073b36ac8130ae0dfd10f0127ccb1262e774",
+      "extraction": "ILSpy 8.2 type decompilation"
+    },
+    "BF_GunnarShop.tmx": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\assets\\Maps\\Custom_BearFamGunShopPatch.tmx",
+      "sourceSha256": "be76f57b405243fc819d6c784861289e22c2641446306ef92ed73b39f203bb01",
+      "sha256": "be76f57b405243fc819d6c784861289e22c2641446306ef92ed73b39f203bb01",
+      "bytes": 1470
+    },
+    "ES_Orchard.tmx": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Locations\\Outdoors\\Orchard_ESR.tmx",
+      "sourceSha256": "587efc8c0d95f7bad28125365f38a2565c726ac012085d015c04c026fd298ccb",
+      "sha256": "587efc8c0d95f7bad28125365f38a2565c726ac012085d015c04c026fd298ccb",
+      "bytes": 138420
+    },
+    "ES_GoldenApple.tmx": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Locations\\Forest\\GoldenApple.tmx",
+      "sourceSha256": "cbdae1f529887b6d5c49bc92b89bf47c2cd283fb008d544eff015d48960c2559",
+      "sha256": "cbdae1f529887b6d5c49bc92b89bf47c2cd283fb008d544eff015d48960c2559",
+      "bytes": 101641
+    },
+    "Game_SunroomDoor.cs": {
+      "source": "work\\decompiled\\GameLocation.cs",
+      "sourceSha256": "e5fd3e18b1d0eb1e9e4976afe83423febdbc15173c37948e184c2026735032be",
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sourceAssemblySha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee",
+      "sha256": "e20b4aa245628292f5ccbc8334b247f462da41c3468b1d3e35c1135957ccd28a",
+      "bytes": 525,
+      "extraction": "excerpt of locally decompiled game source"
+    },
+    "RSV_Gathering.tmx": {
+      "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Assets\\Maps\\FestivalMaps\\Custom_Ridgeside_RSVGathering.tmx",
+      "sourceSha256": "e8e25cc1695bb3bf61a434b0009b655650c2dc0371b15f338a4056b512cd5109",
+      "sha256": "e8e25cc1695bb3bf61a434b0009b655650c2dc0371b15f338a4056b512cd5109",
+      "bytes": 920812
+    },
+    "Game_FruitTree.cs": {
+      "source": "outputs\\woody-GameFruitTree.cs",
+      "sourceSha256": "e3ce09cb5f8ab40f508ab4651af319bd0b3c926179d725d2d0e022d84df698f2",
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sourceAssemblySha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee",
+      "sha256": "e3ce09cb5f8ab40f508ab4651af319bd0b3c926179d725d2d0e022d84df698f2",
+      "bytes": 36388,
+      "extraction": "ILSpy 8.2 type/assembly decompilation"
+    },
+    "Game_Axe.cs": {
+      "source": "outputs\\woody-GameAxe.cs",
+      "sourceSha256": "8a9ad6c9248efdcb814691e4e7e1d6da64adac7d9d3185d7a499b6577c25e465",
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sourceAssemblySha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee",
+      "sha256": "8a9ad6c9248efdcb814691e4e7e1d6da64adac7d9d3185d7a499b6577c25e465",
+      "bytes": 2932,
+      "extraction": "ILSpy 8.2 type/assembly decompilation"
+    },
+    "TMXTile.cs": {
+      "source": "outputs\\woody-TMXTile.cs",
+      "sourceSha256": "3fa5e19d67c6c3a67bb45c3c30f3f7775cc284a1bd9b2ed9b0f85bde5854a2c0",
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\smapi-internal\\TMXTile.dll",
+      "sourceAssemblySha256": "e71ff780e56da8dfb9f8fcd169a9f56d6556538374e8b080709ca0b0772e0167",
+      "sha256": "3fa5e19d67c6c3a67bb45c3c30f3f7775cc284a1bd9b2ed9b0f85bde5854a2c0",
+      "bytes": 69845,
+      "extraction": "ILSpy 8.2 type/assembly decompilation"
+    },
+    "Game_TilePropertyLookup.cs": {
+      "source": "work\\decompiled\\GameLocation.cs",
+      "sourceSha256": "e5fd3e18b1d0eb1e9e4976afe83423febdbc15173c37948e184c2026735032be",
+      "sourceAssembly": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+      "sourceAssemblySha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee",
+      "sha256": "69538a117594e45813b2815810230ecdae82b000036bd5aa713d9442e1e3c3a3",
+      "bytes": 1720,
+      "extraction": "excerpt of locally decompiled game source"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+.guide-comparison-panel{border:1px solid var(--guide-control-border);border-radius:8px;background:var(--guide-page-bg);padding:12px 16px;margin:14px 0;min-width:0}
+.guide-comparison-panel[hidden],.guide-comparison-panel [hidden]{display:none!important}
+.guide-comparison-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.guide-comparison-heading h3{margin:0;font-size:16px}
+.guide-comparison-heading>span,.guide-comparison-status{color:var(--guide-status-text);font-size:13px}
+.guide-comparison-status{margin:7px 0}
+.guide-comparison-items,.guide-comparison-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.guide-comparison-items{margin:10px 0}
+.guide-comparison-item{display:flex;align-items:center;gap:7px;border:1px solid var(--guide-control-border);border-radius:6px;padding:3px 6px 3px 9px;background:white;max-width:100%;min-width:0}
+.guide-comparison-item>span{min-width:0;overflow-wrap:anywhere}
+.guide-comparison-icon{flex:none;width:24px;height:24px;object-fit:contain}
+.guide-comparison-item>button{border:0;background:transparent;min-width:36px;min-height:36px;padding:2px;flex:none}
+.guide-comparison-actions button{min-height:40px}
+.guide-comparison-differences{display:inline-flex;align-items:center;gap:7px;margin-right:auto;min-height:40px;cursor:pointer}
+.guide-comparison-differences input{width:20px;height:20px;min-height:20px;margin:0}
+@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.guide-comparison-panel{padding:10px 12px}.guide-comparison-item>button,.guide-comparison-actions button{min-width:44px;min-height:44px}.guide-comparison-differences{min-height:44px}}

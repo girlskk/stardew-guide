@@ -1,0 +1,23 @@
+declare const styles: {
+  readonly availabilityNote: string;
+  readonly priceHeading: string;
+  readonly professionIndicators: string;
+  readonly professionIndicator: string;
+  readonly professionActive: string;
+  readonly professionInactive: string;
+  readonly priceCard: string;
+  readonly priceTitle: string;
+  readonly priceTable: string;
+  readonly priceRow: string;
+  readonly qualityHeader: string;
+  readonly qualitySprite: string;
+  readonly qualityImage: string;
+  readonly qualityMark: string;
+  readonly qualityName: string;
+  readonly metricHeader: string;
+  readonly metricIcon: string;
+  readonly coinIcon: string;
+  readonly matrixValue: string;
+  readonly priceFootnote: string;
+};
+export default styles;

@@ -1,0 +1,3 @@
+# Preserve source and generated-resource bytes; build checks compare full text.
+# Disable line-ending conversion without disabling normal text diffs.
+* -text

@@ -1,0 +1,177 @@
+"""Actual source coverage and independent native single-machine expectations."""
+from __future__ import annotations
+import base64
+import gzip
+import json
+from pathlib import Path
+import sys
+import unittest
+
+WORK = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(WORK / 'pipeline/src'), str(WORK / '.build/dependencies/pylibs')]
+from stardew_guide.data.cooking_sources import load
+from stardew_guide.data.mobile_artisan import project, identity, _asset
+from stardew_guide.domain.fish.prices import raw_prices
+
+
+class ArtisanExportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data, cls.sources = {}, {}
+        for profile in ('vanilla', 'modded'):
+            sources = load(WORK, profile)
+            cls.sources[profile] = sources
+            objects = sources['assets']['Data/Objects']
+            extracted = dict(crops={key: value for key, value in _asset(WORK, profile, 'Data/Crops').items() if key not in {'495','496','497','498'}},
+                trees=_asset(WORK, profile, 'Data/FruitTrees'),
+                extras={} if profile == 'vanilla' else _asset(WORK, profile, 'spacechase0.SpaceCore/CropExtensionData'))
+            fish = [dict(id=native, base=value['Price'], prices=raw_prices(value['Price'])) for native, value in objects.items() if value.get('Category') == -4]
+            cls.data[profile] = project(source_root=WORK, profile=profile,
+                provenance=dict(sourceId='2026-10-02',gameVersion='1.6.15.24356'), packs=[],
+                sources=sources, extracted=extracted, fish=fish, icons={}, detail_kinds={}, reference_icons={})
+
+    def values(self, item, preserve=None, profile='vanilla'):
+        return [row for row in self.data[profile]['variants'] if row['itemId'] == item and row['preserve'] == preserve and row['sourceKind'] == 'production']
+
+    def test_full_native_catalogue_and_unique_identities(self):
+        for profile, count in [('vanilla',23),('modded',152)]:
+            data = self.data[profile]
+            self.assertEqual(len(data['items']),count)
+            self.assertEqual({row['id'] for row in data['items']}, {'(O)'+key for key,value in self.sources[profile]['assets']['Data/Objects'].items() if value.get('Category') == -26})
+            for key in ('items','variants','branches','references'):
+                self.assertEqual(len(data[key]),len({row['id'] for row in data[key]}))
+            cases = {case['id'] for branch in data['branches'] for case in branch['cases']}
+            variants = {row['id'] for row in data['variants']}
+            for row in data['variants']:
+                self.assertTrue(set(row['sourceCaseIds']) <= cases)
+                self.assertTrue(row['sourceRefs'])
+            for branch in data['branches']:
+                for case in branch['cases']:
+                    self.assertTrue(set(case['variantIds']) <= variants)
+                if not any(case['input']['itemId'] for case in branch['cases']) and any(case['input']['count'] for case in branch['cases']):
+                    self.assertEqual(branch['inputRole'],'unknown')
+
+    def test_compound_identity_unescapes_only_typed_parent(self):
+        parent = identity('artisan-production','(BC)13',{'Condition':'native'})
+        child = identity('artisan-case',parent,'(O)276',0)
+        self.assertIsInstance(json.loads(child)[1],list)
+        self.assertEqual(json.loads(identity('artisan-case','[native string]'))[1],'[native string]')
+
+    def test_wild_and_fairy_rose_honey_are_environment_not_consumed(self):
+        wild = self.values('(O)340')
+        self.assertEqual(wild[0]['base'],100)
+        self.assertEqual(wild[0]['prices']['farming']['artisan'],140)
+        rose = self.values('(O)340','(O)595')
+        self.assertEqual(rose[0]['base'],680)
+        self.assertEqual(rose[0]['prices']['farming']['artisan'],952)
+        branch = next(row for row in self.data['vanilla']['branches'] if row['inputRole'] == 'nearby-flower')
+        self.assertTrue(branch['native']['recalculateOnCollect'])
+        for case in branch['cases']:
+            self.assertEqual(case['input']['count'],0)
+            self.assertEqual(case['time']['calendarDays'],4)
+            self.assertIsNone(case['time']['minutes'])
+            self.assertEqual(case['time']['pausedDuring'],['室内时暂停','地点处于冬季时暂停'])
+
+    def test_native_honey_membership_and_complete_production_flavors(self):
+        for profile, expected in [('vanilla',7), ('modded',54)]:
+            data = self.data[profile]
+            raw = self.sources[profile]['assets']['Data/Objects']
+            honey = {row['id'] for row in data['items'] if row['honey']}
+            self.assertTrue(all(type(row['honey']) is bool for row in data['items']))
+            self.assertEqual(honey, {'(O)' + native for native,obj in raw.items()
+                if obj.get('Category') == -26 and 'honey_item' in (obj.get('ContextTags') or [])})
+            flavors = {(row['itemId'],row['preserve']) for row in data['variants']
+                       if row['itemId'] in honey and row['sourceKind'] == 'production'}
+            self.assertEqual(len(flavors), expected)
+            self.assertIn(('(O)340',None), flavors)
+            self.assertIn(('(O)340','(O)595'), flavors)
+            self.assertNotIn('(O)Cornucopia_HoneyButter', honey)
+            self.assertNotIn('(O)FlashShifter.StardewValleyExpandedCP_Honey_Jar', honey)
+        self.assertEqual({row['id'] for row in self.data['vanilla']['items'] if row['honey']}, {'(O)340'})
+
+    def test_special_honey_keeps_furnace_input_quantity_event_and_edibility(self):
+        native = '(O)MadDog.HashtagBearFam_FerskenPeach_Honey'
+        data = self.data['modded']
+        branches = [row for row in data['branches'] if row['itemId'] == native]
+        self.assertTrue(branches)
+        for branch in branches:
+            self.assertEqual(branch['machineId'], '(BC)13')
+            self.assertEqual(branch['inputRole'], 'drop-in')
+            for case in branch['cases']:
+                self.assertEqual(case['when'], dict(sigMansplainsHoney=True))
+                self.assertEqual(case['input']['itemId'], '(O)MadDog.HashtagBearFam_FerskenPeach')
+                self.assertEqual(case['input']['count'], 1)
+                self.assertEqual((case['output']['minCount'],case['output']['maxCount']), (3,6))
+                self.assertEqual(case['time']['minutes'], 90)
+                self.assertIsNone(case['time']['calendarDays'])
+                self.assertTrue(any(slot['itemIds'] == ['(O)382'] and slot['count'] == 1 for slot in case['extraInputs']))
+        produced = [row for row in data['variants'] if row['itemId'] == native and row['sourceKind'] == 'production']
+        self.assertTrue(produced)
+        self.assertTrue(all(row['quality'] == 0 for row in produced))
+        self.assertTrue(all(row['base'] == 350 and row['prices']['farming']['artisan'] == 490 for row in produced))
+        self.assertTrue(all(row['restoration'] == dict(energy=25,health=11) for row in produced))
+
+    def test_juice_uses_actual_pumpkin_price_and_edibility(self):
+        values = self.values('(O)350','(O)276')
+        self.assertTrue(values)
+        self.assertTrue(all(row['base'] == 720 for row in values))
+        self.assertTrue(all(row['prices']['farming']['artisan'] == 1008 for row in values))
+        self.assertTrue(all(row['restoration'] == dict(energy=320,health=144) for row in values))
+
+    def test_large_egg_gold_mayonnaise_and_ostrich_quantity(self):
+        branches = [row for row in self.data['vanilla']['branches'] if row['itemId'] == '(O)306' and row['machineId'] == '(BC)24']
+        large = [case for row in branches for case in row['cases'] if case['input']['itemId'] == '(O)174']
+        self.assertTrue(large)
+        self.assertTrue(all(case['output']['quality'] == 2 for case in large))
+        ostrich = [case for row in branches for case in row['cases'] if case['input']['itemId'] == '(O)289']
+        self.assertTrue(ostrich)
+        self.assertTrue(all(case['output']['minCount'] == 10 and case['output']['maxCount'] == 10 for case in ostrich))
+        self.assertEqual({case['input']['quality'] for case in ostrich},{0,1,2,4})
+        self.assertTrue(all(case['input']['quality'] == case['output']['quality'] for case in ostrich))
+
+    def test_smoked_salmon_preserves_quality_and_fishing_professions(self):
+        values = self.values('(O)SmokedFish','(O)139')
+        self.assertEqual({row['quality'] for row in values},{0,1,2,4})
+        for row in values:
+            if row['quality'] == 1:
+                self.assertEqual(row['prices']['fishing']['ordinary'][0][0],187)
+                self.assertEqual(row['prices']['fishing']['ordinary'][1][2],392)
+            self.assertEqual(row['restoration']['energy'],{0:55,1:77,2:99,4:143}[row['quality']])
+        branch = next(row for row in self.data['vanilla']['branches'] if row['machineId']=='(BC)FishSmoker')
+        self.assertTrue(any(slot['itemIds']==['(O)382'] and slot['count']==1 for slot in branch['cases'][0]['extraInputs']))
+
+    def test_wine_aging_has_actual_output_qualities_and_days(self):
+        cases = [case for row in self.data['vanilla']['branches'] if row['machineId']=='(BC)163' and row['itemId']=='(O)348'
+            for case in row['cases'] if case['input']['itemId']=='(O)348' and case['input']['preserve']=='(O)398' and case['input']['quality']==0]
+        self.assertEqual({case['output']['quality']:case['time']['agingDays'] for case in cases},{1:14,2:28,4:56})
+
+    def test_events_remain_sparse_native_cases_with_current_implies_any(self):
+        data = self.data['modded']
+        references = [row for row in data['variants'] if row['itemId']=='(O)426' and row['sourceKind']=='reference']
+        self.assertEqual(len(references),6)
+        self.assertEqual(len({row['name'] for row in references}),2)
+        self.assertEqual(len({row['description'] for row in references}),2)
+        for row in data['variants']:
+            self.assertFalse(row['when'].get('morganAnimalGoodsCurrent') and not row['when'].get('morganAnimalGoods'))
+        peach = [row for row in data['branches'] if row['ruleId']=='MadDog.HashtagBearFam_FerskenPeachHoney']
+        self.assertTrue(peach)
+        self.assertTrue(all(case['when']==dict(sigMansplainsHoney=True) for row in peach for case in row['cases']))
+        self.assertTrue(all('BF' in row['contentPacks'] or all('BF' in data['variants'][next(i for i,v in enumerate(data['variants']) if v['id']==case['variantIds'][0])]['contentPacks'] for case in row['cases']) for row in peach))
+        self.assertTrue(all(row['providerStatus']=='known' for row in data['branches']))
+        self.assertTrue(all('BF' in row['contentPacks'] for row in peach))
+        self.assertTrue(all(any(ref.startswith('2026-10-02:mods/') for ref in row['sourceRefs'])
+            for row in data['variants'] if any(case['id'] in row['sourceCaseIds'] for branch in peach for case in branch['cases'])))
+
+    def test_captured_icons_are_complete_actual_native_16px(self):
+        evidence = json.loads((WORK/'data_sources/mobile-artisan-icons-2026-11-08.json').read_text('utf8'))
+        for profile,count in [('vanilla',23),('modded',152)]:
+            items = evidence['profiles'][profile]['items']
+            self.assertEqual(len(items),count)
+            for row in items.values():
+                data = base64.b64decode(row['dataUrl'].split(',',1)[1])
+                self.assertEqual((int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big')),(16,16))
+                self.assertTrue(row['sourceRefs'])
+
+
+if __name__ == '__main__':
+    unittest.main()

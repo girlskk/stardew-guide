@@ -1,0 +1,69 @@
+.summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0 30px;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  color: #273d2d;
+  font-size: 38px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-bottom: 18px;
+  padding: 22px;
+  border: 1px solid #e1e8de;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12px;
+  color: #365b40;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.text {
+  display: block;
+  color: #5d7359;
+  font-size: 25px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  display: block;
+  width: auto;
+  margin: 6px 0;
+  padding: 12px 0;
+  color: #386743;
+  background: transparent;
+  text-align: left;
+  font-size: 26px;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.rule {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e9eee5;
+}

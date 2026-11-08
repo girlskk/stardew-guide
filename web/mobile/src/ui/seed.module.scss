@@ -1,0 +1,249 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 28px 0 30px;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  color: #273d2d;
+  font-size: 40px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.english {
+  display: block;
+  margin-top: 6px;
+  color: #7c8877;
+  font-size: 24px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cycles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 26px 0;
+  margin: 8px 0 20px;
+  border: 1px solid #e1e8de;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(41, 65, 39, 0.06);
+}
+
+.cycle {
+  min-width: 0;
+  padding: 6px 12px;
+  text-align: center;
+}
+
+.cycle + .cycle {
+  border-left: 1px solid #e7ede3;
+}
+
+.cycleValue {
+  display: block;
+  color: #345b3e;
+  font-size: 40px;
+  line-height: 1.4;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.cycleLabel {
+  display: block;
+  margin-top: 10px;
+  color: #7c8877;
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.attributes {
+  margin-top: 26px;
+  padding: 0 24px;
+  border: 1px solid #e1e8de;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.attribute {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 24px 0;
+  border-bottom: 1px solid #e9eee5;
+  font-size: 27px;
+  line-height: 1.7;
+}
+
+.attribute:last-child {
+  border-bottom: 0;
+}
+
+.label {
+  color: #62745a;
+}
+
+.value {
+  min-width: 0;
+  color: #344c37;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.cropLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.cropLink {
+  margin: 0;
+  padding: 0;
+  min-height: 64px;
+  background: transparent;
+  color: #345b3e;
+  font-size: 28px;
+  line-height: 1.7;
+  text-align: right;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.cropLink::after {
+  border: 0;
+}
+
+.cropIdentity {
+  display: block;
+  padding-bottom: 8px;
+  color: #7c8877;
+  font-size: 21px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.saleRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+}
+
+.saleName {
+  color: #7c8877;
+}
+.saleValue {
+  white-space: nowrap;
+}
+
+.note {
+  display: block;
+  margin-top: 12px;
+  color: #7c8877;
+  font-size: 23px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid #e1e8de;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.sectionTitle {
+  display: block;
+  margin-bottom: 16px;
+  color: #3e5e45;
+  font-size: 29px;
+  font-weight: 650;
+}
+
+.offer {
+  margin-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eef2eb;
+}
+
+.offer:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.offerMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.8fr);
+  gap: 6px;
+}
+.offerShop {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #e7f1df;
+  color: #3e623e;
+  font-size: 25px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.offerCost {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #e7f1f5;
+  color: #355a68;
+  font-size: 25px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.offerCondition {
+  display: block;
+  margin-top: 6px;
+  color: #7c8877;
+  font-size: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.method {
+  margin-top: 16px;
+  color: #344c37;
+  font-size: 25px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.methodTitle {
+  display: block;
+  font-weight: 600;
+}
+.methodNote {
+  display: block;
+  margin-top: 4px;
+  color: #7c8877;
+  font-size: 23px;
+}
+.description {
+  display: block;
+  color: #66775f;
+  font-size: 26px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.code {
+  display: block;
+  margin-top: 18px;
+  color: #7e8a78;
+  font-size: 23px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

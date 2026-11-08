@@ -1,0 +1,583 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  defaultsHoneyQuery,
+  getHoneyDetail,
+  honeyEntityId,
+  honeyEntries,
+  isHoneyIdentity,
+  normalizeHoneyQuery,
+  queryHoney,
+} from "../../web/core/domains/artisan/honey";
+import type {
+  ArtisanBranch,
+  ArtisanCase,
+  ArtisanConditions,
+  ArtisanItem,
+  ArtisanVariant,
+  MobileArtisanProfile,
+} from "../../web/core/domains/artisan/contracts";
+import { normalizeArtisanEvents } from "../../web/core/domains/artisan/conditions";
+import { selectArtisanProfile } from "../../web/core/domains/artisan/content";
+import { parseMobileArtisanData } from "../../web/core/domains/artisan/validation";
+import { normalizeProfessions } from "../../web/core/domains/professions/catalogue";
+
+function conditions(
+  changes: Partial<ArtisanConditions> = {},
+): ArtisanConditions {
+  return {
+    professions: normalizeProfessions({}),
+    rivera: false,
+    selectedMods: [],
+    artisanEvents: normalizeArtisanEvents({}),
+    ...changes,
+  };
+}
+
+function item(id: string, changes: Partial<ArtisanItem> = {}): ArtisanItem {
+  return {
+    id,
+    honey: true,
+    name: "蜂蜜",
+    en: "Honey",
+    description: "原生物品",
+    contentPack: "V",
+    requires: [],
+    icon: null,
+    branchIds: [],
+    variantIds: [],
+    ...changes,
+  };
+}
+
+function variant(
+  id: string,
+  itemId: string,
+  preserve: string | null,
+  price: number | null,
+  artisan: number | null,
+  changes: Partial<ArtisanVariant> = {},
+): ArtisanVariant {
+  return {
+    id,
+    itemId,
+    preserve,
+    name: "真实蜂蜜结果",
+    description: "原生结果",
+    groupId: JSON.stringify(["artisan-values", id]),
+    quality: 0,
+    contentPacks: [],
+    sourceKind: "reference",
+    when: {},
+    sourceCaseIds: [],
+    sourceRefs: ["fixture:honey-values"],
+    base: price,
+    prices: {
+      farming: {
+        none: price,
+        nonartisan: price,
+        rancher: price,
+        artisan,
+      },
+      fishing: null,
+    },
+    edibility: "inedible",
+    restoration: null,
+    buffs: [],
+    actions: [],
+    ...changes,
+  };
+}
+
+function scenario(
+  id: string,
+  preserve: string | null,
+  variantId: string,
+  changes: Partial<ArtisanCase> = {},
+): ArtisanCase {
+  return {
+    id,
+    groupId: JSON.stringify(["artisan-values", id]),
+    variantIds: [variantId],
+    when: {},
+    status: "conditional",
+    input: {
+      itemId: preserve,
+      preserve: null,
+      quality: null,
+      count: 0,
+      maxStack: null,
+    },
+    output: { preserve, quality: 0, minCount: 1, maxCount: 1 },
+    time: {
+      minutes: null,
+      calendarDays: 4,
+      agingDays: null,
+      onlyOvernight: false,
+      pausedDuring: [],
+    },
+    extraInputs: [],
+    conditions: ["环境条件保持明确"],
+    notes: [],
+    formulaText: "",
+    native: {},
+    ...changes,
+  };
+}
+
+function branch(
+  id: string,
+  itemId: string,
+  cases: readonly ArtisanCase[],
+  changes: Partial<ArtisanBranch> = {},
+): ArtisanBranch {
+  return {
+    id,
+    itemId,
+    machineId: "(BC)10",
+    machineName: "蜂房",
+    inputRole: "nearby-flower",
+    contentPacks: [],
+    providerStatus: "known",
+    ruleId: "Default",
+    triggerId: "DayUpdate",
+    outputId: "Honey",
+    cases,
+    native: {},
+    ...changes,
+  };
+}
+
+function fixture(): MobileArtisanProfile {
+  const flower = "(O)native-flower";
+  const other = "(O)other-flower";
+  const special = "(O)special-food";
+  const when = { sigMansplainsHoney: true } as const;
+  return {
+    profile: "modded",
+    provenance: { sourceId: "fixture", gameVersion: "fixture" },
+    contentPacks: [
+      { id: "V", label: "原版" },
+      { id: "SVE", label: "拓展" },
+      { id: "BF", label: "熊家族" },
+    ],
+    items: [
+      item("(O)340"),
+      item(special, {
+        name: "果味甜蜜",
+        en: "special-food",
+        contentPack: "BF",
+        requires: ["BF"],
+      }),
+      item("(O)HoneyButter", { name: "蜂蜜黄油", honey: false }),
+      item("(O)unknown"),
+    ],
+    references: [flower, other].map((id) => ({
+      id,
+      name: "同名花",
+      contentPack: id === flower ? "SVE" : "V",
+      icon: null,
+      detailKind: "crop",
+    })),
+    variants: [
+      variant("wild-reference", "(O)340", null, 999, 1398, {
+        name: "通用蜂蜜参考",
+      }),
+      variant("wild-silver-reference", "(O)340", null, 1248, 1747, {
+        quality: 1,
+      }),
+      variant("wild", "(O)340", null, 100, 140, {
+        name: "野蜂蜜",
+        sourceKind: "production",
+        sourceCaseIds: ["wild-case"],
+      }),
+      variant("flower", "(O)340", flower, 300, 420, {
+        name: "同名花蜂蜜",
+        sourceKind: "production",
+        sourceCaseIds: ["flower-case", "alternative-flower-case"],
+        contentPacks: ["SVE"],
+      }),
+      variant("other", "(O)340", other, 200, 280, {
+        name: "同名花蜂蜜",
+        sourceKind: "production",
+        sourceCaseIds: ["other-case"],
+      }),
+      variant("special-reference", special, null, 300, 420, {
+        name: "果味甜蜜",
+        contentPacks: ["BF"],
+      }),
+      variant("special-silver-reference", special, null, 700, 980, {
+        quality: 1,
+        contentPacks: ["BF"],
+      }),
+      variant("special", special, null, 350, 490, {
+        name: "果味甜蜜",
+        sourceKind: "production",
+        sourceCaseIds: ["special-case"],
+        contentPacks: ["BF"],
+        when,
+        edibility: "edible",
+        restoration: { energy: 25, health: 11 },
+      }),
+    ],
+    branches: [
+      branch("hive", "(O)340", [
+        scenario("wild-case", null, "wild"),
+        scenario("flower-case", flower, "flower"),
+        scenario("other-case", other, "other"),
+      ]),
+      branch("alternative-hive", "(O)340", [
+        scenario("alternative-flower-case", flower, "flower"),
+      ]),
+      branch(
+        "special-machine",
+        special,
+        [
+          scenario("special-case", null, "special", {
+            when,
+            input: {
+              itemId: "(O)native-fruit",
+              preserve: null,
+              quality: 0,
+              count: 1,
+              maxStack: null,
+            },
+            output: { preserve: null, quality: 0, minCount: 3, maxCount: 6 },
+            time: {
+              minutes: 90,
+              calendarDays: null,
+              agingDays: null,
+              onlyOvernight: false,
+              pausedDuring: [],
+            },
+          }),
+        ],
+        {
+          machineId: "(BC)13",
+          inputRole: "drop-in",
+          contentPacks: ["BF"],
+        },
+      ),
+    ],
+    coverage: {
+      kind: "partial",
+      notes: [],
+      sourceRefs: ["fixture:honey-production"],
+    },
+  };
+}
+
+test("honey identities keep flavors separate and reject noncanonical or nonnative pins", () => {
+  const wild = honeyEntityId("(O)340", null);
+  const flower = honeyEntityId("(O)340", "(O)595");
+  assert.notEqual(wild, flower);
+  assert(isHoneyIdentity(wild));
+  assert(isHoneyIdentity(flower));
+  for (const value of [
+    "(O)340",
+    '["honey","340",null]',
+    '["honey","(O)340","玫瑰仙子"]',
+    '["honey","(O)340",null,0]',
+    '["honey","(O)340",{}]',
+    '["honey","(O)",null]',
+    '["honey","(O)340","(W)62"]',
+    '["honey", "(O)340", null]',
+    honeyEntityId("(O)bad\nid", null),
+  ])
+    assert.equal(isHoneyIdentity(value), false, value);
+  assert.deepEqual(normalizeHoneyQuery(null), defaultsHoneyQuery);
+  assert.deepEqual(
+    normalizeHoneyQuery({ search: "花", contentPack: "SVE", sort: "random" }),
+    { search: "花", contentPack: "SVE", sort: "name" },
+  );
+  assert.deepEqual(
+    normalizeHoneyQuery({ search: 1, contentPack: "", sort: "price-asc" }),
+    { search: "", contentPack: "all", sort: "price-asc" },
+  );
+});
+
+test("honey membership and native preserves scope branches without name inference or input mutation", () => {
+  const source = fixture();
+  const before = JSON.stringify(source);
+  const entries = honeyEntries(source);
+  assert.equal(entries.length, 5);
+  assert(!entries.some((entry) => entry.item.id === "(O)HoneyButter"));
+  assert(entries.some((entry) => entry.item.id === "(O)special-food"));
+  const wild = getHoneyDetail(source, honeyEntityId("(O)340", null));
+  const flower = getHoneyDetail(
+    source,
+    honeyEntityId("(O)340", "(O)native-flower"),
+  );
+  assert(wild && flower);
+  assert.equal(wild.name, "野蜂蜜");
+  assert.equal(wild.en, "Honey");
+  assert.equal(flower.en, null);
+  assert.equal(flower.contentPack, "SVE");
+  assert.equal(flower.branches.length, 2);
+  assert(flower.branches.every((row) => row.cases.length === 1));
+  assert.deepEqual(
+    flower.variants.map((row) => row.id),
+    ["flower"],
+  );
+  assert(
+    wild.branches.every((row) =>
+      row.cases.every((value) => value.output.preserve === null),
+    ),
+  );
+  assert.equal(
+    getHoneyDetail(source, honeyEntityId("(O)special-food", null))?.en,
+    null,
+  );
+  assert.equal(getHoneyDetail(source, "(O)340"), undefined);
+  assert.equal(
+    getHoneyDetail(source, honeyEntityId("(O)missing", null)),
+    undefined,
+  );
+  assert.equal(JSON.stringify(source), before);
+});
+
+test("honey values select active native production before reference while inactive recipes remain queryable", () => {
+  const source = fixture();
+  const base = queryHoney(source, defaultsHoneyQuery, conditions(), []);
+  const wild = base.others.find(
+    (entry) => entry.preserve === null && entry.item.id === "(O)340",
+  );
+  const special = base.others.find(
+    (entry) => entry.item.id === "(O)special-food",
+  );
+  assert(wild && special);
+  assert.deepEqual(wild.priceRange, [100, 100]);
+  assert.equal(wild.available, true);
+  assert.deepEqual(special.priceRange, [300, 300]);
+  assert.equal(special.available, false);
+  assert(
+    special.branches.some((row) =>
+      row.cases.some((value) => value.when.sigMansplainsHoney === true),
+    ),
+  );
+  const withEvent = conditions({
+    selectedMods: ["BF"],
+    artisanEvents: normalizeArtisanEvents({ sigMansplainsHoney: true }),
+  });
+  const active = queryHoney(
+    source,
+    defaultsHoneyQuery,
+    withEvent,
+    [],
+  ).others.find((entry) => entry.item.id === "(O)special-food");
+  assert(active);
+  assert.equal(active.available, true);
+  assert.deepEqual(active.priceRange, [350, 350]);
+  const artisan = queryHoney(
+    source,
+    defaultsHoneyQuery,
+    {
+      ...withEvent,
+      professions: normalizeProfessions({
+        farming: { level5: "1", level10: "4" },
+      }),
+    },
+    [],
+  ).others.find((entry) => entry.item.id === "(O)special-food");
+  assert.deepEqual(artisan?.priceRange, [490, 490]);
+  const disabled = queryHoney(
+    source,
+    defaultsHoneyQuery,
+    {
+      ...withEvent,
+      selectedMods: [],
+    },
+    [],
+  ).others.find((entry) => entry.item.id === "(O)special-food");
+  assert.equal(disabled?.available, false);
+  const unknown = base.others.find((entry) => entry.item.id === "(O)unknown");
+  assert.equal(unknown?.priceRange, null);
+  assert.equal(unknown?.available, false);
+});
+
+test("honey search source price ordering and pins respect distinct native flavor records", () => {
+  const source = fixture();
+  const wild = honeyEntityId("(O)340", null);
+  const flower = honeyEntityId("(O)340", "(O)native-flower");
+  const pins = [wild, flower, "(O)340", honeyEntityId("(O)missing", null)];
+  const all = queryHoney(source, defaultsHoneyQuery, conditions(), pins);
+  assert.equal(all.total, 5);
+  assert.deepEqual(
+    all.pinned.map((entry) => entry.id).sort(),
+    [wild, flower].sort(),
+  );
+  const sourceOnly = queryHoney(
+    source,
+    {
+      ...defaultsHoneyQuery,
+      contentPack: "SVE",
+    },
+    conditions(),
+    pins,
+  );
+  assert.deepEqual(
+    sourceOnly.pinned.map((entry) => entry.id),
+    [flower],
+  );
+  assert.equal(sourceOnly.others.length, 0);
+  const sameName = queryHoney(
+    source,
+    {
+      ...defaultsHoneyQuery,
+      search: "同名花",
+    },
+    conditions(),
+    [],
+  );
+  assert.equal(sameName.total, 2);
+  const native = queryHoney(
+    source,
+    {
+      ...defaultsHoneyQuery,
+      search: "(O)other-flower",
+    },
+    conditions(),
+    [],
+  );
+  assert.equal(native.total, 1);
+  for (const sort of ["price-asc", "price-desc"] as const) {
+    const ordered = queryHoney(
+      source,
+      {
+        ...defaultsHoneyQuery,
+        sort,
+      },
+      conditions(),
+      [],
+    ).others;
+    assert.equal(ordered.at(-1)?.item.id, "(O)unknown");
+    const prices = ordered.flatMap((entry) =>
+      entry.priceRange ? [entry.priceRange[sort === "price-desc" ? 1 : 0]] : [],
+    );
+    assert.deepEqual(
+      prices,
+      [...prices].sort((a, b) => (sort === "price-desc" ? b - a : a - b)),
+    );
+  }
+});
+
+test("current honey payload preserves all native flower flavors and the separate BF production exception", () => {
+  const data = parseMobileArtisanData(
+    JSON.parse(
+      readFileSync(".build/mobile/data/artisan.json", "utf8"),
+    ) as unknown,
+  );
+  const vanilla = honeyEntries(data.profiles.vanilla);
+  const full = honeyEntries(data.profiles.modded);
+  assert.equal(vanilla.length, 7);
+  assert.equal(full.length, 54);
+  assert.deepEqual(
+    new Set(vanilla.map((entry) => entry.preserve)),
+    new Set([null, "(O)376", "(O)421", "(O)591", "(O)593", "(O)595", "(O)597"]),
+  );
+  assert(!full.some((entry) => entry.item.id === "(O)Cornucopia_HoneyButter"));
+  const rose = queryHoney(
+    data.profiles.vanilla,
+    {
+      ...defaultsHoneyQuery,
+      search: "(O)595",
+    },
+    conditions(),
+    [],
+  ).others[0];
+  assert(rose);
+  assert.deepEqual(rose.priceRange, [680, 680]);
+  assert.equal(rose.en, null);
+  const roseArtisan = queryHoney(
+    data.profiles.vanilla,
+    {
+      ...defaultsHoneyQuery,
+      search: "(O)595",
+    },
+    conditions({
+      professions: normalizeProfessions({
+        farming: { level5: "1", level10: "4" },
+      }),
+    }),
+    [],
+  ).others[0];
+  assert.deepEqual(roseArtisan?.priceRange, [952, 952]);
+  assert(rose.variants.every((variant) => variant.quality === 0));
+  const special = getHoneyDetail(
+    data.profiles.modded,
+    honeyEntityId("(O)MadDog.HashtagBearFam_FerskenPeach_Honey", null),
+  );
+  assert(special);
+  assert.equal(special.en, null);
+  const inactiveSpecial = queryHoney(
+    data.profiles.modded,
+    {
+      ...defaultsHoneyQuery,
+      search: special.item.id,
+    },
+    conditions({ selectedMods: ["BF"] }),
+    [],
+  ).others[0];
+  assert(inactiveSpecial);
+  assert.equal(inactiveSpecial.available, false);
+  assert.deepEqual(inactiveSpecial.priceRange, [350, 350]);
+  const activeSpecial = queryHoney(
+    data.profiles.modded,
+    {
+      ...defaultsHoneyQuery,
+      search: special.item.id,
+    },
+    conditions({
+      selectedMods: ["BF"],
+      artisanEvents: normalizeArtisanEvents({ sigMansplainsHoney: true }),
+    }),
+    [],
+  ).others[0];
+  assert.equal(activeSpecial?.available, true);
+  assert.deepEqual(activeSpecial?.priceRange, [350, 350]);
+  assert(
+    special.variants.some(
+      (variant) =>
+        variant.restoration?.energy === 25 && variant.restoration.health === 11,
+    ),
+  );
+  assert(
+    special.branches.every(
+      (branch) =>
+        branch.inputRole === "drop-in" &&
+        branch.cases.every(
+          (row) =>
+            row.time.minutes === 90 &&
+            row.output.minCount === 3 &&
+            row.output.maxCount === 6 &&
+            row.extraInputs.some(
+              (extra) => extra.itemIds.includes("(O)382") && extra.count === 1,
+            ),
+        ),
+    ),
+  );
+  const before = JSON.stringify(data);
+  for (const pack of data.profiles.modded.contentPacks.filter(
+    (pack) => pack.id !== "V",
+  )) {
+    const projected = selectArtisanProfile(data, [pack.id]);
+    for (const entry of honeyEntries(projected)) {
+      assert(["V", pack.id].includes(entry.contentPack));
+      assert(
+        entry.branches.every((branch) =>
+          branch.contentPacks.every(
+            (required) => required === "V" || required === pack.id,
+          ),
+        ),
+      );
+    }
+    assert.equal(
+      honeyEntries(projected).some(
+        (entry) => entry.item.id === special.item.id,
+      ),
+      pack.id === "BF",
+    );
+  }
+  assert.equal(JSON.stringify(data), before);
+});

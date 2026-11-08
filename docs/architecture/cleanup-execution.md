@@ -1,0 +1,69 @@
+# 清理执行与失败定位
+
+> 类型：操作合同；适用：维护工作区内缓存和明确废弃文件；状态：现役。
+
+本页维护唯一删除入口、范围保护和失败处理规则。当前接受输入与保护用途见[项目状态](../status.md)及[维护清单](maintenance-inventory.md)；每次实际结果归该批 review 与当前清理回执，不在本文追加批次统计。历史实现原因与原预算按[原架构计划](../plans/architecture-remediation-2026-10-12.md)追溯。
+
+删除前先确认用途已结束、真实消费者已退出，且有效规则／未完成项已归位。不得按日期、扩展名、Git 未跟踪状态或被旧文引用判断去留；不新增恢复点、备份包或文件哈希准备。
+
+## 单一维护入口
+
+现役实现为[cleanup_workspace.ps1](../../tools/cleanup_workspace.ps1)。旧cleanup_build_cache.ps1与逐批manual删除实现已退出，无别名、旧schema读取或独立删除循环。后续禁止内联Remove-Item循环、跨Shell删除、逐批重写guard／统计或自删除脚本。人工交接也只给同一工具、同一精确清单的正常命令。
+
+输入仅接受schemaVersion整数3、workspace绝对根、非空batch，以及五个显式路径数组：
+
+- cacheTargets：仅根 .build 后代的明确文件或目录；workspace根和.build本身均拒绝。
+- obsoleteFiles：工作区内、缓存之外、已确认无消费者的精确普通文件；不接受目录、通配、ADS或递归。
+- retainedInputs：.build内当前真实比较输入，必须存在且为普通文件，独立计数。
+- protectedPaths：现役来源、数据、依赖、说明、功能／性能输入等明确保护文件或目录，必须存在。
+- excludedTargets：已拒绝或仍待处理目标；不自动重新授权或删除。
+
+工具和清单自身、正式index、outputs/reports、.git、.codex、.build/dependencies始终内置保护；不能靠省略清单保护字段删除。绝对路径统一去除尾分隔符，再按Windows目录分隔边界和大小写比较，不能借尾分隔符将.build根伪装为后代。两类删除目标一起检查重复／父子重叠，并与全部retained／protected／excluded及内置保护集合核对冲突；保护项之间可以重叠。目标、已有祖先和逐层子树的reparse均先检查再下行。全部目标完成预检后才允许第一项删除。
+
+Plan只枚举并保存类别、路径、文件／目录类型、目录集合、文件路径与长度及全部保护集合。Apply重新预检并精确比较，变化或未Plan就拒绝。执行遇首个文件系统错误停止；按实际存在性登记真正删除的目标／文件／字节，以及eligible、excluded、retained／protected缺失。退出后仅保留精简计数，不保留逐文件操作日志。
+
+正常执行固定为同一原生入口，清单必须先可审阅；以下命令从项目根运行。审阅后从同一清单读取一次实际batch，Plan与Apply复用该值，不硬编码历史批次，也不在Apply前改取另一个清单的batch：
+
+~~~powershell
+$cleanupManifest = 'outputs/checks/current/cleanup-disposition.json'
+$cleanupBatch = (Get-Content -LiteralPath $cleanupManifest -Raw -Encoding UTF8 | ConvertFrom-Json).batch
+& 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe' -NoProfile -ExecutionPolicy Bypass -File 'tools/cleanup_workspace.ps1' -ManifestPath $cleanupManifest -ExpectedBatch $cleanupBatch -Mode Plan
+
+# 完成下述独立预检并停止目标写入后，保持同一清单与batch再执行。
+& 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe' -NoProfile -ExecutionPolicy Bypass -File 'tools/cleanup_workspace.ps1' -ManifestPath $cleanupManifest -ExpectedBatch $cleanupBatch -Mode Apply
+~~~
+
+Plan后核对全部绝对目标与保护集合，停止构建和其他目标写入，再Apply；完成后独立核对精确目标、清单声明的当前保留输入、正式index、现役完整profile gzip解压及正式报告。长度快照没有文件锁或内容哈希，同路径同长度变化不属它的内容身份保证；无法保持静止就停止，不能把快照当备份。
+
+首次目标权限或启动前策略拒绝后停止对应删除，不换Shell、工具、编码、包装、入口或策略重试。用户后续明确重新授权这些精确目标时，可按原边界正常执行一次；新拒绝仍停止。启动前拒绝由调用方记录phase=launch-rejected，脚本无法捕获尚未启动的自身错误；脚本加载／guard／统计／filesystem各按实际层记录，具体原因未返回就写未知。
+
+## 失败层与停止规则
+
+以下错误属于不同层次，不能统称为“文件没有删除权限”：
+
+| 层次 | 实际证据 | 判断与处理 |
+| --- | --- | --- |
+| PowerShell脚本加载 | 用户直接运行ps1时PSSecurityException／“禁止运行脚本” | 正文尚未正常执行，记录脚本加载层，不写成 NTFS 删除错误。正常入口已固定原生宿主与单进程 Bypass；出现首次拒绝后仍须遵守停止规则，不修改系统策略或换入口重试。 |
+| 内部范围guard | 已加载脚本主动抛“清理目标不在明确范围内” | 属于脚本范围实现／清单问题。旧正文已退出，不能补写具体正则或分隔符为已知根因。现役工具按绝对路径和分隔边界统一检验。 |
+| 内部统计实现 | StrictMode报告找不到Sum成员 | 统计代码对返回对象的成员作了不成立假设；精确触发集合未保留，不声称只有空集合会失败。现役代码显式数组及long累加，空／单／多均有实际测试。 |
+| 执行工具启动前策略 | CreateProcess前返回blocked by policy | 删除进程没有启动，不是PowerShell／NTFS返回的删除错误；未提供内部规则或具体原因。停止并记录，不换入口试探。 |
+| 文件系统执行 | 现役隔离测试真实锁住文件，Remove-Item抛错 | 记录已删除和仍存目标，首错停止，后续目标不得触及，不声称回滚。 |
+
+
+宿主必须使用固定 Windows PowerShell 5.1 绝对路径；不要把 PowerShell 7 的策略测量代替原生宿主。命令中的 Bypass 仅作用于新进程脚本加载，不授予文件权限，不改变系统策略／ACL或执行工具的启动前决定。首次权限或启动前拒绝必须停止，不能为探明审批规则反复试删；具体原因没有返回时保持未知。
+
+普通工具始终拒绝 reparse。检查夹具遗留联接只由该测试自身的资源生命周期处理：先核对自身脚本副本、明确清单、精确 case 命名和同 case 目标，登记释放后创建，保留真实目标及哨兵；不能扩展为第二套通用删除入口。普通文件和目录仍全部交给唯一 schema3 工具。
+
+## 独立复核与结果
+
+Plan 前明确清单及所有普通类型／祖先路径；Plan 后由独立读者核对完整目标、目录、逐文件长度和保留／保护／排除集合。需要证明前后内容保持时，独立读者在同一进程内保留真实 before 内容或比较所需状态，Apply 后完成对应复核；无法冻结相关输入就停止，不把不存在的快照或已经退出的执行副本当作证据。
+
+清理后实查精确目标是否退出、保留输入与保护路径是否存在，独立核对正式 index、实际 profile gzip 解压结果及报告。对并行写入、提前退出或未完成字节比较分别记录限制，不能把限定范围读回扩大为全仓内容保持。失败报告实际已删除和仍存范围，不声称回滚。
+
+常规结果只覆盖 `outputs/checks/current/cleanup-disposition.json`、`cleanup-independent-review.json` 和 `cleanup-verification.json` 的同用途内容。保留精简计数、失败层、限制和未完成范围；原始操作流水、临时 reader 和无消费者图片在用途结束后按同一工具退出。
+
+## 防复发验收
+
+[原生契约测试](../../tests/integration/test_cleanup_execution.py)在隔离工作区只操作自建夹具，覆盖原生解析／宿主拒绝、空单多统计、尾分隔符、目标和保护冲突、Plan 后变化、真实联接与锁文件首错停止。夹具测试不授权实际用户目标删除，也不授权拒绝后的重试。
+
+修改工具或其契约时执行受影响检查；文档整理不重复未改变工具的历史验收。固定入口消除已确认的项目内分叉，不承诺外部审批永不拒绝。历史通过数字留在所属执行记录，不能据此跳过本次真实目标的 Plan 与独立复核。

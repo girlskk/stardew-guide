@@ -1,0 +1,22 @@
+declare const styles: {
+  readonly badge: string;
+  readonly card: string;
+  readonly fact: string;
+  readonly factLabel: string;
+  readonly facts: string;
+  readonly factValue: string;
+  readonly general: string;
+  readonly hint: string;
+  readonly location: string;
+  readonly notes: string;
+  readonly record: string;
+  readonly recordHeading: string;
+  readonly region: string;
+  readonly ruleNumber: string;
+  readonly scroller: string;
+  readonly singleCard: string;
+  readonly siteLink: string;
+  readonly special: string;
+  readonly viewport: string;
+};
+export default styles;

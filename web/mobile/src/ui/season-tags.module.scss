@@ -1,0 +1,34 @@
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 5px 16px;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.spring {
+  background: #36a552;
+}
+.summer {
+  background: #de7547;
+}
+.fall {
+  background: #b48b27;
+}
+.winter {
+  background: #438fc5;
+}
+
+.unknown {
+  color: #8d8d8d;
+  font-size: 25px;
+}

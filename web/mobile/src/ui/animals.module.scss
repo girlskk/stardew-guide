@@ -1,0 +1,75 @@
+.summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric {
+  display: block;
+  text-align: right;
+}
+
+.caption {
+  display: block;
+  margin-top: 5px;
+  color: #7c8877;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.section {
+  margin-bottom: 18px;
+  padding: 22px;
+  border: 1px solid #e1e8de;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12px;
+  color: #365b40;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.text {
+  display: block;
+  color: #5d7359;
+  font-size: 25px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  display: block;
+  margin-top: 14px;
+  color: #7c8877;
+  font-size: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  display: block;
+  width: auto;
+  margin: 6px 0;
+  padding: 12px 0;
+  color: #386743;
+  background: transparent;
+  text-align: left;
+  font-size: 26px;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.link::after {
+  border: 0;
+}
+
+.rule {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e9eee5;
+}

@@ -1,0 +1,15 @@
+dialog.guide-dialog-frame{overflow:hidden!important;padding:0!important;max-height:calc(100dvh - 48px)}
+dialog.guide-dialog-frame[open]{display:block!important}
+dialog.guide-dialog-frame>.guide-dialog-scroll{box-sizing:border-box;position:relative;z-index:0;overflow:auto;overscroll-behavior:contain;max-height:inherit;padding:20px;min-height:0}
+dialog.guide-dialog-frame>.guide-dialog-close{position:absolute;top:8px;right:8px;z-index:4;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:6px 10px;line-height:1;border:1px solid #b8c8b4;border-radius:8px;background:#f5f8f1;color:inherit;cursor:pointer;font:inherit}
+.guide-dialog-close-symbol{display:none}
+.guide-dialog-scroll>header,.guide-dialog-scroll>.cooking-dialog-title,.guide-dialog-scroll>.habitat-dialog-head,.guide-dialog-scroll>.pond-dialog-head,.guide-dialog-scroll>h2:first-child{padding-right:64px}
+@media(max-width:760px),(pointer:coarse) and (max-width:1100px){
+ dialog.guide-dialog-frame{box-sizing:border-box;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important}
+ dialog.guide-dialog-frame>.guide-dialog-scroll{height:100%;max-height:100%;padding:14px}
+ dialog.guide-dialog-frame>.guide-dialog-close{top:6px;right:6px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent}
+ .guide-dialog-close-symbol{display:block;font-size:30px;font-weight:400}
+ .guide-dialog-close-caption{display:none}
+ .guide-mobile-panel>.guide-dialog-scroll>footer{position:sticky;bottom:0;z-index:2}
+ .guide-dialog-scroll>header,.guide-dialog-scroll>.cooking-dialog-title,.guide-dialog-scroll>.habitat-dialog-head,.guide-dialog-scroll>.pond-dialog-head,.guide-dialog-scroll>h2:first-child{padding-right:44px}
+}

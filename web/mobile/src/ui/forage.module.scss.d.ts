@@ -1,0 +1,25 @@
+declare const styles: {
+  readonly block: string;
+  readonly blockTitle: string;
+  readonly buffCaption: string;
+  readonly detailNote: string;
+  readonly fall: string;
+  readonly locationName: string;
+  readonly locationSeason: string;
+  readonly reset: string;
+  readonly seasonActive: string;
+  readonly seasonButton: string;
+  readonly seasonChip: string;
+  readonly seasons: string;
+  readonly seasonTags: string;
+  readonly special: string;
+  readonly spring: string;
+  readonly summer: string;
+  readonly summary: string;
+  readonly summaryItem: string;
+  readonly summaryLabel: string;
+  readonly summaryValue: string;
+  readonly valueLine: string;
+  readonly winter: string;
+};
+export default styles;

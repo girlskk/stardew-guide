@@ -1,0 +1,11 @@
+section[id^="woody-"]>.planting-controls{margin-top:14px!important}
+.app-planting-panel{border:0!important;background:transparent!important;padding:0!important;margin:0!important}
+.processing-total-time{display:block;font-size:12px;color:#62765e;white-space:nowrap}
+
+
+.transition-table td{white-space:normal;vertical-align:top}.transition-help{font-size:13px}.transition-table th[data-transition-sort="cost"]{white-space:normal}
+
+/* Search and select controls share a row until the available width requires wrapping. */
+.planting-controls>[data-role="planting-search-host"]{box-sizing:border-box;flex:0 1 280px;width:280px;min-width:0;max-width:100%;margin:0!important}
+.planting-controls>[data-role="planting-search-host"]>input.filter{box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0!important}
+html body .auto-width-table .processing-total-time{white-space:normal!important;overflow-wrap:anywhere}

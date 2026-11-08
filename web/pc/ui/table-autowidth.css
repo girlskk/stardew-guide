@@ -1,0 +1,5 @@
+/* Content-based widths expand proportionally to fill spare container space. */
+html body table.auto-width-table th,html body table.auto-width-table td{white-space:normal!important;overflow-wrap:anywhere;box-sizing:border-box}
+/* Complete colgroups own fixed-layout sizing; no per-row width styles needed. */
+html body table.auto-width-columns th,html body table.auto-width-columns td{width:auto!important;min-width:0!important;max-width:none!important}
+html body .auto-width-table .sort-button{white-space:normal!important;overflow-wrap:anywhere}

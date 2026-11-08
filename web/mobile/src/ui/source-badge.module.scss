@@ -1,0 +1,18 @@
+.rowTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.badge {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+}

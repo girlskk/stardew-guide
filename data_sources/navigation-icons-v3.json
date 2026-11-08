@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 3,
+  "sourceId": "navigation-icons",
+  "gameVersion": "1.6.15.24356",
+  "capturedAt": "2026-10-25T05:47:32.529109+00:00",
+  "purpose": "Native icons for the six handbook module entry points",
+  "consumer": "shell_page.render_shell: module navigation and home cards",
+  "sourceInputs": {
+    "objects": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\cooking-2026-10-18\\vanilla\\Data_Objects.json",
+    "farmAnimals": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\2026-10-02\\vanilla\\Data_FarmAnimals.json",
+    "bigCraftables": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\cooking-2026-10-18\\vanilla\\Data_BigCraftables.json",
+    "weapons": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\combat-2026-10-25\\equipment\\raw\\vanilla\\Data_Weapons.json"
+  },
+  "modules": {
+    "crops": {
+      "entityKind": "object",
+      "nativeId": "(O)400",
+      "sourceAsset": "Maps/springobjects",
+      "spriteIndex": 400,
+      "spriteWidth": 16,
+      "spriteHeight": 16,
+      "sourceRefs": [
+        "cooking-2026-10-18:vanilla:Data/Objects#400"
+      ],
+      "sourceRect": [
+        256,
+        256,
+        16,
+        16
+      ],
+      "sourceTextureSize": [
+        384,
+        624
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Maps\\springobjects.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABQ0lEQVR4nIVTvUrEQBichJAXsEpjZXUYUQxapRMs8go+gFwv6Q686g578QHyChaCVa46iCh3YmVlcVf5AG6zMrubuBs3OrB8u8nMfD/JBhhCdiqdc7MMfLRoUHTwBpwLvX+IAVjvLLPAEV+9aPJq5K+qNb057EzCTly9mkwW2bcnh1xTbehkoPtqhKL50HsKTVb1jJW1bXUtZO6wSDzGJ6bZkc5EXOxj0jzjCTu4z3Z7BgYFEkmhDWUCoP5aqriXA3e3sTbC1pqBhbNUqEUw6+ZEi/MSeF8A15VQFbYI4QEz0eRyLJQoL2dYzH+iFwUSOUEs6xRqyaqNMyduxlC8QZPakFwTDIqjvsnjmv+CUG2wXDuynT4i+6Anm0isOSRtQlEbaT6FcO6E94KwlTLd/qqsLya8X4GV6Fb+Fv8LDmxw4gbfLXynNWzbySQAAAAASUVORK5CYII="
+    },
+    "processing": {
+      "entityKind": "big-craftable",
+      "nativeId": "(BC)12",
+      "sourceAsset": "TileSheets/Craftables",
+      "spriteIndex": 12,
+      "spriteWidth": 16,
+      "spriteHeight": 32,
+      "sourceRefs": [
+        "cooking-2026-10-18:vanilla:Data/BigCraftables#12"
+      ],
+      "sourceRect": [
+        64,
+        32,
+        16,
+        32
+      ],
+      "sourceTextureSize": [
+        128,
+        1472
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\TileSheets\\Craftables.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAgCAYAAAAbifjMAAACe0lEQVR4nNVUTWsTURQ9ibMxi4S2tCpFgoG21mpKBRGU4ErEnd0Ygn9AiyspROkPsN10JbErwYWWtAvFTVFXEjRIQGlsGqqQIlKlUQNVSF1EIufN3Jmb6QTEnWczM++9c879egP89wh128iejbf199zLj4FnQ92IowMRJEfstfIGUK03A4UsPzmdinQIJsYPYGJyGDu196itbgOIt7VISJPFlaTMwi5ascOu0HLmG2KJYdyfLZhoRMTSbiTPFKNAcRfp3h9IjlSMGJ0zC1G0Yg08m0nh5o2nnTXIOu75RtQheuETdJYUaMAzEkVYlDRZiH5MTKaweHU/Hvwec9fCpsrWQUO+dDmYqMFo5o5V8KbvlCdASNh/A0Zo7Xwy7yFdfQHz1B0Q0JlpsB6Pl7ZNHSx9wHQAcDugHaWArfUGljN2xNW6aqNUV4pIgu5CAsDiOFBbrZiWpnvhpVBWRbSnDcgX7NEV3Lp+xAgRbx8VkF0fw8nvJS8COpMsRP9duH1nE8AmZucv2EUsOkW8eO50m+4Ei+IvqIZcKkZDs+zaUS8CP9k/TCTYexETDS+d9fOzNweSRhBZr+m0iPBKdd+UuHcj+0V4lpyVF69D/zSJ+qwV5CA5B+3JjOwRKG9w0yNzZDXYexGR/DsEqvUmkmr6rtz7ha9f7JnoPxTBdI8nLv9HIqxdRJki0z0lRS4FundEMOpUFkvSbxuD/SeAVsk4yyC5Z4P+B9V604wzD/P6CrgmpK5dAO/8h8EpPrPYyvG6bh1/h/xa01sf2soFptBN6HxfM/fQeQ+ChfqruxiK5zqKwzUHz5/AfcfAmWt86LNuDdzWKPIeOHu6jX8AUPM6h3VORNsAAAAASUVORK5CYII="
+    },
+    "fish": {
+      "entityKind": "object",
+      "nativeId": "(O)163",
+      "sourceAsset": "Maps/springobjects",
+      "spriteIndex": 163,
+      "spriteWidth": 16,
+      "spriteHeight": 16,
+      "sourceRefs": [
+        "cooking-2026-10-18:vanilla:Data/Objects#163"
+      ],
+      "sourceRect": [
+        304,
+        96,
+        16,
+        16
+      ],
+      "sourceTextureSize": [
+        384,
+        624
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Maps\\springobjects.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABbElEQVR4nGNkIAIwG2n/xyb+99xVRhZiNAurXWV4ZYYqLnaKgeEtg/Z/JrhABMN/EIaxQRphmkHgf6EIg1yzIlzzS+vJYDYTsqmB+RDNIBoEYJpBtp/d/IHh4bvPcLV7Vf+AaUaYjTCF6ZYMDHOytcGaQXyphfoMfzQvwuVAIPRjP5h2r5qDcAHM1pnHITSyZpicwvlisGZ5OUkwhnvh1QoGxvUTITYwL4HYDgIvmf+ANcMM7T/UC6YfPnoO9woLjAE2hAHiFWQA0gwzdFkCxOkg29ccOI0IA2QACvm/MVcRUXVLm6ElxYPBVEkGrBFkO4jWiGkGpwMmmCYUUxgg3gGFA0wzDMAMgQEWWFyDEgVIAMQOtIQ4vZ2jGK4ZFmggp9fM2QG2HWwAAxTAnM1wCuqVJdoMNQw74C6AaQSrhWoGAUZkL8DiHqQZpgjZe8gasQKw4j5IMsarEAmgJGUQAIU8yCWkGILhClI0AwCsVZ64VzeSbQAAAABJRU5ErkJggg=="
+    },
+    "animals": {
+      "entityKind": "farm-animal",
+      "nativeId": "White Chicken",
+      "variantId": "adult",
+      "sourceAsset": "Animals/White Chicken",
+      "spriteIndex": 0,
+      "spriteWidth": 16,
+      "spriteHeight": 16,
+      "sourceRefs": [
+        "2026-10-02:vanilla:Data/FarmAnimals#White Chicken"
+      ],
+      "sourceRect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "sourceTextureSize": [
+        64,
+        112
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Animals\\White Chicken.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABKUlEQVR4nGNkwAGyzQX+I/OnnvzAiE0dCy7NU8SFwezDVxkYVoq8xWUPAws2zeFvhBkYxBkYcl6+ZWAQwW07VpvvLoj8///hOjANwuheIag521wAbAAII4vB1CBjnGGADYA0FGV6Mig5hiIEw5L+M8EkpywSZFCyPMEAou/tXw1XA9OArBkkD1PDiGyDngQbg0ugM6otUA3oYjlhSeDAZUF2HrKNMI3YxEB8iPrt/5lwaUbmg2yDae6bvh1FDQs2pyI7GWwbkiEwy0AGwb0AA8ia0Q2ZguS6WXkZcDYLJJVthwQgkrPRvQMDIIMvvfgFT53gaARxQIJ71u+FBxw2GoRBapABShqHpS6Qa2AAZDBMDMbGmjfASfimIhg/mmINTqogGiaGK08AAL6jyV+jXJCqAAAAAElFTkSuQmCC"
+    },
+    "cooking": {
+      "entityKind": "object",
+      "nativeId": "(O)204",
+      "sourceAsset": "Maps/springobjects",
+      "spriteIndex": 204,
+      "spriteWidth": 16,
+      "spriteHeight": 16,
+      "sourceRefs": [
+        "cooking-2026-10-18:vanilla:Data/Objects#204"
+      ],
+      "sourceRect": [
+        192,
+        128,
+        16,
+        16
+      ],
+      "sourceTextureSize": [
+        384,
+        624
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Maps\\springobjects.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABh0lEQVR4nGNgoBAwYhNcWLP5Pzbx+BZfDPWM2DQaWegzKBnLoii8d/Yxw7kTFzEMYkTWDNMIUnxaKJzhQw0TWE6g5R+D6buVcDmQQTBDmNA1r7xvxbCBSROsOa/vKNiApx8ugQ0EaQapAamFuZYRWfPMaBu4kwPcjjIolouA2f3O6nBxkGvCFY/BXcICEgRp7jvPw8DNYAC3FQT+XnzDwKwvAhebVGQNpkGuDDc+BjaA6eqFq3ANRalnwYoe7YDwQTTIEBANEgfJgwAoPEAApJcJ7uR/1xnmyRuCFW3YBbFJzoMB7AIQHyQOkocFJgwwwaJIx1UALNA32xjsZJit9zvfgPkgcZh3uYQ+g/WAAAuIAPlFydgHHNqgcID5Fezk2dYMDLsgtoHkQZq/veNlOHfiICKRlPl0/L+85dH/r8///593zPI/w3IODAwSB8mDMEgtSA/cBQxQV4ADiGElw1cH1FSInBqR1aKkRJiJ2gbaWDXDACzWurZUgPViZA6YQbgATCPVAAAxvdOowuiJDQAAAABJRU5ErkJggg=="
+    },
+    "combat": {
+      "entityKind": "weapon",
+      "nativeId": "(W)65",
+      "sourceAsset": "TileSheets/weapons",
+      "spriteIndex": 65,
+      "spriteWidth": 16,
+      "spriteHeight": 16,
+      "sourceRefs": [
+        "combat-2026-10-25:vanilla:Data/Weapons#65"
+      ],
+      "sourceRect": [
+        16,
+        128,
+        16,
+        16
+      ],
+      "sourceTextureSize": [
+        128,
+        144
+      ],
+      "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\TileSheets\\weapons.xnb",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABN0lEQVR4nGNkIBE4uef/J1UPiub9X3/CMYjPxEAkACmuXdfFoNH2EYxhgIlUzawWf1HkmIh1wZcH1xjIAlZWGv+nnbz8/3n1q///Dv0C0zD/Y1XMgMYvOPOaeM2fX3/+DzMEpvn8tOP/32x+DqY3Xz2PoZkJpnhnTzuKYQuNVsH5jx8/YDhuzMPQX7SAYd/OiYwYBoDA7/3bGWCAg9cdzl5opgLWvKZuDoZmEGAE2ba0ZyuDiKoYg7u/KcPUmPkMsrIKDO93vgYrSL89F0xj0wwCLCACpBkE1s87wPDt3VeGxxceMDBoMTBkL0kEix87dgOrZjCwstL4f//Y3f8vb7wAByAsIEE0DKPHDlZDKlJLwYbANL1rTfv/+dh64jSDogjmEpBmEA3iE9QMC0SYP5E14PU3EgAAp5PmlEiPIRkAAAAASUVORK5CYII="
+    }
+  }
+}

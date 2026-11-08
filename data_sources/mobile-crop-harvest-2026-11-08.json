@@ -1,0 +1,5211 @@
+{
+  "schemaVersion": 1,
+  "id": "mobile.crop.harvest",
+  "gameVersion": "1.6.15.24356",
+  "source": {
+    "id": "StardewValley",
+    "assembly": "Stardew Valley.dll",
+    "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+    "capturedAt": "2026-11-07T18:19:34.990865+00:00",
+    "captureMethod": "Complete native method IL using installed SMAPI Mono.Cecil; game not executed",
+    "snapshotUpgraded": false
+  },
+  "signature": "System.Boolean StardewValley.Crop::harvest(System.Int32,System.Int32,StardewValley.TerrainFeatures.HoeDirt,StardewValley.Characters.JunimoHarvester,System.Boolean)",
+  "consumers": [
+    "pipeline/src/stardew_guide/domain/crops/harvest.py",
+    "pipeline/src/stardew_guide/data/mobile_crops.py"
+  ],
+  "purpose": "Manual ordinary-crop farming experience, native scythe branch and sunflower seed transformation",
+  "instructions": [
+    {
+      "offset": 0,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 1,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::dead"
+    },
+    {
+      "offset": 6,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::get_Value()"
+    },
+    {
+      "offset": 11,
+      "opcode": "brfalse.s",
+      "operand": "IL_0015: ldc.i4.0"
+    },
+    {
+      "offset": 13,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 15,
+      "opcode": "brfalse.s",
+      "operand": "IL_0013: ldc.i4.0"
+    },
+    {
+      "offset": 17,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 18,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 19,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 20,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 21,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 22,
+      "opcode": "stloc.0",
+      "operand": null
+    },
+    {
+      "offset": 23,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 24,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::forageCrop"
+    },
+    {
+      "offset": 29,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::get_Value()"
+    },
+    {
+      "offset": 34,
+      "opcode": "brfalse",
+      "operand": "IL_0317: ldarg.0"
+    },
+    {
+      "offset": 39,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 40,
+      "opcode": "stloc.1",
+      "operand": null
+    },
+    {
+      "offset": 41,
+      "opcode": "ldc.i4.3",
+      "operand": null
+    },
+    {
+      "offset": 42,
+      "opcode": "stloc.2",
+      "operand": null
+    },
+    {
+      "offset": 43,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 44,
+      "opcode": "ldc.i4",
+      "operand": "1000"
+    },
+    {
+      "offset": 49,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 50,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 51,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 52,
+      "opcode": "ldc.i4",
+      "operand": "2000"
+    },
+    {
+      "offset": 57,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 58,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 59,
+      "opcode": "ldc.r8",
+      "operand": "0.0"
+    },
+    {
+      "offset": 68,
+      "opcode": "call",
+      "operand": "System.Random StardewValley.Utility::CreateDaySaveRandom(System.Double,System.Double,System.Double)"
+    },
+    {
+      "offset": 73,
+      "opcode": "stloc.3",
+      "operand": null
+    },
+    {
+      "offset": 74,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 75,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::whichForageCrop"
+    },
+    {
+      "offset": 80,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 85,
+      "opcode": "stloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 87,
+      "opcode": "ldloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 89,
+      "opcode": "ldstr",
+      "operand": "1"
+    },
+    {
+      "offset": 94,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::op_Equality(System.String,System.String)"
+    },
+    {
+      "offset": 99,
+      "opcode": "brtrue.s",
+      "operand": "IL_0075: ldstr \"(O)399\""
+    },
+    {
+      "offset": 101,
+      "opcode": "ldloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 103,
+      "opcode": "ldstr",
+      "operand": "2"
+    },
+    {
+      "offset": 108,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::op_Equality(System.String,System.String)"
+    },
+    {
+      "offset": 113,
+      "opcode": "brtrue.s",
+      "operand": "IL_0085: ldarg.3"
+    },
+    {
+      "offset": 115,
+      "opcode": "br.s",
+      "operand": "IL_00ad: call StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 117,
+      "opcode": "ldstr",
+      "operand": "(O)399"
+    },
+    {
+      "offset": 122,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 123,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 124,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 125,
+      "opcode": "call",
+      "operand": "TItem StardewValley.ItemRegistry::Create<StardewValley.Object>(System.String,System.Int32,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 130,
+      "opcode": "stloc.1",
+      "operand": null
+    },
+    {
+      "offset": 131,
+      "opcode": "br.s",
+      "operand": "IL_00ad: call StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 133,
+      "opcode": "ldarg.3",
+      "operand": null
+    },
+    {
+      "offset": 134,
+      "opcode": "ldc.r4",
+      "operand": "0.06544984877109528"
+    },
+    {
+      "offset": 139,
+      "opcode": "ldc.r4",
+      "operand": "0.07853981852531433"
+    },
+    {
+      "offset": 144,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 145,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 147,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 148,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 149,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 154,
+      "opcode": "callvirt",
+      "operand": "Microsoft.Xna.Framework.Vector2 StardewValley.Character::get_Position()"
+    },
+    {
+      "offset": 159,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 164,
+      "opcode": "clt",
+      "operand": null
+    },
+    {
+      "offset": 166,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.TerrainFeatures.HoeDirt::shake(System.Single,System.Single,System.Boolean)"
+    },
+    {
+      "offset": 171,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 172,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 173,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 178,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetIntHashSet StardewValley.Farmer::professions"
+    },
+    {
+      "offset": 183,
+      "opcode": "ldc.i4.s",
+      "operand": "16"
+    },
+    {
+      "offset": 185,
+      "opcode": "callvirt",
+      "operand": "System.Boolean Netcode.NetHashSet`1<System.Int32>::Contains(TValue)"
+    },
+    {
+      "offset": 190,
+      "opcode": "brfalse.s",
+      "operand": "IL_00c9: ldloc.3"
+    },
+    {
+      "offset": 192,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 193,
+      "opcode": "ldc.i4.4",
+      "operand": null
+    },
+    {
+      "offset": 194,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Item::set_Quality(System.Int32)"
+    },
+    {
+      "offset": 199,
+      "opcode": "br.s",
+      "operand": "IL_010d: call StardewValley.Stats StardewValley.Game1::get_stats()"
+    },
+    {
+      "offset": 201,
+      "opcode": "ldloc.3",
+      "operand": null
+    },
+    {
+      "offset": 202,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 207,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 212,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Farmer::get_ForagingLevel()"
+    },
+    {
+      "offset": 217,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 218,
+      "opcode": "ldc.r4",
+      "operand": "30.0"
+    },
+    {
+      "offset": 223,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 224,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 225,
+      "opcode": "bge.un.s",
+      "operand": "IL_00ec: ldloc.3"
+    },
+    {
+      "offset": 227,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 228,
+      "opcode": "ldc.i4.2",
+      "operand": null
+    },
+    {
+      "offset": 229,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Item::set_Quality(System.Int32)"
+    },
+    {
+      "offset": 234,
+      "opcode": "br.s",
+      "operand": "IL_010d: call StardewValley.Stats StardewValley.Game1::get_stats()"
+    },
+    {
+      "offset": 236,
+      "opcode": "ldloc.3",
+      "operand": null
+    },
+    {
+      "offset": 237,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 242,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 247,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Farmer::get_ForagingLevel()"
+    },
+    {
+      "offset": 252,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 253,
+      "opcode": "ldc.r4",
+      "operand": "15.0"
+    },
+    {
+      "offset": 258,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 259,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 260,
+      "opcode": "bge.un.s",
+      "operand": "IL_010d: call StardewValley.Stats StardewValley.Game1::get_stats()"
+    },
+    {
+      "offset": 262,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 263,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 264,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Item::set_Quality(System.Int32)"
+    },
+    {
+      "offset": 269,
+      "opcode": "call",
+      "operand": "StardewValley.Stats StardewValley.Game1::get_stats()"
+    },
+    {
+      "offset": 274,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 275,
+      "opcode": "callvirt",
+      "operand": "System.UInt32 StardewValley.Stats::get_ItemsForaged()"
+    },
+    {
+      "offset": 280,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 281,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Item::get_Stack()"
+    },
+    {
+      "offset": 286,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 287,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Stats::set_ItemsForaged(System.UInt32)"
+    },
+    {
+      "offset": 292,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 294,
+      "opcode": "brfalse.s",
+      "operand": "IL_0132: ldarg.s isForcedScytheHarvest"
+    },
+    {
+      "offset": 296,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 298,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 299,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 304,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 305,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 306,
+      "opcode": "ldarg.s",
+      "operand": "isForcedScytheHarvest"
+    },
+    {
+      "offset": 308,
+      "opcode": "brfalse.s",
+      "operand": "IL_01ae: call StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 310,
+      "opcode": "ldloca.s",
+      "operand": "V_5"
+    },
+    {
+      "offset": 312,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 313,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 314,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 315,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 316,
+      "opcode": "call",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 321,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 322,
+      "opcode": "ldloc.s",
+      "operand": "V_5"
+    },
+    {
+      "offset": 324,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 329,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 334,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 335,
+      "opcode": "ldc.r4",
+      "operand": "32.0"
+    },
+    {
+      "offset": 340,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 341,
+      "opcode": "ldloc.s",
+      "operand": "V_5"
+    },
+    {
+      "offset": 343,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::Y"
+    },
+    {
+      "offset": 348,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 353,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 354,
+      "opcode": "ldc.r4",
+      "operand": "32.0"
+    },
+    {
+      "offset": 359,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 360,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 365,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 366,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 367,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 368,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 369,
+      "opcode": "call",
+      "operand": "StardewValley.Debris StardewValley.Game1::createItemDebris(StardewValley.Item,Microsoft.Xna.Framework.Vector2,System.Int32,StardewValley.GameLocation,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 374,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 375,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 380,
+      "opcode": "ldc.i4.2",
+      "operand": null
+    },
+    {
+      "offset": 381,
+      "opcode": "ldloc.2",
+      "operand": null
+    },
+    {
+      "offset": 382,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Farmer::gainExperience(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 387,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 392,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 397,
+      "opcode": "ldstr",
+      "operand": "moss_cut"
+    },
+    {
+      "offset": 402,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 404,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 410,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 412,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 414,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 420,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 422,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 423,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 428,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 429,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 430,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 435,
+      "opcode": "ldloc.1",
+      "operand": null
+    },
+    {
+      "offset": 436,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 437,
+      "opcode": "callvirt",
+      "operand": "System.Boolean StardewValley.Farmer::addItemToInventoryBool(StardewValley.Item,System.Boolean)"
+    },
+    {
+      "offset": 442,
+      "opcode": "brfalse",
+      "operand": "IL_02fd: ldsfld StardewValley.LocalizedContentManager StardewValley.Game1::content"
+    },
+    {
+      "offset": 447,
+      "opcode": "ldloca.s",
+      "operand": "V_8"
+    },
+    {
+      "offset": 449,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 450,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 451,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 452,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 453,
+      "opcode": "call",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 458,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 463,
+      "opcode": "ldc.i4",
+      "operand": "279"
+    },
+    {
+      "offset": 468,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 473,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Character::get_FacingDirection()"
+    },
+    {
+      "offset": 478,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 479,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Farmer::animateOnce(System.Int32)"
+    },
+    {
+      "offset": 484,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 489,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 490,
+      "opcode": "stfld",
+      "operand": "System.Boolean StardewValley.Farmer::canMove"
+    },
+    {
+      "offset": 495,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 500,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 505,
+      "opcode": "ldstr",
+      "operand": "harvest"
+    },
+    {
+      "offset": 510,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 512,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 518,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 520,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 522,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 528,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 530,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 531,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 536,
+      "opcode": "ldstr",
+      "operand": "coin"
+    },
+    {
+      "offset": 541,
+      "opcode": "ldc.i4",
+      "operand": "260"
+    },
+    {
+      "offset": 546,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 547,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 549,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 555,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 557,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 558,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 559,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.DelayedAction::playSoundAfterDelay(System.String,System.Int32,StardewValley.GameLocation,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 564,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 565,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Crop::RegrowsAfterHarvest()"
+    },
+    {
+      "offset": 570,
+      "opcode": "brtrue",
+      "operand": "IL_02ef: call StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 575,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.Multiplayer StardewValley.Game1::multiplayer"
+    },
+    {
+      "offset": 580,
+      "opcode": "call",
+      "operand": "StardewValley.GameLocation StardewValley.Game1::get_currentLocation()"
+    },
+    {
+      "offset": 585,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 586,
+      "opcode": "newarr",
+      "operand": "StardewValley.TemporaryAnimatedSprite"
+    },
+    {
+      "offset": 591,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 592,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 593,
+      "opcode": "ldc.i4.s",
+      "operand": "17"
+    },
+    {
+      "offset": 595,
+      "opcode": "ldloc.s",
+      "operand": "V_8"
+    },
+    {
+      "offset": 597,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 602,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 607,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 608,
+      "opcode": "ldloc.s",
+      "operand": "V_8"
+    },
+    {
+      "offset": 610,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::Y"
+    },
+    {
+      "offset": 615,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 620,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 621,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 626,
+      "opcode": "call",
+      "operand": "Microsoft.Xna.Framework.Color Microsoft.Xna.Framework.Color::get_White()"
+    },
+    {
+      "offset": 631,
+      "opcode": "ldc.i4.7",
+      "operand": null
+    },
+    {
+      "offset": 632,
+      "opcode": "ldloc.3",
+      "operand": null
+    },
+    {
+      "offset": 633,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Extensions.RandomExtensions::NextBool(System.Random)"
+    },
+    {
+      "offset": 638,
+      "opcode": "ldc.r4",
+      "operand": "125.0"
+    },
+    {
+      "offset": 643,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 644,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 645,
+      "opcode": "ldc.r4",
+      "operand": "-1.0"
+    },
+    {
+      "offset": 650,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 651,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 652,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.TemporaryAnimatedSprite::.ctor(System.Int32,Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Color,System.Int32,System.Boolean,System.Single,System.Int32,System.Int32,System.Single,System.Int32,System.Int32)"
+    },
+    {
+      "offset": 657,
+      "opcode": "stelem.ref",
+      "operand": null
+    },
+    {
+      "offset": 658,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Multiplayer::broadcastSprites(StardewValley.GameLocation,StardewValley.TemporaryAnimatedSprite[])"
+    },
+    {
+      "offset": 663,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.Multiplayer StardewValley.Game1::multiplayer"
+    },
+    {
+      "offset": 668,
+      "opcode": "call",
+      "operand": "StardewValley.GameLocation StardewValley.Game1::get_currentLocation()"
+    },
+    {
+      "offset": 673,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 674,
+      "opcode": "newarr",
+      "operand": "StardewValley.TemporaryAnimatedSprite"
+    },
+    {
+      "offset": 679,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 680,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 681,
+      "opcode": "ldc.i4.s",
+      "operand": "14"
+    },
+    {
+      "offset": 683,
+      "opcode": "ldloc.s",
+      "operand": "V_8"
+    },
+    {
+      "offset": 685,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 690,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 695,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 696,
+      "opcode": "ldloc.s",
+      "operand": "V_8"
+    },
+    {
+      "offset": 698,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::Y"
+    },
+    {
+      "offset": 703,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 708,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 709,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 714,
+      "opcode": "call",
+      "operand": "Microsoft.Xna.Framework.Color Microsoft.Xna.Framework.Color::get_White()"
+    },
+    {
+      "offset": 719,
+      "opcode": "ldc.i4.7",
+      "operand": null
+    },
+    {
+      "offset": 720,
+      "opcode": "ldloc.3",
+      "operand": null
+    },
+    {
+      "offset": 721,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Extensions.RandomExtensions::NextBool(System.Random)"
+    },
+    {
+      "offset": 726,
+      "opcode": "ldc.r4",
+      "operand": "50.0"
+    },
+    {
+      "offset": 731,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 732,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 733,
+      "opcode": "ldc.r4",
+      "operand": "-1.0"
+    },
+    {
+      "offset": 738,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 739,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 740,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.TemporaryAnimatedSprite::.ctor(System.Int32,Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Color,System.Int32,System.Boolean,System.Single,System.Int32,System.Int32,System.Single,System.Int32,System.Int32)"
+    },
+    {
+      "offset": 745,
+      "opcode": "stelem.ref",
+      "operand": null
+    },
+    {
+      "offset": 746,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Multiplayer::broadcastSprites(StardewValley.GameLocation,StardewValley.TemporaryAnimatedSprite[])"
+    },
+    {
+      "offset": 751,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 756,
+      "opcode": "ldc.i4.2",
+      "operand": null
+    },
+    {
+      "offset": 757,
+      "opcode": "ldloc.2",
+      "operand": null
+    },
+    {
+      "offset": 758,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Farmer::gainExperience(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 763,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 764,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 765,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.LocalizedContentManager StardewValley.Game1::content"
+    },
+    {
+      "offset": 770,
+      "opcode": "ldstr",
+      "operand": "Strings\\StringsFromCSFiles:Crop.cs.588"
+    },
+    {
+      "offset": 775,
+      "opcode": "callvirt",
+      "operand": "System.String StardewValley.LocalizedContentManager::LoadString(System.String)"
+    },
+    {
+      "offset": 780,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 781,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.Game1::showRedMessage(System.String,System.Boolean)"
+    },
+    {
+      "offset": 786,
+      "opcode": "br",
+      "operand": "IL_0bf5: ldc.i4.0"
+    },
+    {
+      "offset": 791,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 792,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetInt StardewValley.Crop::currentPhase"
+    },
+    {
+      "offset": 797,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Int32,Netcode.NetInt>::get_Value()"
+    },
+    {
+      "offset": 802,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 803,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetIntList StardewValley.Crop::phaseDays"
+    },
+    {
+      "offset": 808,
+      "opcode": "callvirt",
+      "operand": "System.Int32 Netcode.NetList`2<System.Int32,Netcode.NetInt>::get_Count()"
+    },
+    {
+      "offset": 813,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 814,
+      "opcode": "sub",
+      "operand": null
+    },
+    {
+      "offset": 815,
+      "opcode": "blt",
+      "operand": "IL_0bf5: ldc.i4.0"
+    },
+    {
+      "offset": 820,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 821,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::fullyGrown"
+    },
+    {
+      "offset": 826,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::get_Value()"
+    },
+    {
+      "offset": 831,
+      "opcode": "brfalse.s",
+      "operand": "IL_0352: ldarg.0"
+    },
+    {
+      "offset": 833,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 834,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetInt StardewValley.Crop::dayOfCurrentPhase"
+    },
+    {
+      "offset": 839,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Int32,Netcode.NetInt>::get_Value()"
+    },
+    {
+      "offset": 844,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 845,
+      "opcode": "bgt",
+      "operand": "IL_0bf5: ldc.i4.0"
+    },
+    {
+      "offset": 850,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 851,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 856,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 861,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::IsNullOrWhiteSpace(System.String)"
+    },
+    {
+      "offset": 866,
+      "opcode": "brfalse.s",
+      "operand": "IL_0366: ldarg.0"
+    },
+    {
+      "offset": 868,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 869,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 870,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 871,
+      "opcode": "call",
+      "operand": "StardewValley.GameData.Crops.CropData StardewValley.Crop::GetData()"
+    },
+    {
+      "offset": 876,
+      "opcode": "stloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 878,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 879,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 880,
+      "opcode": "ldc.r8",
+      "operand": "7.0"
+    },
+    {
+      "offset": 889,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 890,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 891,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 892,
+      "opcode": "ldc.r8",
+      "operand": "11.0"
+    },
+    {
+      "offset": 901,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 902,
+      "opcode": "call",
+      "operand": "StardewValley.Stats StardewValley.Game1::get_stats()"
+    },
+    {
+      "offset": 907,
+      "opcode": "callvirt",
+      "operand": "System.UInt32 StardewValley.Stats::get_DaysPlayed()"
+    },
+    {
+      "offset": 912,
+      "opcode": "conv.r.un",
+      "operand": null
+    },
+    {
+      "offset": 913,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 914,
+      "opcode": "ldsfld",
+      "operand": "System.UInt64 StardewValley.Game1::uniqueIDForThisGame"
+    },
+    {
+      "offset": 919,
+      "opcode": "conv.r.un",
+      "operand": null
+    },
+    {
+      "offset": 920,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 921,
+      "opcode": "ldc.r8",
+      "operand": "0.0"
+    },
+    {
+      "offset": 930,
+      "opcode": "call",
+      "operand": "System.Random StardewValley.Utility::CreateRandom(System.Double,System.Double,System.Double,System.Double,System.Double)"
+    },
+    {
+      "offset": 935,
+      "opcode": "stloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 937,
+      "opcode": "ldarg.3",
+      "operand": null
+    },
+    {
+      "offset": 938,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.TerrainFeatures.HoeDirt::GetFertilizerQualityBoostLevel()"
+    },
+    {
+      "offset": 943,
+      "opcode": "stloc.s",
+      "operand": "V_11"
+    },
+    {
+      "offset": 945,
+      "opcode": "ldc.r8",
+      "operand": "0.2"
+    },
+    {
+      "offset": 954,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 959,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Farmer::get_FarmingLevel()"
+    },
+    {
+      "offset": 964,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 965,
+      "opcode": "ldc.r8",
+      "operand": "10.0"
+    },
+    {
+      "offset": 974,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 975,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 976,
+      "opcode": "ldc.r8",
+      "operand": "0.2"
+    },
+    {
+      "offset": 985,
+      "opcode": "ldloc.s",
+      "operand": "V_11"
+    },
+    {
+      "offset": 987,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 988,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 989,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 994,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Farmer::get_FarmingLevel()"
+    },
+    {
+      "offset": 999,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 1000,
+      "opcode": "ldc.r8",
+      "operand": "2.0"
+    },
+    {
+      "offset": 1009,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1010,
+      "opcode": "ldc.r8",
+      "operand": "12.0"
+    },
+    {
+      "offset": 1019,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 1020,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1021,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1022,
+      "opcode": "ldc.r8",
+      "operand": "0.01"
+    },
+    {
+      "offset": 1031,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1032,
+      "opcode": "stloc.s",
+      "operand": "V_12"
+    },
+    {
+      "offset": 1034,
+      "opcode": "ldc.r8",
+      "operand": "0.75"
+    },
+    {
+      "offset": 1043,
+      "opcode": "ldloc.s",
+      "operand": "V_12"
+    },
+    {
+      "offset": 1045,
+      "opcode": "ldc.r8",
+      "operand": "2.0"
+    },
+    {
+      "offset": 1054,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1055,
+      "opcode": "call",
+      "operand": "System.Double System.Math::Min(System.Double,System.Double)"
+    },
+    {
+      "offset": 1060,
+      "opcode": "stloc.s",
+      "operand": "V_13"
+    },
+    {
+      "offset": 1062,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1063,
+      "opcode": "stloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1065,
+      "opcode": "ldloc.s",
+      "operand": "V_11"
+    },
+    {
+      "offset": 1067,
+      "opcode": "ldc.i4.3",
+      "operand": null
+    },
+    {
+      "offset": 1068,
+      "opcode": "blt.s",
+      "operand": "IL_0448: ldloc.s V_10"
+    },
+    {
+      "offset": 1070,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1072,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 1077,
+      "opcode": "ldloc.s",
+      "operand": "V_12"
+    },
+    {
+      "offset": 1079,
+      "opcode": "ldc.r8",
+      "operand": "2.0"
+    },
+    {
+      "offset": 1088,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 1089,
+      "opcode": "bge.un.s",
+      "operand": "IL_0448: ldloc.s V_10"
+    },
+    {
+      "offset": 1091,
+      "opcode": "ldc.i4.4",
+      "operand": null
+    },
+    {
+      "offset": 1092,
+      "opcode": "stloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1094,
+      "opcode": "br.s",
+      "operand": "IL_046b: ldloc.s V_14"
+    },
+    {
+      "offset": 1096,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1098,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 1103,
+      "opcode": "ldloc.s",
+      "operand": "V_12"
+    },
+    {
+      "offset": 1105,
+      "opcode": "bge.un.s",
+      "operand": "IL_0458: ldloc.s V_10"
+    },
+    {
+      "offset": 1107,
+      "opcode": "ldc.i4.2",
+      "operand": null
+    },
+    {
+      "offset": 1108,
+      "opcode": "stloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1110,
+      "opcode": "br.s",
+      "operand": "IL_046b: ldloc.s V_14"
+    },
+    {
+      "offset": 1112,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1114,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 1119,
+      "opcode": "ldloc.s",
+      "operand": "V_13"
+    },
+    {
+      "offset": 1121,
+      "opcode": "blt.s",
+      "operand": "IL_0468: ldc.i4.1"
+    },
+    {
+      "offset": 1123,
+      "opcode": "ldloc.s",
+      "operand": "V_11"
+    },
+    {
+      "offset": 1125,
+      "opcode": "ldc.i4.3",
+      "operand": null
+    },
+    {
+      "offset": 1126,
+      "opcode": "blt.s",
+      "operand": "IL_046b: ldloc.s V_14"
+    },
+    {
+      "offset": 1128,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1129,
+      "opcode": "stloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1131,
+      "opcode": "ldloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1133,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1135,
+      "opcode": "brtrue.s",
+      "operand": "IL_0474: ldloc.s V_9"
+    },
+    {
+      "offset": 1137,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1138,
+      "opcode": "br.s",
+      "operand": "IL_047b: ldloc.s V_9"
+    },
+    {
+      "offset": 1140,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1142,
+      "opcode": "ldfld",
+      "operand": "System.Int32 StardewValley.GameData.Crops.CropData::HarvestMinQuality"
+    },
+    {
+      "offset": 1147,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1149,
+      "opcode": "brtrue.s",
+      "operand": "IL_048b: ldloc.s V_9"
+    },
+    {
+      "offset": 1151,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1153,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 1159,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1161,
+      "opcode": "br.s",
+      "operand": "IL_0492: stloc.s V_7"
+    },
+    {
+      "offset": 1163,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1165,
+      "opcode": "ldfld",
+      "operand": "System.Nullable`1<System.Int32> StardewValley.GameData.Crops.CropData::HarvestMaxQuality"
+    },
+    {
+      "offset": 1170,
+      "opcode": "stloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1172,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1174,
+      "opcode": "ldloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1176,
+      "opcode": "call",
+      "operand": "!0 System.Nullable`1<System.Int32>::GetValueOrDefault(!0)"
+    },
+    {
+      "offset": 1181,
+      "opcode": "call",
+      "operand": "System.Int32 Microsoft.Xna.Framework.MathHelper::Clamp(System.Int32,System.Int32,System.Int32)"
+    },
+    {
+      "offset": 1186,
+      "opcode": "stloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1188,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1189,
+      "opcode": "stloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1191,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1193,
+      "opcode": "brfalse.s",
+      "operand": "IL_0504: ldloc.s V_9"
+    },
+    {
+      "offset": 1195,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1197,
+      "opcode": "ldfld",
+      "operand": "System.Int32 StardewValley.GameData.Crops.CropData::HarvestMinStack"
+    },
+    {
+      "offset": 1202,
+      "opcode": "stloc.s",
+      "operand": "V_18"
+    },
+    {
+      "offset": 1204,
+      "opcode": "ldloc.s",
+      "operand": "V_18"
+    },
+    {
+      "offset": 1206,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1208,
+      "opcode": "ldfld",
+      "operand": "System.Int32 StardewValley.GameData.Crops.CropData::HarvestMaxStack"
+    },
+    {
+      "offset": 1213,
+      "opcode": "call",
+      "operand": "System.Int32 System.Math::Max(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 1218,
+      "opcode": "stloc.s",
+      "operand": "V_19"
+    },
+    {
+      "offset": 1220,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1222,
+      "opcode": "ldfld",
+      "operand": "System.Single StardewValley.GameData.Crops.CropData::HarvestMaxIncreasePerFarmingLevel"
+    },
+    {
+      "offset": 1227,
+      "opcode": "ldc.r4",
+      "operand": "0.0"
+    },
+    {
+      "offset": 1232,
+      "opcode": "ble.un.s",
+      "operand": "IL_04eb: ldloc.s V_18"
+    },
+    {
+      "offset": 1234,
+      "opcode": "ldloc.s",
+      "operand": "V_19"
+    },
+    {
+      "offset": 1236,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1241,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Farmer::get_FarmingLevel()"
+    },
+    {
+      "offset": 1246,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 1247,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1249,
+      "opcode": "ldfld",
+      "operand": "System.Single StardewValley.GameData.Crops.CropData::HarvestMaxIncreasePerFarmingLevel"
+    },
+    {
+      "offset": 1254,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1255,
+      "opcode": "conv.i4",
+      "operand": null
+    },
+    {
+      "offset": 1256,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1257,
+      "opcode": "stloc.s",
+      "operand": "V_19"
+    },
+    {
+      "offset": 1259,
+      "opcode": "ldloc.s",
+      "operand": "V_18"
+    },
+    {
+      "offset": 1261,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1262,
+      "opcode": "bgt.s",
+      "operand": "IL_04f5: ldloc.s V_10"
+    },
+    {
+      "offset": 1264,
+      "opcode": "ldloc.s",
+      "operand": "V_19"
+    },
+    {
+      "offset": 1266,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1267,
+      "opcode": "ble.s",
+      "operand": "IL_0504: ldloc.s V_9"
+    },
+    {
+      "offset": 1269,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1271,
+      "opcode": "ldloc.s",
+      "operand": "V_18"
+    },
+    {
+      "offset": 1273,
+      "opcode": "ldloc.s",
+      "operand": "V_19"
+    },
+    {
+      "offset": 1275,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1276,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1277,
+      "opcode": "callvirt",
+      "operand": "System.Int32 System.Random::Next(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 1282,
+      "opcode": "stloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1284,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1286,
+      "opcode": "brfalse.s",
+      "operand": "IL_0540: ldarg.0"
+    },
+    {
+      "offset": 1288,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1290,
+      "opcode": "ldfld",
+      "operand": "System.Double StardewValley.GameData.Crops.CropData::ExtraHarvestChance"
+    },
+    {
+      "offset": 1295,
+      "opcode": "ldc.r8",
+      "operand": "0.0"
+    },
+    {
+      "offset": 1304,
+      "opcode": "ble.un.s",
+      "operand": "IL_0540: ldarg.0"
+    },
+    {
+      "offset": 1306,
+      "opcode": "br.s",
+      "operand": "IL_0522: ldloc.s V_10"
+    },
+    {
+      "offset": 1308,
+      "opcode": "ldloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1310,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1311,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1312,
+      "opcode": "stloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1314,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1316,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 1321,
+      "opcode": "ldc.r8",
+      "operand": "0.9"
+    },
+    {
+      "offset": 1330,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1332,
+      "opcode": "ldfld",
+      "operand": "System.Double StardewValley.GameData.Crops.CropData::ExtraHarvestChance"
+    },
+    {
+      "offset": 1337,
+      "opcode": "call",
+      "operand": "System.Double System.Math::Min(System.Double,System.Double)"
+    },
+    {
+      "offset": 1342,
+      "opcode": "blt.s",
+      "operand": "IL_051c: ldloc.s V_15"
+    },
+    {
+      "offset": 1344,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 1345,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::programColored"
+    },
+    {
+      "offset": 1350,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::get_Value()"
+    },
+    {
+      "offset": 1355,
+      "opcode": "brtrue.s",
+      "operand": "IL_0563: ldarg.0"
+    },
+    {
+      "offset": 1357,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 1358,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 1363,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 1368,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1369,
+      "opcode": "ldloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1371,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1372,
+      "opcode": "call",
+      "operand": "StardewValley.Item StardewValley.ItemRegistry::Create(System.String,System.Int32,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 1377,
+      "opcode": "br.s",
+      "operand": "IL_0587: stloc.s V_16"
+    },
+    {
+      "offset": 1379,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 1380,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 1385,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 1390,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1391,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 1392,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetColor StardewValley.Crop::tintColor"
+    },
+    {
+      "offset": 1397,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<Microsoft.Xna.Framework.Color,Netcode.NetColor>::get_Value()"
+    },
+    {
+      "offset": 1402,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.Objects.ColoredObject::.ctor(System.String,System.Int32,Microsoft.Xna.Framework.Color)"
+    },
+    {
+      "offset": 1407,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 1408,
+      "opcode": "ldloc.s",
+      "operand": "V_14"
+    },
+    {
+      "offset": 1410,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Item::set_Quality(System.Int32)"
+    },
+    {
+      "offset": 1415,
+      "opcode": "stloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1417,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1419,
+      "opcode": "brtrue.s",
+      "operand": "IL_0590: ldloc.s V_9"
+    },
+    {
+      "offset": 1421,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1422,
+      "opcode": "br.s",
+      "operand": "IL_0597: stloc.s V_17"
+    },
+    {
+      "offset": 1424,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 1426,
+      "opcode": "ldfld",
+      "operand": "StardewValley.GameData.Crops.HarvestMethod StardewValley.GameData.Crops.CropData::HarvestMethod"
+    },
+    {
+      "offset": 1431,
+      "opcode": "stloc.s",
+      "operand": "V_17"
+    },
+    {
+      "offset": 1433,
+      "opcode": "ldloc.s",
+      "operand": "V_17"
+    },
+    {
+      "offset": 1435,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1436,
+      "opcode": "ceq",
+      "operand": null
+    },
+    {
+      "offset": 1438,
+      "opcode": "ldarg.s",
+      "operand": "isForcedScytheHarvest"
+    },
+    {
+      "offset": 1440,
+      "opcode": "or",
+      "operand": null
+    },
+    {
+      "offset": 1441,
+      "opcode": "brfalse",
+      "operand": "IL_066b: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1446,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1448,
+      "opcode": "brfalse",
+      "operand": "IL_063e: ldloc.s V_16"
+    },
+    {
+      "offset": 1453,
+      "opcode": "ldstr",
+      "operand": "daggerswipe"
+    },
+    {
+      "offset": 1458,
+      "opcode": "ldc.i4",
+      "operand": "150"
+    },
+    {
+      "offset": 1463,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1465,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1470,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1472,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1478,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1480,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 1481,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1482,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.DelayedAction::playSoundAfterDelay(System.String,System.Int32,StardewValley.GameLocation,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 1487,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1489,
+      "opcode": "callvirt",
+      "operand": "Microsoft.Xna.Framework.Point StardewValley.Character::get_TilePoint()"
+    },
+    {
+      "offset": 1494,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 1496,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1498,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1503,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Utility::isOnScreen(Microsoft.Xna.Framework.Point,System.Int32,StardewValley.GameLocation)"
+    },
+    {
+      "offset": 1508,
+      "opcode": "brfalse.s",
+      "operand": "IL_062e: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1510,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1512,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1517,
+      "opcode": "ldstr",
+      "operand": "harvest"
+    },
+    {
+      "offset": 1522,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1524,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1530,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1532,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1534,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 1540,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1542,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1543,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 1548,
+      "opcode": "ldstr",
+      "operand": "coin"
+    },
+    {
+      "offset": 1553,
+      "opcode": "ldc.i4",
+      "operand": "260"
+    },
+    {
+      "offset": 1558,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1560,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1565,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1567,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1573,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1575,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 1576,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1577,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.DelayedAction::playSoundAfterDelay(System.String,System.Int32,StardewValley.GameLocation,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 1582,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1584,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1586,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 1591,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 1596,
+      "opcode": "br.s",
+      "operand": "IL_0664: ldc.i4.1"
+    },
+    {
+      "offset": 1598,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1600,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 1605,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 1606,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 1608,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1609,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 1611,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1612,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 1613,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 1614,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 1616,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1617,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 1619,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1620,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 1621,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 1626,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 1627,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 1628,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 1629,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1630,
+      "opcode": "call",
+      "operand": "StardewValley.Debris StardewValley.Game1::createItemDebris(StardewValley.Item,Microsoft.Xna.Framework.Vector2,System.Int32,StardewValley.GameLocation,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 1635,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 1636,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 1637,
+      "opcode": "stloc.0",
+      "operand": null
+    },
+    {
+      "offset": 1638,
+      "opcode": "br",
+      "operand": "IL_0963: ldloc.0"
+    },
+    {
+      "offset": 1643,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1645,
+      "opcode": "brtrue.s",
+      "operand": "IL_068d: ldloca.s V_20"
+    },
+    {
+      "offset": 1647,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1649,
+      "opcode": "brfalse",
+      "operand": "IL_094e: ldsfld StardewValley.LocalizedContentManager StardewValley.Game1::content"
+    },
+    {
+      "offset": 1654,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1659,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1661,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 1666,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1667,
+      "opcode": "callvirt",
+      "operand": "System.Boolean StardewValley.Farmer::addItemToInventoryBool(StardewValley.Item,System.Boolean)"
+    },
+    {
+      "offset": 1672,
+      "opcode": "brfalse",
+      "operand": "IL_094e: ldsfld StardewValley.LocalizedContentManager StardewValley.Game1::content"
+    },
+    {
+      "offset": 1677,
+      "opcode": "ldloca.s",
+      "operand": "V_20"
+    },
+    {
+      "offset": 1679,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 1680,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 1681,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 1682,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 1683,
+      "opcode": "call",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 1688,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1690,
+      "opcode": "brtrue.s",
+      "operand": "IL_06c3: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1692,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1697,
+      "opcode": "ldc.i4",
+      "operand": "279"
+    },
+    {
+      "offset": 1702,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1707,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Character::get_FacingDirection()"
+    },
+    {
+      "offset": 1712,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1713,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Farmer::animateOnce(System.Int32)"
+    },
+    {
+      "offset": 1718,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1723,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1724,
+      "opcode": "stfld",
+      "operand": "System.Boolean StardewValley.Farmer::canMove"
+    },
+    {
+      "offset": 1729,
+      "opcode": "br.s",
+      "operand": "IL_06d1: ldloc.s V_10"
+    },
+    {
+      "offset": 1731,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1733,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 1735,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 1740,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 1745,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 1747,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 1752,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1757,
+      "opcode": "callvirt",
+      "operand": "StardewValley.FarmerTeam StardewValley.Farmer::get_team()"
+    },
+    {
+      "offset": 1762,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 1763,
+      "opcode": "callvirt",
+      "operand": "System.Double StardewValley.FarmerTeam::AverageLuckLevel(StardewValley.GameLocation)"
+    },
+    {
+      "offset": 1768,
+      "opcode": "ldc.r8",
+      "operand": "1500.0"
+    },
+    {
+      "offset": 1777,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 1778,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1783,
+      "opcode": "callvirt",
+      "operand": "StardewValley.FarmerTeam StardewValley.Farmer::get_team()"
+    },
+    {
+      "offset": 1788,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 1789,
+      "opcode": "callvirt",
+      "operand": "System.Double StardewValley.FarmerTeam::AverageDailyLuck(StardewValley.GameLocation)"
+    },
+    {
+      "offset": 1794,
+      "opcode": "ldc.r8",
+      "operand": "1200.0"
+    },
+    {
+      "offset": 1803,
+      "opcode": "div",
+      "operand": null
+    },
+    {
+      "offset": 1804,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1805,
+      "opcode": "ldc.r8",
+      "operand": "9.999999747378752e-05"
+    },
+    {
+      "offset": 1814,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 1815,
+      "opcode": "bge.un.s",
+      "operand": "IL_0796: ldloc.s V_17"
+    },
+    {
+      "offset": 1817,
+      "opcode": "ldloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1819,
+      "opcode": "ldc.i4.2",
+      "operand": null
+    },
+    {
+      "offset": 1820,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 1821,
+      "opcode": "stloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 1823,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1825,
+      "opcode": "brtrue.s",
+      "operand": "IL_0751: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1827,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1832,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1837,
+      "opcode": "ldstr",
+      "operand": "dwoop"
+    },
+    {
+      "offset": 1842,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1844,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1850,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1852,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1854,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 1860,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1862,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1863,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 1868,
+      "opcode": "br",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 1873,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1875,
+      "opcode": "callvirt",
+      "operand": "Microsoft.Xna.Framework.Point StardewValley.Character::get_TilePoint()"
+    },
+    {
+      "offset": 1880,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 1882,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1884,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1889,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Utility::isOnScreen(Microsoft.Xna.Framework.Point,System.Int32,StardewValley.GameLocation)"
+    },
+    {
+      "offset": 1894,
+      "opcode": "brfalse",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 1899,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1901,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1906,
+      "opcode": "ldstr",
+      "operand": "dwoop"
+    },
+    {
+      "offset": 1911,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1913,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1919,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1921,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1923,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 1929,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1931,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1932,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 1937,
+      "opcode": "br",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 1942,
+      "opcode": "ldloc.s",
+      "operand": "V_17"
+    },
+    {
+      "offset": 1944,
+      "opcode": "brtrue",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 1949,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1951,
+      "opcode": "brtrue.s",
+      "operand": "IL_07cc: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1953,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 1958,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 1963,
+      "opcode": "ldstr",
+      "operand": "harvest"
+    },
+    {
+      "offset": 1968,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1970,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 1976,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 1978,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1980,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 1986,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 1988,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 1989,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 1994,
+      "opcode": "br.s",
+      "operand": "IL_0809: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 1996,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 1998,
+      "opcode": "callvirt",
+      "operand": "Microsoft.Xna.Framework.Point StardewValley.Character::get_TilePoint()"
+    },
+    {
+      "offset": 2003,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2005,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2007,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2012,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Utility::isOnScreen(Microsoft.Xna.Framework.Point,System.Int32,StardewValley.GameLocation)"
+    },
+    {
+      "offset": 2017,
+      "opcode": "brfalse.s",
+      "operand": "IL_0809: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2019,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2021,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2026,
+      "opcode": "ldstr",
+      "operand": "harvest"
+    },
+    {
+      "offset": 2031,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2033,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 2039,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2041,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 2043,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 2049,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 2051,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2052,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 2057,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2059,
+      "opcode": "brtrue.s",
+      "operand": "IL_0834: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2061,
+      "opcode": "ldstr",
+      "operand": "coin"
+    },
+    {
+      "offset": 2066,
+      "opcode": "ldc.i4",
+      "operand": "260"
+    },
+    {
+      "offset": 2071,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 2076,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2081,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2083,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 2089,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2091,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2092,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2093,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.DelayedAction::playSoundAfterDelay(System.String,System.Int32,StardewValley.GameLocation,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2098,
+      "opcode": "br.s",
+      "operand": "IL_086d: ldarg.0"
+    },
+    {
+      "offset": 2100,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2102,
+      "opcode": "callvirt",
+      "operand": "Microsoft.Xna.Framework.Point StardewValley.Character::get_TilePoint()"
+    },
+    {
+      "offset": 2107,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2109,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2111,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2116,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Utility::isOnScreen(Microsoft.Xna.Framework.Point,System.Int32,StardewValley.GameLocation)"
+    },
+    {
+      "offset": 2121,
+      "opcode": "brfalse.s",
+      "operand": "IL_086d: ldarg.0"
+    },
+    {
+      "offset": 2123,
+      "opcode": "ldstr",
+      "operand": "coin"
+    },
+    {
+      "offset": 2128,
+      "opcode": "ldc.i4",
+      "operand": "260"
+    },
+    {
+      "offset": 2133,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2135,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2140,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2142,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 2148,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2150,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2151,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2152,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.DelayedAction::playSoundAfterDelay(System.String,System.Int32,StardewValley.GameLocation,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2157,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2158,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Crop::RegrowsAfterHarvest()"
+    },
+    {
+      "offset": 2163,
+      "opcode": "brtrue",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 2168,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2170,
+      "opcode": "brfalse.s",
+      "operand": "IL_0892: ldsfld StardewValley.Multiplayer StardewValley.Game1::multiplayer"
+    },
+    {
+      "offset": 2172,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2174,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.Character::get_currentLocation()"
+    },
+    {
+      "offset": 2179,
+      "opcode": "call",
+      "operand": "StardewValley.GameLocation StardewValley.Game1::get_currentLocation()"
+    },
+    {
+      "offset": 2184,
+      "opcode": "callvirt",
+      "operand": "System.Boolean StardewValley.GameLocation::Equals(StardewValley.GameLocation)"
+    },
+    {
+      "offset": 2189,
+      "opcode": "brfalse",
+      "operand": "IL_094a: ldc.i4.1"
+    },
+    {
+      "offset": 2194,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.Multiplayer StardewValley.Game1::multiplayer"
+    },
+    {
+      "offset": 2199,
+      "opcode": "call",
+      "operand": "StardewValley.GameLocation StardewValley.Game1::get_currentLocation()"
+    },
+    {
+      "offset": 2204,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2205,
+      "opcode": "newarr",
+      "operand": "StardewValley.TemporaryAnimatedSprite"
+    },
+    {
+      "offset": 2210,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 2211,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2212,
+      "opcode": "ldc.i4.s",
+      "operand": "17"
+    },
+    {
+      "offset": 2214,
+      "opcode": "ldloc.s",
+      "operand": "V_20"
+    },
+    {
+      "offset": 2216,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 2221,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 2226,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2227,
+      "opcode": "ldloc.s",
+      "operand": "V_20"
+    },
+    {
+      "offset": 2229,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::Y"
+    },
+    {
+      "offset": 2234,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 2239,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2240,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 2245,
+      "opcode": "call",
+      "operand": "Microsoft.Xna.Framework.Color Microsoft.Xna.Framework.Color::get_White()"
+    },
+    {
+      "offset": 2250,
+      "opcode": "ldc.i4.7",
+      "operand": null
+    },
+    {
+      "offset": 2251,
+      "opcode": "ldsfld",
+      "operand": "System.Random StardewValley.Game1::random"
+    },
+    {
+      "offset": 2256,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Extensions.RandomExtensions::NextBool(System.Random)"
+    },
+    {
+      "offset": 2261,
+      "opcode": "ldc.r4",
+      "operand": "125.0"
+    },
+    {
+      "offset": 2266,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2267,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2268,
+      "opcode": "ldc.r4",
+      "operand": "-1.0"
+    },
+    {
+      "offset": 2273,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2274,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2275,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.TemporaryAnimatedSprite::.ctor(System.Int32,Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Color,System.Int32,System.Boolean,System.Single,System.Int32,System.Int32,System.Single,System.Int32,System.Int32)"
+    },
+    {
+      "offset": 2280,
+      "opcode": "stelem.ref",
+      "operand": null
+    },
+    {
+      "offset": 2281,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Multiplayer::broadcastSprites(StardewValley.GameLocation,StardewValley.TemporaryAnimatedSprite[])"
+    },
+    {
+      "offset": 2286,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.Multiplayer StardewValley.Game1::multiplayer"
+    },
+    {
+      "offset": 2291,
+      "opcode": "call",
+      "operand": "StardewValley.GameLocation StardewValley.Game1::get_currentLocation()"
+    },
+    {
+      "offset": 2296,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2297,
+      "opcode": "newarr",
+      "operand": "StardewValley.TemporaryAnimatedSprite"
+    },
+    {
+      "offset": 2302,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 2303,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2304,
+      "opcode": "ldc.i4.s",
+      "operand": "14"
+    },
+    {
+      "offset": 2306,
+      "opcode": "ldloc.s",
+      "operand": "V_20"
+    },
+    {
+      "offset": 2308,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::X"
+    },
+    {
+      "offset": 2313,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 2318,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2319,
+      "opcode": "ldloc.s",
+      "operand": "V_20"
+    },
+    {
+      "offset": 2321,
+      "opcode": "ldfld",
+      "operand": "System.Single Microsoft.Xna.Framework.Vector2::Y"
+    },
+    {
+      "offset": 2326,
+      "opcode": "ldc.r4",
+      "operand": "64.0"
+    },
+    {
+      "offset": 2331,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2332,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 2337,
+      "opcode": "call",
+      "operand": "Microsoft.Xna.Framework.Color Microsoft.Xna.Framework.Color::get_White()"
+    },
+    {
+      "offset": 2342,
+      "opcode": "ldc.i4.7",
+      "operand": null
+    },
+    {
+      "offset": 2343,
+      "opcode": "ldsfld",
+      "operand": "System.Random StardewValley.Game1::random"
+    },
+    {
+      "offset": 2348,
+      "opcode": "call",
+      "operand": "System.Boolean StardewValley.Extensions.RandomExtensions::NextBool(System.Random)"
+    },
+    {
+      "offset": 2353,
+      "opcode": "ldc.r4",
+      "operand": "50.0"
+    },
+    {
+      "offset": 2358,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2359,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2360,
+      "opcode": "ldc.r4",
+      "operand": "-1.0"
+    },
+    {
+      "offset": 2365,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2366,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2367,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.TemporaryAnimatedSprite::.ctor(System.Int32,Microsoft.Xna.Framework.Vector2,Microsoft.Xna.Framework.Color,System.Int32,System.Boolean,System.Single,System.Int32,System.Int32,System.Single,System.Int32,System.Int32)"
+    },
+    {
+      "offset": 2372,
+      "opcode": "stelem.ref",
+      "operand": null
+    },
+    {
+      "offset": 2373,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Multiplayer::broadcastSprites(StardewValley.GameLocation,StardewValley.TemporaryAnimatedSprite[])"
+    },
+    {
+      "offset": 2378,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2379,
+      "opcode": "stloc.0",
+      "operand": null
+    },
+    {
+      "offset": 2380,
+      "opcode": "br.s",
+      "operand": "IL_0963: ldloc.0"
+    },
+    {
+      "offset": 2382,
+      "opcode": "ldsfld",
+      "operand": "StardewValley.LocalizedContentManager StardewValley.Game1::content"
+    },
+    {
+      "offset": 2387,
+      "opcode": "ldstr",
+      "operand": "Strings\\StringsFromCSFiles:Crop.cs.588"
+    },
+    {
+      "offset": 2392,
+      "opcode": "callvirt",
+      "operand": "System.String StardewValley.LocalizedContentManager::LoadString(System.String)"
+    },
+    {
+      "offset": 2397,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2398,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.Game1::showRedMessage(System.String,System.Boolean)"
+    },
+    {
+      "offset": 2403,
+      "opcode": "ldloc.0",
+      "operand": null
+    },
+    {
+      "offset": 2404,
+      "opcode": "brfalse",
+      "operand": "IL_0bf5: ldc.i4.0"
+    },
+    {
+      "offset": 2409,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2410,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 2415,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 2420,
+      "opcode": "ldstr",
+      "operand": "421"
+    },
+    {
+      "offset": 2425,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::op_Equality(System.String,System.String)"
+    },
+    {
+      "offset": 2430,
+      "opcode": "brfalse.s",
+      "operand": "IL_099b: ldarg.0"
+    },
+    {
+      "offset": 2432,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2433,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 2438,
+      "opcode": "ldstr",
+      "operand": "431"
+    },
+    {
+      "offset": 2443,
+      "opcode": "callvirt",
+      "operand": "System.Void Netcode.NetFieldBase`2<System.String,Netcode.NetString>::set_Value(T)"
+    },
+    {
+      "offset": 2448,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 2450,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2451,
+      "opcode": "ldc.i4.4",
+      "operand": null
+    },
+    {
+      "offset": 2452,
+      "opcode": "callvirt",
+      "operand": "System.Int32 System.Random::Next(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 2457,
+      "opcode": "stloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 2459,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2460,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::programColored"
+    },
+    {
+      "offset": 2465,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::get_Value()"
+    },
+    {
+      "offset": 2470,
+      "opcode": "brtrue.s",
+      "operand": "IL_09bd: ldarg.0"
+    },
+    {
+      "offset": 2472,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2473,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 2478,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 2483,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2484,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2485,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2486,
+      "opcode": "call",
+      "operand": "StardewValley.Item StardewValley.ItemRegistry::Create(System.String,System.Int32,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2491,
+      "opcode": "br.s",
+      "operand": "IL_09d9: stloc.s V_16"
+    },
+    {
+      "offset": 2493,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2494,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 2499,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 2504,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2505,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2506,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetColor StardewValley.Crop::tintColor"
+    },
+    {
+      "offset": 2511,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<Microsoft.Xna.Framework.Color,Netcode.NetColor>::get_Value()"
+    },
+    {
+      "offset": 2516,
+      "opcode": "newobj",
+      "operand": "System.Void StardewValley.Objects.ColoredObject::.ctor(System.String,System.Int32,Microsoft.Xna.Framework.Color)"
+    },
+    {
+      "offset": 2521,
+      "opcode": "stloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 2523,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2524,
+      "opcode": "stloc.s",
+      "operand": "V_21"
+    },
+    {
+      "offset": 2526,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 2528,
+      "opcode": "isinst",
+      "operand": "StardewValley.Object"
+    },
+    {
+      "offset": 2533,
+      "opcode": "stloc.s",
+      "operand": "V_22"
+    },
+    {
+      "offset": 2535,
+      "opcode": "ldloc.s",
+      "operand": "V_22"
+    },
+    {
+      "offset": 2537,
+      "opcode": "brfalse.s",
+      "operand": "IL_09f4: ldc.r8 16"
+    },
+    {
+      "offset": 2539,
+      "opcode": "ldloc.s",
+      "operand": "V_22"
+    },
+    {
+      "offset": 2541,
+      "opcode": "callvirt",
+      "operand": "System.Int32 StardewValley.Object::get_Price()"
+    },
+    {
+      "offset": 2546,
+      "opcode": "stloc.s",
+      "operand": "V_21"
+    },
+    {
+      "offset": 2548,
+      "opcode": "ldc.r8",
+      "operand": "16.0"
+    },
+    {
+      "offset": 2557,
+      "opcode": "ldc.r8",
+      "operand": "0.018"
+    },
+    {
+      "offset": 2566,
+      "opcode": "ldloc.s",
+      "operand": "V_21"
+    },
+    {
+      "offset": 2568,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 2569,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2570,
+      "opcode": "ldc.r8",
+      "operand": "1.0"
+    },
+    {
+      "offset": 2579,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2580,
+      "opcode": "ldc.r8",
+      "operand": "2.718281828459045"
+    },
+    {
+      "offset": 2589,
+      "opcode": "call",
+      "operand": "System.Double System.Math::Log(System.Double,System.Double)"
+    },
+    {
+      "offset": 2594,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2595,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2596,
+      "opcode": "stloc.s",
+      "operand": "V_23"
+    },
+    {
+      "offset": 2598,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2600,
+      "opcode": "brtrue.s",
+      "operand": "IL_0a3e: ldc.i4.0"
+    },
+    {
+      "offset": 2602,
+      "opcode": "call",
+      "operand": "StardewValley.Farmer StardewValley.Game1::get_player()"
+    },
+    {
+      "offset": 2607,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2608,
+      "opcode": "ldloc.s",
+      "operand": "V_23"
+    },
+    {
+      "offset": 2610,
+      "opcode": "conv.r8",
+      "operand": null
+    },
+    {
+      "offset": 2611,
+      "opcode": "call",
+      "operand": "System.Double System.Math::Round(System.Double)"
+    },
+    {
+      "offset": 2616,
+      "opcode": "conv.i4",
+      "operand": null
+    },
+    {
+      "offset": 2617,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Farmer::gainExperience(System.Int32,System.Int32)"
+    },
+    {
+      "offset": 2622,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2623,
+      "opcode": "stloc.s",
+      "operand": "V_25"
+    },
+    {
+      "offset": 2625,
+      "opcode": "br.s",
+      "operand": "IL_0a83: ldloc.s V_25"
+    },
+    {
+      "offset": 2627,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2629,
+      "opcode": "brtrue.s",
+      "operand": "IL_0a6f: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2631,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 2633,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2638,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 2639,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2641,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2642,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2644,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2645,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2646,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 2647,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2649,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2650,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2652,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2653,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2654,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 2659,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2660,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 2661,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2662,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2663,
+      "opcode": "call",
+      "operand": "StardewValley.Debris StardewValley.Game1::createItemDebris(StardewValley.Item,Microsoft.Xna.Framework.Vector2,System.Int32,StardewValley.GameLocation,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2668,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 2669,
+      "opcode": "br.s",
+      "operand": "IL_0a7d: ldloc.s V_25"
+    },
+    {
+      "offset": 2671,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2673,
+      "opcode": "ldloc.s",
+      "operand": "V_16"
+    },
+    {
+      "offset": 2675,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2680,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 2685,
+      "opcode": "ldloc.s",
+      "operand": "V_25"
+    },
+    {
+      "offset": 2687,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2688,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2689,
+      "opcode": "stloc.s",
+      "operand": "V_25"
+    },
+    {
+      "offset": 2691,
+      "opcode": "ldloc.s",
+      "operand": "V_25"
+    },
+    {
+      "offset": 2693,
+      "opcode": "ldloc.s",
+      "operand": "V_15"
+    },
+    {
+      "offset": 2695,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2696,
+      "opcode": "sub",
+      "operand": null
+    },
+    {
+      "offset": 2697,
+      "opcode": "blt.s",
+      "operand": "IL_0a43: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2699,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 2700,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetString StardewValley.Crop::indexOfHarvest"
+    },
+    {
+      "offset": 2705,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.String,Netcode.NetString>::get_Value()"
+    },
+    {
+      "offset": 2710,
+      "opcode": "stloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 2712,
+      "opcode": "ldloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 2714,
+      "opcode": "ldstr",
+      "operand": "262"
+    },
+    {
+      "offset": 2719,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::op_Equality(System.String,System.String)"
+    },
+    {
+      "offset": 2724,
+      "opcode": "brtrue.s",
+      "operand": "IL_0ab9: ldloc.s V_10"
+    },
+    {
+      "offset": 2726,
+      "opcode": "ldloc.s",
+      "operand": "V_4"
+    },
+    {
+      "offset": 2728,
+      "opcode": "ldstr",
+      "operand": "771"
+    },
+    {
+      "offset": 2733,
+      "opcode": "call",
+      "operand": "System.Boolean System.String::op_Equality(System.String,System.String)"
+    },
+    {
+      "offset": 2738,
+      "opcode": "brtrue.s",
+      "operand": "IL_0b1f: ldarg.3"
+    },
+    {
+      "offset": 2740,
+      "opcode": "br",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2745,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 2747,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 2752,
+      "opcode": "ldc.r8",
+      "operand": "0.4"
+    },
+    {
+      "offset": 2761,
+      "opcode": "bge.un",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2766,
+      "opcode": "ldstr",
+      "operand": "(O)178"
+    },
+    {
+      "offset": 2771,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2772,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2773,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2774,
+      "opcode": "call",
+      "operand": "StardewValley.Item StardewValley.ItemRegistry::Create(System.String,System.Int32,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2779,
+      "opcode": "stloc.s",
+      "operand": "V_26"
+    },
+    {
+      "offset": 2781,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2783,
+      "opcode": "brtrue.s",
+      "operand": "IL_0b0c: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2785,
+      "opcode": "ldloc.s",
+      "operand": "V_26"
+    },
+    {
+      "offset": 2787,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2792,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 2793,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2795,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2796,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2798,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2799,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2800,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 2801,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2803,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2804,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2806,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2807,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2808,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 2813,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2814,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 2815,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2816,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2817,
+      "opcode": "call",
+      "operand": "StardewValley.Debris StardewValley.Game1::createItemDebris(StardewValley.Item,Microsoft.Xna.Framework.Vector2,System.Int32,StardewValley.GameLocation,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2822,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 2823,
+      "opcode": "br",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2828,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2830,
+      "opcode": "ldloc.s",
+      "operand": "V_26"
+    },
+    {
+      "offset": 2832,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2837,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 2842,
+      "opcode": "br",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2847,
+      "opcode": "ldarg.3",
+      "operand": null
+    },
+    {
+      "offset": 2848,
+      "opcode": "brfalse.s",
+      "operand": "IL_0b4d: ldloc.s V_10"
+    },
+    {
+      "offset": 2850,
+      "opcode": "ldarg.3",
+      "operand": null
+    },
+    {
+      "offset": 2851,
+      "opcode": "callvirt",
+      "operand": "StardewValley.GameLocation StardewValley.TerrainFeatures.TerrainFeature::get_Location()"
+    },
+    {
+      "offset": 2856,
+      "opcode": "dup",
+      "operand": null
+    },
+    {
+      "offset": 2857,
+      "opcode": "brtrue.s",
+      "operand": "IL_0b2e: ldstr \"cut\""
+    },
+    {
+      "offset": 2859,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 2860,
+      "opcode": "br.s",
+      "operand": "IL_0b4d: ldloc.s V_10"
+    },
+    {
+      "offset": 2862,
+      "opcode": "ldstr",
+      "operand": "cut"
+    },
+    {
+      "offset": 2867,
+      "opcode": "ldloca.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2869,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<Microsoft.Xna.Framework.Vector2>"
+    },
+    {
+      "offset": 2875,
+      "opcode": "ldloc.s",
+      "operand": "V_6"
+    },
+    {
+      "offset": 2877,
+      "opcode": "ldloca.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 2879,
+      "opcode": "initobj",
+      "operand": "System.Nullable`1<System.Int32>"
+    },
+    {
+      "offset": 2885,
+      "opcode": "ldloc.s",
+      "operand": "V_7"
+    },
+    {
+      "offset": 2887,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2888,
+      "opcode": "call",
+      "operand": "System.Void StardewValley.GameLocation::playSound(System.String,System.Nullable`1<Microsoft.Xna.Framework.Vector2>,System.Nullable`1<System.Int32>,StardewValley.Audio.SoundContext)"
+    },
+    {
+      "offset": 2893,
+      "opcode": "ldloc.s",
+      "operand": "V_10"
+    },
+    {
+      "offset": 2895,
+      "opcode": "callvirt",
+      "operand": "System.Double System.Random::NextDouble()"
+    },
+    {
+      "offset": 2900,
+      "opcode": "ldc.r8",
+      "operand": "0.1"
+    },
+    {
+      "offset": 2909,
+      "opcode": "bge.un.s",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2911,
+      "opcode": "ldstr",
+      "operand": "(O)770"
+    },
+    {
+      "offset": 2916,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 2917,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2918,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2919,
+      "opcode": "call",
+      "operand": "StardewValley.Item StardewValley.ItemRegistry::Create(System.String,System.Int32,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2924,
+      "opcode": "stloc.s",
+      "operand": "V_27"
+    },
+    {
+      "offset": 2926,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2928,
+      "opcode": "brtrue.s",
+      "operand": "IL_0b9a: ldarg.s junimoHarvester"
+    },
+    {
+      "offset": 2930,
+      "opcode": "ldloc.s",
+      "operand": "V_27"
+    },
+    {
+      "offset": 2932,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2937,
+      "opcode": "ldarg.1",
+      "operand": null
+    },
+    {
+      "offset": 2938,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2940,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2941,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2943,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2944,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2945,
+      "opcode": "ldarg.2",
+      "operand": null
+    },
+    {
+      "offset": 2946,
+      "opcode": "ldc.i4.s",
+      "operand": "64"
+    },
+    {
+      "offset": 2948,
+      "opcode": "mul",
+      "operand": null
+    },
+    {
+      "offset": 2949,
+      "opcode": "ldc.i4.s",
+      "operand": "32"
+    },
+    {
+      "offset": 2951,
+      "opcode": "add",
+      "operand": null
+    },
+    {
+      "offset": 2952,
+      "opcode": "conv.r4",
+      "operand": null
+    },
+    {
+      "offset": 2953,
+      "opcode": "newobj",
+      "operand": "System.Void Microsoft.Xna.Framework.Vector2::.ctor(System.Single,System.Single)"
+    },
+    {
+      "offset": 2958,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2959,
+      "opcode": "ldnull",
+      "operand": null
+    },
+    {
+      "offset": 2960,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2961,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 2962,
+      "opcode": "call",
+      "operand": "StardewValley.Debris StardewValley.Game1::createItemDebris(StardewValley.Item,Microsoft.Xna.Framework.Vector2,System.Int32,StardewValley.GameLocation,System.Int32,System.Boolean)"
+    },
+    {
+      "offset": 2967,
+      "opcode": "pop",
+      "operand": null
+    },
+    {
+      "offset": 2968,
+      "opcode": "br.s",
+      "operand": "IL_0ba8: ldloc.s V_9"
+    },
+    {
+      "offset": 2970,
+      "opcode": "ldarg.s",
+      "operand": "junimoHarvester"
+    },
+    {
+      "offset": 2972,
+      "opcode": "ldloc.s",
+      "operand": "V_27"
+    },
+    {
+      "offset": 2974,
+      "opcode": "callvirt",
+      "operand": "StardewValley.Item StardewValley.Item::getOne()"
+    },
+    {
+      "offset": 2979,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Characters.JunimoHarvester::tryToAddItemToHut(StardewValley.Item)"
+    },
+    {
+      "offset": 2984,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 2986,
+      "opcode": "brtrue.s",
+      "operand": "IL_0baf: ldloc.s V_9"
+    },
+    {
+      "offset": 2988,
+      "opcode": "ldc.i4.m1",
+      "operand": null
+    },
+    {
+      "offset": 2989,
+      "opcode": "br.s",
+      "operand": "IL_0bb6: stloc.s V_24"
+    },
+    {
+      "offset": 2991,
+      "opcode": "ldloc.s",
+      "operand": "V_9"
+    },
+    {
+      "offset": 2993,
+      "opcode": "ldfld",
+      "operand": "System.Int32 StardewValley.GameData.Crops.CropData::RegrowDays"
+    },
+    {
+      "offset": 2998,
+      "opcode": "stloc.s",
+      "operand": "V_24"
+    },
+    {
+      "offset": 3000,
+      "opcode": "ldloc.s",
+      "operand": "V_24"
+    },
+    {
+      "offset": 3002,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 3003,
+      "opcode": "ble.s",
+      "operand": "IL_0bf3: ldc.i4.1"
+    },
+    {
+      "offset": 3005,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 3006,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetBool StardewValley.Crop::fullyGrown"
+    },
+    {
+      "offset": 3011,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 3012,
+      "opcode": "callvirt",
+      "operand": "System.Void Netcode.NetFieldBase`2<System.Boolean,Netcode.NetBool>::set_Value(T)"
+    },
+    {
+      "offset": 3017,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 3018,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetInt StardewValley.Crop::dayOfCurrentPhase"
+    },
+    {
+      "offset": 3023,
+      "opcode": "callvirt",
+      "operand": "T Netcode.NetFieldBase`2<System.Int32,Netcode.NetInt>::get_Value()"
+    },
+    {
+      "offset": 3028,
+      "opcode": "ldloc.s",
+      "operand": "V_24"
+    },
+    {
+      "offset": 3030,
+      "opcode": "bne.un.s",
+      "operand": "IL_0be4: ldarg.0"
+    },
+    {
+      "offset": 3032,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 3033,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 3034,
+      "opcode": "ldfld",
+      "operand": "Microsoft.Xna.Framework.Vector2 StardewValley.Crop::tilePosition"
+    },
+    {
+      "offset": 3039,
+      "opcode": "callvirt",
+      "operand": "System.Void StardewValley.Crop::updateDrawMath(Microsoft.Xna.Framework.Vector2)"
+    },
+    {
+      "offset": 3044,
+      "opcode": "ldarg.0",
+      "operand": null
+    },
+    {
+      "offset": 3045,
+      "opcode": "ldfld",
+      "operand": "Netcode.NetInt StardewValley.Crop::dayOfCurrentPhase"
+    },
+    {
+      "offset": 3050,
+      "opcode": "ldloc.s",
+      "operand": "V_24"
+    },
+    {
+      "offset": 3052,
+      "opcode": "callvirt",
+      "operand": "System.Void Netcode.NetFieldBase`2<System.Int32,Netcode.NetInt>::set_Value(T)"
+    },
+    {
+      "offset": 3057,
+      "opcode": "br.s",
+      "operand": "IL_0bf5: ldc.i4.0"
+    },
+    {
+      "offset": 3059,
+      "opcode": "ldc.i4.1",
+      "operand": null
+    },
+    {
+      "offset": 3060,
+      "opcode": "ret",
+      "operand": null
+    },
+    {
+      "offset": 3061,
+      "opcode": "ldc.i4.0",
+      "operand": null
+    },
+    {
+      "offset": 3062,
+      "opcode": "ret",
+      "operand": null
+    }
+  ]
+}

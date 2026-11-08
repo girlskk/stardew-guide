@@ -1,0 +1,5 @@
+.guide-view-tabs{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;position:static;width:100%;padding:0;background:transparent;border:0;border-bottom:1px solid #d6e1d3;border-radius:0;margin:0 0 12px!important;font-size:14px;line-height:1.5;scrollbar-width:thin}
+.guide-view-tabs>button{box-sizing:border-box;min-height:44px;flex:0 0 auto;white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#63775b;box-shadow:none;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.guide-view-tabs>button[aria-selected="true"],.guide-view-tabs>button.active{background:transparent;border-bottom-color:#3e7041;color:#2c5136;box-shadow:none}
+.guide-view-tabs>button:hover{background:#eef4e9;color:#2c5136}
+.guide-view-tabs>button:focus-visible{outline:2px solid var(--guide-focus-ring);outline-offset:-3px}

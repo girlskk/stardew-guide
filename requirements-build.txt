@@ -1,0 +1,2 @@
+# Ordinary generation only. Do not install collection dependencies to build.
+json5==0.15.0

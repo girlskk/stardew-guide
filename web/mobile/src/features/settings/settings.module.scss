@@ -1,0 +1,121 @@
+.selectionEntry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 88px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #345b3e;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.selectionEntry::after {
+  border: 0;
+}
+
+.selectionTag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: #e7efdf;
+  color: #45613d;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.emptySelection {
+  font-size: 27px;
+  color: #74836f;
+}
+
+.add {
+  display: inline-block;
+  padding: 0 8px;
+  font-size: 38px;
+  line-height: 1.2;
+}
+
+.pageIntro {
+  display: block;
+  margin: 20px 0 24px;
+  font-size: 25px;
+  line-height: 1.7;
+  color: #61705f;
+}
+
+.professionRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.skillLabel {
+  width: 62px;
+  flex-shrink: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.skillChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+  min-width: 0;
+  gap: 14px;
+}
+
+.eventRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eventName {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.eventLabel {
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.eventSwitch {
+  flex-shrink: 0;
+}
+
+.infoButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 88px;
+  min-width: 88px;
+  height: 88px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #647a5d;
+  font-size: 34px;
+  line-height: 88px;
+}
+
+.infoButton::after {
+  border: 0;
+}

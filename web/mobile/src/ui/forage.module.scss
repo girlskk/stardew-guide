@@ -1,0 +1,155 @@
+.buffCaption {
+  display: block;
+  padding-top: 18px;
+  color: #7c8877;
+  font-size: 22px;
+}
+
+.seasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.seasonButton {
+  flex: 1;
+  min-width: 75px;
+  min-height: 80px;
+  padding: 12px 4px;
+  margin: 0;
+  border: 1px solid #dce5d7;
+  border-radius: 18px;
+  background: #edf2e9;
+  color: #587447;
+  font-size: 24px;
+  line-height: 1.8;
+}
+
+.seasonActive {
+  border-color: #456a4e;
+  background: #456a4e;
+  color: #fff;
+  font-weight: 650;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 28px 0;
+  box-shadow: 0 8px 18px #30452c0a;
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 8px 12px;
+  border-right: 1px solid #e9eee3;
+}
+
+.summaryItem:last-child {
+  border-right: 0;
+}
+
+.summaryValue {
+  display: block;
+  color: #345b3e;
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.summaryLabel {
+  display: block;
+  color: #7e8a78;
+  font-size: 23px;
+}
+
+.seasonTags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.summaryItem .seasonTags {
+  justify-content: center;
+}
+
+.seasonChip {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 28px;
+  font-size: 25px;
+  line-height: 1.6;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.spring {
+  background: #3f7a42;
+}
+.summer {
+  background: #c63f4d;
+}
+.fall {
+  background: #9e620a;
+}
+.winter {
+  background: #286f9f;
+}
+.special {
+  background: #7752a3;
+}
+
+.block {
+  padding: 24px;
+  border-bottom: 1px solid #e9eee5;
+}
+
+.block:last-child {
+  border-bottom: 0;
+}
+
+.blockTitle {
+  display: block;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: #3e5e45;
+  overflow-wrap: anywhere;
+}
+
+.detailNote {
+  display: block;
+  color: #7c8877;
+  font-size: 23px;
+  line-height: 1.8;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.valueLine {
+  display: block;
+}
+
+.locationName {
+  display: block;
+  color: #345b3e;
+  font-size: 28px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.locationSeason {
+  margin-top: 12px;
+}
+
+.reset {
+  padding: 12px 20px 22px;
+}

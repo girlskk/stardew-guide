@@ -1,0 +1,78 @@
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+  margin: 20px 0;
+  padding-bottom: 8px;
+}
+.tab {
+  display: inline-flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  min-width: 94px;
+  padding: 17px 22px;
+  border: 1px solid #d8e2d4;
+  border-radius: 0;
+  background: #fff;
+  color: #47664d;
+  font-size: 26px;
+  line-height: 1.4;
+}
+.tab:first-child {
+  border-radius: 16px 0 0 16px;
+}
+.tab:last-child {
+  border-radius: 0 16px 16px 0;
+}
+.active {
+  background: #456a4e;
+  color: #fff;
+}
+.priceCard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #fff;
+  padding: 28px 0;
+  border: 1px solid #e1e8de;
+  border-radius: 24px;
+  margin: 12px 0 30px;
+  box-shadow: 0 5px 16px rgba(41, 65, 39, 0.06);
+}
+.priceColumn {
+  min-width: 0;
+  text-align: center;
+  padding: 6px 16px;
+}
+.priceColumn + .priceColumn {
+  border-left: 1px solid #e3e9df;
+}
+.priceValue {
+  display: block;
+  color: #27452f;
+  font-size: 35px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.caption {
+  display: block;
+  color: #7c8877;
+  font-size: 24px;
+  margin-top: 8px;
+}
+.block {
+  padding: 24px;
+  border-bottom: 1px solid #edf0e8;
+}
+.block:last-child {
+  border-bottom: 0;
+}
+.location {
+  display: block;
+  font-size: 28px;
+  color: #34563e;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

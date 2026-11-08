@@ -1,0 +1,60 @@
+{
+  "name": "stardew-guide-maintenance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stardew handbook, shared rules and independent mobile builds",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "devDependencies": {
+    "@babel/plugin-proposal-decorators": "7.29.7",
+    "@babel/plugin-transform-class-properties": "7.25.9",
+    "@tarojs/cli": "4.3.2",
+    "@tarojs/vite-runner": "4.3.2",
+    "@types/node": "24.10.1",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "babel-preset-taro": "4.3.2",
+    "basichtml": "2.4.9",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.4",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "playwright": "1.62.1",
+    "prettier": "3.9.10",
+    "sass": "1.94.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "4.5.14"
+  },
+  "stardewGuide": {
+    "vendoredDom": {
+      "path": ".build/dependencies/html-qa/basichtml.cjs",
+      "version": "2.4.9",
+      "origin": "https://registry.npmjs.org/basichtml/-/basichtml-2.4.9.tgz#package/web.js",
+      "verification": "R1 direct-byte comparison with basichtml 2.4.9 package/web.js"
+    }
+  },
+  "scripts": {
+    "mobile:data": "py -3.12 -B -X utf8 tools/export_mobile.py",
+    "mobile:build:h5": "node tools/mobile.mjs build h5",
+    "mobile:build:weapp": "node tools/mobile.mjs build weapp",
+    "mobile:typecheck": "tsc -p web/mobile/tsconfig.json --noEmit",
+    "mobile:check": "node tools/mobile.mjs check",
+    "mobile:preview": "node tools/mobile.mjs preview"
+  },
+  "dependencies": {
+    "@tarojs/components": "4.3.2",
+    "@tarojs/helper": "4.3.2",
+    "@tarojs/plugin-framework-react": "4.3.2",
+    "@tarojs/plugin-platform-h5": "4.3.2",
+    "@tarojs/plugin-platform-weapp": "4.3.2",
+    "@tarojs/react": "4.3.2",
+    "@tarojs/runtime": "4.3.2",
+    "@tarojs/shared": "4.3.2",
+    "@tarojs/taro": "4.3.2",
+    "fflate": "0.8.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

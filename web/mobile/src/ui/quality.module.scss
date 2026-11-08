@@ -1,0 +1,144 @@
+.priceCard {
+  position: relative;
+  overflow: hidden;
+  margin-top: 28px;
+  padding: 28px 18px 20px;
+  border: 1px solid #e1e8de;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(41, 65, 39, 0.07);
+}
+
+.priceTitle {
+  grid-column: 2;
+  color: #202020;
+  font-size: 30px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.priceHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(min-content, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+
+.professionIndicators {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: max-content;
+  max-width: min(43vw, 300px);
+}
+
+.professionIndicator {
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 23px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.professionActive {
+  border-color: #a9d8b9;
+  background: #e1f3e6;
+  color: #247543;
+}
+
+.professionInactive {
+  border-color: #e3e6e3;
+  background: #f3f4f2;
+  color: #8d968e;
+}
+
+.priceTable {
+  margin-top: 26px;
+}
+
+.priceRow {
+  display: grid;
+  grid-template-columns: 62px repeat(4, minmax(0, 1fr));
+  align-items: center;
+  min-height: 72px;
+}
+
+.qualityHeader {
+  text-align: center;
+  min-width: 0;
+}
+.qualitySprite {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+}
+.qualityImage {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.qualityMark {
+  position: absolute;
+  bottom: -1px;
+  right: -3px;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+.qualityName {
+  display: block;
+  margin-top: 6px;
+  color: #7c8877;
+  font-size: 21px;
+  line-height: 1.5;
+}
+.metricHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #75826f;
+  font-size: 20px;
+}
+.metricIcon {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.coinIcon {
+  width: 64px;
+  height: 64px;
+  margin: -12px;
+}
+.matrixValue {
+  min-width: 0;
+  padding: 6px 3px;
+  text-align: center;
+  color: #202020;
+  font-size: 27px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.priceFootnote {
+  display: block;
+  margin-top: 12px;
+  color: #7c8877;
+  font-size: 21px;
+  text-align: center;
+}
+
+.availabilityNote {
+  display: block;
+  color: #8d8065;
+  font-size: 18px;
+  line-height: 1.4;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
