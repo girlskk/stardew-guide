@@ -1,4 +1,4 @@
-"""Content ownership for display filtering, never an alternate mod patch merge."""
+"""提供展示筛选所需的内容归属，Mod 补丁合并由来源解析负责。"""
 
 from functools import lru_cache
 

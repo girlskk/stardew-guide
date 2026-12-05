@@ -1,4 +1,4 @@
-"""Independent native-weather and annual-average pig planning contracts."""
+"""独立检验猪养殖规划的原生天气和全年日均规则。"""
 
 import json
 import sys
@@ -146,7 +146,7 @@ class PigPlanning(unittest.TestCase):
             pig,
             "Do not claim independent trials or a guaranteed exact daily average",
         )
-        # Non-winter passive festival replacements do not force valley weather.
+        # 非冬季的被动节日替换不会强制改变山谷天气。
         for festival in assets["Data/PassiveFestivals"].values():
             if festival["Season"] != "Winter":
                 self.assertTrue(

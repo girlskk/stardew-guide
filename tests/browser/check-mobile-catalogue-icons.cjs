@@ -1,4 +1,4 @@
-/* Read the shipped catalogue icons in a genuinely cold browser context. */
+/* 在真正的冷启动浏览器上下文中读取交付的图鉴图标。 */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");

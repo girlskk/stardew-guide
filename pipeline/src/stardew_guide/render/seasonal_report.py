@@ -174,8 +174,8 @@ def build(
         return not location(p)["outdoorSeasonal"]
 
     for season, name in season_names.items():
-        # One native planting per view. Income is allocated by the pure finite
-        # calendar; the all view shows the per-applicable-season mean.
+        # 每个视图处理一个原生种植对象，收益按纯有限日历分配。
+        # “全部”视图展示各适用季节的均值。
         seasonal_plants = [
             p
             for p in plants
@@ -356,7 +356,7 @@ def build(
             + name
             + '加工收益对比">'
         )
-        # Processing time explanations are centralized in the data guide.
+        # 加工时间说明统一归数据指南。
         md += (
             "## "
             + name

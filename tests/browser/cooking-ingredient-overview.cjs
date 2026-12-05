@@ -1,4 +1,4 @@
-/* Actual artifact: positive ingredient search changes display priority only. */
+/* 在实际产物中验证正向食材搜索只改变展示优先级。 */
 "use strict";
 
 const fs = require("node:fs");

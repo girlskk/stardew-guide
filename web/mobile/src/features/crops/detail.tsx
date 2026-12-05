@@ -44,7 +44,7 @@ export function SeasonTags({
   );
 }
 
-/** Present common facts once; retain genuine differences between sowing rules. */
+/** 共同事实只展示一次，并保留各播种规则的实际差异。 */
 export function PlantingFact({
   crop,
   field,

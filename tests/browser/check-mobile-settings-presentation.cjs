@@ -1,4 +1,4 @@
-/* Actual H5 settings, shared pins and concise list presentation. No source overlay. */
+/* 核对实际 H5 设置、共享置顶与精简列表呈现。 */
 "use strict";
 const { h5DataPath } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");

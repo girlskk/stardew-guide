@@ -1,8 +1,7 @@
-"""Exact current production assembly and complete declared domain regression.
+"""核对现役生产装配和所有显式声明的领域内容。
 
-The accepted same-format complete bundles are the comparison inputs. The
-combat-addition resource substitutions ended with acceptance and are absent
-from this routine current-baseline checker.
+比较输入为已验收的同格式完整资料包。战斗模块上线时的临时资源替换
+随验收结束，此例行检查直接读取当前基准。
 """
 
 import argparse

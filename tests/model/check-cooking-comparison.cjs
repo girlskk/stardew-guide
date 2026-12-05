@@ -1,4 +1,4 @@
-// Independent native-variant examples for the public cooking comparison API.
+// 为公开料理对比 API 提供独立的原生变体样例。
 const susanItemEvents = require("../fixtures/cooking-item-events.cjs");
 ("use strict");
 const assert = require("node:assert/strict");
@@ -320,7 +320,7 @@ action("clear");
 assert.equal(selection().highlightDifferences, false);
 assert.deepEqual(selection().selectedIds, []);
 
-// Global conditions still recalculate the selected variants from native facts.
+// 全局条件仍从原生事实重新计算已选变体。
 for (const id of [alpha.variants[0].id, beer.variants[0].id]) {
   action("add", id);
 }
@@ -375,7 +375,7 @@ assert.deepEqual(
 );
 fresh.dispose();
 
-// Difference signatures consume raw structured facts, never rendered names.
+// 差异签名使用原始结构化事实，呈现名称仅用于展示。
 const definitions = State.columnDefinitions(data, "catalogue");
 const base = Model.row(data, alpha, alpha.variants[0].id);
 const same = copy(base);

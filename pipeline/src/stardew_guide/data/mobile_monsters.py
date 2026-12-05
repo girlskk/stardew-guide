@@ -1,4 +1,4 @@
-"""Project sourced combat facts into the independent mobile catalogue."""
+"""将有来源支持的战斗事实投影至独立手机图鉴。"""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ VARIANT_BEHAVIOR = {
 }
 
 
-# Scoped to these native generation branches. An enemy can have further routes in other rules.
+# 仅涵盖这些原生生成分支。怪物的其他出现途径由对应规则提供。
 MINE_SPAWN_NOTES = {
     (MINE_AREA + "0", "Duggy"): (1, 30, "藏在可挖掘的地面下。"),
     (MINE_AREA + "0", "Rock Crab"): (
@@ -261,8 +261,7 @@ def spawn_variants(spawn, location, monster, seen):
         if not stats and not text:
             continue
         dependencies = required_packs(spawn, location, choice)
-        # Candidate selection weights and Loot are represented on their own sections.
-        # Identical regional combat settings can share an attribute description.
+        # 候选选择权重与 Loot 分区呈现。相同的区域战斗设置可以共用属性说明。
         signature = json.dumps(
             [
                 location["id"],
@@ -366,8 +365,7 @@ def regional_spawn_signature(spawn, row, area_inputs):
     facts = spawn["probabilityFacts"]
     if area_inputs is None or facts["kind"] != "weighted-pool":
         return None
-    # Candidate eligibility and weights affect appearance. Stats, visuals and loot
-    # apply after selection and retain their independent records.
+    # 候选资格和权重决定是否出现。属性、外观和掉落在选中后生效，并保留独立记录。
     choices = [
         (
             choice["monsterId"],
@@ -463,7 +461,7 @@ def roll_dependencies(drop, roll, locations):
     scoped = [
         set(required_packs(locations[key])) for key in roll["player"]["locationIds"]
     ]
-    # Multiple location IDs are alternatives. A dependency is required only if all alternatives need it.
+    # 多个地点 ID 表示备选地点。只有所有备选地点都需要某项依赖时，才将其列为必需。
     shared = set.intersection(*scoped) if scoped else set()
     return sorted(set(required_packs(drop, roll)) | shared)
 
@@ -573,7 +571,7 @@ def monster_variant(row):
     stats = row.get("stats") or {}
     text = row["text"]
     if row["id"].startswith("SVE:Data.Monsters:ShadowPeace:1090508:"):
-        # The source sets a raw 100 threshold, which is not a percentage probability.
+        # 来源设置的 100 是原始阈值，概率需另行计算。
         stats = {
             key: value
             for key, value in stats.items()
@@ -593,7 +591,7 @@ def monster_variant(row):
 
 
 def project(combat, *, provenance, content_packs, icons, regional_inputs, links=None):
-    """Project the unified catalogue and its separately loaded common rewards."""
+    """投影统一图鉴与独立加载的共用奖励。"""
     evidence = combat["evidence"]
     if (
         combat["profile"] != "modded"

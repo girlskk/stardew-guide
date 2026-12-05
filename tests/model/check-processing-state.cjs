@@ -216,7 +216,7 @@ const chosen = State.patch(data, defaults, {
   routeOrder: ["name", "raw", "gain"],
   sorts: { matrix: { key: "hidden:B", direction: 1 } },
 });
-// Explicit available scope and chain facts own batch selection, never labels or DOM.
+// 批量选择使用显式可用范围和加工链事实，独立于标签和 DOM。
 const deviceScope = ["single:A", "chain:single:A|hidden:B"];
 const beforeActions = JSON.stringify({ data, chosen });
 assert.deepEqual(State.deviceSelection(data, deviceScope, "all"), {

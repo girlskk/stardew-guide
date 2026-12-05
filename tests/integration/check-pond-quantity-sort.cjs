@@ -1,5 +1,5 @@
-// Actual candidate pond controller and same-batch rules in the offline DOM.
-// No source overlays; small explicit record fixtures bound the contract scope.
+// 在离线 DOM 中使用实际候选鱼塘控制器及同批规则。
+// 直接使用交付源码，契约范围由精简的显式记录样例界定。
 const assert = require("node:assert/strict");
 const { payload, json, input } =
   require("../helpers/handbook-fixtures.cjs").loadFixtures();
@@ -33,7 +33,7 @@ function fixture(profile, packs) {
     "fishing-sites-data",
     sites,
   );
-  // Browser option values default to text; basicHTML does not reflect this.
+  // 浏览器的选项值默认取其文本，basicHTML 缺少这种反映行为。
   html = html.replace(
     /<option(?![^>]*\bvalue=)([^>]*)>([^<]*)<\/option>/g,
     (_, attributes, text) =>
@@ -126,8 +126,8 @@ function expectedRows(data, population, mult, packs) {
     for (const [id, group] of groups) {
       const chance = group.rewards.reduce((sum, x) => sum + x.probability, 0);
       const bounds = [...group.values].sort((a, b) => a - b);
-      // Normalize each alternative first to obtain expected quantity conditional
-      // on this product appearing, independent of its daily frequency.
+      // 先归一化每个备选结果，从而得到该产物出现时的条件期望数量，
+      // 这与其每天的出现频率无关。
       const conditional =
         chance > 0
           ? group.rewards.reduce(
@@ -308,8 +308,8 @@ for (const profile of ["vanilla", "modded"]) {
   );
   sort(app, 1);
   check(app, ponds, { population: 1, mult: 2, dir: 1 });
-  // Another scenario or reload reads the saved sort/parameters; reactivating
-  // the original instance restores the latest state without changing the model.
+  // 另一场景或重新加载读取已保存的排序及参数。
+  // 重启原实例会恢复最新状态，模型保持不变。
   const other = environment(fixture(profile).html, storage, {
     skipAutowidth: true,
     bubbleClicks: true,

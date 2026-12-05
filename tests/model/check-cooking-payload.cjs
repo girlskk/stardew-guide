@@ -1,4 +1,4 @@
-/* Fixed independent gzip bytes and actual runtime startup/cancellation contracts. */
+/* 使用独立固定的 gzip 字节核对实际运行时的启动和取消合同。 */
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -7,9 +7,9 @@ const vm = require("node:vm");
 const Payload = require("../../web/pc/platform/json-payload.js");
 const Input = require("../../web/pc/contracts/effective-input.js");
 const format = "stardew-cooking-data-gzip";
-// Fixed gzip fixture for the exact UTF-8 text "{}", independent of our encoder.
+// 固定 gzip 夹具对应精确 UTF-8 文本 "{}"，独立于项目编码器。
 const fixed = { format, bytes: 2, data: "H4sIAAAAAAAAA6uuBQBDv6ajAgAAAA==" };
-// Independent stored-DEFLATE fixture writer: no product encoder or gzip library.
+// 独立编写无压缩 DEFLATE 夹具，使用自有写入逻辑。
 function stored(bytes) {
   const input = Buffer.from(bytes);
   assert(input.length < 65536);

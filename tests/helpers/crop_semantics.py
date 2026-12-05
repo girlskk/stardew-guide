@@ -1,9 +1,7 @@
-"""Independent read-only checks of published crop semantic records and columns.
+"""对已发布作物语义记录和列执行独立只读检查。
 
-The helper accepts HTML and its same-batch results model. It never imports a
-report producer or obtains numeric values from rendered text. Expected numeric
-values use source records or the explicit canonical page facts. Runtime
-condition projections are covered by the pure application checks separately.
+此帮助器接收 HTML 和同批结果模型。报告生产者无需导入，展示文字不参与数值检查。
+预期数值取自来源记录或明确的规范页面事实。运行时条件投影由独立的纯应用检查覆盖。
 """
 
 import json
@@ -117,10 +115,9 @@ def require(condition, message):
 
 
 def expected_calendar(growth, seasons, *, season, start_day, mode):
-    """Independent window arithmetic for accepted planting-mode semantics.
+    """独立计算日期窗口，核对已验收的种植模式语义。
 
-    Do not import the production calendar: these values own the numeric oracle
-    for complete static tables and the strict destructive controls.
+    生产日历无需导入。这里的数值作为完整静态表格及严格破坏性对照检查的判断依据。
     """
     order = tuple(SEASON_NAMES)
     require(
@@ -318,11 +315,10 @@ def verify_aging_ids(models):
 
 
 def native_plant_identities(native_inputs):
-    """Independent row/native/rule join from captured assets, never suffixes.
+    """按采集资源独立关联行、原生记录和规则，后缀不参与关联。
 
-    Ordinary row identities are the native asset keys. The one supported
-    derived row has an explicitly declared domain identity and is admitted
-    only when its native phase/drop/termination evidence is present.
+    普通行采用原生资源键。唯一支持的派生行使用显式声明的领域标识，
+    且须有原生阶段、掉落与终止的证据才能纳入。
     """
     identities = {}
     for group, kind in (("crops", "crop"), ("trees", "fruit-tree"), ("bushes", "bush")):
@@ -744,8 +740,8 @@ def expected_record(role, plant, models, inputs, *, season=None):
             record["gross"] = plant["harvests"] * per_harvest
             record["daily"] = record["gross"] / 28
         else:
-            # Preserve the public Python returns contract's arithmetic order:
-            # reciprocal rate, then gross, then recurring seed expense.
+            # 按 Python 公开收益合同的运算顺序，
+            # 先求频率倒数，再算总收入，最后扣除重复购种费用。
             rate = 1 / plant["regrow"] if plant["regrow"] > 0 else 1 / plant["growth"]
             record["daily"] = (
                 per_harvest * rate

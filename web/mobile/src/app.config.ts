@@ -1,6 +1,6 @@
 export default defineAppConfig({
-  // H5 route animations leave a delayed hide callback when users return quickly.
-  // Use Taro's supported non-animated navigation so the retained page stays visible.
+  // 用户快速返回时，H5 路由动画会留下延迟执行的隐藏回调。
+  // 使用 Taro 支持的无动画导航，让保留的页面继续可见。
   ...(process.env.TARO_ENV === "h5" ? { animation: false } : {}),
   pages: [
     "pages/catalogue/index",

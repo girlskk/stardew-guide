@@ -1,4 +1,4 @@
-// Shared production and processing rules for explicitly supplied animal facts.
+// 按显式传入的动物事实计算，供各端共用产出和加工规则。
 ((root) => {
   function create(D) {
     const P = D.pigPlanning;
@@ -122,8 +122,7 @@
       }
       return { value, route };
     }
-    // Identity comes only from stable input/output, fuel and rule IDs. Display
-    // path text can be translated without changing the selected recipe.
+    // 仅用稳定的输入、输出、燃料和规则 ID 标识配方。翻译路线显示文字时，已选配方保持原有标识。
     const routeIdentity = (route) =>
       route
         ? [
@@ -144,11 +143,11 @@
       JSON.stringify([item, quality, routeIdentity(route)]);
     const choiceId = (item, route) =>
       JSON.stringify([item, routeIdentity(route)]);
-    // Current in-memory projection: IDs and input quantities come from D; money
-    // is g/input: gross is total final-product sales before auxiliary costs;
-    // net deducts auxiliaries and gain also deducts the primary direct-sale value.
-    // Work is device-day/input, batchMinutes is game-minute/batch
-    // (null for direct sale). The primary input and aggregated fuels stay distinct.
+    // 当前内存中的投影：ID 和投入数量来自 D。
+    // 金额的单位为金币/份投入。gross 是扣除辅料成本前的成品销售总额。
+    // net 扣除辅料成本，gain 还扣除主要原料的直卖价值。
+    // 设备占用以设备天数/份投入计，batchMinutes 以游戏分钟/批计，直卖时为 null。
+    // 主要原料与归并后的各项燃料分别记录。
     function productRows(quality, house, s) {
       if (!Q.includes(quality)) {
         throw new Error("Invalid animal product quality");
@@ -308,8 +307,8 @@
         ? pigPlanning(s).forageDays * s.truffles * (s.gatherer ? 1.2 : 1)
         : (s.days / interval) * crackers;
       const qs = pig ? forageQualities(s) : qualities(a, s);
-      // Probabilities are 0..1; choices retain each quality's expected quantity
-      // and nullable route, including an eligible zero-output pig planning choice.
+      // 概率范围为 0 到 1。选项保留各品质的期望数量和可空路线，
+      // 符合规划条件但产量为零的猪也保留为选项。
       let raw = 0;
       let processed = 0;
       let work = 0;
@@ -333,9 +332,9 @@
           });
         }
       }
-      // Equipment describes only the adopted positive-quantity choices. A route
-      // group is identified by its ordered native machine IDs, independently of
-      // translated route labels; the empty group is an actual direct-sale choice.
+      // 设备需求只计已采用且数量为正的选项。
+      // 路线分组以按顺序排列的原生设备 ID 为标识，显示名称可独立翻译。
+      // 空分组代表实际采用的直卖路线。
       const equipmentById = new Map();
       for (const choice of choices) {
         if (choice.quantity <= 0) {
@@ -412,8 +411,8 @@
       const byproduct = mineral * sale("557", 0, s);
       const pressed = (slime / 100) * eggValue;
       const slimeCost = sale("766", 0, s) * 100;
-      // Daily quantities/income use the existing rules; periodTotals are g for
-      // the explicit current period, egg price/gain are g/100 slime, p is 0..1.
+      // 日产量和日收入沿用现有规则。periodTotals 为当前明确期间的金币总计，
+      // 蛋的售价和增值以金币/100 只史莱姆计，p 为 0 到 1 的概率。
       return {
         balls,
         slime,

@@ -1,4 +1,4 @@
-// Actual-artifact location/button alignment only; no source overlays or style injection.
+// 仅核对实际产物中的地点与按钮对齐，直接使用交付样式和源码。
 "use strict";
 
 const fs = require("node:fs");
@@ -343,7 +343,7 @@ async function tableCheck(subject, tableId) {
     'tbody tr[data-fish-id="698"]' +
       (tableId === "smoking-table" ? '[data-quality="0"]' : ""),
   );
-  // Only one page is mounted. Verify the native identity across the full table.
+  // 只有一页会挂载，需在整张表的范围内核对原生身份。
   const pager = subject.locator(
     '[data-guide-table-pagination="' + tableId + '"]',
   );

@@ -1,6 +1,6 @@
-"""Verified special seed sources for the season-transition table.
+"""为换季表提供已核实的特殊种子来源。
 
-Only acquisition wording is produced here; seed-cost calculations are unchanged.
+此处仅生成获取文案，种子成本由计算层负责。
 """
 
 from __future__ import annotations
@@ -426,7 +426,7 @@ def _gold_carrot():
 
 
 def special_acquisition(plant, data):
-    """Return a supported special source, or let ordinary shop handling continue."""
+    """返回某个受支持的特殊来源，否则交给常规商店处理。"""
     seed = norm(plant.get("seed"))
     if seed == "499":
         result = _ancient()

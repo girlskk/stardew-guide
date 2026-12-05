@@ -1,4 +1,4 @@
-"""Independent ordered route choices and processing-unit expectations."""
+"""独立核对有序路线选择及加工单位预期。"""
 
 import subprocess
 import sys
@@ -207,8 +207,8 @@ assert (
             step("a", minutes=400, input=2, count=1),
         )
         facts = route_work(value, quantity=4)
-        # 4 raw -> 2 batches -> 6 intermediate -> 2 bulk batches -> 4 output
-        # -> 2 final batches: a = 2*.5 + 2*.25 = 1.5 device days.
+        # 4 份原料分 2 批得到 6 份中间产物，再分 2 大批得到 4 份产出，最后分成 2 批。
+        # 设备 a 共耗时 2*.5 + 2*.25 = 1.5 设备天。
         self.assertEqual(
             facts,
             {
@@ -235,8 +235,8 @@ assert (
             mode="best",
         )
         facts = harvest_work(selected, values)
-        # Adding the two final +1 terms individually rounds both away. Adding a
-        # preaggregated +2 would change the result to 10000000000000002.0.
+        # 逐个加入最后两个 +1 时，两项都被舍入掉。
+        # 若事先合并为 +2 再加入，结果会变成 10000000000000002.0。
         self.assertEqual(facts["workPerHarvest"]["a"]["days"], 10000000000000000.0)
         self.assertEqual(facts["workPerHarvest"]["a"]["batches"], 10000000000000000.0)
         self.assertEqual(

@@ -1,10 +1,10 @@
-"""Explicit new planting and mature cross-season regrowth estimates.
+"""估算显式新种植与成熟后跨季再生。
 
-Days and intervals are game days. Harvest/seed totals are integer counts; an
-``all`` query returns per-applicable-season averages alongside complete totals.
-Regrowth estimates do not carry an exact previous harvest or growth phase.
-Winter-to-spring is adjacent. Four-season plants use one spring-anchored year.
-No prices, source access, display labels or personal progress are inferred.
+日期和间隔以游戏天计，收获与种子总数为整数。
+查询 ``all`` 时同时返回完整总数和各适用季节的平均值。
+再生估算不携带具体的上次收获日期或生长阶段。冬季与春季相邻。
+四季植物按春季起算的一年计算。
+价格、来源访问、展示标签和个人进度由各自消费者负责。
 """
 
 import math
@@ -115,7 +115,7 @@ def evaluate(growth, seasons, *, season, start_day, mode):
 
 
 def net(calendar, per_harvest):
-    """Settle an explicit calendar with already priced per-harvest net g."""
+    """按已定价的单次收获净金币数结算显式日历。"""
     if calendar is None:
         return None
     if type(per_harvest) not in (int, float) or not math.isfinite(per_harvest):

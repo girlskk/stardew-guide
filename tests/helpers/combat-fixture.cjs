@@ -1,4 +1,4 @@
-// Small explicit current-contract facts. This is not source evidence or shipped data.
+// 当前契约的一小组明确测试事实，专用于测试。
 "use strict";
 const common = (id, name, pack = "V", extra = {}) => ({
   id,

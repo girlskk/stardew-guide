@@ -1,4 +1,4 @@
-"""Independent explicit-input contracts for page rendering and composition."""
+"""独立检查页面渲染和组合的显式输入契约。"""
 
 import copy
 import json
@@ -26,8 +26,7 @@ WORK = Path(__file__).resolve().parents[2]
 
 class PageInputContracts(unittest.TestCase):
     def test_crop_rule_imports_do_not_load_scenario_or_read_data(self):
-        # A fresh interpreter has no previously loaded scene module whose
-        # import side effects could accidentally prepare this domain boundary.
+        # 新解释器尚未加载场景模块，可以避免导入副作用意外准备好该领域边界。
         script = r"""
 import sys
 from pathlib import Path
@@ -465,8 +464,7 @@ assert (
             rows.defer("priority-spring", [], [])
 
     def test_packaging_preserves_rendered_pages_and_metadata(self):
-        # Invalid inert business JSON remains untouched: composition must not
-        # try to recover a domain model from a finished rendered document.
+        # 保留无效但惰性的业务 JSON。页面组装无需从已渲染文档还原领域模型。
         page = '<html><script type="application/json">display &lt; not a model</script></html>'
         value = {
             "provenance": {"scenario": "fixture"},
@@ -518,8 +516,8 @@ assert (
             )
 
     def test_condition_context_is_generated_from_explicit_options(self):
-        # Each page producer declares its own mode. Finished report HTML is
-        # never an input to recovering or rewriting condition context.
+        # 每个页面生产器声明自己的模式。
+        # 条件场景直接取自结构化输入，独立于成品报告 HTML。
         for embedded in (False, True):
             for profile in ("vanilla", "modded"):
                 rendered = context_script(embedded=embedded, profile=profile)

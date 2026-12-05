@@ -1,5 +1,5 @@
-// Actual common atlas preferences and query projection. Domain owners supply
-// all prices, quantities, recipe steps and native identities explicitly.
+// 共用实际图鉴的偏好与查询投影。各领域显式提供
+// 售价、数量、配方步骤及原生标识。
 (function (root, factory) {
   "use strict";
   const api = factory(

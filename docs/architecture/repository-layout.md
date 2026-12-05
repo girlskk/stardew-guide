@@ -30,7 +30,8 @@
 README.md / AGENTS.md                使用入口与执行约束
 package.json / package-lock.json     根 JavaScript 依赖与命令
 requirements-*.txt                   构建、采集和代码检查依赖
-.editorconfig / ruff.toml            编辑器约定和 Python 检查
+.editorconfig / ruff.toml            编辑器约定和 Python 格式检查
+.vscode/settings.json               VS Code 的 Python 导入搜索路径
 .prettier* / *.config.mjs            前端排版、脚本和样式检查
 index.html                          构建生成的正式 PC 单文件手册
 node_modules/                       本地安装的 JavaScript 依赖

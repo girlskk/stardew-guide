@@ -1,4 +1,4 @@
-"""Catalogue and explicit current ownership checks for handbook content filters."""
+"""提供手册内容筛选所需的目录和显式现役归属检查。"""
 
 PACKS = [
     ("SVE", "星露谷扩展（SVE）", "FlashShifter.StardewValleyExpandedCP"),
@@ -24,10 +24,10 @@ def catalogue():
 
 
 def validate_sources(plants, fish, animals):
-    """Validate current stable owners, never translated source labels.
+    """核对现役稳定归属，来源译名仅用于展示。
 
-    Plants use pack; fish and animals use contentPack. Each is a required
-    supported string ID with no unit or null value. Inputs are not modified.
+    植物使用 pack，鱼和动物使用 contentPack。两者都是受支持的必填字符串 ID，
+    无单位且不可为 null。保留原始输入。
     """
     allowed = {"V", *(p[0] for p in PACKS)}
     for group, rows, field in (

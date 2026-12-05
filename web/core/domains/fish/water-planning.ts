@@ -282,8 +282,8 @@ export function visiblePond(
   };
 }
 
-// Selected progression ingredients from native forge, building and crafting rules.
-// Order is editorial. Game item IDs remain the identity for rules and grouping.
+// 材料选自原生的锻造、建造和制作规则，按手册设定的顺序排列。
+// 规则和分组仍以游戏物品 ID 为标识。
 const pondPurposeOrder = new Map(
   [
     "74",
@@ -305,7 +305,7 @@ export interface PondMaterialTarget {
   priority: boolean;
 }
 
-/** All reachable non-roe targets in the given source projection, regardless of current population. */
+/** 包含给定来源投影内所有可达的非鱼籽目标，覆盖各个适用的种群数量。 */
 export function pondMaterialTargets(
   ponds: readonly PondFish[],
 ): PondMaterialTarget[] {
@@ -331,7 +331,7 @@ export function pondMaterialTargets(
           bestChance: 0,
         });
       }
-      // Repeated rules for one item are mutually exclusive. Their daily probabilities add.
+      // 同一物品的多条规则互斥，每日概率可以相加。
       const chance = full.probabilities[i];
       if (chance === undefined) {
         throw new Error("缺少鱼塘材料概率：" + reward.rewardRuleId);

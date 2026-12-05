@@ -1,4 +1,4 @@
-"""Chinese method and time projection from one explicit set of planting facts."""
+"""从一组明确的种植事实投影中文种植方式与时间。"""
 
 from stardew_guide.domain.crops import planting_methods as method_rules
 from stardew_guide.domain.shared.recipe_identity import route_identity

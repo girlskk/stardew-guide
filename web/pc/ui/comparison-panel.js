@@ -1,4 +1,4 @@
-/* Present an explicit comparison snapshot; selections and rules stay in domains. */
+/* 根据明确的快照展示比较结果，选择和规则仍由各领域负责。 */
 (() => {
   "use strict";
   const node = (tag, text) => {

@@ -1,4 +1,4 @@
-// Public navigation and internal page ownership are explicit test contracts.
+// 公开导航与内部页面所属关系均为明确的测试契约。
 "use strict";
 const assert = require("node:assert/strict");
 function routeTarget(hash) {

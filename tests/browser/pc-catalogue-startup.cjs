@@ -1,4 +1,7 @@
-/* Actual formal PC file/HTTP catalogue click and readiness timing. */
+/*
+ * 在正式 PC 产物的 file
+ * HTTP 入口计时，测量图鉴点击到就绪。
+ */
 "use strict";
 
 const assert = require("node:assert/strict");

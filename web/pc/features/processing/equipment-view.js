@@ -1,5 +1,5 @@
-// Equipment presentation consumes the processing application's current facts.
-// Filter/sort/columns use the same preference snapshot and lifecycle as crops.
+// 设备展示使用加工应用的当前事实。
+// 筛选、排序和列设置与作物共用偏好快照和生命周期。
 (() => {
   "use strict";
   const node = (tag, text, className) => {

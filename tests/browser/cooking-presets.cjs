@@ -1,4 +1,4 @@
-/* Actual handbook cooking presets: native attributes, draft ownership and ranking. */
+/* 核对实际手册料理预设的原生属性、草稿归属与排名。 */
 "use strict";
 
 const fs = require("node:fs");

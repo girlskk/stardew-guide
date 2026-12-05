@@ -1,4 +1,4 @@
-// Actual equipment application, state, semantic settings presentation and view.
+// 核对实际装备应用、状态、语义设置展示和视图。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -218,8 +218,8 @@ console.log(
     "PC lifecycle",
 );
 
-// Execute both real modal owners. The adapter is only the public transport
-// boundary; all modal navigation and every return-focus call are product code.
+// 运行两个真实弹窗的所有者，适配器仅实现公开传输边界。
+// 全部弹窗导航和焦点恢复调用均由产品代码执行。
 (async () => {
   const tick = () => new Promise((resolve) => setImmediate(resolve));
   {
@@ -257,7 +257,7 @@ console.log(
     );
     const w = e.context;
     const doc = e.doc;
-    // Supply the missing browser focus primitive, without adding any return action.
+    // 只补上缺失的浏览器聚焦原语，返回操作由产品代码执行。
     let focused = doc.body;
     const make = doc.createElement.bind(doc);
     Object.defineProperty(doc, "activeElement", {

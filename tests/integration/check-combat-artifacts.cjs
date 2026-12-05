@@ -1,4 +1,4 @@
-/* Read the actual current handbook, same-batch combat producer and all queries. */
+/* 读取当前实际手册、同批战斗生产者及所有查询。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

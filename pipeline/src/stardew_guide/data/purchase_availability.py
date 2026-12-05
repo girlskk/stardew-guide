@@ -1,8 +1,8 @@
-"""Classify possible gold purchases independently of reference seed costs.
+"""分类可能的金币购买渠道，独立于种子参考成本。
 
-This is a public acquisition filter, not the stock of a particular save/day.
-Only supported, captured shop rules are evidence; an empty result says nothing
-about crafting, rewards, barter, or other ways to obtain the same seed.
+公开获取筛选提供条件性渠道，存档某天的库存由游戏计算。
+证据范围仅限已采集且受支持的商店规则，结果为空时其他途径仍可能存在，
+例如制作、奖励或以物易物。
 """
 
 import re
@@ -28,12 +28,11 @@ def _assets():
 
 @lru_cache(None)
 def _captured_random_candidates():
-    """Recover CP random alternatives hidden by the current runtime date.
+    """还原运行时采集当天未出现的 CP 随机备选项。
 
-    These two captured files contain unconditional Data/Shops edits. A source
-    rule is used only when its same-ID runtime entry exists, its captured
-    condition can apply, and its selected runtime object is in the source list.
-    This does not emulate arbitrary Content Patcher conditions or patches.
+    这两个采集文件含有无条件的 Data/Shops 编辑。仅在运行时存在同 ID 条目、
+    采集条件可能适用，且运行时选中物品位于来源列表时使用该规则。
+    范围限于这两个明确来源，无需模拟任意 CP 条件或补丁。
     """
     if IS_VANILLA:
         return {}
@@ -69,11 +68,10 @@ def _captured_random_candidates():
 
 @lru_cache(None)
 def purchase_sources(seed):
-    """Return gold purchase routes verified from this profile's shop rules.
+    """返回当前环境商店规则证实的金币购买方式。
 
-    Seasonal, festival, unlock-gated and random offers qualify as possible
-    purchases. Their conditions and limits remain attached to each route.
-    No price is inferred, and seed_cost is deliberately not consulted.
+    季节、节日、需解锁和随机报价都属于可能的购买方式。
+    每条路线保留其条件与限制，价格由报价单独提供，无需读取 seed_cost。
     """
     seed = object_queries.object_id(seed)
     if seed is None:

@@ -1,6 +1,7 @@
-/* Fish domain model: explicit reward data + derived global conditions -> prices
- * and production multipliers. No DOM, storage or shell state dependencies.
- * Evidence: Object.getPriceAfterMultipliers / IsBar and FishPond production.
+/*
+ * 鱼类领域模型根据明确的奖励数据及派生的全局条件计算售价和生产倍率。
+ * 模型独立于 DOM、存储和外壳状态。
+ * 证据来自 Object.getPriceAfterMultipliers、IsBar 及 FishPond 生产规则。
  */
 function salePrice(reward, conditions) {
   let multiplier = Math.fround(1);

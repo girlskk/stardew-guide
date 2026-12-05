@@ -1,4 +1,4 @@
-// Execute complete current help and lifecycle sources against explicit hosts.
+// 在显式宿主上执行完整的现役帮助及生命周期源码。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

@@ -1,10 +1,9 @@
-"""Explicit native object tags and shared machine input-state adaptation.
+"""提供显式的原生物品标签及共用设备输入状态适配。
 
-Inputs are the same-batch source package and public crop, fish, animal and pond
-facts. Outputs retain native IDs, declared quality/preserve states and provenance.
-Ordinary object references and supplied quality matrices are not independent
-proof that every state has a natural acquisition channel. This adapter neither
-reads report models nor evaluates sale, recovery or machine output formulas.
+输入为同批来源包及公开作物、鱼类、动物与鱼塘事实。
+输出保留原生 ID、声明的品质和口味状态，以及来源记录。
+普通物品引用和给定品质矩阵无法独立证明所有状态均有自然获取渠道。
+该适配器无需读取报告模型，售价、恢复与设备产出由各自规则计算。
 """
 
 from __future__ import annotations
@@ -53,7 +52,7 @@ def object_tags(item_id, obj, fish):
 
 
 def object_owners(sources):
-    """Read current native creation ownership from the explicit source package."""
+    """从显式来源包读取现役原生创建者归属。"""
     return load_object_owners(
         sources["sourceRoot"] / "assets",
         sources["assets"]["Data/Objects"],
@@ -62,11 +61,11 @@ def object_owners(sources):
 
 
 def build_input_states(sources, *, crops, fish, animals, ponds):
-    """Combine declared native input quality/flavor states for machine branches.
+    """组合已声明的原生输入品质与口味状态，供设备分支使用。
 
-    Ordinary references come from objects; higher states retain the supplied
-    public harvest/capture/animal facts. No category or display-name guess adds
-    higher qualities, and pond roe retains its actual fish preserve and price.
+    普通引用取自物品记录，更高品质沿用已提供的公开收获、捕获和动物事实。
+    高品质需由来源支持，类别和展示名只用于其各自用途。
+    鱼塘鱼籽保留实际鱼类口味和价格。
     """
     states = {}
     owners = object_owners(sources)

@@ -1,4 +1,4 @@
-/* One reading layout; explicit topics and their source content stay in place. */
+/* 共用阅读布局，明确的主题及源内容保留在原位置。 */
 :is(#guide-data-info, #priority-help) {
   max-width: 1000px;
   min-width: 0;

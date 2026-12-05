@@ -1,4 +1,4 @@
-/* Pure numerical evidence contracts; no source text parsing or browser state. */
+/* 用独立数值证据核对纯规则合同，无需解析源码或读取浏览器状态。 */
 "use strict";
 const assert = require("node:assert/strict");
 const P = require("../../web/pc/features/combat/probability.js");

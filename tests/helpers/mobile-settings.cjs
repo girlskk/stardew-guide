@@ -10,8 +10,8 @@ const route = (page) =>
   new URL(page.url()).hash.replace(/^#/, "").split("?")[0];
 const visible = (locator) => locator.filter({ visible: true });
 
-// Enter through the shipped summary button, operate its current selector page,
-// then return to its actual My/catalogue origin through public H5 navigation.
+// 通过交付的摘要按钮进入当前选择页并操作，
+// 再经公开 H5 导航回到实际的“我的”页或图鉴来源页。
 async function withSettingsSection(page, section, action) {
   const target = sections[section];
   assert(target, `Unknown settings section: ${section}`);

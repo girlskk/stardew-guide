@@ -1,4 +1,4 @@
-"""Complete native trinket rerolls, level effects, acquisition and localization."""
+"""核对钥饰的完整原生重铸结果、等级效果、获取方式和本地化。"""
 
 from __future__ import annotations
 

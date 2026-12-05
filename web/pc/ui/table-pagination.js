@@ -1,4 +1,4 @@
-// Complete ordered records enter here only after their domain query and sort.
+// 领域完成查询和排序后，才将完整的有序记录传入分页。
 (function (root, factory) {
   "use strict";
   const api = factory();

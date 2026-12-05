@@ -1,6 +1,7 @@
-/* Actual-artifact crop planning/catalogue navigation before and after this batch.
- * Reuses P0 timing and coverage; raw samples and browser directories are temporary.
- * --existing-raw summarizes an already completed same-batch measurement without rerunning it.
+/*
+ * 用实际产物操作本批次前后的种植规划与图鉴导航。
+ * 复用 P0 的计时与覆盖范围，原始样本及浏览器目录仅供临时使用。
+ * --existing-raw 汇总已完成的同批测量，无需重跑。
  */
 "use strict";
 const fs = require("node:fs");

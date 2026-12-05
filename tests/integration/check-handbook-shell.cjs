@@ -1,5 +1,5 @@
 const WORK = require("node:path").resolve(__dirname, "../..");
-// Actual published plain HTML shell; no source overlays, browser or network.
+// 读取实际发布的明文 HTML 外壳，无需源码覆盖、浏览器或网络。
 const fs = require("fs");
 
 const assert = require("assert");
@@ -68,9 +68,9 @@ function selectPacks(app, all) {
   app.doc.getElementById(all ? "app-mod-all" : "app-mod-none").click();
   app.doc.getElementById("app-mod-apply").click();
 }
-// Independent source fixture only. Compose the current declared template and
-// complete controllers once; accepted page hosts are inert inputs, never a
-// claim that the new source was tested as a newly generated artifact.
+// 独立源码样例，仅组装一次当前声明的模板与完整控制器。
+// 已接受的页面宿主作为未激活的输入，
+// 新源码的产物验收需另行构建。
 function currentSourceEnvironment() {
   const read = (relative) => fs.readFileSync(path.join(WORK, relative), "utf8");
   const scripts = [
@@ -178,7 +178,7 @@ function currentSourceEnvironment() {
     initialHash: "#/crops/planting/spring",
   })(html);
 }
-// Exercise the real tab callbacks without dispatching a route change.
+// 操作真实标签回调，不触发路由变更。
 function tabTargets(app) {
   const original = app.context.location.hash;
   return [...app.doc.getElementById("app-tabs").querySelectorAll("button")].map(

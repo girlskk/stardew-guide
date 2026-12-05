@@ -1,8 +1,7 @@
-"""Pure composition of captured combat facts and their native item closure.
+"""纯组装采集到的战斗事实及其直接或间接引用的原生物品。
 
-Inputs are explicit current dictionaries. This module does not load evidence,
-configuration, environment, storage or a current save and does not simulate a
-character. Domain-specific rules remain in the supplied complete rule records.
+输入为明确的现役字典。此模块无需读取证据、配置、环境、存储或存档，
+也无需模拟角色。领域专属规则保留在输入的完整规则记录中。
 """
 
 import json
@@ -51,7 +50,7 @@ def _identity(value, label):
 
 
 def validate_coverage(coverage):
-    """Require current structured help facts; preserve unrelated source statistics."""
+    """要求明确的现役结构化帮助事实，保留无关的来源统计。"""
     fields = {
         "equipment": ("notes", "deferred", "notEnabled"),
         "rules": ("limitations", "deferred", "inactive"),
@@ -155,7 +154,7 @@ def _records(records, label):
 
 
 def validate_skill_experience(skills):
-    """Validate native action identity and raw XP without interpreting prose."""
+    """根据原生 ID 与数值字段验证动作身份和原始经验值。"""
     source_keys = {
         "id",
         "kind",
@@ -280,7 +279,7 @@ def validate_skill_experience(skills):
 
 
 def validate_entity_details(monsters, equipment, skills):
-    """Require explicit current behavior, appearance and experience facts."""
+    """要求显式提供现役行为、外观和经验值事实。"""
     for monster in monsters:
         if type(monster.get("isGlider")) is not bool or not isinstance(
             monster.get("behaviorRules"), list
@@ -415,12 +414,11 @@ def _check_relations(value, indexes):
 
 
 def validate_drop_location_scopes(drops, locations=None):
-    """Validate the current explicit reward geography contract, without I/O.
+    """验证现役显式奖励地理范围合同，无需读写外部资源。
 
-    The adapter calls this for shape validation; composition also supplies its
-    complete native location directory for reference and interval closure.
-    Empty ``only`` never means ``any``. Mine levels use the game's internal
-    inclusive numbering, which is distinct from local dungeon floor labels.
+    适配器使用此函数验证结构。组装还提供完整原生地点目录，
+    用于验证引用并核对区间上下界。空的 ``only`` 不会匹配 ``any``。
+    矿井楼层使用游戏内部含端点的编号，与地牢本地楼层标签分别表达。
     """
     for drop in drops:
         for roll in drop["rolls"]:
@@ -512,7 +510,7 @@ def validate_drop_location_scopes(drops, locations=None):
 
 
 def validate_location_entries(locations):
-    """Keep entry evidence and spawn context distinct in the current facts."""
+    """在现役事实中分别保留进入证据与生成情形。"""
     for location in locations:
         if "accessText" in location or not isinstance(
             location.get("spawnContextText"), str
@@ -540,7 +538,7 @@ def validate_location_entries(locations):
 
 
 def validate_enchantment_results(operations):
-    """Only enchantment outcomes require separate native display metadata."""
+    """独立的原生展示元数据只用于附魔结果。"""
     for operation in operations:
         if operation.get("primaryView") != "enchant":
             continue
@@ -604,10 +602,9 @@ def validate_enchantment_results(operations):
 
 
 def validate_workshop_selections(operations, skills):
-    """Validate explicit workshop roles and native unlock/status metadata.
+    """核对显式工坊角色和原生解锁及状态元数据。
 
-    Material slots and destination choices are different inputs. Their roles
-    and native skill requirements are facts, never inferred from display text.
+    材料槽位和目标选项是独立输入。其角色和原生技能要求直接取自结构化事实。
     """
     skill_ids = {skill["id"] for skill in skills}
     metadata = {"selectionRole", "unlockRequirement", "effectStatus"}
@@ -718,7 +715,7 @@ def validate_workshop_selections(operations, skills):
 
 
 def validate_trinket_reforge(operations, items, equipment):
-    """Require the one complete native reforge catalogue and explicit outcomes."""
+    """要求唯一完整的原生重铸图鉴和明确的结果。"""
     target_fields = {
         "itemId",
         "status",
@@ -1034,7 +1031,7 @@ def validate_trinket_reforge(operations, items, equipment):
 
 
 def validate_skill_unlocks(skills, items, equipment, operations):
-    """Validate the sole current typed native level-to-item reference shape."""
+    """验证现役唯一具有类型的原生等级至物品引用结构。"""
     equipment_ids = {row["itemId"] for row in equipment}
     operation_index = {row["id"]: row for row in operations}
     fields = {"id", "kind", "itemId", "recipeId", "operationId", "sourceRefs"}
@@ -1124,7 +1121,7 @@ def validate_skill_unlocks(skills, items, equipment, operations):
 
 
 def validate_item_held_effects(items):
-    """Require one explicit nullable, native held-effect fact on every item."""
+    """每个物品须显式声明可为 null 的原生持有效果事实。"""
 
     def sources(value):
         return (
@@ -1196,7 +1193,7 @@ def validate_item_held_effects(items):
 
 
 def compose(equipment, rules, *, profile, sources, evidence=None):
-    """Return fresh complete facts, retaining only genuinely referenced items."""
+    """返回新组装的完整事实，只保留实际被引用的物品。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown combat profile")
     if (
@@ -1236,8 +1233,7 @@ def compose(equipment, rules, *, profile, sources, evidence=None):
         raise ValueError(
             "Unresolved combat item references: " + ", ".join(sorted(missing))
         )
-    # Acquisitions may themselves refer to prerequisite items. Walk only those
-    # reached from actual equipment, drops, operations and reward consumers.
+    # 获取方式也可能引用前置物品。只沿实际装备、掉落、操作和奖励涉及的引用遍历。
     visited = set()
     while references - visited:
         pending = references - visited

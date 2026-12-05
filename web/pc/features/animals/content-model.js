@@ -1,4 +1,4 @@
-// Pure current-content projection; display labels never decide ownership.
+// 按当前内容选择进行纯投影，归属由原生标识确定。
 (function (root, factory) {
   "use strict";
   const api = factory(

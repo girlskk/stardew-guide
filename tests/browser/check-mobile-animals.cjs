@@ -3,7 +3,7 @@ const {
   selectCatalogueSource,
 } = require("../helpers/mobile-catalogue-controls.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Actual H5 animal and animal-product journeys at the approved iPhone 16 size. */
+/* 在获准的 iPhone 16 尺寸下操作实际 H5 动物与动物产物页面。 */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 function assertNoStoredQueries(value) {
   for (const key of [

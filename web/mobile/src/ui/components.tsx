@@ -279,7 +279,7 @@ export function openCookingIngredient(id: string) {
   });
 }
 
-/** Taro forwards encoded query values; decode once at the route boundary. */
+/** Taro 传入已编码的查询值，在路由入口解码一次。 */
 export function decodeEntityParam(value: unknown): string {
   if (typeof value !== "string") {
     return "";

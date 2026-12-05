@@ -1,7 +1,7 @@
-"""Explicit production inputs and fresh execution directories.
+"""声明生产输入并准备全新的执行目录。
 
-The caller supplies code, evidence and captured-data roots. This build adapter
-does not infer inputs from file extensions or read previous generated reports.
+调用方提供源码、证据和采集数据的根目录。构建适配器只读取明确声明的输入，
+文件扩展名和先前生成的报告均不作为输入来源。
 """
 
 import json
@@ -15,7 +15,7 @@ PC_VALIDATION_ROOT = Path(".build/pc/validation")
 PC_FORMAL_ACCEPTANCE_RECEIPT = Path("validation/pc-formal-acceptance.json")
 PC_ENTITY_COVERAGE_RECEIPT = Path("validation/entity-coverage-validation.json")
 
-# Mobile-only adapters/resources do not make PC delivery depend on mobile data.
+# 手机专用的适配器和资源独立于 PC 交付所需数据。
 MOBILE_INPUTS = (
     "pipeline/src/stardew_guide/data/mobile_fish.py",
     "pipeline/src/stardew_guide/data/mobile_crops.py",
@@ -43,7 +43,7 @@ MOBILE_RULE_EVIDENCE = (
 
 
 def validate_mobile_inputs(code_root, evidence_root):
-    """Validate mobile consumers against the same public evidence as PC."""
+    """依照与 PC 共用的公开证据校验手机端消费者。"""
     from stardew_guide.data.public_evidence import evidence_files, read_evidence_json
     from stardew_guide.data.public_icons import read_catalogue
 
@@ -427,7 +427,7 @@ RESOURCE_FILES = (
     "pipeline/src/stardew_guide/render/templates/processing-help-time.html",
     "pipeline/src/stardew_guide/render/templates/processing-help-controls.html",
 )
-# Root-only presentation resources; six report page definitions remain separate.
+# 这些展示资源仅供根入口使用，六个报告页仍有独立定义。
 SHELL_SCRIPT_FILES = (
     "web/pc/shell/page-reader.js",
     "web/pc/contracts/page-context.js",
@@ -506,7 +506,7 @@ REPORT_FILES = (
 
 
 def validate_inputs(code_root, data_root, evidence_root):
-    """Check the complete declared input set before any scenario executes."""
+    """任何场景执行前先检查声明的完整输入集合。"""
     code_root, data_root, evidence_root = map(
         Path, (code_root, data_root, evidence_root)
     )
@@ -582,7 +582,7 @@ def validate_inputs(code_root, data_root, evidence_root):
 
 
 def prepare_execution(build_root, name, code_root):
-    """Copy only declared code into a new, empty scenario execution space."""
+    """只复制已声明的源码到全新的空场景执行目录。"""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         raise ValueError("Invalid scenario execution name")
     base = Path(build_root).resolve()

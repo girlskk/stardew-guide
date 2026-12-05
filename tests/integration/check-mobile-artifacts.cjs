@@ -1,4 +1,4 @@
-/* Read the actual targets and compile WXSS when the native compiler is present. */
+/* 读取实际目标，存在原生编译器时编译 WXSS。 */
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -1232,8 +1232,8 @@ for (const target of targets) {
       loader: "common.js",
       factsMatch: true,
     };
-    // Evaluate the shipped JSON module without invoking its loader or importing
-    // any platform runtime. The namespace's default binding is the actual data.
+    // 求值交付的 JSON 模块时跳过其加载器，无需引入平台运行时。
+    // 命名空间的默认绑定就是实际数据。
     const cropModule = fs.readFileSync(
       path.join(directory, "crop/data.js"),
       "utf8",
@@ -1298,7 +1298,7 @@ for (const target of targets) {
       JSON.parse(JSON.stringify(animalContext.actualAnimalFacts)),
       animals,
     );
-    // Verify the frame in each shipped subpackage against canonical facts.
+    // 对照标准事实校验各交付分包中的子页。
     for (const [name, carrier, canonical] of [
       ["artisan", artisanCarrier, artisan],
       ["equipment", equipmentCarrier, equipment],

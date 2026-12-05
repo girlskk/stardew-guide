@@ -1,5 +1,5 @@
-// Actual candidate, Windows Chrome, file/HTTP, two base profiles and three explicit event scenarios.
-// No product-source overlay. Fault injection changes Storage I/O only.
+// 在 Windows Chrome 中以 file 和 HTTP 加载实际候选产物，覆盖两套基础配置和三个明确的事件场景。
+// 直接使用产物源码，故障注入仅修改 Storage I/O。
 "use strict";
 
 const fs = require("node:fs");
@@ -2460,8 +2460,8 @@ async function queryLifecycle(page) {
 async function entityLinks(page) {
   let frame = await reset(page);
   const evidence = [];
-  // A category such as any egg has no single item link. The dinosaur
-  // mayonnaise machine rule requires one specific egg in both profiles.
+  // “任意蛋”等类别没有单独的物品链接。
+  // 两套配置中的恐龙蛋黄酱机器规则都要求特定的蛋。
   const machineId = await frame.evaluate(() => {
     const data = JSON.parse(
       document.getElementById("cooking-data").textContent,
@@ -2680,8 +2680,8 @@ async function sourceLifecycles(page) {
     revision: window.GuidePage.current().conditions.revision,
     value: window.GuidePage.current().conditions.assumptions.dailyLuck,
   }));
-  // A real current global-control event represents an external condition update
-  // while the single top-level item modal owns pointer interaction.
+  // 唯一的顶层物品弹窗接管指针操作期间，
+  // 用真实的当前全局控件事件表示来自外部的条件更新。
   await page.evaluate(
     (value) => {
       const input = document.querySelector("[data-guide-assumption=dailyLuck]");

@@ -1,4 +1,4 @@
-/* Connect to WeChat DevTools serving the actual rebuilt application. */
+/* 连接正在运行实际重建应用的微信开发者工具。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -174,7 +174,7 @@ async function eventually(run) {
         return value;
       }
     } catch (error) {
-      // DevTools can expose the new webview before registering its page metadata.
+      // 开发者工具可能先提供新的 WebView，随后才注册其页面元数据。
       if (
         !/getPageMetaByWebviewId|page is not on top of page stack/.test(
           String(error),
@@ -1864,7 +1864,7 @@ async function run() {
           await returnTo(app, page);
         }
         if (title === "恢复性价比") {
-          // The price choices are buttons, outside the text nodes read by content().
+          // 价格选项以按钮呈现，位于 content() 读取的文本节点之外。
           await eventually(() => button(page, /^商店购买$/));
           await eventually(() => button(page, /^吃掉已有物品$/));
         }

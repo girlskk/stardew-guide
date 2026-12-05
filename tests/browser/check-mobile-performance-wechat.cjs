@@ -1,4 +1,4 @@
-/* Timing against an already running WeChat DevTools simulator. */
+/* 在已运行的微信开发者工具模拟器中计时。 */
 "use strict";
 
 const assert = require("node:assert/strict");

@@ -1,4 +1,4 @@
-"""Full source-batch checks with independent native consumption examples."""
+"""核对完整的同批来源，使用独立的原生食用规则样例。"""
 
 import json
 import sys
@@ -50,8 +50,8 @@ class CookingCatalogueTests(unittest.TestCase):
                     for entry in animal[field]
                 }
             )
-            # Independent explicit public source fixtures. Prices are not used
-            # as an oracle: only their four declared native capture qualities.
+            # 使用独立且明确声明的公开来源样例。
+            # 预期值只使用样例声明的四种原生采集品质，价格不参与判断。
             source = load(WORK, profile)
             fish = [
                 dict(id=native, prices=[[obj["Price"]] * 4])
@@ -315,9 +315,8 @@ const Input = require("./tests/helpers/effective-domain-inputs.cjs");
 const data = JSON.parse(fs.readFileSync(0, "utf8"));
 const Contract = require("./web/pc/contracts/cooking.js");
 
-// This catalogue-stage fixture tests local native facts only. Acquisition
-
-// production is a separate renderer and is explicitly unrecorded here.
+// 此图鉴阶段样例只检查本地原生事实。获取方式由独立渲染器生成，
+// 因此此处明确留空。
 
 data.ingredientSources = Object.fromEntries(
   Contract.ingredientIds(data).map((id) => [id, []]),
@@ -636,9 +635,8 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
                 raw = objects[row["id"][3:]]
                 self.assertIsInstance(row["description"], str)
                 if row["id"] == "(O)Cornucopia_SeaSaltRock":
-                    # The native object copied an unrelated English diamond
-                    # description. The verified native minable definition owns
-                    # this scene-only object's present interaction summary.
+                    # 原生物品复制了无关的英文钻石描述。
+                    # 根据核实过的原生可开采定义生成该场景专用物品的现有交互摘要。
                     self.assertEqual(
                         row["sceneObject"]["ruleId"],
                         "spacecore.SpawnableDefinitions:SeaSaltRock",

@@ -1,4 +1,4 @@
-"""Incremental public asset imports use native IDs and explicit corrections."""
+"""增量公开资产导入使用原生 ID 与明确修正项。"""
 
 from __future__ import annotations
 

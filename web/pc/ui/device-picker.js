@@ -1,4 +1,4 @@
-/* Shared multi-selection view: domains own stable IDs, selection, storage and rules. */
+/* 共用的多选视图。各领域管理稳定 ID、选择、存储和规则。 */
 (() => {
   const mounted = new Map();
   function closeOutside(event) {

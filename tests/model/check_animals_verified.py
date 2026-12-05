@@ -1,11 +1,11 @@
-"""Trace actual same-batch animal records to captured objects and machine rules."""
+"""将同批实际动物记录追溯到采集的物品和设备规则。"""
 
 import math
 import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORK / "pipeline/src"))
@@ -53,7 +53,7 @@ machines = asset("Data/Machines")
 
 
 def source_fuels(machine, rule):
-    """Possible ordered fuel lists read from this actual source rule, not model."""
+    """从实际来源规则读取所有可能的有序燃料列表，与模型独立。"""
 
     def normalize(value):
         return re.sub(r"^\([A-Za-z]+\)", "", str(value))
@@ -73,7 +73,7 @@ def source_fuels(machine, rule):
         for key, value in (output.get("CustomData") or {}).items():
             if "RequirementTags." in key:
                 if value not in tags:
-                    break  # This variant cannot establish a verified candidate.
+                    break  # 此变体无法证实候选项。
                 fuels.append([tags[value], int(key.rsplit(".", 1)[1])])
         else:
             choices.append(fuels)
@@ -201,8 +201,8 @@ else:
         if r["output"] == "306"
     )
     assert pheasant["amount"] == 2.5 and pheasant["quality"] == 2
-    # Current OutputCask returns the input clone even if a content pack
-    # supplies a different ItemId beside OutputMethod.
+    # 当前 OutputCask 始终返回输入物品的副本，
+    # 即使内容包在 OutputMethod 旁声明了另一个 ItemId。
     void_aged = [
         r
         for r in data["routes"]["EastScarp_Void_Goat_Milk"]["0"]

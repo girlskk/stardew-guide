@@ -1,5 +1,5 @@
 import type { MobileEquipmentData, MobileEquipmentProfile } from "./contracts";
-/** Project native records from known snapshots, without replaying content patches. */
+/** 从已知快照投影原生记录，内容补丁无须重放。 */
 export function selectEquipmentProfile(
   data: MobileEquipmentData,
   selectedMods: readonly string[],

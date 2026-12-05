@@ -131,7 +131,7 @@ async function buildTarget(target, project, temporary = false) {
       JSON.stringify({ id }),
     );
   }
-  // Copy only the native image paths declared by this build's data producer.
+  // 只复制本次构建的数据生产者声明的原生图像路径。
   const facts = JSON.parse(
     readFileSync(path.join(inputs, "data/catalogue.json"), "utf8"),
   );
@@ -282,7 +282,7 @@ async function buildTarget(target, project, temporary = false) {
   const codecLicense = path.join(directory, "static/licenses", "fflate.txt");
   await mkdir(path.dirname(codecLicense), { recursive: true });
   await copyFile(path.join(root, "node_modules/fflate/LICENSE"), codecLicense);
-  // Details share these six evidenced UI sprites in the main package.
+  // 详情共用主包中这六个已有证据的界面精灵图。
   const detailIcons = { icons: readPublicUiIcons(root, "detail") };
   const detailSizes = {
     silver: 8,

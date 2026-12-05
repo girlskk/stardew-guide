@@ -1,4 +1,4 @@
-/* Current forging query policy: complete native scope, neutral retired filters. */
+/* 当前锻造查询使用完整原生范围，已退出的筛选不影响查询。 */
 "use strict";
 const assert = require("node:assert/strict");
 const { catalogue } = require("../helpers/combat-fixture.cjs");

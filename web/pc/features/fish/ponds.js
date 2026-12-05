@@ -731,9 +731,9 @@
       const current = P.application().conditions(P.conditions()).pond;
       const { view: unused, ...economy } = economyState.read();
       const materials = materialsState.read();
-      // Price and quantity inputs are explicit; the object season only filters
-      // records. Column order and empty-query visibility keep existing rows; a
-      // nonempty query refreshes its visible match excerpt when columns change.
+      // 售价与数量均显式传入，对象季节仅用于筛选记录。
+      // 调整列顺序或切换空查询的可见性时保留现有行。
+      // 查询非空时，列变化后更新可见的匹配摘要。
       const valueConditions = [
         "rancher",
         "artisan",

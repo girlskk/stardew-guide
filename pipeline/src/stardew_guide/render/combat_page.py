@@ -1,6 +1,6 @@
-"""Combat document rendering from explicit facts and injected resources.
+"""根据显式事实和注入资源渲染战斗文档。
 
-Rendering layer only: no evidence reads, file I/O, inference or rule calculation.
+本模块属于渲染层，直接消费输入，独立于证据读取、文件 I/O、推断和规则计算。
 """
 
 from html import escape
@@ -129,7 +129,7 @@ def _help(data, source):
 
 
 def render_page(data, source, *, encoded_payload, global_assets="", assembly=None):
-    """Return a complete document using current facts and an explicit reader."""
+    """根据现行事实和显式读取器返回完整文档。"""
     if not isinstance(data, dict) or data.get("profile") not in ("vanilla", "modded"):
         raise ValueError("Combat renderer requires current facts and a valid profile")
     payload = encoded_payload

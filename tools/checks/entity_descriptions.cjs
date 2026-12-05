@@ -1,6 +1,7 @@
-/* Maintenance-only reader of the accepted bundle's public domain descriptions.
- * Loads explicit resource identities and JSON slots; never parses HTML or calls
- * a facet, table query, browser, storage adapter, or product list API.
+/*
+ * 维护专用读取器，用于读取已接受的产物中公开的领域描述。
+ * 根据明确的资源身份和 JSON 槽位加载，无需解析 HTML，
+ * 也无需调用 facet、表格查询、浏览器、存储适配器或产品列表 API。
  */
 "use strict";
 const fs = require("node:fs");

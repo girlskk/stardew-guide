@@ -1,4 +1,4 @@
-// Independent canonical examples for capture-season selection, not pond income.
+// 用独立标准样例核对可捕获季节的选择，鱼塘收入另行核对。
 "use strict";
 const assert = require("node:assert/strict");
 const Query = require("../../web/pc/features/fish/season-query.js");

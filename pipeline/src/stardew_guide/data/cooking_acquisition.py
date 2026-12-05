@@ -1,7 +1,7 @@
-"""Adapt native cooking acquisition/query facts without personal-state reads.
+"""适配原生料理获取和查询事实，无需读取个人状态。
 
-The referenced crop-namespaced APIs are public pure object/shop contracts;
-there is no dependency on crop models, generated reports or private state.
+引用的作物命名空间 API 是公开的纯物品和商店合同。
+本适配器独立于作物模型、生成报告和私有状态。
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from stardew_guide.domain.crops.shop_prices import constant_condition, offer_pri
 
 
 def shop_offer_identity(shop_id, entry, item_id, query):
-    """Stable native offer/output identity, independent of a calculated price."""
+    """原生报价与产出的稳定身份，独立于计算后的价格。"""
     return [
         "shop-offer",
         shop_id,
@@ -40,7 +40,7 @@ def shop_offer_identity(shop_id, entry, item_id, query):
 
 
 def shop_price_input(entry, shop, item_id, rules, *, currency, currency_label):
-    """Expose only object-derived quotes affected by an explicit event rule."""
+    """只提供受明确事件规则影响且源自物品的报价。"""
     native = item_id.removeprefix("(O)")
     if not any(native in rule["prices"] for rule in rules.values()):
         return None
@@ -121,7 +121,7 @@ def strings(value):
 
 
 def teaching_recipes(value, known):
-    """Extract exact command arguments, including quoted/space-containing IDs."""
+    """提取精确的命令参数，包括带引号和包含空格的 ID。"""
     result = set()
     for text in strings(value):
         for match in re.finditer(r"%item\s+cookingRecipe\s+([^%]+)%%", text, re.I):
@@ -146,11 +146,10 @@ def teaching_recipes(value, known):
 
 
 def reward_items(value, selected_ids):
-    """Return native item IDs and complete ordered quantity-option tuples.
+    """返回原生物品 ID 以及完整有序的数量选项元组。
 
-    Repeated Random values are weights and zero means no item on that draw.
-    The explicit omitted-quantity grammar has a native default of one; an
-    unrecognized supplied expression never falls back to that default.
+    重复的 Random 值代表权重，零表示本次抽取不获得物品。
+    语法明确省略数量时，原生默认值为一。无法识别的数量表达式保留未知。
     """
 
     def quantities(expression):
@@ -200,7 +199,7 @@ def reward_items(value, selected_ids):
 
 
 def condition_terms(query):
-    """Tokenize the native comma-separated AND terms, preserving recipe spaces."""
+    """将原生逗号分隔的“且”条件拆为标记，保留配方中的空格。"""
     for term in re.split(r',(?=(?:[^"]*"[^"]*")*[^"]*$)', str(query)):
         try:
             lexer = shlex.shlex(term.strip(), posix=True)
@@ -215,10 +214,10 @@ def condition_terms(query):
 
 
 def item_learning_context(trigger_actions, condition, recipe_id):
-    """Recognize the captured bottle rule from exact IDs and complete actions.
+    """从精确 ID 和完整动作识别已采集的瓶子规则。
 
-    Its mail flag is set by one teaching action and reset after the branches;
-    it is an internal per-use guard, not an actual letter or player snapshot.
+    某个学习动作设置信件标记，随后在各分支结束后重置。
+    该标记只保护本次使用，与实际信件和玩家快照无关。
     """
     if str(condition.get("asset", "")).casefold() != "data/triggeractions":
         return None
@@ -297,10 +296,9 @@ def item_learning_context(trigger_actions, condition, recipe_id):
 
 
 def used_item_learning_context(trigger_actions, condition, recipe_id):
-    """Associate a teaching action with its one native item-use input.
+    """将学习动作与其唯一的原生物品使用输入关联。
 
-    This recognizes a use action, not a book type. Item names and IDs never
-    determine whether the input should be called a book.
+    这里只识别使用动作。物品是否属于书籍由明确类型决定，物品名称和 ID 不参与此判断。
     """
     if str(condition.get("asset", "")).casefold() != "data/triggeractions":
         return None
@@ -336,11 +334,10 @@ def used_item_learning_context(trigger_actions, condition, recipe_id):
 
 
 def learning_patch_condition_label(patches):
-    """Summarize authored alternatives after all same-origin facts are merged.
+    """合并同源事实后，汇总作者定义的各个备选分支。
 
-    An unconditional authored branch already provides the learning source.
-    Other branches may change its interface without adding a prerequisite.
-    Unknown genuinely conditional sources must be adapted before publication.
+    作者定义的无条件分支已经提供学习来源。其他分支可以改变界面，
+    且无需增加前置条件。真正具有未知条件的来源须在发布前完成适配。
     """
     if not patches or any(not patch.get("when") for patch in patches):
         return ""
@@ -363,7 +360,7 @@ def learning_patch_condition_label(patches):
 
 
 def passive_festival_names(sources):
-    """Resolve native passive-festival identities from captured asset/CP facts."""
+    """根据采集的资产与 CP 事实解析原生被动节日身份。"""
     names = {
         key: sources["localizer"].resolve(value.get("DisplayName") or key)
         for key, value in sources["assets"].get("Data/PassiveFestivals", {}).items()
@@ -385,10 +382,10 @@ def passive_festival_names(sources):
 
 
 def progress_flag_labels(sources):
-    """Names for proved non-letter progress flags, from their native grant.
+    """从原生发放规则提供已证实的非信件进度标记名称。
 
-    Only this already captured unconditional order is needed by current shop
-    facts. No English flag spelling or collector save state supplies a label.
+    现役商店事实只需此已采集的无条件订单。名称直接来自证据，
+    独立于标记的英文拼法和采集者存档状态。
     """
     if sources["profile"] == "vanilla":
         return {}
@@ -466,7 +463,7 @@ def condition_progress_refs(query, progress_names):
 
 
 def _condition_value(query, native_items):
-    """Three-valued presentation proof; unknown GSQs remain unknown."""
+    """使用三值判定生成展示，未知 GSQ 保留为未知。"""
     values = [
         _condition_term_value(bits, native_items) for bits in condition_terms(query)
     ]
@@ -522,7 +519,7 @@ def _condition_term_value(bits, native_items):
 
 
 def _percentage_label(probability):
-    """Player-facing percentage only; native query/probability remain unchanged."""
+    """百分比仅用于玩家展示，原生查询和概率保留原值。"""
     rounded = (Decimal(str(probability)) * 100).quantize(
         Decimal("0.1"), rounding=ROUND_HALF_UP
     )
@@ -582,7 +579,7 @@ def machine_case_label(
     festival_names=None,
     progress_names=None,
 ):
-    """One player projection for branch conditions, precedence and input ranges."""
+    """统一投影面向玩家的分支条件、优先级和输入范围。"""
     trigger = case.get("triggerType")
     trigger_label = {
         "DayUpdate": "每天清晨自动检查产出",
@@ -874,8 +871,8 @@ def condition_label(
                     if negate
                     else "需达成相应的游戏进度"
                 )
-                # The raw flags remain in the source record. Repeating the
-                # same unknown player/state ten times adds no proven detail.
+                # 原始标记保留在来源记录中。
+                # 重复列出同一个未知玩家或状态无法提供更多已证实的详情。
                 unresolved_state = (
                     "mail",
                     player_selector,
@@ -1064,7 +1061,7 @@ def condition_label(
 
 
 def shop_offers(shops, objects, selected_ids, native_tags):
-    """Yield all possible query matches and prices with their native conditions."""
+    """逐项产生所有可能的查询匹配结果、价格及其原生条件。"""
     for shop_id, shop in shops.items():
         if constant_condition(shop.get("Condition")) is False:
             continue
@@ -1174,7 +1171,7 @@ def _machine_tags(item_id, state, native_tags):
 
 
 def _machine_condition(query, item_id, state, objects, native_tags):
-    """Three-valued static Input proof. World/random conditions stay unknown."""
+    """对原生 Input 条件作三值静态判定。世界状态和随机条件保留未知。"""
     states = []
     for bits in condition_terms(query or ""):
         negate = bits[0].startswith("!")
@@ -1265,7 +1262,7 @@ def _machine_trigger(trigger, item_id, state, objects, native_tags):
 
 
 def _machine_modified(value, modifiers, mode, item_id, state, objects, native_tags):
-    """Use the public native quantity/price operations after static proof."""
+    """完成静态验证后使用公开的原生数量与价格操作。"""
     from stardew_guide.domain.crops.shop_prices import modified_price
 
     active = []
@@ -1363,7 +1360,7 @@ def _machine_count_bounds(
 
 
 def machine_result_values(output, item_id, state, objects, native_tags):
-    """Explicit output fields from one exact input; no sale/consumption formula."""
+    """从单个精确输入取得显式产出字段。售价与食用效果由领域公式计算。"""
     from stardew_guide.domain.cooking.rules import cask_aging_days, spawn_stack_bounds
     from stardew_guide.domain.shared.flavored_prices import base_price
 
@@ -1518,12 +1515,11 @@ def machine_result_values(output, item_id, state, objects, native_tags):
 def machine_outputs(
     machines, objects, selected_ids, native_tags, extra_outputs, *, input_states
 ):
-    """One ordered native machine branch interface for both cooking consumers.
+    """为两个料理消费者提供同一有序的原生设备分支接口。
 
-    Explicit, provenance-backed input states are extended only by actual machine
-    outputs. Cases preserve input stack ranges, legal quality/flavor, dynamic
-    requirements and prior exclusions. Unknown material states remain unresolved;
-    a known empty predicate is not an unconditional recipe.
+    明确且有来源支持的输入状态只由实际设备产出扩展。
+    各情形保留输入堆叠范围、合法品质和口味、动态要求及前序排除条件。
+    未知材料状态保留未解析。已知为空的条件不表示配方无条件适用。
     """
 
     states = {}
@@ -1818,8 +1814,8 @@ def machine_outputs(
         pending = next_states
     for (item_id, quality, preserve), state in states.items():
         enumerate_state(item_id, state, retain=True)
-    # A declared native output with no provable input case is explicitly unknown.
-    # This also retains non-placement triggers and dynamic OutputMethod sources.
+    # 对无法证明输入情形的已声明原生产出，显式保留未知。
+    # 这也能保留非放置触发器和动态 OutputMethod 来源。
     covered = set(records)
     for machine_id, machine in machines.items():
         for rule_index, rule in enumerate(machine.get("OutputRules") or []):
@@ -1855,9 +1851,8 @@ def machine_outputs(
                             or constant_condition(output.get("Condition")) is False
                         ):
                             continue
-                        # If at least one supplied material state can match the
-                        # trigger but this output is statically false/preceded,
-                        # it is proven inapplicable, rather than unknown.
+                        # 如果至少有一种已提供的材料状态可满足触发器，
+                        # 而此项产出经静态分析为假或被前序规则覆盖，便可判定为不适用。
                         trigger_states = [
                             state
                             for (item, q, preserve), state in states.items()
@@ -2000,7 +1995,7 @@ def machine_outputs(
 
 
 def extra_machine_inputs(output, native_tags):
-    """Native EMC fuel slots, counts and quality predicates (not UI text)."""
+    """提供原生 EMC 燃料槽位、数量和品质条件的结构化事实。"""
     custom = output.get("CustomData") or {}
     prefix = "selph.ExtraMachineConfig."
     qualities = {

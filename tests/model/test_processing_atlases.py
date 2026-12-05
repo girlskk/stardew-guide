@@ -1,4 +1,4 @@
-"""Independent native recipe expectations for the shared finite traversal."""
+"""为共用有限遍历提供独立的原生配方预期。"""
 
 import sys
 import unittest

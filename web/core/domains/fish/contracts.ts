@@ -32,7 +32,7 @@ export type HabitatSpecialReason =
   | "other-condition"
   | "unsupported";
 export interface HabitatPosition {
-  /** Native tile rectangle, with inclusive origin and positive dimensions. */
+  /** 原生图块矩形，包含起始坐标，宽高均为正数。 */
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -40,14 +40,14 @@ export interface HabitatPosition {
 }
 export interface HabitatContext {
   readonly ruleKey: string | null;
-  /** Effective rod level gate; zero means no gate and null means trap. */
+  /** 生效的鱼竿等级门槛，0 表示无门槛，null 表示用蟹笼捕获。 */
   readonly minimumFishingLevel: number | null;
-  /** Fixed order; an empty list denotes an ordinary capture rule. */
+  /** 顺序固定。空列表表示普通捕获规则。 */
   readonly specialReasons: readonly HabitatSpecialReason[];
   readonly festivalIds: readonly string[];
-  /** Inclusive game-month days, from 1 through 28. */
+  /** 游戏月内的日期，范围为 1 至 28，包含两端。 */
   readonly days: readonly number[];
-  /** Native evidence only. Views must not interpret this expression. */
+  /** 仅供查阅的原生证据，视图不解释此表达式。 */
   readonly condition: string | null;
   readonly playerPosition: HabitatPosition | null;
   readonly bobberPosition: HabitatPosition | null;
@@ -78,18 +78,18 @@ export interface FishCatchProfile {
   readonly methodId: "rod" | "trap" | "unrecorded";
   readonly difficulty: number | null;
   readonly motionId: "mixed" | "dart" | "smooth" | "sinker" | "floater" | null;
-  /** Base native definition parameters in inches, rather than actual catch size. */
+  /** 原生定义的基础体型参数，单位为英寸。实际捕获体型另行计算。 */
   readonly minLengthInches: number | null;
   readonly maxLengthInches: number | null;
   readonly sourceRefs: readonly string[];
 }
 export interface FishRestoration {
-  /** Native qualities 0, 1, 2 and 4; negative recovery remains signed. */
+  /** 原生品质为 0、1、2 和 4，负恢复值保留负号。 */
   readonly energy: readonly [number, number, number, number];
   readonly health: readonly [number, number, number, number];
 }
 export interface Fish extends FishPriceFacts {
-  /** Raw native object ID. Use entityId() for cross-category pins. */
+  /** 原始的原生物品 ID。跨类别置顶使用 entityId()。 */
   readonly id: string;
   readonly name: string;
   readonly en: string;
@@ -98,7 +98,7 @@ export interface Fish extends FishPriceFacts {
   readonly legendary: boolean;
   readonly icon: string | null;
   readonly catchProfile: FishCatchProfile;
-  /** Null denotes an inedible native object, not zero recovery. */
+  /** null 表示原生物品不可食用，零恢复量单独记录。 */
   readonly restoration: FishRestoration | null;
   readonly habitats: readonly Habitat[];
   readonly habitatSeasons: readonly Season[];

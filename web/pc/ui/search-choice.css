@@ -1,4 +1,4 @@
-/* Shared explicit-choice search control, extracted from the current cooking UI. */
+/* 从当前料理界面提取的共用搜索控件，须明确确认选择。 */
 .guide-search-choice {
   position: relative;
   display: flex;

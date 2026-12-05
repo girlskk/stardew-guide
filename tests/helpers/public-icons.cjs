@@ -1,4 +1,4 @@
-/* Independent evidence lookup for actual product image readback checks. */
+/* 独立查找原始证据，用于实际产物的图像读回核验。 */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");

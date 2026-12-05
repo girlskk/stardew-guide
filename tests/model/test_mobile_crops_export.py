@@ -1,4 +1,4 @@
-"""Native annual-crop projection contract and independent numeric regressions."""
+"""核对原生一年生作物投影契约及独立的数值回归预期。"""
 
 from __future__ import annotations
 
@@ -411,7 +411,7 @@ class CropProjectionTests(unittest.TestCase):
                 for row in records
             )
         )
-        # This same asset expressly exempts sunflower seeds from both discounts.
+        # 同一资产明确规定向日葵种子不适用这两种折扣。
         sunflowers = [
             row for row in shops["Joja"]["Items"] if row.get("ItemId") == "(O)431"
         ]

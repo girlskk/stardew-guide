@@ -1,4 +1,4 @@
-"""Collect the declared vanilla fish, location and pond assets."""
+"""采集已声明的原版鱼类、地点和鱼塘资源。"""
 
 from unpack_assets import main
 

@@ -1,7 +1,6 @@
-"""Independent acceptance reader for the one explicit gzip JSON transport.
+"""唯一显式 gzip JSON 传输格式的独立验收读取器。
 
-Only Python's standard library is used. The caller supplies the transport
-identifier; production encoders and models are never read.
+仅使用 Python 标准库。传输标识由调用方给出，读取器独立于生产编码器和模型。
 """
 
 import base64
@@ -16,7 +15,7 @@ FIELDS = {"format", "bytes", "data"}
 
 
 def strict_json(text):
-    """Parse complete JSON, rejecting duplicate keys and non-finite numbers."""
+    """解析完整 JSON，拒绝重复键和非有限数值。"""
 
     def pairs(entries):
         result = {}
@@ -41,7 +40,7 @@ def strict_json(text):
 
 
 def decode_json_payload(body, *, expected_format):
-    """Return an object after strict wrapper, byte count and UTF-8 checks."""
+    """严格检查载荷外层、字节数和 UTF-8 编码后返回对象。"""
     if (
         type(expected_format) is not str
         or not expected_format
@@ -93,7 +92,7 @@ def decode_json_payload(body, *, expected_format):
 
 
 def decode_combat_payload(body):
-    """Read the complete current combat fact structure."""
+    """读取现行完整的战斗事实结构。"""
     value = decode_json_payload(body, expected_format="stardew-combat-data-gzip")
     if set(value) != {
         "profile",

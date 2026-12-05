@@ -1,4 +1,4 @@
-"""Adapt current pond evidence and rule values to the displayed JSON report."""
+"""将当前鱼塘证据与规则值适配为报告展示用 JSON。"""
 
 import json
 from pathlib import Path

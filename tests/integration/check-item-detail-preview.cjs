@@ -1,5 +1,5 @@
-// Real item view and pure model, with explicit domain-query boundary fixtures.
-// Geometry and native browser delivery remain frozen-artifact browser checks.
+// 使用真实物品视图、纯模型及显式领域查询边界样例。
+// 几何布局及原生浏览器交付仍使用固定产物验收。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -559,7 +559,7 @@ async function ready(e, kind, profile, seen) {
     assert.equal(doc.getElementById("item-detail-dialog"), null);
     assert.equal(writes, 0);
   }
-  // The actual shell Service forwards local preview separately to every owner.
+  // 实际外壳的 Service 向每个所有者分别转发局部预览。
   {
     const e = shellFixture(false);
     const C = e.context.GuideConditions;
@@ -637,7 +637,7 @@ async function ready(e, kind, profile, seen) {
       }
     }
   }
-  // The real hidden-host message boundary requires the new preview field.
+  // 实际隐藏宿主的消息边界要求新的预览字段。
   {
     const e = shellFixture(true);
     const M = e.context.GuideItemDetailModel;

@@ -1,4 +1,4 @@
-// Desktop table geometry on the generated handbook.
+// 在生成的手册上核对桌面表格几何位置。
 "use strict";
 
 const fs = require("node:fs");

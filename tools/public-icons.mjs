@@ -5,7 +5,7 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const record = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-/** Resolve public native images by explicit purpose and identity, never profile. */
+/** 使用明确的用途与身份解析公开的原生图像，独立于配置。 */
 export function readPublicUiIcons(root, group) {
   const catalogue = JSON.parse(
     readFileSync(path.join(root, "data_sources/icons/manifest.json"), "utf8"),

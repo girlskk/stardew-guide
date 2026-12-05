@@ -1,4 +1,4 @@
-// Same-batch browser cases. This module only uses public queries and real DOM actions.
+// 同批浏览器用例，本模块只调用公开查询并操作实际 DOM。
 "use strict";
 const { readSourceEntry } = require("./public-native-assets.cjs");
 const Cell = require("./item-detail-cell-oracle.cjs");
@@ -99,7 +99,7 @@ module.exports = function playerQueryRepairCases(context) {
       (source) => source.kind === "recipe-shop",
     );
     assert(recipeOffers.length);
-    // The unlock's native acquisition IDs, rather than a formatted offer ID, establish learning.
+    // 根据解锁项的原生获取途径 ID 确立学习条件，格式化报价 ID 只用于展示。
     const learning = recipeOffers.map((source) => ({
       source,
       unlock: data.unlocks.find((unlock) =>
@@ -511,7 +511,7 @@ module.exports = function playerQueryRepairCases(context) {
         "Every current native edible ingredient has food facts: " + item.id,
       );
     }
-    // Batch only calls the actual public service; no provider or source overlay is installed.
+    // 此批次只调用实际公开服务，直接使用其数据提供者与源码。
     const coverage = await page.evaluate(
       async (ids) => {
         const rows = [];

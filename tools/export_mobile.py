@@ -1,7 +1,7 @@
-"""Build all mobile domain datasets from declared sources.
+"""基于已声明的来源构建全部手机领域资料。
 
-Run from the repository root. Generated inputs and data live only in .build;
-the current data/catalogue.json and assets are consumed by Taro builds.
+从仓库根目录运行。生成的输入和数据只放在 .build。
+Taro 构建读取当前的 data/catalogue.json 和相关资源。
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ def write_icons(profile, rows, *, namespace="fish"):
 
 
 def write_native_icons(profile, rows, *, namespace="equipment", appearances=None):
-    """Write native sprites under URL-safe filenames derived from their record IDs."""
+    """以记录 ID 生成适合 URL 的文件名，写入原生精灵图。"""
     catalogue = icon_catalogue()
     result = {}
     for row in rows:
@@ -133,7 +133,7 @@ def write_native_icons(profile, rows, *, namespace="equipment", appearances=None
 
 
 def artisan_worker(directory, *, sources=None):
-    """Adapt artisan only, using explicit outputs from the same fresh batch."""
+    """只适配工匠资料，使用同一新批次的显式输出。"""
     sys.path[:0] = [str(directory / "pipeline/src")]
     from stardew_guide.data.cooking_sources import load
     from stardew_guide.data.guide_context import PROFILE, SOURCE_W, asset, provenance
@@ -186,7 +186,7 @@ def artisan_worker(directory, *, sources=None):
 
 
 def independent_artisan_worker(directory):
-    """Recompute artisan using fresh native assets and current same-source peers."""
+    """使用新生成的原生资源及同源的最新资料重新计算工匠资料。"""
     sys.path[:0] = [str(directory / "pipeline/src")]
     from stardew_guide.data.cooking_sources import load
     from stardew_guide.data.guide_context import PROFILE, provenance
@@ -225,7 +225,7 @@ def independent_artisan_worker(directory):
 
 
 def plants_worker(directory, *, sources=None):
-    """Project plant categories from the same batch, retaining one detail owner."""
+    """从同一批次投影植物分类，保留唯一的详情所有者。"""
     sys.path[:0] = [str(directory / "pipeline/src")]
     from stardew_guide.data.cooking_sources import load
     from stardew_guide.data.guide_context import PROFILE, SOURCE_W, provenance
@@ -263,7 +263,7 @@ def plants_worker(directory, *, sources=None):
 
 
 def equipment_profile(*, profile, provenance, packs, source_root):
-    """Project equipment independently from its declared combat sources."""
+    """根据已声明的战斗来源独立投影装备。"""
     from stardew_guide.data.combat_equipment import build as build_equipment
     from stardew_guide.data.combat_rules import build as build_combat_rules
     from stardew_guide.data.mobile_equipment import (
@@ -330,7 +330,7 @@ def device_worker(directory):
 
 
 def animals_worker(directory):
-    """Project animal facts and both catalogues from the same native profile."""
+    """从同一个原生配置投影动物事实及两套图鉴。"""
     sys.path[:0] = [str(directory / "pipeline/src")]
     from stardew_guide.data.animal_data import build
     from stardew_guide.data.cooking_sources import load
@@ -361,9 +361,8 @@ def animals_worker(directory):
         artisan=artisan,
     )
     write(directory / "mobile-animals-profile.json", value)
-    # Association only: retain the existing same-source artisan calculations.
-    # The native product membership comes from this fresh projection. Artisan
-    # references retain their own subpackage's existing icons or null.
+    # 此处只关联，沿用已有同源工匠计算。
+    # 原生商品集合取自本批投影，工匠引用继续使用自身分包中现有的图标或 null。
     products = {item["id"]: item for item in value["products"]}
     for reference in artisan["references"]:
         product = products.get(reference["id"])
@@ -683,7 +682,7 @@ def main():
         validate_sources,
     )
 
-    # Same evidence validation used by PC; mobile adds one explicit icon source.
+    # 与 PC 共用证据验证，手机端另声明一个图标来源。
     validate_sources()
     validate_mobile_inputs(WORK, WORK)
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -704,7 +703,7 @@ def main():
     animal_profiles = {}
     for profile in ("vanilla", "modded"):
         directory = prepare_execution(execution, profile, WORK)
-        # This new adapter is a declared mobile production input, not a PC input.
+        # 此适配器是明确声明的手机生产输入，PC 无需读取。
         for relative in MOBILE_INPUTS:
             adapter = Path(relative)
             target = directory / adapter
@@ -869,7 +868,7 @@ def retire_execution(execution):
 
 
 def write_artisan(profiles):
-    """Canonical + deterministic carrier from same-batch profile adapters."""
+    """根据同批配置适配结果生成规范、确定的数据载体。"""
     write_dataset("artisan", {"profiles": profiles})
 
 
@@ -1024,7 +1023,7 @@ def scoped_monster_link(links, item, kind, paths):
         return
     routes = [set(link["requires"]) | (set(path) - {"V"}) for path in paths]
     common = set.intersection(*routes) if routes else None
-    # A single required set is sufficient only when it forms an actual route.
+    # 仅当单个依赖集合确实构成一条路线时，才可单独使用。
     if common in routes:
         link["requires"] = sorted(common)
     else:

@@ -2,7 +2,7 @@ import { readPublicUiIcons } from "./public-icons.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/** Presentation category identities, independent of any lazy data domain. */
+/** 用于展示的分类身份，独立于各延迟加载的数据领域。 */
 export const catalogueIconIds = Object.freeze([
   "seeds",
   "crops",
@@ -37,7 +37,7 @@ function fail(identity) {
   );
 }
 
-/** Read self-contained proof; ordinary builds never access a game install. */
+/** 读取自包含的验证证据，常规构建无需读取游戏安装目录。 */
 export function readCatalogueIcons(root) {
   const captured = { icons: readPublicUiIcons(root, "catalogue") };
   if (
@@ -96,7 +96,7 @@ export function readCatalogueIcons(root) {
   return Object.freeze(result);
 }
 
-/** Emit the tiny navigation resources beside either real mobile target. */
+/** 将精简的导航资源输出到两种实际手机构建目标的相应位置。 */
 export async function writeCatalogueIcons(root, outputTargetDirectory) {
   const target = path.resolve(outputTargetDirectory);
   const buildRoot = path.resolve(root, ".build");

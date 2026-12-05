@@ -1,4 +1,4 @@
-// Current environment selection and effective input boundary. No DOM or I/O.
+// 当前环境选择和有效输入入口，独立于 DOM 和 I/O。
 (function (root, factory) {
   "use strict";
   const api = factory(() =>
@@ -26,8 +26,8 @@
   ]);
   const known = new Set(packIds);
   const contexts = new WeakSet();
-  // Current cooking evidence explicitly labels unselectable source facts OTHER.
-  // Those facts remain in the complete capture and are absent from partial selections.
+  // 当前料理证据明确用 OTHER 标识无法选择的来源事实。
+  // 完整采集记录保留这些事实，部分内容选择时略过。
   const nonselectableSources = new Set(["OTHER"]);
   const sourceLabels = Object.freeze({
     V: "原版",

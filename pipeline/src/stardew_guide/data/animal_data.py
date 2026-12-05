@@ -1,7 +1,7 @@
-"""Animal guide from verified profile assets, without reading any farm save.
+"""从已验证的环境资产生成动物手册，无需读取农场存档。
 
-Unknown semantics in a reachable processing rule fail the build rather than
-silently becoming unconditional. Source assets already include patch ordering.
+可达加工规则若含未知语义，构建须失败，避免误视为无条件适用。
+来源资产已应用补丁顺序。
 """
 
 import copy
@@ -77,7 +77,7 @@ CONTENT_PACK_LABELS = {
 
 
 def animal_content_pack(animal_id, vanilla_ids):
-    """Resolve the current source from stable asset identity, never a label."""
+    """根据稳定资产身份确定当前来源，标签仅供展示。"""
     if (
         not isinstance(animal_id, str)
         or not animal_id
@@ -123,7 +123,7 @@ def obtainable_animals(animals):
 
 
 def verified_mod_obtain(animals):
-    """Translate verified unlock gates without treating public data as a save."""
+    """将已核实的解锁限制转换为说明，公开数据只用于描述规则。"""
     descriptions, sources, methods = {}, [], {}
     bear = "FlashShifter.StardewValleyExpandedCP_Bear"
     if bear in animals:
@@ -213,7 +213,7 @@ def verified_mod_obtain(animals):
 
 
 def equipment_ids():
-    """Actual animal route machines; read-only, no generated file dependency."""
+    """只读取得动物路线实际使用的设备，无需生成文件。"""
     objects, machines, craftables = (
         asset("Data/Objects"),
         asset("Data/Machines"),

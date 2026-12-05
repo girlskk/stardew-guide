@@ -1,5 +1,5 @@
-// Focused actual-page integration. Product scripts run complete and unchanged.
-// Input pruning preserves stable IDs and coherent deferred route/index records.
+// 定点集成测试执行实际页面的完整原样脚本。
+// 裁剪输入后保留稳定 ID 与相互一致的延迟路由和索引记录。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -513,7 +513,7 @@ function processing(profile) {
   const d = app.doc;
   const all = d.querySelector("#priority-all");
   const summer = d.querySelector("#priority-summer");
-  // Offline DOM geometry only; actual Chrome owns all layout acceptance.
+  // 只提供离线 DOM 几何位置，所有布局都在实际 Chrome 中验收。
   Object.getPrototypeOf(d.createElement("div")).getBoundingClientRect = () => ({
     left: 24,
     right: 120,

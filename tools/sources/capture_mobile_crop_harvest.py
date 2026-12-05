@@ -1,4 +1,4 @@
-"""Capture one complete current native Crop.harvest IL member, game not run."""
+"""采集一个完整的现役原生 Crop.harvest IL 成员，无需运行游戏。"""
 
 from __future__ import annotations
 

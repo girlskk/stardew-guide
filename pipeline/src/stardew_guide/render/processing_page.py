@@ -1,8 +1,8 @@
-"""Compose processing reports from explicit prepared views and resource inputs.
+"""根据明确准备的视图和资源输入组装加工报告。
 
-Layer: rendering. The caller selects the eager or deferred body and registry,
-supplies the current global context, and provides the resource reader. This
-module performs no I/O, calculations, or parsing of a completed report.
+本模块属于渲染层。调用方选择立即加载或延迟加载的正文和注册表，
+提供当前全局上下文和资源读取器。渲染直接消费输入，独立于 I/O、
+计算及对成品报告的解析。
 """
 
 from html import escape
@@ -44,11 +44,10 @@ def render_page(
     source,
     assembly=None,
 ):
-    """Render an explicit standalone or embedded processing page.
+    """渲染明确指定的独立或嵌入式加工页面。
 
-    ``body`` and ``registry`` must belong to the same selected layout. All
-    structured business data is serialized intact; the layout only controls
-    standalone navigation, the shared condition panel, and its declared kind.
+    ``body`` 与 ``registry`` 须来自同一种布局。完整序列化所有结构化业务数据。
+    布局只控制独立报告导航、共用条件面板和已声明的页面类型。
     """
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown processing render profile")

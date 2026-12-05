@@ -1,9 +1,8 @@
-"""Read the shared native asset catalogue using explicit source boundaries.
+"""使用明确的来源边界读取共用原生资产目录。
 
-Layer: data adaptation. Inputs are an asset-root path, a native asset ID and
-an explicit choice of native game or authored-content definitions. The result
-is a fresh data value, source reference or declared conditional rules. No
-date, installed-game lookup, environment variable, platform or save is read.
+数据适配层接收资产根路径、原生资产 ID 及原版或作者内容的明确选择。
+输出为新读取的数据、来源引用或已声明的条件规则。
+读取过程独立于日期、游戏安装、环境变量、平台和存档。
 """
 
 from __future__ import annotations
@@ -34,7 +33,7 @@ def _path(root, relative):
 
 
 def read_manifest(data_root):
-    """Read the one current catalogue; metadata never selects a capture date."""
+    """读取唯一的现役目录，元数据只用于追溯采集日期。"""
     root = Path(data_root).resolve()
     document = read_source_json(root / "manifest.json")
     if (
@@ -55,7 +54,7 @@ def read_manifest(data_root):
 
 
 def asset_path(data_root, asset_id, *, content=False):
-    """Locate a native asset through its explicit declaration, never its label."""
+    """根据显式声明定位原生资产，标签仅供展示。"""
     if not isinstance(asset_id, str) or not asset_id or type(content) is not bool:
         raise ValueError("Native asset ID and explicit boolean content choice required")
     document = read_manifest(data_root)
@@ -70,22 +69,20 @@ def asset_path(data_root, asset_id, *, content=False):
 
 
 def read_asset(data_root, asset_id, *, content=False):
-    """Return fresh facts, including explicit expressions for variable fields.
+    """返回新读取的事实，对可变字段提供明确的表达式。
 
-    Content records use native random-candidate arrays where lossless. A field
-    that has no single value remains a source expression or null; its complete
-    rule is declared by ``read_conditions``. This function never chooses one
-    random outcome or evaluates progress-dependent author conditions.
+    内容记录可无损表示时使用原生随机候选数组。没有单一值的字段保留来源表达式
+    或 null，完整规则由 ``read_conditions`` 声明。
+    此函数只读取规则，不选定随机结果，也不求值取决于进度的作者条件。
     """
     return read_source_json(asset_path(data_root, asset_id, content=content))
 
 
 def source_path(public_root, entry):
-    """Resolve a source selection without copying the native asset index.
+    """解析来源选择，直接复用原生资产索引。
 
-    Asset selections carry their native ID and origin. Other evidence carries
-    one explicit public-root-relative path. These are distinct source kinds;
-    a native selection must never pin a former physical alias.
+    资产选择包括原生 ID 和来源。其他证据使用明确的公共根相对路径。
+    两种来源类型各自独立，原生选择须指向当前声明的位置。
     """
     if "assetRef" in entry:
         reference = entry["assetRef"]
@@ -105,13 +102,13 @@ def source_path(public_root, entry):
 
 
 def asset_reference(data_root, asset_id, *, content=False):
-    """Return a stable source reference after validating the declared identity."""
+    """验证声明的身份后返回稳定的来源引用。"""
     path = asset_path(data_root, asset_id, content=content)
     return SOURCE_ID + ":" + path.relative_to(Path(data_root).resolve()).as_posix()
 
 
 def read_conditions(data_root, asset_id):
-    """Return all declared conditions for an asset without evaluating them."""
+    """返回资产已声明的全部条件，条件由调用方评估。"""
     document = read_manifest(data_root)
     if asset_id not in document["assets"]:
         raise ValueError("Unknown public native asset: " + str(asset_id))
@@ -121,7 +118,7 @@ def read_conditions(data_root, asset_id):
 
 
 def evidence_files(data_root):
-    """Validate the full explicit input set for a build or maintenance check."""
+    """校验构建或维护检查所需的完整显式输入集合。"""
     root = Path(data_root).resolve()
     document = read_manifest(root)
     paths = [root / "manifest.json"]

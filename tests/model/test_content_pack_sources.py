@@ -1,4 +1,4 @@
-"""Independent current-owner contracts; no captured data or display inference."""
+"""独立检查当前归属契约，直接使用给定归属事实，无须采集资料或从显示内容推断。"""
 
 import copy
 import subprocess
@@ -127,7 +127,7 @@ class ContentPackSourceContracts(unittest.TestCase):
             guide_context.object_packs.cache_clear()
 
     def test_all_current_ids_and_display_labels_are_independent(self):
-        # Explicit expected IDs, not a catalogue-derived oracle.
+        # 显式填写预期 ID，独立于图鉴生成逻辑。
         ids = ["V", "MC", "MF", "AM", "CR", "SVE", "RSV", "ES", "SNS", "BF"]
         plants = [{"seed": "seed:" + owner, "pack": owner} for owner in ids]
         fish = [
@@ -177,8 +177,7 @@ class ContentPackSourceContracts(unittest.TestCase):
             for invalid in [{}, *[{field: value} for value in bad], None, [], "V"]:
                 with self.subTest(group=group, invalid=invalid):
                     rows = [[], [], []]
-                    # A valid first row proves the diagnostic identifies the
-                    # bad record, rather than only inspecting one group member.
+                    # 第一行有效，确保诊断能定位错误记录，并检查分组中的后续成员。
                     rows[index] = [{field: "V"}, invalid]
                     with self.assertRaisesRegex(ValueError, rf"{group}\[1\]\.{field}"):
                         content_packs.validate_sources(*rows)

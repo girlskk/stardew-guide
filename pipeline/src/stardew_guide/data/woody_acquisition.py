@@ -1,4 +1,4 @@
-"""Public sapling and bush acquisition from captured rules, never save progress."""
+"""根据采集规则提供公开苗木和灌木获取方式，独立于存档进度。"""
 
 from __future__ import annotations
 
@@ -883,7 +883,7 @@ def _east_scarp(seed):
 
 
 def _extra_sources(data, objects, shops, seed, value, *, described_shop_ids):
-    """Retain verified seasonal/random alternatives without treating them as cost."""
+    """保留已核实的季节性或随机备选方案，成本另按计价规则确定。"""
     _require(
         isinstance(described_shop_ids, (set, frozenset))
         and all(isinstance(shop, str) and shop in shops for shop in described_shop_ids),
@@ -940,8 +940,7 @@ def _extra_sources(data, objects, shops, seed, value, *, described_shop_ids):
             "Lemurkat.EastScarp_JojaMetroMart": "东斯卡普JojaMetro商店",
         }
         if shop_id not in labels:
-            # The main entry already provides a fully described route; do not
-            # invent a price for Joja's overlapping event/discount scenarios.
+            # 主条目已完整描述该路线。Joja 重叠的活动与折扣场景缺少已核实价格。
             continue
         price = entry.get("Price", -1)
         if price is None or price < 0:
@@ -990,7 +989,7 @@ def _extra_sources(data, objects, shops, seed, value, *, described_shop_ids):
                 requires=requires,
             )
         )
-    # Barter is deliberately absent from the gold-purchase classifier.
+    # 金币购买分类明确排除以物易物。
     if seed == "69" and "DesertFestival_Leo" in shops:
         entries = [
             entry
@@ -1029,7 +1028,7 @@ def _extra_sources(data, objects, shops, seed, value, *, described_shop_ids):
 
 
 def build(data, *, mobile=False):
-    """Return descriptions keyed by seed; cost is a stable gold quote or None."""
+    """返回以种子为键的说明。成本为稳定金币报价或 None。"""
     _require(
         (data.get("profile") == "vanilla") == IS_VANILLA, "woody data/profile mismatch"
     )

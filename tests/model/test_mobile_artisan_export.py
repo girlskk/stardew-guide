@@ -1,4 +1,4 @@
-"""Actual source coverage and independent native single-machine expectations."""
+"""核对实际来源覆盖范围及独立的原生单设备规则预期。"""
 
 from __future__ import annotations
 

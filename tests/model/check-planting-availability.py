@@ -1,4 +1,4 @@
-"""Check current public optimization across all four legal farming price modes."""
+"""核对四种合法耕种价格模式的现行公开择优结果。"""
 
 import json
 import math
@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -63,8 +63,8 @@ for mode, variant in methods["professions"].items():
             )
             routes = variant["selectionRoutes"][output["item"]]
             assert all(route["selectionId"] in reference_ids for route in routes)
-            # Compare every emitted usable route, including direct-sale fallback;
-            # the optimum must use this mode's prices and original yield units.
+            # 比较每条输出的可用路线，包括直接出售的备选路线。
+            # 最优结果须使用该模式的价格和原始产量单位。
             gross += output["amount"] * max(
                 [output["raw"]] + [route["net"] for route in routes]
             )
@@ -88,7 +88,7 @@ for mode, variant in methods["professions"].items():
             else value["net"] is None
         ), (mode, seed)
         checked += 1
-# Independent numeric crop fixtures detect crossing a legal mode's raw prices.
+# 独立的作物数值样例用于发现可用模式之间的原始价格串用。
 for mode, raw in [("none", 35), ("nonartisan", 38), ("artisan", 38), ("rancher", 35)]:
     assert methods["professions"][mode]["selectionPlans"]["472"][0]["raw"] == raw
 if inputs.data_profile != "vanilla":

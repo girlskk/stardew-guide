@@ -1,4 +1,4 @@
-/* Actual cooking/combat comparison lifecycle and per-member cooking durations. */
+/* 核对实际料理与战斗对比的生命周期，以及料理各成员的持续时间。 */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");

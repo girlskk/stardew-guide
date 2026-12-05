@@ -1,4 +1,4 @@
-// Pure current reward presentation: retain native members, disclose only deltas.
+// 现行奖励呈现保留原生成员，展开区域只说明差异。
 "use strict";
 const assert = require("node:assert/strict");
 const {
@@ -126,7 +126,7 @@ function presentation(data, kind = "monster", id = first) {
   }
   return result;
 }
-// A two-roll result is summarized once, with its roll count visible in the row.
+// 两次抽取的结果只汇总一次，并在行内显示抽取次数。
 {
   const data = facts();
   const source = rule("native:a", first);
@@ -148,7 +148,7 @@ function presentation(data, kind = "monster", id = first) {
   assert.deepEqual(p.detailGroups, []);
   assert.equal(p.caseGroups[0].cases[0].displayRolls[0].rawRolls.length, 2);
 }
-// Equal outcomes from different actors share a display group, not a roll.
+// 不同执行者的相同结果共享展示分组，各自保留独立的抽取判定。
 {
   const data = facts();
   data.drops.push(rule("native:a", first), rule("native:b", second));
@@ -161,7 +161,7 @@ function presentation(data, kind = "monster", id = first) {
   assert.deepEqual(p.detailGroups, []);
   assert.equal(p.probabilitySummary, "每次独立判定 50%");
 }
-// The same numeric chance is not enough to merge different mechanisms.
+// 数字相同的概率也要按实际机制区分。
 {
   const data = facts();
   data.drops.push(
@@ -174,7 +174,7 @@ function presentation(data, kind = "monster", id = first) {
   assert(p.detailGroups.every((group) => group.quantityText === null));
   assert(p.detailGroups.every((group) => group.probabilityText));
 }
-// Common conditions are outside; each remaining condition/value stays paired.
+// 共同条件在外层展示，其余条件和取值继续逐项配对。
 {
   const data = facts();
   const spring = rule("native:a", first, {
@@ -200,7 +200,7 @@ function presentation(data, kind = "monster", id = first) {
     ["夏季", "春季"].sort(),
   );
 }
-// Equal player prose cannot erase different unparsed native conditions.
+// 即使玩家看到的说明一致，未解析的原生条件也要保留各自的差异。
 {
   const data = facts();
   data.drops.push(
@@ -238,7 +238,7 @@ function presentation(data, kind = "monster", id = first) {
   );
   assert.equal(byRule.detailGroups.length, 2);
 }
-// A configured quantity is already visible; variants only explain differences.
+// 行内已显示配置数量，变体只说明差异。
 {
   const data = facts();
   data.drops.push(
@@ -272,7 +272,7 @@ function presentation(data, kind = "monster", id = first) {
   assert(p.inlineNoteParts.includes("不同候选的数量不叠加。"));
   assert(p.inlineNoteParts.every((note) => !note.includes("见详情")));
 }
-// A lone configured variant needs no extra disclosure when the row covers it.
+// 若该行已完整覆盖唯一的配置变体，就无需额外展开。
 {
   const data = facts();
   data.drops.push(
@@ -287,7 +287,7 @@ function presentation(data, kind = "monster", id = first) {
   assert(p.inlineConditionParts.includes("生命50的指定变体"));
   assert(p.inlineConditionParts.includes("限Spring"));
 }
-// Native conditions may differ beyond equal readable variant summaries.
+// 可读的变体摘要相同，原生条件仍可能有差异。
 {
   const data = facts();
   const a = rule("configured:a", first, {

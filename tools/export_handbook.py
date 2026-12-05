@@ -1,8 +1,7 @@
-"""Export an accepted handbook unchanged into .build/pc/exports, on explicit request.
+"""按明确请求原样导出已接受的手册，保存到 .build/pc/exports。
 
-Layer: maintenance output adapter. Input: an explicitly chosen handbook (index by
-default). Output: a byte-identical export. Dependencies: Python standard library.
-No generation, data reads, publication, setting changes or source imports.
+该工具属于维护输出适配层，只依赖 Python 标准库。输入为明确选定的手册，默认读取 index。
+输出与输入逐字节一致。操作范围仅为复制指定文件。
 """
 
 from __future__ import annotations
@@ -37,8 +36,8 @@ def export_handbook(source: Path, target: Path, *, replace: bool = False) -> Non
         if replace:
             os.replace(pending, target)
         else:
-            # Linking the completed file gives exclusive creation without a
-            # check-then-write race or a partially written export on failure.
+            # 使用已完成的文件建立硬链接，可排他创建目标，避免先检查后写入的竞争，
+            # 也能防止失败时留下仅写入一部分的导出文件。
             os.link(pending, target)
     finally:
         pending.unlink(missing_ok=True)

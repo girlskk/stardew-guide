@@ -1,6 +1,6 @@
-// Targeted actual-artifact checks for entity-readiness-2026-11-04.
-// Native source collections select the cases; domain descriptions are observed,
-// never used to invent their own expected identities or acquisition rules.
+// 针对 entity-readiness-2026-11-04 检查实际产物。
+// 从原生来源集合选取用例，领域说明用于观察实际输出。
+// 身份和获取规则的预期独立于该输出。
 "use strict";
 const Cell = require("./item-detail-cell-oracle.cjs");
 const { reportUrl } = require("./pc-report-path.cjs");
@@ -218,7 +218,7 @@ module.exports = function readinessCases(context) {
         add("planting", "item", "(O)" + output.item);
       }
     }
-    // Fertilizers affect planting previews. Ordinary item facts own their details.
+    // 肥料影响种植预览，详情则使用普通物品事实。
     const fertilizerIds = crop.methods.fertilizers
       .filter((row) => row.item)
       .map((row) => row.item.id);
@@ -380,8 +380,8 @@ module.exports = function readinessCases(context) {
           }
         }
       }
-      // Check the declared metadata precedence independently in both arrival orders.
-      // Scene objects can have different local names in cooking and combat.
+      // 分别用两种到达顺序独立核对声明的元数据优先级。
+      // 场景对象在料理和战斗中可以有不同的本地名称。
       const conflicts = [];
       let sharedItems = 0;
       for (const [id, claims] of metadata) {

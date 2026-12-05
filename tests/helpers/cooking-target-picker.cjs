@@ -1,4 +1,4 @@
-// Real, shared cooking target picker interactions for actual-artifact browser checks.
+// 对实际产物开展浏览器检查，共用真实的料理目标选择器操作。
 "use strict";
 const assert = require("node:assert/strict");
 const SearchChoice = require("./cooking-search-choice.cjs");

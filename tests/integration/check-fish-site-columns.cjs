@@ -1,5 +1,5 @@
-// Independent component fixture: complete current modules and one actual site.
-// The real Chrome suite separately verifies focus and final generated delivery.
+// 独立组件样例，覆盖完整的当前模块与一个实际使用点。
+// 实际 Chrome 套件另外验收焦点和最终生成的交付。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -401,7 +401,7 @@ assert(
   repriced,
   "External main-table proceeds still consume the real coal condition",
 );
-// Visibility participates in presentation only while a literal main-table query is active.
+// 仅在主表的字面查询激活时，可见性才参与展示。
 const tableId = "fishing-sites-table";
 const originalVisible = api.visibleColumns(tableId);
 const withoutFish = originalVisible.filter((id) => id !== "fish");

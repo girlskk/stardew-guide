@@ -1,5 +1,5 @@
-// Execute the complete cooking view with explicit structured application output.
-// This checks presentation dependencies and native IDs, not rules or layout.
+// 用显式结构化应用输出执行完整的料理视图。
+// 检查展示依赖与原生 ID，规则和布局由独立检查覆盖。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -241,7 +241,7 @@ const initialChips = [...chips.children];
 assert(initialLabel);
 assert.equal(initialChips.length, 3);
 
-// No focus event opens this list: the first input must render exactly once.
+// 聚焦不会打开这个列表，首次输入必须恰好渲染一次。
 let before = counts.ingredientLists;
 input(ingredientInput, "原料");
 assert.equal(
@@ -293,7 +293,7 @@ assert.deepEqual(
   "Equal native exclusion values preserve chips",
 );
 
-// Selection changes independently from the directory and updates aria state.
+// 选择独立于选项目录而变化，同时更新 aria 状态。
 commit({ recipe: { ingredientId: "(O)I2" } });
 assert.equal(counts.ingredientMaps, maps);
 assert.equal(selected.dataset.cookingSelectedIngredientId, "(O)I2");
@@ -339,7 +339,7 @@ assert.equal(
   "A current legal selection outside visible content is retained",
 );
 
-// Source membership and variant exclusions have different dependencies.
+// 来源成员关系与变体排除各有不同依赖。
 context = { view: "pairing" };
 render();
 input(exclusionInput, "");
@@ -398,7 +398,7 @@ restoreAll.click();
 assert.deepEqual(preferences.pairing.excludedItemIds, []);
 assert.deepEqual(preferences.pairing.excludedVariantIds, []);
 
-// The two visible groups expose only their own reset behavior.
+// 两个可见分组各自只提供本组的重置行为。
 const filterGroup = doc.querySelector("[data-guide-control-group=filters]");
 const planningGroup = doc.querySelector("[data-guide-control-group=planning]");
 assert.equal(filterGroup.getAttribute("aria-label"), "筛选条件");
@@ -471,7 +471,7 @@ assert(filterGroup.hidden && planningGroup.hidden);
 context = { view: "ingredients" };
 render();
 
-// Names always request the public item, even after the source name node is replaced.
+// 即使替换了来源名称节点，名称操作仍请求公开物品。
 let itemRequest = null;
 w.GuideItemDetails = {
   open(reference, options) {
@@ -522,7 +522,7 @@ assert(
 );
 itemRequest.options.onReturn();
 replacementRow.remove();
-// View closure preserves the last source input; release leaves no live actions.
+// 关闭视图保留上次的来源输入，释放后清除所有有效操作。
 view.deactivate();
 active = false;
 const snapshot = JSON.stringify(preferences);

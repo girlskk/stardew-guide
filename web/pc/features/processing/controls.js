@@ -1,4 +1,4 @@
-// Processing runtime and presentation; all querying/recommendations use ProcessingApplication.
+// 负责加工运行时与展示，所有查询和推荐由 ProcessingApplication 负责。
 (() => {
   "use strict";
   const input = window.GuideEffectiveInput.validate(window.GuideCropInput);

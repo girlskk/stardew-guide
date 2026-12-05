@@ -1,8 +1,7 @@
-"""Bind six common page definitions to explicit effective environment inputs.
+"""将六个共用页面定义绑定到明确的有效环境输入。
 
-Inputs are full pages and renderer-owned assemblies. Packaging validates their
-exact equality and combines declared parts; it never extracts business data or
-resources from a completed page.
+输入为完整页面及渲染器生成的组合件。打包会校验两者完全相等并组合
+已声明的部件，业务数据与资源直接来自这些输入。
 """
 
 import re
@@ -149,7 +148,7 @@ def _host(piece_id, metadata, text):
 
 
 def render_template_groups(profiles):
-    """Keep default-page dependencies ahead of shell execution, then the rest."""
+    """先放置默认页面依赖，再执行外壳，随后放置其余依赖。"""
     payload, sources = _pool(profiles)
     initial = {
         part["ref"]
@@ -210,7 +209,7 @@ class _Templates(HTMLParser):
 
 
 def unpack_profiles(payload, templates_markup):
-    """Restore exact page text from the current explicit fragment reference graph."""
+    """根据当前显式的片段引用图还原精确的页面文本。"""
     if not isinstance(payload, dict) or set(payload) != {
         "pieces",
         "definitions",

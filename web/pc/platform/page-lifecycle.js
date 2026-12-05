@@ -8,8 +8,8 @@
   }
 })(typeof window === "undefined" ? globalThis : window, () => {
   "use strict";
-  // Own one current preference snapshot, one condition subscription and one
-  // active rendering boundary. Participants own their actual DOM/resources.
+  // 统一管理当前偏好快照、条件订阅和渲染激活边界。
+  // 各参与模块分别管理实际的 DOM 和资源。
   function create({
     readPreferences,
     savePreferences,

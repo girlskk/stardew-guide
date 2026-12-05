@@ -1,4 +1,4 @@
-/* Native-pair scope, display provenance and conditional probability summaries. */
+/* 核对原生配对范围、显示内容的来源和条件概率摘要。 */
 "use strict";
 const assert = require("node:assert/strict");
 const Model = require("../../web/pc/features/combat/model.js");

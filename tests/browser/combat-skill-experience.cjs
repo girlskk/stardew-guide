@@ -1,4 +1,4 @@
-/* Actual PC handbook: audited sorcery XP, separate detail and its lifecycle. */
+/* 在实际 PC 手册中核对已审计的巫术经验及独立详情的生命周期。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

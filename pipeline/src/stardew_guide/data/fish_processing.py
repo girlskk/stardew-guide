@@ -1,6 +1,7 @@
-"""Fish processing evidence adapter; native raw fish, preserved roe and current
-pond rewards over the handbook's existing supported processing devices only.
-No arbitrary machine/patch interpreter or generated report input is used.
+"""从证据适配原生鲜鱼、加工鱼籽和现役鱼塘奖励。
+
+范围限于手册现有支持的加工设备。仅使用明确的原生规则，跳过任意设备补丁解释，
+也无需读取生成报告。
 """
 
 import copy
@@ -55,7 +56,7 @@ FLAVOR_NAME_PREFIXES = {
 
 
 def flavor_name_definition(item, strings):
-    """Native display templates, including ID-specific locale overrides."""
+    """提供原生显示模板，包括指定 ID 的本地化覆盖。"""
     prefix = FLAVOR_NAME_PREFIXES.get(item)
     if prefix is None:
         return None
@@ -83,7 +84,7 @@ def _bare(value):
 
 
 def flavored_output(output, state):
-    """Only the native flavored outputs actually reached by these consumers."""
+    """只处理这些消费者实际可达的原生带口味产出。"""
     item, price, quality, preserve = state
     tokens = output["ItemId"].split()
     if len(tokens) < 3 or tokens[0] != "FLAVORED_ITEM" or tokens[1] not in FLAVORS:
@@ -102,7 +103,7 @@ def flavored_output(output, state):
 
 
 def machine_time_conditions(machine_id, machine):
-    """Explicit supported native timing conditions, never silently unconditional."""
+    """明确列出支持的原生时间条件，未知条件继续保留为未知。"""
     ref = "Data/Machines:(BC)" + machine_id
     if machine.get("OnlyCompleteOvernight") or machine.get(
         "ClearContentsOvernightCondition"
@@ -154,7 +155,7 @@ def machine_time_conditions(machine_id, machine):
 
 
 def _recipe_key(input_identity, steps, fuel_details):
-    """Build-only uniqueness guard; the fish domain owns record ID encoding."""
+    """构建期间检查唯一性，鱼类领域负责为记录 ID 编码。"""
     return (
         input_identity,
         tuple(

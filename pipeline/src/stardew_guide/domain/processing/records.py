@@ -1,4 +1,4 @@
-"""Pure processing records from explicit data, routes and current conditions."""
+"""根据显式数据、路线和当前条件生成纯加工记录。"""
 
 import math
 
@@ -8,14 +8,12 @@ from stardew_guide.domain.shared.recipe_identity import route_identity
 
 
 def route_sale_details(data, route, bear=False, *, events=None):
-    """Price the route's outputs and auxiliaries per one original input item.
+    """按每件原始投入计算路线产出及辅助材料的价值。
 
-    ``gross`` and ``extraCost`` in compute.py are for the last batch, whose
-    original input quantity is ``rawCount``.  Earlier coproducts are sold rather
-    than passed to the next machine.  Replaying quantities also prices those
-    coproducts separately for every profession. The shared route gross is the
-    artisan reference; each page record consumes the explicit prices returned
-    here without changing that reference route.
+    compute.py 中的 ``gross`` 和 ``extraCost`` 表示最后一批，
+    其原始投入数量为 ``rawCount``。前序副产物直接卖出。
+    重算数量流时也按职业单独计算这些副产物的价值。共用路线的总收入为工匠参考值，
+    各页面记录使用此处返回的明确售价，参考路线保持原值。
     """
     if events is not None:
         data = {
@@ -66,8 +64,8 @@ def route_sale_details(data, route, bear=False, *, events=None):
             prices["artisan"], route["gross"] / route["rawCount"], abs_tol=1e-8
         ), route["path"]
 
-    # Native final products and earlier coproducts use the same quantity flow as
-    # pricing, per one original input. Flavored rule types are not entity IDs.
+    # 原生成品和前序副产物均基于每件原始投入，数量流与计价一致。
+    # 带口味的规则类型只参与规则处理，实体仍有独立 ID。
     def product(item, quality, count, role, preserve=None):
         label = objects[item]["name"]
         if preserve is not None:
@@ -91,7 +89,7 @@ def route_sale_details(data, route, bear=False, *, events=None):
                 coproducts[identity] = product(item, 0, 0, "coproduct")
             coproducts[identity]["count"] += count * batches
         quantity = batches * step["count"]
-        # Per-machine, per-batch waits are distinct from chain calendar time.
+        # 各设备每批的等待时长与整条路线的日历用时分别计算。
         input_name = objects[previous]["name"]
         if previous_preserve is not None:
             input_name = objects[previous_preserve]["name"] + " · " + input_name
@@ -145,7 +143,7 @@ def route_sale_details(data, route, bear=False, *, events=None):
 
 
 def _prepare_record(original, route, data, *, content_packs=None):
-    """Enrich one explicit row/route without reading rendered HTML or labels."""
+    """补齐显式行与路线的字段，独立于已渲染 HTML 和展示标签。"""
     row = dict(original)
     if not isinstance(row["conditionLabel"], str):
         raise ValueError("Processing requires an explicit condition display label")
@@ -263,7 +261,7 @@ def _prepare_record(original, route, data, *, content_packs=None):
 
 
 def prepare_record(original, route, data, *, content_packs=None):
-    """Prepare one base record and only its changed explicit event-price facts."""
+    """准备一条基础记录，仅补充发生变化的明确事件价格事实。"""
     row = _prepare_record(original, route, data, content_packs=content_packs)
     events = {}
     for identifier in data.get("priceEvents", {}):

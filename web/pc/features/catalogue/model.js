@@ -1,4 +1,4 @@
-// Complete current entity descriptions become a single searchable directory.
+// 将当前完整的实体描述合并为一份可搜索的目录。
 (function (root, factory) {
   "use strict";
   const api = factory(

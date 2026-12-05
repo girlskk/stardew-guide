@@ -1,4 +1,4 @@
-/* Workloads for every active entry on the planning tab. */
+/* 规划标签页各个现役入口的操作。 */
 "use strict";
 
 const rows = "view[class*=mobile-module__smallSpacing]";

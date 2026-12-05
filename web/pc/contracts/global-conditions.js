@@ -53,8 +53,8 @@
       value >= entry.min &&
       (entry.max === undefined || value <= entry.max);
     const skills = ProfessionCatalogue.skills;
-    // Display facts keyed by native profession ID; calculations remain in each domain.
-    // References and applicability are recorded in the current feature plan.
+    // 按原生职业 ID 提供展示事实，计算仍归各领域。
+    // 来源引用和适用范围记录在现行功能计划中。
     const professionEffects = Object.freeze({
       0: "适用动物产物售价提高 20%。",
       1: "适用农作物售价提高 10%。",

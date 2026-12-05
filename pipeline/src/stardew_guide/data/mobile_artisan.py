@@ -1,9 +1,8 @@
-"""Independent mobile artisan facts from complete canonical single-machine cases.
+"""从完整的权威单设备情形生成独立手机工匠物品事实。
 
-Source IDs, raw input quality and preserve own identity. Values are gold per
-single output, time/counts belong to production cases, and sparse event `when`
-records keep valuation separate from source availability. No player save or UI
-state is read. Multi-machine route planning is deliberately not serialized.
+身份由来源 ID、原材料品质和口味组成。价格为每件产出折合金币，
+时间和数量属于生产情形。稀疏的事件 when 记录将估价与来源可用性分开。
+无需读取玩家存档或界面状态。多设备路线规划由规划数据单独提供。
 """
 
 from __future__ import annotations
@@ -72,7 +71,7 @@ FORMULAS = {
 
 
 class Identity(str):
-    """Native composite whose own parents are structured, never string-guessed."""
+    """原生复合身份，其上级身份直接取自结构化记录。"""
 
     def __new__(cls, parts):
         def expand(value):
@@ -112,11 +111,10 @@ def _asset(source_root, profile, name):
 
 @lru_cache(None)
 def _machine_documents(source_root):
-    """Only manifest-declared full CP documents containing machine definitions.
+    """只读清单声明且含设备定义的完整 CP 文档。
 
-    This mobile consumer needs all producers, while PC cooking intentionally
-    retains its scoped package. The shared pure owner determines claims; this
-    loader only joins declared paths to their manifest UniqueID.
+    独立手机消费者需要所有生产者。PC 料理保留其限定范围的来源包。
+    共用纯适配器确定归属，本读取器只将已声明路径与清单中的 UniqueID 关联。
     """
     root = Path(source_root) / "data_sources/assets"
     manifest = read_source_json(root / "manifest.json")
@@ -170,7 +168,7 @@ def processing_providers(source_root, profile, sources):
 
 
 def input_states(source_root, profile, sources, extracted, fish):
-    """Use the shared legal-state owner with thin current public source facts."""
+    """用精简的现役公开来源事实调用共用的合法状态生产器。"""
     objects = sources["assets"]["Data/Objects"]
     plants = []
     for seed, crop in extracted["crops"].items():
@@ -513,8 +511,8 @@ def _formula(row):
 
 
 def _pauses(machine):
-    # The declared vanilla capture serializes these native enum members as
-    # integers; the same machine records in the modded capture use their names.
+    # 已声明的原版采集用整数序列化这些原生枚举成员。
+    # Mod 环境采集对相同设备记录使用枚举成员名称。
     labels = {
         "Inside": "室内时暂停",
         "Winter": "地点处于冬季时暂停",
@@ -548,7 +546,7 @@ def _seasons(machine, trigger):
 
 
 def _byproducts(extras, objects, tags, names, *, output_id, preserve, owners):
-    """Resolve side-output Target flavor predicates before player display."""
+    """先解析副产物 Target 的口味条件，再向玩家展示。"""
     result = []
     target_tags = {
         value.lower()
@@ -616,7 +614,7 @@ def _byproducts(extras, objects, tags, names, *, output_id, preserve, owners):
                             + " ".join(json.dumps(value) for value in bits[1:])
                         )
                         if target_condition(term) is None:
-                            # A mixed random/world union has no one proven probability.
+                            # 随机条件与世界状态的混合并集没有统一的已证实概率。
                             remaining.append(
                                 condition_label(
                                     query, item_names=names, native_items=objects
@@ -656,7 +654,7 @@ def project(
     detail_kinds,
     reference_icons,
 ):
-    """Build the complete artisan catalogue; source collection remains separate."""
+    """构建完整工匠物品图鉴，来源采集由维护工具负责。"""
     raw_objects = sources["assets"]["Data/Objects"]
     details = detail_from_sources(
         profile=profile,
@@ -707,8 +705,8 @@ def project(
             input_states=states,
         )
     )
-    # Cask copies the actual input instance. Where direct production was
-    # collapsed to a template state, replay only its evidenced source cases.
+    # Cask 会复制实际输入实例。若直接产出已折叠为模板状态，
+    # 只复现有证据支持的来源情形。
     cask_inputs = {
         (row["inputItemId"], row["inputPreserve"], row["inputQualityId"])
         for record in records
@@ -794,8 +792,8 @@ def project(
             flavor=flavor,
             ingredient_price=ingredient_price,
         )
-        # The Aged Roe constructor keeps its output object's own Edibility
-        # even when the input Roe instance carries no fish species.
+        # 即使输入的 Roe 实例没有鱼种，
+        # Aged Roe 构造函数也会保留输出物品自身的 Edibility。
         if (
             source_kind == "production"
             and flavor
@@ -1296,7 +1294,7 @@ def _honey(
     item_branches,
     add_variant,
 ):
-    """Finite non-drop-in native nearby-flower source, including wild honey."""
+    """范围明确的原生邻近花朵产出规则，涵盖野生蜂蜜，无需投放原料。"""
     machine = sources["assets"]["Data/Machines"]["(BC)10"]
     rule = next(rule for rule in machine["OutputRules"] if rule["Id"] == "Default")
     objects = sources["assets"]["Data/Objects"]

@@ -14,7 +14,7 @@ const seasonNames: Readonly<Record<Season, string>> = {
   winter: "冬",
 };
 
-/** The current data catalogue owns Mod identities and their display order. */
+/** 当前资料图鉴决定 Mod 的标识及显示顺序。 */
 export function normalizeSelectedMods(
   value: unknown,
   contentPacks: MobileFishProfile["contentPacks"],
@@ -68,8 +68,8 @@ function habitatSummary(habitats: readonly Habitat[]) {
 }
 
 /**
- * Select currently recorded content, not a simulation of arbitrary Mod installs.
- * All relationships and summaries come from the remaining native capture rules.
+ * 按选择投影当前已记录的内容，任意 Mod 的安装过程无需模拟。
+ * 所有关联和摘要均从保留的原生捕获规则生成。
  */
 export function selectContentProfile(
   data: MobileFishData,
@@ -97,8 +97,8 @@ export function selectContentProfile(
         .filter(
           (habitat) =>
             allowed.has(habitat.contentPack) &&
-            // Unrecorded site links remain unknown; links exclusively to hidden
-            // Mod sites must not leak those locations into visible summaries.
+            // 未记录的钓点关联保持未知，仅关联隐藏 Mod 钓点的记录
+            // 不会让这些钓点进入可见的摘要。
             (!habitat.siteIds.length ||
               habitat.siteIds.some((id) => candidateSiteIds.has(id))),
         )

@@ -1,4 +1,4 @@
-// Read the delivered candidate and its same-batch build facts. Never overlay source.
+// 读取已交付候选产物和同批构建事实，直接使用交付源码。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

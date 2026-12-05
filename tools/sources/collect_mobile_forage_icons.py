@@ -1,4 +1,4 @@
-"""Capture missing native forage sprites; ordinary builds use only this evidence."""
+"""补采缺失的原生采集物精灵图，常规构建只使用此证据。"""
 
 from __future__ import annotations
 

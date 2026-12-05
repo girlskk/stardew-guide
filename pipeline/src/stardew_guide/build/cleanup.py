@@ -1,4 +1,4 @@
-"""Retire generated outputs and consumed staging files via native cleanup."""
+"""通过原生清理工具清退生成产物和已用完的暂存文件。"""
 
 import json
 import os
@@ -23,7 +23,7 @@ RENDERED_INTERMEDIATES = (
 
 
 def native_powershell():
-    """Locate the native Windows PowerShell host under the installed system root."""
+    """在已安装系统的根目录下定位原生 Windows PowerShell 宿主。"""
     system_root = PureWindowsPath(os.environ.get("SystemRoot", ""))
     if not system_root.is_absolute():
         raise OSError("SystemRoot must be an absolute Windows directory")
@@ -151,7 +151,7 @@ def _ordinary_item(path):
 
 
 def prepare_capture_cleanup(workspace, input_path):
-    """Validate the literal path of an explicitly consumed capture before import."""
+    """导入前验证明确要使用的采集文件的字面路径。"""
     if os.name != "nt":
         raise ValueError("Consuming a capture requires native Windows cleanup")
     workspace = Path(workspace).resolve()
@@ -181,7 +181,7 @@ def prepare_capture_cleanup(workspace, input_path):
 
 
 def retire_consumed_source_file(workspace, staged, original_bytes, *, verify_published):
-    """After import, retire exactly the staged file whose bytes were consumed."""
+    """导入后清退实际读取了字节的那一份暂存文件。"""
     workspace = Path(workspace).resolve()
     staged = Path(staged)
     outcome = {
@@ -216,7 +216,7 @@ def retire_consumed_source_file(workspace, staged, original_bytes, *, verify_pub
 
 
 def retire_build_roots(workspace, roots, protected, *, outcome=None):
-    """Retire only complete, invocation-owned batches inside the PC temporary root."""
+    """只清退 PC 临时根目录内由本次调用创建的完整批次。"""
     roots = tuple(roots)
     temp_root = workspace / PC_TEMP_ROOT
     if not roots or any(
@@ -236,7 +236,7 @@ def retire_build_roots(workspace, roots, protected, *, outcome=None):
 
 
 def retire_mobile_inputs(workspace, execution, output):
-    """Retire the execution copy of one completed mobile input export."""
+    """清退单个已完成手机输入导出的执行副本。"""
     inputs = workspace / ".build/mobile/inputs"
     if (
         execution.parent != inputs / "tmp"
@@ -319,8 +319,8 @@ def _apply_cleanup(
     maintenance.mkdir(exist_ok=True)
     if not stat.S_ISDIR(_ordinary_item(maintenance).st_mode):
         raise ValueError(f"Expected an ordinary maintenance directory: {maintenance}")
-    # The temporary file belongs to this call. The native tool owns all deletions
-    # from the build tree, and the build receipt only retains the outcome.
+    # 本次调用负责生成临时文件。构建目录中的删除操作统一由原生维护工具执行。
+    # 构建回执仅保留执行结果。
     with tempfile.NamedTemporaryFile(
         mode="w",
         encoding="utf8",

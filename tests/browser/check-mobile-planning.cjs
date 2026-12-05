@@ -1,4 +1,4 @@
-/* Accept the actual H5 planning pages through the same navigation as players. */
+/* 通过与玩家相同的导航路径验收实际 H5 规划页面。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -1474,7 +1474,7 @@ async function checkTask(page, label) {
       await list.waitFor();
       assert.match(await sorter.getAttribute("aria-label"), /加工增值$/);
       assert.equal(await routes.count(), 2, "防风草的两条实际路线分别占一行");
-      // Taro mounts the rows before enabling horizontal scrolling on the host.
+      // Taro 先挂载数据行，随后在宿主容器上启用横向滚动。
       await page.waitForFunction(
         (element) =>
           /auto|scroll/.test(getComputedStyle(element).overflowX) &&
@@ -2008,7 +2008,7 @@ async function fishingMealSnapshot(page) {
     const rows = Array.from(
       document.querySelectorAll("[data-planning-row]"),
     ).filter(shown);
-    // The vanilla fishing preset has 20 ordered combinations, all on its first page.
+    // 原版钓鱼预设有 20 个按序排列的组合，全部在第一页。
     if (
       count !== "共 20 条结果" ||
       rows.length !== 20 ||

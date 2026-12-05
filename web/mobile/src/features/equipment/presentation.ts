@@ -53,7 +53,7 @@ export function saleText(item: Equipment): string {
       ? "不可出售"
       : "尚未明确";
 }
-/** Summarize known gold quotations; absence never proves unpurchasable. */
+/** 汇总已知的金币报价，缺少记录时该购买途径仍属未知。 */
 export function purchaseText(item: Equipment): string {
   const values = item.acquisition.entries.flatMap((entry) =>
     entry.priceGold === null ? [] : [entry.priceGold],
@@ -68,7 +68,7 @@ export function purchaseText(item: Equipment): string {
     " g"
   );
 }
-/** Tooltip points are supplied by the producer, rather than inferred from names or screenshots. */
+/** 提示点数由数据生产者提供，名称与截图用于展示和证据查阅。 */
 export function attributes(
   item: Equipment,
 ): readonly { key: string; label: string; value: number }[] {

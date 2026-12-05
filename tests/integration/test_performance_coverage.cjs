@@ -1,4 +1,4 @@
-// Synthetic coverage contracts only; never launch Chrome or record measured timings.
+// 仅核对合成覆盖契约，无需启动 Chrome 或记录实测耗时。
 "use strict";
 const assert = require("node:assert/strict");
 const {
@@ -143,7 +143,7 @@ console.log(
     "missing/extra/duplicate samples, cache origin and DPR boundaries",
 );
 
-// Eight explicit affected identities keep all four-page setup steps in each selected context.
+// 八个明确的受影响身份在各选定上下文中保留所有四页的准备步骤。
 const retryGroups = [];
 for (const protocol of ["file", "http"]) {
   for (const profile of ["modded", "modded_susan"]) {
@@ -334,8 +334,8 @@ console.log(
     "and scope/preparation/timing mutations",
 );
 
-// The separate interaction entry is import-safe: no CLI parsing, directories,
-// artifact access or Chrome launch happens when its pure contracts are required.
+// 独立交互入口可安全导入。使用 require() 加载其纯契约时，
+// 不会解析 CLI、创建目录、访问产物或启动 Chrome。
 const interaction = require("../browser/interaction-performance.cjs");
 const operationIds = [
   "planting-filter-restore",
@@ -646,8 +646,8 @@ console.log(
     "rejected scope/order/preparation/failure omissions",
 );
 
-// Real Frame lookup only returns primitive IDs; fake surfaces throw if a locator
-// or srcdoc preview is touched. No browser, Playwright or product input is used.
+// 实际 Frame 查找仅返回基础类型 ID。访问测试对象的定位器
+// 或 srcdoc 预览会抛错。检查无需浏览器、Playwright 或产物输入。
 async function verifyFrameAccess() {
   const vm = require("node:vm");
   const access = require("../helpers/performance-frame-access.cjs");

@@ -450,7 +450,7 @@
       maxHeight: "65vh",
     });
     const menu = moreMenu.getBoundingClientRect();
-    // Expand rightward by default. Flip left only when the available right side is too narrow.
+    // 默认向右展开，右侧空间不足时再向左展开。
     let left = anchor.left;
     if (left + menu.width > width - edge) {
       left = anchor.right - menu.width;
@@ -494,8 +494,8 @@
   P.register({
     restore: restoreControls,
     render() {
-      // Reordering a semantic column changes neither the query nor its model.
-      // Keep the current table/handle so consecutive keyboard moves retain focus.
+      // 调整语义列顺序时保留现有查询和模型。
+      // 复用当前的表格和移动控件，让连续键盘操作保留焦点。
       const nextConditions = JSON.stringify(
         P.application().conditions(P.conditions()).site,
       );

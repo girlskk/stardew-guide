@@ -1,4 +1,4 @@
-"""Shared input-state contracts with independent native-shaped source facts."""
+"""以独立的原生结构样例验证共用输入状态契约。"""
 
 import sys
 import unittest

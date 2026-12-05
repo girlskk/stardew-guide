@@ -1,5 +1,5 @@
-// Actual candidate: shared immediate table settings. Group resets have dedicated suites.
-// Uses public UI, current lifecycle snapshots and native semantic IDs; no overlays.
+// 实际候选产物中的共用即时表格设置。分组重置由专门套件核对。
+// 使用公开界面、当前生命周期快照及原生语义 ID。
 "use strict";
 
 const fs = require("node:fs");
@@ -358,7 +358,7 @@ async function tableSettings(page, identity) {
     await closeSettings(settings);
     await assertDefaultColumns(table, key, identity.profile !== "vanilla");
     if (key === "sites") {
-      // Column settings own visibility and order. The PC header owns sorting.
+      // 列设置负责可见性和顺序，PC 表头负责排序。
       const { sort, direction } = original.groups.sites;
       const header = table.locator(
         "thead th[data-column-id=" + JSON.stringify(sort) + "]",
@@ -399,7 +399,7 @@ async function tableSettings(page, identity) {
       geometry,
     });
   }
-  // Shared summary CSS must be identical for every domain at the same device size.
+  // 在相同设备尺寸下，各领域的共用摘要 CSS 应完全一致。
   const signatures = styles.map(({ style }) => JSON.stringify(style));
   assert.equal(
     new Set(signatures).size,
@@ -411,7 +411,7 @@ async function tableSettings(page, identity) {
     commonStyle: styles[0].style,
   };
 }
-// Independent group resets are covered by crop-planning-clarity, control-groups, and cooking --focus controls.
+// 各组的独立重置由 crop-planning-clarity、control-groups 和 cooking --focus controls 覆盖。
 async function runCase(browser, url, identity, id) {
   const context = await browser.newContext({
     viewport: report.environment.viewports[identity.device],

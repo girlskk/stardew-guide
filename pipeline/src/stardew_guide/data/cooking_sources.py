@@ -1,8 +1,7 @@
-"""Read the explicitly declared cooking evidence.
+"""读取明确声明的料理证据。
 
-Input: the source work root and profile. Output: fresh explicit raw assets,
-scoped language/configuration/patch evidence and provenance. No installed-game,
-DOM, save or environment reads occur here.
+输入为来源工作根目录及环境配置，输出为新读取的明确原始资产、
+限定范围的语言、配置和补丁证据及来源。无需读取已安装游戏、DOM、存档或环境。
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ PACKAGE = "public-data"
 
 
 def load(source_root, profile):
-    """Load only the declared cooking package and its scoped source entries."""
+    """只加载已声明的料理包及其限定范围的来源条目。"""
     if profile not in {"vanilla", "modded"}:
         raise ValueError("Unknown cooking profile: " + str(profile))
     root = Path(source_root).resolve() / "data_sources"
@@ -165,8 +164,8 @@ def load(source_root, profile):
         ],
         vanilla_source_ref=PACKAGE + ":vanilla:Data/Objects",
     )
-    # Evidence may have been captured after the event. The base catalogue is
-    # canonical; explicit event rules are evaluated by the consuming domain.
+    # 证据可能是在事件之后采集的。以基础图鉴为准，
+    # 明确的事件规则由对应领域计算。
     for rule in events.values():
         for native, prices in rule["prices"].items():
             assets["Data/Objects"][native] = dict(
@@ -178,9 +177,8 @@ def load(source_root, profile):
                 assets["Data/Objects"][native], Edibility=entry["baseEdibility"]
             )
     localizer = Localizer(strings, translations, asset_refs, translation_refs)
-    # Missing native Strings keys introduced by explicit, scoped Mod patches.
-    # Existing localized game keys retain their vanilla identity; resolved
-    # runtime object literals already contain active translation edits.
+    # 这些缺失的原生 Strings 键由明确限定范围的 Mod 补丁提供。
+    # 已有本地化键保留原版身份，解析后的运行时物品文本已包含生效的翻译改动。
     for source in mods:
         for change in (
             source["data"].get("Changes", [])

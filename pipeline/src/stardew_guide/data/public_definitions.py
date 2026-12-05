@@ -1,8 +1,8 @@
-"""Project shared native definitions and explicit content changes.
+"""投影共用原生定义和明确的内容修改。
 
-Data layer: a source document and an explicit content selection enter; a fresh
-definition leaves. Mapping keys and record IDs address changes. Array positions,
-display labels, date, environment variables and saved settings are not inputs.
+数据层接收来源文档和明确的内容选择，输出新的定义。
+通过映射键和记录 ID 定位变动。
+数组位置、显示标签、日期、环境变量和用户设置均不作为输入。
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def apply_change(base, change):
 
 
 def project_definitions(document, *, content):
-    """Materialize native game definitions with optional explicit content edits."""
+    """生成现役原生游戏定义，可应用显式声明的内容编辑。"""
     if (
         type(content) is not bool
         or not isinstance(document, dict)

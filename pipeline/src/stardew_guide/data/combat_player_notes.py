@@ -1,7 +1,6 @@
-"""Player-facing combat annotations from explicit native rules and facts.
+"""根据明确的原生规则与事实生成面向玩家的战斗说明。
 
-Evidence adaptation only. No displayed prose is parsed and no probability
-formula is evaluated here; the frontend probability domain owns that work.
+此处只适配证据。展示文本直接生成，概率公式由前端概率领域负责计算。
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ COMMON_DROP_RULES = frozenset(
 )
 FTM_SELECTION_SOURCE = "combat.rules.semantic.FarmTypeManager.ModEntry+Generation"
 
-# These are the actual authored flag IDs, not names used to locate entities.
+# 这些是作者实际定义的标记 ID，实体通过自身 ID 定位。
 SPAWN_FLAG_LABELS = {
     "SVE_ChallengingBadlands": "绯红荒地挑战难度",
     "SVE_LowMemoryBadlands": "绯红荒地低内存生成模式",
@@ -44,7 +43,7 @@ def _spawn_event_condition(identity, *, any_player, occurred):
 
 
 def percentage_text(value):
-    """Display one native gate with at most one decimal; never alter its value."""
+    """显示单项原生限制，至多保留一位小数，原始值保持不变。"""
     if not isinstance(value, Decimal) or not value.is_finite() or not 0 <= value <= 1:
         raise ValueError("Explicit finite native probability required")
     percentage = value * 100
@@ -55,7 +54,7 @@ def percentage_text(value):
 
 
 def _spawn_gsq(query, item_names):
-    """Interpret only the finite native query forms present in this capture."""
+    """只解释此次采集涉及的有限原生查询形式。"""
     parts = query.split()
     if len(parts) == 2 and parts[0] == "RANDOM":
         try:
@@ -63,7 +62,7 @@ def _spawn_gsq(query, item_names):
         except InvalidOperation:
             value = None
         if value is not None and value.is_finite() and 0 <= value <= 1:
-            # Only a unit conversion of the native single gate, not a combined chance.
+            # 这里只对原生单项判定做单位转换，组合概率另行计算。
             return "额外随机门槛：" + percentage_text(value) + "（不含候选抽取）"
     if len(parts) == 3 and parts[:2] == ["!PLAYER_HAS_ITEM", "Any"]:
         identity = parts[2] if parts[2].startswith("(") else "(O)" + parts[2]
@@ -107,7 +106,7 @@ def _spawn_cp(condition, value):
 
 
 def spawn_condition_text(conditions, item_names):
-    """Player wording from native condition values; no formatted-text parsing."""
+    """根据原生条件值生成玩家文案，直接使用结构化字段。"""
     if not conditions:
         return "未设置额外季节、天气或剧情前提"
     parts = []
@@ -208,7 +207,7 @@ def spawn_timing_text(timing):
 
 
 def spacecore_condition_text(action_condition, definition_conditions):
-    """The native entry action and candidate gates are explicit source inputs."""
+    """原生入口动作和候选项的前置限制均由来源显式输入。"""
     if all(
         value in (None, "", "TRUE")
         for value in [action_condition, *definition_conditions]
@@ -218,7 +217,7 @@ def spacecore_condition_text(action_condition, definition_conditions):
 
 
 def attach_spawn_display(spawns, item_facts):
-    """Refresh the four existing display strings, leaving all native facts intact."""
+    """更新现有四处展示文案，完整保留原生事实。"""
     item_names = {item["id"]: item["name"] for item in item_facts}
     native = {
         "Woods:StardewValley.Locations.Woods:native-spawns": (
@@ -324,7 +323,7 @@ def attach_spawn_display(spawns, item_facts):
                 spawn["conditionText"] = mine_conditions[area]
 
 
-# A small catalogue of native operations, not a per-item translation table.
+# 原生操作的小型词表，供各物品共用。
 RULE_NOTES = {
     "Ghost:getExtraDropItems": (
         "任务额外奖励",
@@ -463,7 +462,7 @@ RULE_NOTES = {
 
 
 def _conditions(value):
-    """Summarize known native condition fields without exposing query code."""
+    """汇总已知原生条件字段，省略玩家不需要的查询代码。"""
     if not value:
         return ""
     parts = []
@@ -629,7 +628,7 @@ def _roll_condition(rule, roll):
 
 
 def attach_drop_players(drops):
-    """Add mandatory player fields, preserving every original fact."""
+    """补全玩家展示所需字段，保留全部原始事实。"""
     for rule in drops:
         identity = rule["id"]
         ordinary = identity.endswith(":Data.Monsters:base-drops")
@@ -665,10 +664,9 @@ def attach_drop_players(drops):
         )
         for roll in rule["rolls"]:
             existing = roll.get("player", {})
-            # A FTM area can select different native monsters. Its parent
-            # record describes the whole area, while each configured loot
-            # entry belongs only to the candidate that supplied that list.
-            # The candidate producer must supply that explicit native ID.
+            # FTM 区域可以选择不同的原生怪物。父记录描述整个区域，
+            # 每项配置掉落仅属于提供该列表的候选怪物。
+            # 候选记录生产者必须提供明确的原生 ID。
             monster_ids = list(
                 existing["monsterIds"] if configured else rule["monsterIds"]
             )
@@ -700,7 +698,7 @@ def attach_drop_players(drops):
 
 
 def attach_spawn_probabilities(spawns):
-    """Supply raw probability inputs; never calculate a derived chance."""
+    """提供原始概率输入，派生概率由消费者计算。"""
     for spawn in spawns:
         identity = spawn["id"]
         facts = dict(
@@ -824,7 +822,7 @@ def attach_spawn_probabilities(spawns):
 
 
 def validate_player_facts(spawns, drops):
-    """Validate producer fields and units without calculating game results."""
+    """校验生产字段和单位，游戏结果由领域计算。"""
 
     def require(condition, message):
         if not condition:

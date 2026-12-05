@@ -1,4 +1,4 @@
-/* Current-artifact dedicated workshop acceptance. No source overlay or game simulation. */
+/* 在当前实际产物中验收独立工坊，直接使用交付源码和原生事实。 */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");
@@ -384,7 +384,7 @@ async function closure(scope, operation, data) {
   }
   return groups;
 }
-// The shell owns item details. Closing one restores any suspended workshop dialog.
+// 外壳管理物品详情。关闭详情时恢复先前挂起的工坊弹窗。
 async function visitItem(page, frame, link, itemId, data) {
   await press(link);
   const dialog = await Item.ready(page, itemId);

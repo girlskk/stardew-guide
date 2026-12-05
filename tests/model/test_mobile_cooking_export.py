@@ -1,4 +1,4 @@
-"""Check the mobile cooking export against independent recorded source facts."""
+"""根据独立记录的来源事实检查手机料理导出。"""
 
 import json
 import unittest
@@ -33,8 +33,7 @@ class MobileCookingExportTests(unittest.TestCase):
             )
             if extension.is_file():
                 overrides = load(extension)
-            # Cooking-only native output quantities. Overrides are authored
-            # explicit rules and are audited separately below.
+            # 仅料理使用的原生产出数量。作者明确提供的覆盖规则在下方独立核对。
             actual = {
                 recipe["id"]: recipe
                 for item in current.values()

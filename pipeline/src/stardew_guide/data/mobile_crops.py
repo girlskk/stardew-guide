@@ -1,14 +1,13 @@
-"""Project annual-crop facts for mobile; no file, game, HTML or browser reads.
+"""为手机投影一年生作物事实。
 
-Input: same-batch extracted native crop/object records, declared localized
-objects/recipe evidence, owner IDs, cultivation notes and captured icon paths.
-Output: crop profile. Native object IDs identify harvests and seeds; one
-harvest can retain several seed/rule variants. Prices/recovery/growth use their
-existing domain owners, not another mobile formula. Days are game days, prices
-gold per item, restoration per consumed item, yield an expected count at the
-explicit reference farming level 10. XP is the native successful manual farming
-award or its SpaceCore phase override; unverified paths stay null.
-Only positive, recorded uses are listed; partial coverage never proves absence.
+输入为同批提取的原生作物和物品、声明的本地化物品及配方证据、
+归属 ID、栽培说明和已采集图标路径。输出为作物配置。
+收获物和种子均采用原生物品 ID，一个收获物可有多个种子或规则变体。
+沿用领域的售价、恢复和生长计算，无需读取文件、游戏、HTML 或浏览器。
+天数以游戏天计，价格为单件金币，恢复量为每件食用恢复值，
+产量为明确参考耕种等级 10 的期望数量。经验值采用手工成功收获的原生奖励
+或 SpaceCore 阶段覆盖值。未经核实的路线保留为 null。
+用途只列出明确有记录的情形，部分证据无法证明其他用途不存在。
 """
 
 from __future__ import annotations
@@ -48,7 +47,7 @@ PEPPER_COLORS = {
     "Cornucopia_BellPepperOrange": ("橙", "color_orange"),
     "Cornucopia_BellPepperYellow": ("黄", "color_gold"),
 }
-# More Flowers i18n default identifies Bluebonnet as a lupine flower.
+# More Flowers 的默认 i18n 文本将 Bluebonnet 标明为一种羽扇豆花。
 FLOWER_NAMES = {
     "Cornucopia_Bluebonnet": "蓝色羽扇豆",
     "Cornucopia_BluebonnetSeeds": "蓝色羽扇豆种子",
@@ -61,7 +60,7 @@ def phase_override(crop, extension, *, early):
 
 
 def quality_mask(crop, extension, item, *, early):
-    """Quality attainable for this output in the captured harvest phase."""
+    """采集到的收获阶段中，此产出能够达到的品质。"""
     override = phase_override(crop, extension, early=early)
     harvest_qualities = set()
     if item == _raw(crop["HarvestItemId"]) and (
@@ -85,7 +84,7 @@ def quality_mask(crop, extension, item, *, early):
             continue
         if drop.get("QualityModifiers"):
             return None
-        # The native -1 spawn sentinel leaves the default object quality.
+        # 原生生成规则的哨兵值 -1 保留物品默认品质。
         quality = drop.get("Quality", -1)
         quality = 0 if quality == -1 else quality
         if quality not in QUALITIES:
@@ -102,18 +101,18 @@ def quality_mask(crop, extension, item, *, early):
 
 
 def experience(seed, crop, extension, objects, *, early):
-    """Return the award per successful manual harvest of the recorded phase."""
+    """返回所记录阶段每次手工成功收获的奖励。"""
     override = phase_override(crop, extension, early=early)
     if override is not None:
-        # SpaceCore 1.28.4 bypasses the vanilla award for an overridden phase.
-        # All the items from one successful harvest share the one award.
+        # SpaceCore 1.28.4 在覆盖的阶段跳过原版经验奖励。
+        # 同一次成功收获的所有物品共用一次奖励。
         award = override.get("ExperienceGained")
         return award if type(award) is int and award >= 0 else None
     item = _raw(crop["HarvestItemId"])
     if early or seed in ("495", "496", "497", "498") or crop.get("CustomFields"):
         return None
-    # The native method transforms Sunflower into Sunflower Seeds before the
-    # XP calculation; never substitute the flower's sale price for that input.
+    # 原生方法先把 Sunflower 转换为 Sunflower Seeds，再计算经验值，
+    # 因此应使用种子的售价。
     xp_item = "431" if item == "421" else item
     if xp_item not in objects:
         return None
@@ -131,10 +130,9 @@ def _raw(value):
 
 
 def recipe_uses(sources, harvest_ids, objects, owners):
-    """Native recipe ingredient selectors are explicit IDs or native categories.
+    """原生配方材料选择器使用明确的 ID 或原生类别。
 
-    Cooking overrides with unsupported selectors remain outside this partial
-    inventory; this does not assert there are no other uses.
+    选择器不受支持的料理覆盖暂未收录到此清单，尚未核实的用途仍为未知。
     """
     result = {native: [] for native in harvest_ids}
     localizer, assets = sources["localizer"], sources["assets"]
@@ -183,8 +181,8 @@ def recipe_uses(sources, harvest_ids, objects, owners):
                 else None
             )
             if not override and len(ingredients) % 2:
-                # Current native Luk Chup data has a missing ingredient count;
-                # the existing cooking producer also marks it uncraftable.
+                # 当前 Luk Chup 原生数据缺少一种材料的数量，
+                # 料理生产器也将其标注为不可制作。
                 continue
             output = _raw(
                 override["ProductQualifiedId"] if override else fields[2].split()[0]
@@ -269,7 +267,7 @@ GRAPE_PACK = "MC"
 def annual_grape_facts(
     removed, vanilla_crop, objects, vanilla_seed, shops, vanilla_shops, patch
 ):
-    """Reverse only Cornucopia's documented grape-bush edits for the no-MC case."""
+    """无 MC 情形只撤销 Cornucopia 已记录的葡萄灌木改动。"""
     selector = {"Enable Extended Crops Pack": True, "Disable Grape Bushes": False}
     changes = [change for change in patch["Changes"] if change.get("When") == selector]
     (object_fields,) = [
@@ -341,7 +339,7 @@ def project(
     quests=(),
     native_profile=None,
 ):
-    """Adapt explicit current annual crops; woody records never enter this list."""
+    """适配显式现役一年生作物，树木类记录由独立清单处理。"""
     objects, crops, extras = (
         extracted["objects"],
         extracted["crops"],
@@ -379,8 +377,8 @@ def project(
             continue
         item = _raw(target[1])
         if scope["excludes"]:
-            # The finite current crop quest list has no exclusion variants;
-            # do not silently flatten an unsupported content-scope condition.
+            # 当前范围明确的作物任务列表没有排除变体。
+            # 遇到不支持的内容适用条件时，应显式处理。
             raise ValueError(
                 "Crop quest requires an explicit exclusion contract: " + quest_id
             )

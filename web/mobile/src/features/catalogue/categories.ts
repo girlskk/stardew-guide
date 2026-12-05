@@ -26,7 +26,7 @@ interface CatalogueGroup {
   readonly categories: readonly CatalogueCategory[];
 }
 
-/** Mobile navigation, independent of data-domain and entity ownership. */
+/** 手机端独立组织导航，数据领域和实体归属各自维护。 */
 export const catalogueGroups: readonly CatalogueGroup[] = [
   {
     id: "production",

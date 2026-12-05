@@ -1,7 +1,7 @@
-"""Internal fish renderer; executed by unified/standalone orchestration in .build.
+"""内部鱼类渲染阶段，由统一构建或独立入口在 .build 中调用。
 
-Consumes explicit adjacent outputs produced by upstream stages, prepares the
-existing prices/Markdown, and delegates complete HTML to the pure fish renderer.
+读取上游阶段在同目录生成的明确产物，准备现有价格和 Markdown，
+再由纯鱼类渲染器生成完整 HTML。
 """
 
 import json
@@ -139,7 +139,7 @@ if IS_VANILLA:
 (OUT / "星露谷Mod鱼类价格.md").write_text(
     "\n".join(md) + habitat_markdown(rows), "utf8"
 )
-# Data preparation is complete; both layouts consume exactly these same models.
+# 数据准备已完成，两种布局共用这一批模型。
 ponds = json.loads((W / "fish-ponds.json").read_text("utf8"))
 sites = build_fishing_sites()
 processing = build_processing()

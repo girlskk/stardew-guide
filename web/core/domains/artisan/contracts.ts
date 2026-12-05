@@ -126,7 +126,7 @@ export interface ArtisanCase {
     readonly seasons:
       readonly ("spring" | "summer" | "fall" | "winter")[] | null;
   };
-  /** Growth seasons of a verified nearby nectar flower, independent of machine operation. */
+  /** 经核实的邻近蜜源花卉生长季，独立于设备运行条件。 */
   readonly nectarFlowerSeasons: readonly CropSeason[] | null;
   readonly extraInputs: readonly {
     readonly id: string;

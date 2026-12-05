@@ -1,7 +1,7 @@
-"""Package complete rendered scenario pages and their explicit metadata.
+"""打包已完整渲染的场景页面及其显式元数据。
 
-Layer: packaging. Direct input is rendered-profile.json from render_profile.py.
-No rule builder, source filtering, domain JSON extraction or HTML column lookup.
+打包层直接使用 render_profile.py 生成的 rendered-profile.json。
+规则生成、来源筛选、领域 JSON 提取和 HTML 列查找均不属于此阶段。
 """
 
 import json

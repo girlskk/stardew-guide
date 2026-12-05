@@ -19,7 +19,7 @@ export const fixtureFertilizers: readonly CropFertilizer[] = [
   speedScenarioId: id === "465" || id === "466" || id === "918" ? id : "none",
   sourceRefs: ["fixture:fertilizer-catalogue"],
 }));
-/** Synthetic fixed facts for tests of unrelated price, query and relationship behavior. */
+/** 用于验证无关价格、查询及关系行为的合成固定事实。 */
 export function growthFixture(base = 28, agriculturist = 25): CropGrowth {
   const normal = [base, 0] as const;
   const selected = [agriculturist, agriculturist < base ? 1 : 0] as const;

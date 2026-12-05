@@ -21,7 +21,7 @@ def read(p):
     try:
         return read_json(p)
     except ValueError:
-        # Some installed CP files use JSON5 syntax beyond comments/trailing commas.
+        # 部分已安装的 CP 文件使用注释和尾随逗号之外的 JSON5 语法。
         sys.path.insert(0, str(SOURCE_W / ".build/dependencies/pylibs"))
         import json5
 
@@ -74,7 +74,7 @@ def visit(f, root, conditions, trail=()):
     try:
         changes = read(f).get("Changes", [])
     except ValueError:
-        # Ignore malformed unrelated includes; relevant fishing files are read strictly below.
+        # 忽略无关且无效的 include 文件，下方会严格读取与钓鱼有关的文件。
         return
     for c in changes:
         if c.get("Action") != "Include" or not static_ok(c.get("When", {}), root):
@@ -102,8 +102,8 @@ for f in [] if IS_VANILLA else ROOT.rglob("*.json"):
     d = read(f)
     for c in d.get("Changes", []):
         target = c.get("Target", "").replace("\\", "/").lower()
-        # Final Locations already comes from the verified asset profile. Only retain
-        # Fish's conditional variants here; never recreate CP's location merge.
+        # 最终 Locations 已来自验证通过的资产配置。
+        # 此处只保留 Fish 的条件变体，地点合并交给 CP。
         if target != "data/fish" or c.get("Action") != "EditData":
             continue
         if f not in included or not static_ok(c.get("When", {}), root):

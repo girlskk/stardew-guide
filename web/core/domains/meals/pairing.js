@@ -1,4 +1,4 @@
-/* Ordered consumption and complete candidate calculation, shared by both clients. */
+/* 两端共用的按顺序食用逻辑和完整候选计算。 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory();
@@ -175,7 +175,7 @@
             current: copy(next),
           });
         };
-        // Ginger removal is a consumer action, separate from whether a new ordinary buff exists.
+        // 食用生姜时清除减益是独立的食用动作，与是否施加新普通增益无关。
         for (const action of value.actions.filter(
           (action) => action.kind === "remove-buff",
         )) {
@@ -194,7 +194,7 @@
         for (const buff of value.buffs) {
           apply(buff);
         }
-        // An apply-buff action's explicit buff is already in this variant's ordered buff facts.
+        // 施加增益动作明确指定的增益，已包含在该变体按顺序提供的增益事实中。
         for (const action of value.actions) {
           actions.push({
             ...copy(action),
@@ -483,8 +483,8 @@
           ) {
             continue;
           }
-          // Independent Buff IDs commute. Overlapping orders are equivalent only when
-          // every final Buff keeps the same contributing source bucket.
+          // 不同增益 ID 的应用可交换。存在相同 ID 时，只有每个最终增益
+          // 都保留同一贡献来源分组的顺序才等价。
           const stateKey = JSON.stringify([
             buckets.map((bucket) => bucket.signature).sort(),
             [...active]
@@ -532,7 +532,7 @@
             return;
           }
           seen.add(identity);
-          // Full ordered evaluation remains available for source details.
+          // 来源详情仍可使用完整的按顺序计算结果。
           const active = new Map();
           for (const part of parts) {
             for (const action of part.result.actions) {
@@ -546,8 +546,8 @@
             }
           }
           const activeBuffs = [...active.values()];
-          // Only surviving Buffs with positive target contributions must cover the
-          // requested interval. Check before building the result row.
+          // 只要求最终保留且对目标有正贡献的增益覆盖所需时段。
+          // 先检查条件，再生成结果行。
           if (
             minimumDuration > 0 &&
             activeBuffs.some(
@@ -584,8 +584,8 @@
             ),
             actions: parts.flatMap((part) => part.result.actions),
           });
-          // Final native Buff ownership determines food/drink presentation order.
-          // Consumption order and the pair identity stay intact.
+          // 展示食物和饮品时，顺序取决于最终原生增益分别归属的物品。
+          // 食用顺序及搭配标识仍按原记录保留。
           const owns = (part, buff) =>
             buff?.sourceItemId === part.item.id &&
             buff.sourceVariantId === part.facts.id;

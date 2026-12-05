@@ -1,4 +1,4 @@
-"""A rendered seasonal producer consumes allocated calendar values and work."""
+"""生成的季节报告使用已经分摊的季历数值和设备工作量。"""
 
 import copy
 import sys

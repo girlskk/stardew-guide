@@ -1,7 +1,7 @@
-"""Regression checks against independently verified 1.6.15 crop evidence.
+"""根据独立验证的 1.6.15 作物证据执行回归检查。
 
-Run after analyze.py, compute.py and report.py in each isolated profile work dir.
-This checks observed values and public behavior, not personal save progress.
+在每个隔离场景工作目录执行 analyze.py、compute.py 和 report.py 后运行。
+检查观测值和公开行为，独立于个人存档进度。
 """
 
 import json
@@ -11,7 +11,7 @@ import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -39,8 +39,7 @@ W = inputs.work
 d = inputs.read_json("results.json")
 extracted = inputs.read_json("extracted.json")
 p = {x["seed"]: x for x in d["plants"]}
-# Stable source groups define classification independently of display labels
-# and of the generator's new kindId field.
+# 分类由稳定来源分组定义，独立于显示标签和生成器新增的 kindId 字段。
 source_kind_ids = {}
 for group, identifier in [
     ("crops", "crop"),
@@ -50,7 +49,7 @@ for group, identifier in [
     for seed in extracted[group]:
         assert seed not in source_kind_ids, seed + ": ambiguous captured planting group"
         source_kind_ids[seed] = identifier
-source_kind_ids["251"] = "bush"  # The explicit supplemental vanilla tea sapling.
+source_kind_ids["251"] = "bush"  # 显式补充的原版茶苗。
 if not IS_VANILLA:
     source_kind_ids["Cornucopia_MungBeans__early"] = "crop"
 for plant in d["plants"]:
@@ -58,8 +57,8 @@ for plant in d["plants"]:
         type(plant["kindId"]) is str
         and plant["kindId"] == source_kind_ids[plant["seed"]]
     ), plant["seed"]
-# Fixed per-harvest expectations are independent of the harvest generator.
-# Amounts retain source ordering and integer/float form, not only total value.
+# 每次收获的固定预期值独立于收获生成器。
+# 数量须保留来源顺序以及整数和浮点类型，即使总值相同。
 assert p["433"]["yields"] == {"433": 4.020408163265306}
 assert not {"495", "496", "497", "498"} & (p.keys() | extracted["crops"].keys())
 if not IS_VANILLA:
@@ -124,7 +123,7 @@ assert (
     classify(p["885"]["seedPurchaseAvailable"])[0] == "unknown"
     and p["885"]["cost"] is not None
 )
-assert not purchase_sources("885")  # A crafting cost is not a gold shop offer.
+assert not purchase_sources("885")  # 制作成本不构成金币购买报价。
 assert p["885"]["seedCost"] == 0 and not p["885"]["seedPurchaseAvailable"]
 for seed in (
     "831",
@@ -172,13 +171,11 @@ for plant in d["plants"]:
     assert plant["seedCost"] == expected, plant["seed"]
 assert (
     classify(p["347"]["seedPurchaseAvailable"])[0] == "unlocked"
-)  # Limited cart stock is still purchasable.
-assert (
-    classify(p["745"]["seedPurchaseAvailable"])[0] == "unlocked"
-)  # Festival purchase window.
+)  # 旅行货车中的限量物品仍属于可购买物品。
+assert classify(p["745"]["seedPurchaseAvailable"])[0] == "unlocked"  # 节日购买时段。
 assert (
     classify(p["251"]["seedPurchaseAvailable"])[0] == "unlocked"
-)  # Tea saplings can enter the cart's object pool.
+)  # 茶苗可以进入旅行货车的物品池。
 assert any(r["shopId"] == "Traveler" for r in purchase_sources("251"))
 assert (
     p["745"]["cost"] == 100
@@ -197,8 +194,8 @@ assert (
     and strawberry_offer["price"] == 100
 )
 
-# Utility.ApplyQuantityModifiers evaluates min/max against the original input;
-# two multipliers must not accidentally be stacked into a different price.
+# Utility.ApplyQuantityModifiers 对原始输入计算最小值和最大值。
+# 两个倍率不得叠乘而产生不同价格。
 price_modifiers = [
     dict(Modification="Multiply", Amount=2.5),
     dict(Modification="Multiply", Amount=0.5),
@@ -240,12 +237,12 @@ if IS_VANILLA:
     )
     assert not any(mid.startswith("Cornucopia_") for mid in d["machines"])
     assert classify(p["499"]["seedPurchaseAvailable"])[0] == "unknown"
-    assert not purchase_sources("499")  # ExcludeFromRandomSale is true in this version.
-    assert p["499"]["cost"] is None  # No verified gold purchase in this profile.
+    assert not purchase_sources("499")  # 此版本中的 ExcludeFromRandomSale 为真。
+    assert p["499"]["cost"] is None  # 此配置无已核实的金币购买方式。
     assert p["499"]["seedCost"] == 0 and p["499"]["seasonBestNet"] == 0
     assert not purchase_sources("69") and not purchase_sources(
         "835"
-    )  # Island trades are not gold sales.
+    )  # 姜岛交易采用以物易物。
 else:
     assert len(d["plants"]) == 278
     assert classify(p["499"]["seedPurchaseAvailable"])[0] == "unlocked"
@@ -281,8 +278,8 @@ else:
     assert "57879901" in p["EastScarp_Bird_Of_Paradise_Seed"]["note"]
     assert p["EastScarp_FrostBerry_Seed"]["cost"] == 150
     assert "SEASON winter" in p["EastScarp_FrostBerry_Seed"]["note"]
-    # Captured RSV shop: 1200 base sell price, 2x shop price, then 2.5x
-    # markup. Kimpoi's 8-heart rule is an alternative 0.5x, not cumulative.
+    # 采集到的 RSV 商店以 1200 为基础售价，先乘商店倍率 2，再乘加价倍率 2.5。
+    # Kimpoi 的八心规则提供备选的 0.5 倍，倍率不会叠加。
     rsv_saplings = [
         "Cherry_Pluot",
         "Highland_Jostaberry",
@@ -327,10 +324,10 @@ for raw, final, price, days in [("262", "346", beer, 28), ("304", "303", pale, 3
     assert aged["gross"] == math.floor(price * 2 * 1.4 + 1e-8)
 
 
-# Fixed reference-aging checks use stable source routes and literal expected
-# amounts, not the new aging generator or its formula as their oracle.
+# 固定陈酿参考检查使用稳定来源路线和显式填写的预期数量。
+# 预期值独立于陈酿生成器及其公式。
 def aging_step(machine, rule, output, *, inputs=1, preserve=None, flavor=None):
-    # These fixed routes use normal quality, one output and no conditional requirements.
+    # 这些固定路线使用普通品质，只有一项产出且无附加条件。
     return [machine, rule, output, 0, inputs, 1.0, preserve, flavor, []]
 
 
@@ -401,7 +398,7 @@ bulk = [r for routes in d["routes"].values() for r in routes if "Mill" in r["mac
 assert bulk and all(r["bulk"] and r["workload"] == 0 for r in bulk)
 assert all(s.get("bulk") for r in bulk for s in r["steps"] if s["machine"] == "Mill")
 
-# A 13-day four-stage crop reduces to 11/9/8 days at 10/25/33%.
+# 13 天、四阶段的作物在加速 10%、25%、33% 时分别缩短至 11、9、8 天。
 assert [sum(speed_phases([1, 2, 3, 7], boost)) for boost in [0, 0.1, 0.25, 0.33]] == [
     13,
     11,
@@ -546,7 +543,7 @@ assert [
 assert all("890" not in [x["seed"] for x in rows] for rows in transitions.values())
 assert "487" in [
     x["seed"] for x in transitions["summer"]
-]  # corn survives summer to fall
+]  # 玉米可以从夏季继续生长到秋季
 assert "499" in [x["seed"] for x in transitions["spring"]] and "499" in [
     x["seed"] for x in transitions["summer"]
 ], "NoGardenPots does not prevent ordinary outdoor Ancient Fruit"
@@ -612,7 +609,7 @@ for retired in [
     'id="recipe-audit"',
 ]:
     assert retired not in page, retired
-# Canonical facts serve both renderers; no DOM profession-derived payload remains.
+# 两种渲染器共用权威事实，职业数据直接来自结构化模型。
 assert "data-farming-values=" not in page
 view_facts = transition_page["views"]
 assert "schemaVersion" not in transition_page

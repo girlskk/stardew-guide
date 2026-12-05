@@ -1,4 +1,4 @@
-/* Load pure PC applications from explicit render-sidecar resources and data slots. */
+/* 从显式声明的渲染附属资源和数据槽加载 PC 纯应用模块。 */
 "use strict";
 const path = require("node:path");
 const vm = require("node:vm");

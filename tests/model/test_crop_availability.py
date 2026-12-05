@@ -1,4 +1,4 @@
-"""Explicit public purchase and cultivation inputs, independent of labels."""
+"""显式的公开购买与栽培输入，独立于展示标签。"""
 
 import copy
 import json
@@ -72,8 +72,7 @@ def _seasonal_fixture():
 
 
 def _render_seasons(plants, descriptions, data, devices=None):
-    # The real report assembles and partitions every row. Only the final table
-    # and template serialization are injected, so no game assets are needed.
+    # 实际报告组装并分组所有行。只注入最后的表格与模板序列化，因此无需游戏资产。
     from stardew_guide.render.seasonal_report import build
 
     captured = []

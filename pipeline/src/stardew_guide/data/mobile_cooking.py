@@ -1,4 +1,4 @@
-"""Project explicit, same-source cooking facts for the independent mobile guide."""
+"""为独立手机手册投影明确且同源的料理事实。"""
 
 from __future__ import annotations
 
@@ -207,7 +207,7 @@ class Projection:
     def scope(self, *parts, unmatched=False):
         required = set().union(*parts) - {"V"}
         if unmatched or required - self.mod_packs:
-            # The fact was verified in this complete installed scenario only.
+            # 此事实仅在采集到的完整安装场景中经过验证。
             return sorted(self.mod_packs)
         return sorted(required)
 
@@ -254,8 +254,8 @@ class Projection:
                     (),
                 )
             )
-        # A new native route declaring no provider can only be asserted for
-        # the complete captured profile. Native IDs never supply ownership by prefix.
+        # 仅能在完整采集配置下确认某条新原生路线没有声明提供者。
+        # 使用显式证据确定归属，原生 ID 前缀不提供依据。
         inputs = {
             self.ingredients[i]["contentPack"]
             for slot in row.get("ingredients", ())
@@ -349,9 +349,7 @@ class Projection:
         cost, details = None, []
         omitted = {"shopIdentity", "shopMessage", "trade", "item"}
         if row["kind"] == "animal":
-            omitted.add(
-                "conditions"
-            )  # Native animal detail covers full production predicates.
+            omitted.add("conditions")  # 原生动物详情覆盖完整的产出条件。
         for detail in row["details"]:
             if detail["id"] == "price":
                 trade_id = row.get("tradeItemId")
@@ -412,8 +410,8 @@ class Projection:
                 if slot.get("predicateId") == flavor["ingredientPredicateId"]
             ]
             if not candidates:
-                # The flavor selector can be a narrower native predicate than
-                # the recipe slot itself (e.g. meat tag without category alias).
+                # 口味选择条件可能比原生配方槽位更严格，
+                # 例如只接受特定肉类标签而不接受类别别名。
                 flavor_items = set(flavor["candidateItemIds"])
                 candidates = [
                     slot["id"]
@@ -618,7 +616,7 @@ def project(
     device_links=None,
     plants=(),
 ):
-    """Return a mobile profile from a validated same-batch cooking snapshot."""
+    """从已验证的同批料理快照返回手机配置。"""
     profile = data["profile"]
     source = data["source"]
     if (

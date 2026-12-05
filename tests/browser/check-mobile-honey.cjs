@@ -4,7 +4,7 @@ const {
   selectCatalogueSource,
 } = require("../helpers/mobile-catalogue-controls.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Reads the actual independent H5 honey product at iPhone 16 dimensions. */
+/* 在 iPhone 16 尺寸下读取实际独立 H5 的蜂蜜产物。 */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const {
   loadCatalogueRows,

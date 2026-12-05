@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
@@ -327,7 +327,7 @@ if (
     throw 'Cleanup inputs changed or were not planned'
 }
 
-# Every absolute target, ancestor, descendant and protected input passed above.
+# 所有绝对目标、祖先、后代及受保护的输入均已通过前面的检查。
 $taskErrors = @()
 foreach ($taskTargetEntry in $taskTargets) {
     $taskTarget = $taskTargetEntry.path

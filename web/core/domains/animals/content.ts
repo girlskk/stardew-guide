@@ -1,6 +1,6 @@
 import type { MobileAnimalData, MobileAnimalProfile } from "./contracts";
 
-/** Project explicit native links. Hidden animals never leave orphan product sources. */
+/** 按明确记录的原生关联投影。隐藏动物时一并移除失去来源的产物关联。 */
 export function selectAnimalProfile(
   data: MobileAnimalData,
   selectedMods: readonly string[],

@@ -1,5 +1,5 @@
-// Complete unchanged product scripts in public DOM fixtures; browser layout is
-// accepted separately against the actual candidate in Windows Chrome.
+// 公开 DOM 样例运行完整的原样产物脚本。浏览器布局
+// 另在 Windows Chrome 中以实际候选产物验收。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -495,8 +495,8 @@ for (const [scenario, html] of pages) {
   storage.set(api.storageKey, JSON.stringify(current));
   api.activate({ view: "farming", conditions: { ...conditions, revision: 9 } });
   assert.equal(doc.getElementById("days").value, "21");
-  // Complete current page scripts must keep known session conditions when I/O
-  // starts failing after a successful read, including status-only activations.
+  // 一次成功读取后，即使 I/O 开始失败，完整的当前页面脚本也必须保留
+  // 已知的会话条件，覆盖仅更新状态的激活。
   const local = w.localStorage || env.context.localStorage;
   const getItem = local.getItem;
   const setItem = local.setItem;
@@ -955,7 +955,7 @@ if (!candidate) {
   api.change({
     filters: { house: "all", productsSources: ["V"], productSearch: "" },
   });
-  // The name opens the raw input even when the row describes a processed output.
+  // 即使该行描述加工产物，名称也会打开原始投入物。
   api.change({ devices: { mayo: true } });
   for (const quality of [0, 1, 2, 4]) {
     api.change({ filters: { productQuality: String(quality) } });

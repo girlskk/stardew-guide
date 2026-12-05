@@ -1,4 +1,4 @@
-// Test-only HTTP listener: bind a declared high port, never an ephemeral unsafe port.
+// 仅供测试的 HTTP 监听器，绑定到已声明的安全高位端口。
 "use strict";
 const assert = require("node:assert/strict");
 async function listenHttp(

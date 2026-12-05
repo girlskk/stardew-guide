@@ -1,4 +1,4 @@
-/* Project the existing pure page descriptors into the handbook's compact catalogue. */
+/* 将现有的纯页面描述转换为手册的紧凑图鉴数据。 */
 "use strict";
 
 const assert = require("node:assert/strict");

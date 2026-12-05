@@ -1,5 +1,5 @@
-// Independent examples from Object.getPriceAfterMultipliers/IsBar,
-// FarmAnimal cracker exclusion and fish-pond production. No DOM or app fixture.
+// 独立样例取自 Object.getPriceAfterMultipliers、IsBar、
+// FarmAnimal 的金色动物饼干排除规则和鱼塘生产规则。
 const assert = require("node:assert/strict");
 const Pond = require("../../web/core/domains/fish/pond.mjs");
 const Animals = require("../../web/core/domains/animals/planning.js");
@@ -38,7 +38,7 @@ for (const [item, flags, expected] of [
     130,
   ],
   [reward("296", 5, -79), { bearKnowledge: true }, 15],
-  [reward("399", 40, -81), { susan: true }, 40], // Susan wine reward is not spring-onion mastery (3910979).
+  [reward("399", 40, -81), { susan: true }, 40], // 苏珊酒价奖励与大葱技术（3910979）是独立的条件。
   [reward("109", 25, -9, "Arch"), { artifactGuide: true }, 75],
   [
     reward("428", 470, -26, "Basic", { rancherEligible: true }),
@@ -233,8 +233,8 @@ assert.equal(
   0,
   "Animals that do not eat incur no hay expense",
 );
-// Data_FarmAnimals vanilla Duck: two-day production and 1.01 daily-luck
-// multiplier. FarmAnimal.dayUpdate replaces the egg when deluxe succeeds.
+// Data_FarmAnimals 的原版鸭每两天生产一次，每日运气倍率为 1.01。
+// FarmAnimal.dayUpdate 判定豪华产物成功后会替换鸭蛋。
 const duckModel = Animals.create({
   pigPlanning,
   objects: {
@@ -279,7 +279,7 @@ assert.equal(
   84,
   "Daily luck does not change the explicit truffle quantity assumption",
 );
-// Cornucopia deluxe smoker's normal smoked egg: 100g output and one coal.
+// Cornucopia 高级熏制机的普通熏蛋售价 100g，耗费一份煤炭。
 const smoker = Animals.create({
   pigPlanning,
   objects: {

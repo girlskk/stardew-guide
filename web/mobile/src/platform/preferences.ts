@@ -114,7 +114,7 @@ import { isPlanningWayId } from "./processing-ways";
 
 export const preferencesSchemaVersion = 19;
 
-/** Only user-wide choices are persisted; list queries live in the provider session. */
+/** 仅持久化全局用户选择，列表查询保存在提供者的会话中。 */
 export interface Preferences {
   readonly selectedMods: readonly string[];
   readonly pinnedIds: readonly string[];
@@ -181,7 +181,7 @@ export function defaultListQueries(): ListQueries {
   };
 }
 
-/** Normalize durable user choices against loaded native identities only. */
+/** 仅按已加载的原生标识规范化持久保存的用户选择。 */
 export function availablePreferences(
   preferences: Preferences,
   data: MobileFishData | null,
@@ -279,7 +279,7 @@ export function availablePreferences(
         )
       : [],
   );
-  // A not-yet-loaded domain cannot invalidate a native entity identity.
+  // 领域尚未加载时，不能据此判定原生实体标识失效。
   const pinnedIds = preferences.pinnedIds.filter((id) =>
     isHoneyIdentity(id)
       ? !artisanData || validHoneyIds.has(id)
@@ -296,7 +296,7 @@ export function availablePreferences(
     : { ...preferences, pinnedIds };
 }
 
-/** Keep the current visible list legal when its source data or Mod selection changes. */
+/** 来源数据或 Mod 选择改变时，保证当前可见列表的选项仍合法。 */
 export function availableListQueries(
   queries: ListQueries,
   selectedMods: readonly string[],

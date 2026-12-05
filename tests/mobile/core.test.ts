@@ -144,8 +144,8 @@ test("profession parent changes clear only incompatible children without mutatin
   assert.equal(JSON.stringify(initial), before);
 });
 
-// Independent explicit matrix: silver-quality value is truncated before profession.
-// Base 75 -> silver 93, Fisher 116, Angler 139. Rivera doubles pre-final-truncation.
+// 独立的显式矩阵：银星价格应用职业前先截断。
+// 基础价 75，银星 93，渔夫 116，垂钓者 139。Rivera 在最终截断前翻倍。
 const facts = {
   prices: [
     [75, 93, 112, 150],
@@ -354,8 +354,8 @@ test("Mod projection removes hidden captures and rebuilds actual site membership
   assert.equal(base.habitatLocationText, "同名地点");
   assert(base.habitats.some((entry) => entry.magic));
   assert(base.habitats.every((entry) => entry.contentPack !== "RSV"));
-  // Fish 176 stays visible, but its only Town capture belongs to a hidden Mod.
-  // Intersecting the original Town list with visible fish would wrongly keep it.
+  // 鱼类 176 仍可见，但其唯一小镇捕获记录属于隐藏的 Mod。
+  // 原始小镇列表与可见鱼类取交集会误保留该记录。
   assert.deepEqual(
     projected.sites.find((site) => site.id === "Town|")?.fishIds,
     ["128"],
@@ -818,7 +818,7 @@ const tillerProfessions = normalizeProfessions({
 });
 
 test("crop prices select the authoritative quality row and farming effects preserve base growth", () => {
-  // Independent native Ancient Fruit evidence: truncation applies after all sale factors.
+  // 上古水果的独立原生证据：应用全部售价因子后再截断。
   const ancient = cropFixture("454", "V", {
     plantings: [cropPlantingFixture("454")],
   });

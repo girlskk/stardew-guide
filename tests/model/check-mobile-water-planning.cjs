@@ -1,4 +1,4 @@
-// Compare the delivered mobile facts and native rules with independent cases.
+// 以独立用例对照已交付的手机事实及原生规则。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -135,7 +135,7 @@ assert.equal(
 );
 assert(lookupTarget(vanillaTargets, "72").priority);
 assert(!lookupTarget(completeTargets, "72").priority);
-// A rare reward rule is not a rare item when another attainable rule for the same fish pushes it over 1%.
+// 同一鱼种若有另一条可达规则，且合计概率超过 1%，该物品便不属于稀有奖励。
 const rareFish = projectedPonds([]).find((fish) =>
   fish.rewards.some((r) => r.id === "72" && r.reachable),
 );
@@ -189,8 +189,8 @@ assert.throws(
   RangeError,
 );
 
-// Global Mod eligibility sets the competition pool; the local view filter above
-// still leaves its input pool unchanged.
+// 全局 Mod 启用条件决定参与竞争的集合，
+// 上方局部视图筛选只筛选结果，参算输入保持一致。
 for (let mask = 0; mask < 2 ** everyPack.length; mask++) {
   const mods = everyPack.filter((_, index) => mask & (1 << index));
   const profile = datasets.profiles[mask ? "modded" : "vanilla"];

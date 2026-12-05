@@ -1,4 +1,4 @@
-"""Acceptance checks for the shipped mobile monster facts and compressed payload."""
+"""验收已交付的手机怪物事实及压缩载荷。"""
 
 import base64
 import gzip

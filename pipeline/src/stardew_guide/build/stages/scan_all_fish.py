@@ -1,4 +1,4 @@
-"""Build the fish catalogue from the selected, independently verified asset profile."""
+"""使用选定且已独立验证的资产配置构建鱼类图鉴。"""
 
 import json
 import re
@@ -98,7 +98,7 @@ audit = dict(
 (W / "all-fish-audit.json").write_text(
     json.dumps(audit, ensure_ascii=False, indent=2), "utf8"
 )
-# Bootstrap the catalogue for habitat/pond generation; fish_report enriches it later.
+# 先建立图鉴供栖息地和鱼塘生成使用，之后由 fish_report 补全。
 (W / "fish-prices.json").write_text(
     json.dumps(rows, ensure_ascii=False, indent=2), "utf8"
 )

@@ -1,4 +1,4 @@
-// Execute the real shared view with explicit snapshots; no business or layout oracle.
+// 以明确的快照执行真实共用视图，核对视图自身行为。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -62,7 +62,7 @@ assert.equal(
 assert.equal($("fixture-comparison"), null);
 noEvents();
 
-// Off-route data does not mount a hidden module; the first visible nonempty snapshot does.
+// 非当前路由的数据不会挂载隐藏模块，首个可见的非空快照才会触发挂载。
 const rows = [
   {
     id: '(O)native"same|q0',
@@ -118,7 +118,7 @@ assert.equal($("fixture-comparison-items").firstChild, chips[0]);
 $("fixture-comparison-start").click();
 noEvents();
 
-// Actions are native IDs and booleans only; the component never changes selection.
+// 操作只传递原生 ID 和布尔值，选择交给组件的调用方变更。
 render({ rows, canStart: true });
 $("fixture-comparison-start").click();
 assert.deepEqual(events.pop(), { action: "start" });
@@ -167,7 +167,7 @@ Object.defineProperty($("fixture-comparison-stop"), "focus", {
 assert.equal(panel.focus(), true);
 assert.equal(focused, "stop");
 
-// Hidden and inactive modules cannot publish actions or move focus.
+// 隐藏和停用的模块不能发布操作或移动焦点。
 render({ rows, active: true, canStart: true, visible: false });
 assert.equal(root.hidden, true);
 assert.equal(panel.focus(), false);
@@ -183,7 +183,7 @@ highlight.dispatchEvent({ type: "change", bubbles: true });
 noEvents();
 active = true;
 
-// Emptying and re-adding removes old listeners and creates exactly one fresh module.
+// 清空后再添加会移除旧监听器，并恰好创建一个新模块。
 const detached = root;
 const oldClear = $("fixture-comparison-clear");
 assert.equal(render(), false);

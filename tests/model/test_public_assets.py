@@ -1,7 +1,7 @@
-"""Public facts are shared, identity-preserving and independent of readers.
+"""公共事实供各读取方共用，保持原生标识，独立于读取器。
 
-Expected conditional values are checked against the author's retained CP
-records, rather than another generated catalogue or a selected runtime draw.
+按作者保留的 CP 记录核对带条件的预期值，
+校验依据独立于生成的图鉴和运行时抽取结果。
 """
 
 from __future__ import annotations
@@ -99,8 +99,7 @@ class PublicAssetTests(unittest.TestCase):
         self.assertTrue(
             asset_reference(ASSETS, "Data/Objects").startswith("public-data:game/")
         )
-        # Native asset names contain underscores; storage filenames cannot
-        # recover their separator boundaries or replace these explicit IDs.
+        # 原生资产名含下划线。存储文件名无法还原分隔符边界，读取时必须使用显式 ID。
         self.assertIsInstance(read_asset(ASSETS, "Strings/1_6_Strings.zh-CN"), dict)
         self.assertIsInstance(
             read_asset(ASSETS, "Strings/1_6_Strings", content=True), dict
@@ -113,7 +112,7 @@ class PublicAssetTests(unittest.TestCase):
             read_asset(ASSETS, "Strings/1/6/Strings", content=True)
         for relative in self.manifest["files"]:
             self.assertNotRegex(relative, r"\d{4}-\d{2}-\d{2}")
-        # Unmodified definitions have one physical file, not per-reader copies.
+        # 未修改的定义只保留一个实际文件，由各读取方共用。
         definition = self.manifest["assets"]["Data/Fish"]
         self.assertNotEqual(definition["game"], definition["content"])
         for native, definition in self.manifest["assets"].items():

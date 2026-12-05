@@ -1,4 +1,4 @@
-// Pure current-contract regressions; actual artifact/browser checks run separately.
+// 纯规则回归覆盖现行合同。实际产物和浏览器另行检查。
 "use strict";
 const assert = require("node:assert/strict");
 const {

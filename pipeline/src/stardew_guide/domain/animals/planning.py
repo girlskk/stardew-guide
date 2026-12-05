@@ -1,7 +1,7 @@
-"""Pure annual-average pig planning from explicit native weather facts.
+"""使用明确的原生天气事实纯计算养猪全年均值。
 
-Inputs describe the original valley reference, not a particular save or Mod
-weather simulation. Days are expected dry, non-winter days; no I/O or state.
+输入为原版山谷的参考天气，独立于个人存档和 Mod 天气模拟。
+天数为预期的非冬季无雨天数。运算不使用外部读写或状态。
 """
 
 from math import isfinite
@@ -41,8 +41,8 @@ def weather_reference(facts):
         if season == "summer":
             if day % facts["summerForcedStormDivisor"] == 0:
                 return 1.0
-            # UpdateDailyWeather rolls tomorrow while the native query reads
-            # today's dayOfMonth; do not apply tomorrow's number to this roll.
+            # UpdateDailyWeather 为明天抽取天气，但原生查询读取当日的 dayOfMonth。
+            # 此次抽取须使用今天的日期。
             probability = (
                 facts["summerBaseRainChance"]
                 + (day - facts["weatherGenerationDayOffset"])

@@ -1,5 +1,5 @@
-// Actual-candidate local detail previews. Expectations come from native phases
-// and the declared recipe patches, never from the queried facet itself.
+// 使用实际候选产物中的局部详情预览。预期依据原生阶段
+// 及已声明的配方补丁独立编写。
 "use strict";
 const { spawnSync } = require("node:child_process");
 const Cell = require("./item-detail-cell-oracle.cjs");

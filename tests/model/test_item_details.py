@@ -1,4 +1,4 @@
-"""Native own-item evidence regressions, independent of a report build."""
+"""原生物品本体证据的回归检查，独立于报告构建。"""
 
 import json
 import subprocess

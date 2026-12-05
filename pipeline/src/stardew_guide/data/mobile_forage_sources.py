@@ -1,10 +1,9 @@
-"""Declared native forage occurrences, not a guessed object-category inventory.
+"""依据已声明的原生出现规则收录采集物。
 
-Data/Locations.Forage is a positive spawn source. The captured enabled SVE/RSV
-FTM forage lists are additional positive sources; native Object.isForage then
-excludes ore, weapons and other scenery. FTM's documented Name selector reads
-the native object's Name property; translated/display names never identify it.
-Builds read only the declared public source, never an installation.
+Data/Locations.Forage 是明确的生成来源，已采集并启用的 SVE 和 RSV FTM
+采集物列表也是生成来源。原生 Object.isForage 随后排除矿石、武器及其他场景物品。
+FTM 已记录的 Name 选择器读取物品的原生 Name 属性，展示译名不参与定位。
+普通构建只读声明的公开来源，无需访问游戏安装。
 """
 
 from __future__ import annotations
@@ -35,8 +34,8 @@ WORLD_MAP_FILE = (
     "mods/Stardew Valley Expanded/[CP] Stardew Valley "
     "Expanded/code/Locations/WorldMap.json"
 )
-# These maps omit a display name or reference a missing author translation.
-# Use descriptive Chinese names keyed by the native Data/Locations IDs.
+# 这些地图缺少显示名称，或引用了缺失的作者译文。
+# 按 Data/Locations 原生 ID 提供中文描述名称。
 LOCATION_NAMES = {
     "FarmCave": "农场洞穴",
     "IslandNorthCave1": "姜岛北部蘑菇洞",
@@ -51,7 +50,7 @@ def identity(*parts):
 
 
 def native_forage(native, obj):
-    """Captured Object.isForage, applied only after a positive spawn match."""
+    """正向匹配生成规则后才应用已采集的 Object.isForage。"""
     return (
         obj.get("Category") in {-79, -81, -80, -75, -23}
         or "forage_item" in (obj.get("ContextTags") or [])
@@ -124,7 +123,7 @@ def _rule_seasons(rule):
 
 
 def _extra_condition(value):
-    """A native location-season predicate is already ordinary season scope."""
+    """原生地点的季节条件已归入常规季节范围。"""
     for term in str(value).split(","):
         tokens = term.strip().split()
         if not tokens:
@@ -167,7 +166,7 @@ def _location_label(native, data, localizer, labels):
 
 
 def _coordinate_ranges(selectors):
-    """Describe authored FTM tile bounds using its four-integer input grammar."""
+    """使用 FTM 的四整数语法描述作者配置的图块边界。"""
     ranges = []
     for selector in selectors:
         parts = [part.strip() for part in re.split(r"[,/;]", selector)]
@@ -186,7 +185,7 @@ def _coordinate_ranges(selectors):
 
 
 def world_map_labels(document, *, mod_id, localizer, reference):
-    """Native map-area IDs/location names point to their declared ScrollText."""
+    """原生地图区域 ID 和地点名指向各自声明的 ScrollText。"""
     result = {}
     for index, patch in enumerate(document.get("Changes") or []):
         if (
@@ -247,7 +246,7 @@ def load_location_labels(source_root, sources):
 
 
 def _condition_label(condition):
-    """Season is rendered separately; the body only describes extra conditions."""
+    """季节单独显示，正文只描述附加条件。"""
     result = []
     for term in str(condition).split(","):
         tokens = term.strip().split()
@@ -266,7 +265,7 @@ def _condition_label(condition):
 
 
 def _ftm_selector(native, obj, selector):
-    """The documented FTM object-only native ID/Name selector, never aliases."""
+    """只使用 FTM 已记录的物品原生 ID 和 Name 选择器。"""
     if isinstance(selector, dict):
         if (
             str(selector.get("Category", "")).lower() != "object"
@@ -361,7 +360,7 @@ def _conditions(area):
 
 
 def _query_description(value):
-    """Finite current FTM queries, retaining conjunction rather than raw syntax."""
+    """处理现役有限 FTM 查询，保留“且”关系并以玩家可读格式展示。"""
     result = []
     for term in str(value).split(","):
         words = term.strip().split()
@@ -402,8 +401,7 @@ def _cp_descriptions(conditions):
             key.startswith("HasDialogueAnswer|contains=")
             and str(value).lower() == "false"
         ):
-            # The event's two named choices are mutually exclusive; the
-            # positive choice above already describes this conjunction.
+            # 事件中这两个有名称的选项互斥，上面的正向选项已表达这组组合条件。
             if key.split("=", 1)[1] not in ("751600641", "751600642"):
                 result.append("尚未选择该剧情的另一项洞穴改造方案。")
         elif key == "HasSeenEvent" and str(value) == "1090508":
@@ -419,7 +417,7 @@ def _cp_descriptions(conditions):
 
 
 def occurrences(*, sources, owners, ftm, location_labels):
-    """Return native-ID keyed positive occurrence rules with dependency scopes."""
+    """返回按原生 ID 索引的明确出现规则及依赖范围。"""
     objects, locations = (
         sources["assets"]["Data/Objects"],
         sources["assets"]["Data/Locations"],
@@ -553,8 +551,8 @@ def occurrences(*, sources, owners, ftm, location_labels):
                 ]
                 if restricted and season not in restricted:
                     continue
-                # FTM Name is a rule input, not entity identity. Refuse an
-                # ambiguous selector instead of attaching it to every match.
+                # FTM 的 Name 是规则输入，实体仍按 ID 定位。
+                # 选择器有歧义时应报错，避免把规则附到所有匹配项上。
                 matched = []
                 for value in selectors:
                     candidates = [

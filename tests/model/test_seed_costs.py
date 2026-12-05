@@ -1,4 +1,4 @@
-"""Independent existing-stock expense and unknown purchase quote boundaries."""
+"""独立核对现有库存支出以及购买报价未知的边界。"""
 
 import math
 import sys
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -25,8 +25,7 @@ class SeedExpenseTests(unittest.TestCase):
         )
 
     def test_owned_nonpurchasable_stock_does_not_charge_barter_materials(self):
-        # Four broccoli seeds at the material valuation 25g each do not
-        # retrospectively charge the owner another 100g to plant them.
+        # 四颗西兰花种子的材料估值各为 25 金，已持有者种植时无需再扣除 100 金。
         cost = effective_seed_cost(
             25, planting_id="fixture-seed", gold_purchase_available=False
         )
@@ -100,7 +99,7 @@ class SeedExpenseTests(unittest.TestCase):
 
 
 class SeedQuoteTests(unittest.TestCase):
-    """Known shop prices remain prices even when supply is restricted."""
+    """供货受限时，现有商店报价仍是有效价格。"""
 
     @staticmethod
     def offer(price, *, limited=True, trade=False, condition=""):
@@ -117,14 +116,14 @@ class SeedQuoteTests(unittest.TestCase):
         }
 
     def quote(self, offers):
-        # Explicit source fixtures isolate price/supply semantics from file I/O.
+        # 利用明确的来源样例验证价格和供应规则，避免依赖文件读写。
         with patch(
             "stardew_guide.data.planting_acquisition.offers", return_value=offers
         ):
             return seed_cost("fixture-seed", {})
 
     def test_limited_ancient_seed_quote_is_not_unknown(self):
-        # Captured SVE YellowJunimoVendor: ancient seeds cost 8000g, stock 10.
+        # 采集的 SVE YellowJunimoVendor 中，上古种子售价 8000 金，库存 10。
         result = self.quote([self.offer(8000)])
         price = result["price"]
         self.assertEqual(price, 8000)
@@ -144,7 +143,8 @@ class SeedQuoteTests(unittest.TestCase):
         self.assertIs(result["quoteFound"], True)
 
     def test_random_appearance_does_not_erase_coffee_or_bramble_price(self):
-        # Traveler coffee: 2500g at 25%; BF stone bramble: 2g at 50%.
+        # 旅行货车咖啡豆以 25% 概率出现，售价 2500 金。
+        # BF 的石荆棘以 50% 概率出现，售价 2 金。
         for price, condition in ((2500, "RANDOM 0.25"), (2, "RANDOM 0.5")):
             with self.subTest(price=price):
                 result = self.quote([self.offer(price, condition=condition)])
@@ -153,7 +153,7 @@ class SeedQuoteTests(unittest.TestCase):
                 self.assertIn("条件：" + condition, result["detail"])
 
     def test_rare_seed_fixed_limited_quote_is_1000(self):
-        # Captured Traveler spring/summer rare seed is 1000g, normally stock 1.
+        # 采集到的旅行货车春夏稀有种子报价为 1000 金，通常库存为 1。
         result = self.quote([self.offer(1000, condition="SEASON spring summer")])
         self.assertEqual(result["price"], 1000)
         self.assertEqual(3000 - result["price"], 2000)
@@ -215,7 +215,7 @@ class SeedQuoteTests(unittest.TestCase):
 
 
 class SeedOfferAdapterTests(unittest.TestCase):
-    """Current source currency/stock eligibility remains separate from price."""
+    """现役来源的货币及库存资格与售价分别处理。"""
 
     objects = {"fixture-seed": {"Name": "Fixture Seed", "Price": 10, "Category": -74}}
 
@@ -299,7 +299,7 @@ class SeedOfferAdapterTests(unittest.TestCase):
         self.assertEqual(result["price"], 21)
         self.assertIs(result["quoteFound"], True)
         self.assertIn("兑换 3×material", result["detail"])
-        # Material valuation is still not a gold purchase expense.
+        # 材料估值不计入金币购买支出。
         self.assertEqual(
             effective_seed_cost(
                 result["price"],
@@ -421,8 +421,8 @@ class AcquisitionIdentityContracts(unittest.TestCase):
             "ForageSpawnEnabled": True,
             "Forage_Spawn_Settings": {"Areas": [area]},
         }
-        # The source protocol's reference code is an attribute of the explicit
-        # ID record. Another object may share its display label without joining.
+        # 来源协议的引用代码是显式 ID 记录的属性。
+        # 另一个物品即使共享显示标签，也须保持独立。
         objects = {
             seed: {"Name": native_code, "DisplayName": "Same translated label"},
             "unrelated:seed": {

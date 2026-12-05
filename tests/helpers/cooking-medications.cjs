@@ -1,5 +1,5 @@
-// Independent current-source regression examples, captured 2026-10-18.
-// This list is a test oracle, never a product scope or medication whitelist.
+// 独立的当前来源回归样例，采集于 2026-10-18。
+// 此列表只用于提供测试预期。
 "use strict";
 const sve = (name) => "(O)FlashShifter.StardewValleyExpandedCP_" + name;
 const bear = (name) => "(O)MadDog.HashtagBearFam_" + name;

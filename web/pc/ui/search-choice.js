@@ -1,4 +1,4 @@
-/* Search text is local UI state; only explicit choice/clear callbacks select IDs. */
+/* 搜索词留在局部界面状态，只有明确选择或清除的回调才会更改所选 ID。 */
 (() => {
   "use strict";
   const node = (tag, text) => {

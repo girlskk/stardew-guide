@@ -1,4 +1,4 @@
-"""Independent pure processing/profession contracts, without captured data."""
+"""独立检查纯加工和职业契约，无须采集数据。"""
 
 import copy
 import subprocess

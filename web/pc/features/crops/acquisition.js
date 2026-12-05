@@ -1,4 +1,4 @@
-// Share one source per planting definition; only open its details on demand.
+// 同一种植定义共用同一个来源，详情按需打开。
 (() => {
   let data;
   let dialog;

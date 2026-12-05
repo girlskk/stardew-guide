@@ -17,7 +17,7 @@ function formatDecimal(value, maximumFractionDigits, decimalShift, suffix) {
     throw new RangeError("Expected a nonnegative number of fraction digits");
   }
 
-  // Round the decimal digits so values such as 1.005 round to 1.01.
+  // 按十进制数位取整，使 1.005 之类的值正确舍入为 1.01。
   const [mantissa, exponent = "0"] = Math.abs(value).toString().split("e");
   const [whole, fraction = ""] = mantissa.split(".");
   const digits = whole + fraction;

@@ -1,4 +1,4 @@
-"""Export planning inputs from one explicit pair of PC build profiles."""
+"""从明确提供的一对 PC 构建配置导出规划输入。"""
 
 from __future__ import annotations
 
@@ -148,8 +148,8 @@ def comparison(data):
         if "requires" in effect:
             out["requires"] = effect["requires"]
         elif effect.get("projectile", {}).get("Id"):
-            # Data/Weapons embeds this projectile in the weapon itself. Once the
-            # weapon is visible there is no additional equipment-effect dependency.
+            # Data/Weapons 将该抛射物定义内嵌在武器记录中。
+            # 武器可见时即可读取，无额外装备效果依赖。
             out["requires"] = []
         else:
             raise ValueError(

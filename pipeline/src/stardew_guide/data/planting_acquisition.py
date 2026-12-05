@@ -1,7 +1,7 @@
-"""Derive seed offers from the selected environment's shop asset.
+"""从所选环境的商店资产提取种子报价。
 
-An offer establishes a conditional acquisition route, not that a reader has
-unlocked it. Unsupported queries stay unknown instead of becoming free seeds.
+该报价证实存在条件性获取路线，是否解锁由对应游戏条件决定。
+不支持的查询保留未知，不能视作免费种子。
 """
 
 import re
@@ -111,8 +111,7 @@ def offers(seed, objects, *, shops=None):
                 price = price_rules.offer_price(base_price, entry, shop)
                 if price is not None:
                     note = conditional_price_note(base_price, entry, shop)
-            # A scheduled festival is a purchase window, not a stock limit.
-            # Explicitly unlimited festival offers retain their verified price.
+            # 节日开放时间是购买时段。明确不限库存的节日商品应保留已核实价格。
             festival = "Festival" in shop_id
             if shop_id == "Festival_EggFestival_Pierre":
                 note += "；春13日节日期间购买；春1日播种模型须提前留种，当年首次购买请把播种日设为春13日或之后"

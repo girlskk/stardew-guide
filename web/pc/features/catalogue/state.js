@@ -1,4 +1,4 @@
-// Only current directory preferences; row/page/detail state belongs elsewhere.
+// 仅处理当前目录偏好。行、页码及详情状态分别由相应视图维护。
 (function (root, factory) {
   "use strict";
   const api = factory(

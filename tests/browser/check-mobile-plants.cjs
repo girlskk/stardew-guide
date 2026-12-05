@@ -1,4 +1,4 @@
-/* Actual built H5 plant catalogues and native growth settings; no source overlays. */
+/* 核对实际构建的 H5 植物图鉴与原生生长设置。 */
 "use strict";
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
@@ -1662,7 +1662,7 @@ async function main() {
             openerBox.x + openerBox.width / 2,
             openerBox.y + openerBox.height / 2,
           );
-          // A raw mouse click can resolve before Taro changes the route.
+          // 原始鼠标点击可能在 Taro 路由切换之前就返回。
           await plantDetail(page).waitFor();
           assert.equal(route(page), "/plants/pages/plant/index");
           assert.equal(

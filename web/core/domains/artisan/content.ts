@@ -1,5 +1,5 @@
 import type { MobileArtisanData, MobileArtisanProfile } from "./contracts";
-/** Current known content projection; never replays arbitrary Mod patches. */
+/** 根据已知的当前内容投影，Mod 补丁无须重放。 */
 export function selectArtisanProfile(
   data: MobileArtisanData,
   selectedMods: readonly string[],

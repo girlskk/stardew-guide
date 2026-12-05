@@ -1,4 +1,4 @@
-/* Compare real WeChat simulator navigation, query and animated scroll. */
+/* 比较实际微信模拟器中的导航、查询和带动画的滚动。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -397,8 +397,8 @@ async function measure(app, fixture, sample) {
     await selectFilter(commit);
     await settle(`${fixture.id} rendered filter`, async () => {
       const body = await text(page);
-      // These panel workloads narrow the candidate set. A new summary
-      // can render before the asynchronous meal calculation replaces its rows.
+      // 这些面板操作会缩小候选范围。新摘要可能先渲染，
+      // 配餐异步计算完成后才会替换结果行。
       if (
         spec.panel &&
         !spec.acceptSameCount &&

@@ -14,8 +14,8 @@
     let unsaved = false;
     let readFailed = false;
     function read() {
-      // An unpersisted edit is authoritative for this session. A later activation
-      // must not replace it with the older value that remains in storage.
+      // 尚未成功保存的编辑是当前会话的有效值。
+      // 页面再次激活时，应优先使用会话值，避免被存储中的旧值覆盖。
       if (unsaved) {
         return state.normalize(data, memory);
       }

@@ -1,7 +1,7 @@
-"""Capture finite native device acquisition members, without executing the game.
+"""采集范围明确的原生设备获取成员，无需运行游戏。
 
-Maintenance only. Uses the installed SMAPI Cecil reader and the existing
-pythonnet dependency. Output is versioned evidence consumed by device acquisition.
+仅供维护使用。依赖已安装的 SMAPI Cecil 读取器及现有 pythonnet。
+输出是带版本的证据，供设备获取功能使用。
 """
 
 from __future__ import annotations

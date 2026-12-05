@@ -1,4 +1,4 @@
-// Explicit keys preserve strict CSS-module access without widening to an index signature.
+// 显式声明键，使 CSS 模块访问保持严格的类型检查，无需索引签名。
 declare const styles: {
   readonly body: string;
   readonly card: string;

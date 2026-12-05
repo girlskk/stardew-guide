@@ -1,4 +1,4 @@
-"""Regression checks for native category pricing and Bear's Knowledge."""
+"""对原生分类售价及熊的知识执行回归检查。"""
 
 import argparse
 import copy
@@ -7,7 +7,7 @@ import math
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -30,7 +30,7 @@ def main():
         help="Explicit same-batch scenario inputs",
     )
     args = parser.parse_args()
-    # Native categories determine Tiller. Bear multiplies sales, not CopyPrice.
+    # 农耕人适用性由原生类别决定。熊的知识乘数用于售价，CopyPrice 保持原值。
     assert [sale_price("402", -80, 50, mode) for mode in MODES] == [50, 55, 55, 50]
     assert [sale_price("418", -80, 60, mode) for mode in MODES] == [60, 66, 66, 60]
     assert [sale_price("410", -79, 20, mode) for mode in MODES] == [20, 22, 22, 20]
@@ -40,20 +40,18 @@ def main():
         66,
         60,
     ]
-    assert (
-        sale_price("296", -79, 5, "artisan", bear=True) == 16
-    )  # Combined multiplier, then truncation.
+    assert sale_price("296", -79, 5, "artisan", bear=True) == 16  # 先合并倍率，再截断。
     assert sale_price("410", -79, 20, "bear:artisan", quality=4) == 132
     assert sale_price("DriedFruit", -26, 175, "artisan", bear=True) == 245
-    # Plant-based milk/eggs retain their actual milk/egg categories. Legal
-    # Rancher prices their sales and egg auxiliary opportunity costs once.
+    # 植物来源的奶和蛋保留实际的奶和蛋类别。
+    # 合法的牧场主职业对销售和作为辅助材料的蛋的机会成本各计价一次。
     assert sale_price("176", -5, 50, "rancher") == 60
     assert sale_price("Cornucopia_EgglessEgg", -5, 50, "rancher") == 60
     assert sale_price("Cornucopia_NutMilk", -6, 100, "rancher") == 120
     assert sale_price("402", -80, 50, "rancher") == 50
     assert sale_price("DriedFruit", -26, 175, "rancher") == 175
-    # Object uses raw English Name substrings, not the animal origin or Chinese
-    # label. Eligibility is a data-adapter field; the model receives that bool.
+    # Object 使用原生英文 Name 子串判定，与动物来源或中文标签无关。
+    # 适配器给出适用性字段，模型接收其布尔值。
     for internal, category in [
         ("Cheese", -26),
         ("Mayonnaise", -26),
@@ -94,8 +92,8 @@ def main():
         assert sell(fixture_prices, iid, base, "artisan") == artisan, (iid, artisan)
     assert sale_price("424", -26, 230, "rancher", rancher_eligible=True) == 276
     assert sale_price("424", -26, 230, "rancher", rancher_eligible=False) == 230
-    # A route that sells a berry coproduct and consumes a berry auxiliary must
-    # reprice both sale values, without changing the final item's copied base.
+    # 若路线售卖浆果副产物且消耗浆果辅助材料，两项价值都须重算。
+    # 成品复制的基础价保持原值。
     fixture = {
         "objects": {
             "410": {"price": 20, "category": -79, "name": "黑莓"},
@@ -149,8 +147,7 @@ def main():
                 is True
             )
             assert data["objects"]["Cornucopia_Butter"]["rancherEligible"] is False
-        # Every unchanged route must still reconcile with its original
-        # computed artisan gross, and the event must preserve machine inputs.
+        # 每条未变化的路线都须与其原始工匠总收入核对一致，事件还须保留设备输入。
         checked = 0
         for candidates in data["routes"].values():
             for route in candidates:

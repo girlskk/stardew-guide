@@ -1,4 +1,4 @@
-/* Actual first-entry catalogue counts; Windows Chrome at iPhone 16 dimensions. */
+/* 在 iPhone 16 尺寸的 Windows Chrome 中核对实际首次进入的图鉴数量。 */
 "use strict";
 const {
   h5DataRequest,

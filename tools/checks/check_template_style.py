@@ -1,7 +1,6 @@
-"""Read-only layout checks for PC and mobile HTML templates.
+"""只读检查 PC 和手机 HTML 模板的排版。
 
-Check literal block boundaries and placeholder syntax. Rendering tests still
-own substitutions, escaping, whitespace effects and the final DOM.
+核对字面区块边界和占位符语法。替换、转义、空白效果和最终 DOM 由渲染测试验证。
 """
 
 import argparse
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "pipeline/src/stardew_guide/render/templates"
 MOBILE = ROOT / "web/mobile/src/index.html"
 
-# These PC fragments are inserted verbatim by renderers, without Template.substitute.
+# 渲染器原样插入这些 PC 片段，无需调用 Template.substitute。
 LITERAL_FRAGMENTS = {
     "crop-detail-dialog.html",
     "fish-habitat-dialog.html",
@@ -40,7 +39,7 @@ BLOCKS = set(
 
 
 class BlockLayout(HTMLParser):
-    """Report each cramped line once, allowing a short element on one line."""
+    """每个挤在一行的结构只报告一次，允许简短元素占一整行。"""
 
     CDATA_CONTENT_ELEMENTS = (*HTMLParser.CDATA_CONTENT_ELEMENTS, "textarea", "title")
 
@@ -86,7 +85,7 @@ def location(source: str, offset: int) -> tuple[int, int]:
 def check_template(path: Path, source: str) -> list[tuple[int, int, str]]:
     issues = []
     if path == MOBILE:
-        # Mask complete EJS spans without shifting HTML positions or parsing JS.
+        # 遮蔽完整的 EJS 片段以保留 HTML 中的位置，且无需解析 JS。
         source = re.sub(
             r"<%.*?%>",
             lambda match: re.sub(r"[^\n]", " ", match.group()),

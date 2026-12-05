@@ -1,4 +1,4 @@
-"""Current page layouts consume explicit slots, data and resource declarations."""
+"""现役页面布局使用显式插槽、数据及资源声明。"""
 
 import json
 import re
@@ -103,8 +103,8 @@ class ProcessingDeviceChoices(unittest.TestCase):
         from stardew_guide.render.priority_report import build
         from stardew_guide.render.tables import table
 
-        # Native wheat/mill/flour inputs exercise real record preparation and
-        # both render paths. Fiber has no enabled route in this explicit input.
+        # 原生小麦、磨坊和面粉样例覆盖实际记录准备和两条渲染路径。
+        # 此显式输入没有纤维的已启用路线。
         step = {
             "machine": "Mill",
             "rule": "Wheat",
@@ -160,8 +160,7 @@ class ProcessingDeviceChoices(unittest.TestCase):
             "machines": {"Mill": ["磨坊"]},
         }
         section_devices = {}
-        # Replace only external evidence loading; domain records, templates,
-        # semantic table rendering and deferred row serialization are real.
+        # 仅替换外部证据加载。领域记录、模板、语义表格渲染和延迟行序列化均走实际实现。
         with (
             patch("stardew_guide.data.cooking_sources.load", return_value={}),
             patch(
@@ -289,7 +288,7 @@ class GlobalContextCompositionTests(unittest.TestCase):
                         "profile": profile,
                     }
                     context = context_script(embedded=embedded, profile=profile)
-                    # Processing composes its explicit context and the default resource source.
+                    # 加工报告组装其显式上下文和默认资源来源。
                     processing = (
                         context
                         + "<script>"
@@ -496,8 +495,8 @@ class PageAssetsTests(unittest.TestCase):
                     self.assertEqual(fragments, [self.source(path) for path in paths])
 
     def test_resource_identity_does_not_depend_on_content(self):
-        # Identical source bodies still represent two declared modules. A body
-        # or local header is never searched to infer which dependency is owned.
+        # 正文相同的源码仍代表两个声明的模块。
+        # 依赖归属以声明为准，无需在正文或局部头部搜索。
         self.assertEqual(
             tags(("first.js", "second.js"), lambda _: "same body"),
             "<script>same body</script><script>same body</script>",
@@ -1272,7 +1271,7 @@ class EmbeddedViewTests(unittest.TestCase):
 
 
 class CommonPageDefinitions(unittest.TestCase):
-    """Actual templates have one program when their environment facts differ."""
+    """用真实模板验证环境事实不同时仍共用同一份程序。"""
 
     source = staticmethod(ProcessingRenderTests.source)
 

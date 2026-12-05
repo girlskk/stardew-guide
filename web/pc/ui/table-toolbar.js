@@ -1,4 +1,4 @@
-// Real left/right slots retain result status and the actual table settings nodes.
+// 左右插槽保留结果状态与实际的表格设置节点。
 (() => {
   const toolbars = new WeakMap();
   const toolbarFor = (anchor) => {

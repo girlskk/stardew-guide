@@ -1,4 +1,4 @@
-"""Capture game sprites and the Sword & Sorcery author's handbook icons."""
+"""采集游戏精灵图及 Sword & Sorcery 作者的手册图标。"""
 
 from __future__ import annotations
 
@@ -31,8 +31,8 @@ DEFAULT_FRAME = (16, 24)
 SNS = Path("Sword & Sorcery/[CP] Sword & Sorcery")
 SNS_ASSET = "Textures/DN.SnS/SnSMonsterIcons"
 
-# Non-default frame sizes come from the native constructor or shadow/flight
-# rendering rules. Emerged/jumping frames show Duggy and the spider clearly.
+# 非默认帧尺寸来自原生构造函数或阴影和飞行的绘制规则。
+# 出土或跳跃状态下的帧能清楚显示 Duggy 和蜘蛛。
 GAME_FRAMES = {
     "Blue Squid": ("BlueSquid", 0, 0, 24, 24),
     "Bug": ("Bug", 0, 0, 16, 16),
@@ -64,7 +64,7 @@ ASSET_VARIANTS = {
     MAGE: "Skeleton Mage",
 }
 TINTS = {
-    # One ordinary roll for each species. Colors vary in the game.
+    # 每个物种采用一次常规随机结果。实际游戏中颜色会变化。
     "Big Slime": (12, 248, 8, 255),
     "Green Slime": (48, 240, 15, 255),
     "Frost Jelly": (48, 175, 240, 255),
@@ -81,7 +81,7 @@ CATALOGUE_FRAMES = {
     DOLL,
 }
 
-# Exact combat IDs and the icon coordinates explicitly cited by the author.
+# 精确的战斗 ID 和作者明确引用的图标坐标。
 SNS_ICONS = {
     "Stygium Crab": (16, 0),
     "Stygium Rex": (64, 16),
@@ -295,7 +295,7 @@ def sns_icons(game):
 
 
 def remnant_icon(game):
-    """The remnant uses the SMAPI boss class and its separate in-game sprite."""
+    """遗骸使用 SMAPI 首领类及其独立的游戏内精灵图。"""
     from Mono.Cecil import AssemblyDefinition
     from PIL import Image
 

@@ -1,5 +1,5 @@
-// Actual same-batch documents only. Public application queries supply complete result facts.
-// No source overlays or product-function wrappers; retained clicks are explicit release negatives.
+// 仅用同批实际文档。公开应用查询提供完整的结果事实。
+// 直接使用交付源码和函数。保留的点击步骤专门验证资源释放后的行为。
 "use strict";
 
 const fs = require("node:fs");
@@ -569,7 +569,7 @@ async function columnFlows(frame, mode) {
     );
   }
   if (hasHighlight) {
-    // The name opens item details. Use the noninteractive raw price to select the row.
+    // 名称会打开物品详情。使用不可交互的原始价格点击选中行。
     await press(row.locator("[data-column-id=raw]"));
     assert(
       await row.evaluate((node) =>
@@ -609,7 +609,7 @@ async function columnFlows(frame, mode) {
     .locator("[data-guide-table-action=show-selected-devices]")
     .elementHandle();
   await closeSettings(settings);
-  // Changing device membership rebuilds the matrix; its old action cannot submit later.
+  // 改变设备选项会重建矩阵，旧的操作随后不能再提交。
   await chooseDevices(frame, "multi");
   facts = await projection(frame);
   assert(

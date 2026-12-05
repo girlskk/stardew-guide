@@ -1,4 +1,4 @@
-// Ordinary object facts. Explicit current evidence in; pure detail projections out.
+// 普通物品事实。接收明确的现役证据，输出纯详情投影。
 (function (root, factory) {
   "use strict";
   const api = factory();

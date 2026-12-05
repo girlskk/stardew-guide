@@ -1,4 +1,4 @@
-"""Independent native animal-product sale cases, without adapter snapshots."""
+"""根据原生规则独立构造畜产品售价用例，无须适配器快照。"""
 
 import sys
 import unittest
@@ -12,9 +12,8 @@ WORK = Path(__file__).resolve().parents[2]
 
 class AnimalProductSaleContracts(unittest.TestCase):
     def test_artifact_book_uses_native_eligibility_not_the_dinosaur_identity(self):
-        # Dinosaur Egg has native Type=Arch; a changed display name or another
-        # native artifact must receive the same rule. An egg with another Type
-        # must not receive the book bonus just because its ID is familiar.
+        # 恐龙蛋原生 Type 为 Arch。显示名改变的同一物品及其他原生古物均应用相同规则。
+        # 其他 Type 的蛋只有满足书籍条件时才能获得加成。
         for native in ("107", "another-native-artifact"):
             self.assertEqual(
                 sale_price(

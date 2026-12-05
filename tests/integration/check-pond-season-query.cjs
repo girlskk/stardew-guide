@@ -1,5 +1,5 @@
-// Complete current controller from the declared candidate, with small explicit
-// actual-data fixtures. This DOM contract check makes no browser/layout claim.
+// 从已声明的候选产物加载完整当前控制器，使用
+// 明确的小型实际数据样例。本检查覆盖 DOM 契约，布局由浏览器验收。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -278,8 +278,8 @@ for (const profile of ["vanilla", "modded"]) {
   change(app, "material-item", "all");
   const materials = values(app, "materials");
   $(app, "economy-tab").click();
-  // Current-source component check: only an active literal query makes
-  // visibility a row-presentation dependency; model amounts stay untouched.
+  // 当前源码的组件检查：仅在字面查询激活时，
+  // 可见性才参与行展示，模型数值保持原样。
   if (independent) {
     for (const mode of ["economy", "materials"]) {
       const api = app.context.GuideFishPage;

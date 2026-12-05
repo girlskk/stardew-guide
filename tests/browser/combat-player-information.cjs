@@ -1,4 +1,4 @@
-/* Actual same-batch handbook: complete skills, player monster information and native equipment. */
+/* 同批实际手册包含完整技能、玩家可查的怪物资料和原生装备。 */
 "use strict";
 
 const fs = require("node:fs");

@@ -1,2 +1,2 @@
-# Ordinary generation only. Do not install collection dependencies to build.
+# 仅用于常规构建。构建时无需安装采集依赖。
 json5==0.15.0

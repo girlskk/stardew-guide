@@ -1,7 +1,7 @@
 export type CropProfileId = "vanilla" | "modded";
 export type CropSeason = "spring" | "summer" | "fall" | "winter";
 export type CropQualityValues = readonly [number, number, number, number];
-/** Gold per item, normal/silver/gold/iridium; Python owns sale arithmetic. */
+/** 单位为金币/件，品质依次为普通、银星、金星和铱星。售价由 Python 计算。 */
 export type CropPriceMatrix = readonly [CropQualityValues, CropQualityValues];
 export type FertilizerId =
   | "none"
@@ -25,7 +25,7 @@ export interface CropFertilizer {
   readonly speedScenarioId: GrowthFertilizerId;
   readonly sourceRefs: readonly string[];
 }
-/** Fertilizer-major, then agriculturist, then paddy; each cell is [game days, applied mask (1/2/4)]. */
+/** 依次按肥料、农业学家和水田排列。每项为 [游戏天数, 生效位掩码 (1/2/4)]。 */
 export interface CropGrowth {
   readonly axes: {
     readonly fertilizer: readonly ["none", "465", "466", "918"];
@@ -40,7 +40,7 @@ export interface SeedOffer {
   readonly shopId: string;
   readonly shop: string;
   readonly kind: "gold" | "trade";
-  /** Gold per seed. Null is an unresolved quote, never a free purchase. */
+  /** 单位为金币/颗种子。null 表示尚未确定报价。 */
   readonly price: number | null;
   readonly priceRange: readonly [number, number] | null;
   readonly trade: {
@@ -56,7 +56,7 @@ export interface SeedOffer {
 export interface SeedMethodMaterialCost {
   readonly id: string;
   readonly name: string;
-  /** Material units per seed produced. */
+  /** 每生产一颗种子所需的材料数量。 */
   readonly amount: number;
   readonly profession: {
     readonly id: string;
@@ -80,38 +80,38 @@ export interface SeedAcquisition {
 }
 
 export interface CropSeed {
-  /** Unqualified native object ID; names are display/search only. */
+  /** 不带类型前缀的原生物品 ID。名称用于显示和搜索。 */
   readonly id: string;
   readonly name: string;
   readonly en: string;
   readonly contentPack: string;
   readonly icon: string | null;
   readonly description: string;
-  /** Ordinary seed object sale value, gold per seed, or null if unknown. */
+  /** 普通品质种子物品的售价，单位为金币/颗，未知时为 null。 */
   readonly salePrice: number | null;
   readonly acquisition: SeedAcquisition;
   readonly sourceRefs: readonly string[];
 }
 export interface CropPlanting {
-  /** JSON ["crop-harvest", seed.id, ruleId, crop.id]. */
+  /** 标识采用 JSON 数组 ["crop-harvest", seed.id, ruleId, crop.id]。 */
   readonly id: string;
   readonly ruleId: string;
   readonly seed: CropSeed;
   readonly seasons: readonly CropSeason[];
-  /** True when native Data/Crops supplies PlantableLocationRules. */
+  /** 原生 Data/Crops 提供 PlantableLocationRules 时为 true。 */
   readonly special: boolean;
-  /** Base growth and regrowth in game days, without speed modifiers. */
+  /** 基础生长和再生时间，单位为游戏天数，未计入加速效果。 */
   readonly growthDays: number;
-  /** All current speed conditions and explicit Python-owned applied effects. */
+  /** 所有当前加速条件及 Python 明确计算的生效效果。 */
   readonly growth: CropGrowth;
   readonly regrowDays: number | null;
-  /** Harvestable normal/silver/gold/iridium bits (1/2/4/8); null is unverified. */
+  /** 可收获品质位标记，普通/银星/金星/铱星分别为 1/2/4/8。null 表示未核实。 */
   readonly qualityMask: number | null;
-  /** Farming XP per successful manual harvest; null is an unverified path. */
+  /** 每次成功手动收获获得的耕种经验。null 表示此路径未经核实。 */
   readonly harvestExperience: number | null;
   readonly sickle: boolean;
   readonly trellis: boolean;
-  /** Cultivation conditions and practical harvest choices stated once per rule. */
+  /** 每条规则统一记录栽培条件和可实际采用的收获选项。 */
   readonly cultivationNotes: readonly string[];
   readonly sourceRefs: readonly string[];
 }
@@ -119,12 +119,12 @@ export interface CropUse {
   readonly id: string;
   readonly kind: "cooking" | "crafting" | "tailoring" | "quest" | "bundle";
   readonly label: string;
-  /** Every dependency must be present for the recorded use to be visible. */
+  /** 只有依赖全部满足时，已记录的用途才可见。 */
   readonly contentPacks: readonly string[];
   readonly sourceRefs: readonly string[];
 }
 export interface Crop {
-  /** Unqualified native harvest object ID; cross-category pins use (O). */
+  /** 不带类型前缀的原生收获物 ID。跨类别置顶使用 (O)。 */
   readonly id: string;
   readonly name: string;
   readonly en: string;
@@ -134,7 +134,7 @@ export interface Crop {
   readonly categoryLabel: string;
   readonly base: number;
   readonly prices: CropPriceMatrix;
-  /** Energy/health per item and quality; null explicitly means inedible. */
+  /** 按品质记录单份恢复的体力和生命值。null 表示不可食用。 */
   readonly restoration: {
     readonly energy: CropQualityValues;
     readonly health: CropQualityValues;
@@ -143,7 +143,7 @@ export interface Crop {
   readonly notes: readonly string[];
   readonly plantings: readonly CropPlanting[];
   readonly uses: readonly CropUse[];
-  /** An empty recorded list is not evidence that no uses exist. */
+  /** 空列表只表示尚无用途记录。 */
   readonly usesCoverage: "partial";
   readonly sourceRefs: readonly string[];
 }
@@ -162,7 +162,7 @@ export interface MobileCropProfile {
 }
 export interface MobileCropData {
   readonly profiles: Readonly<Record<CropProfileId, MobileCropProfile>>;
-  /** Vanilla harvests removed by a confirmed native patch in the full Mod profile. */
+  /** 在完整 Mod 组合中，经确认由原生补丁移除的原版收获物。 */
   readonly cropAlternatives: readonly {
     readonly withoutPack: string;
     readonly crop: Crop;
@@ -170,7 +170,7 @@ export interface MobileCropData {
 }
 export interface SeedDetail {
   readonly seed: CropSeed;
-  /** Current visible crop relationships; each preserves its native planting rule. */
+  /** 当前可见的作物关联，每项均保留其原生种植规则。 */
   readonly plantings: readonly {
     readonly crop: Crop;
     readonly planting: CropPlanting;

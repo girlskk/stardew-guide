@@ -1,6 +1,6 @@
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Runs the generated H5 product, with real UI actions and no source overlays. */
+/* 运行生成的 H5 产物并通过真实界面操作。 */
 const {
   loadCatalogueRows,
   revealNextListBatch,
@@ -318,8 +318,8 @@ async function back(page) {
     .last()
     .click();
   await page.waitForFunction((url) => location.href !== url, previous);
-  // The route changes before React has made its destination visible. Wait for
-  // the destination's actual content before choosing another navigation action.
+  // 路由先变化，React 随后才显示目标页。
+  // 等待目标页实际内容出现，再执行下一次导航。
   const route = new URL(page.url()).hash.replace(/^#/, "").split("?")[0];
   const ready = {
     "/pages/catalogue/index": page.getByLabel("搜索图鉴分类", { exact: true }),
@@ -471,8 +471,8 @@ async function assertSeedSummaryLayout(page) {
   const result = [];
   for (const viewport of [{ width: 393, height: 852 }]) {
     await page.setViewportSize(viewport);
-    // Taro updates its rem scale after the viewport resize event. Wait for
-    // the real aligned layout and sample both values in the same frame.
+    // Taro 在视口大小变化事件后更新 rem 缩放。等待布局实际对齐，
+    // 然后在同一帧采集两个值。
     await page.waitForFunction(() => {
       const bounds = ["种子生长周期", "种子复收周期"].map((label) =>
         [...document.querySelectorAll("[aria-label]")]
@@ -2074,7 +2074,7 @@ async function main() {
       await resetCropQuery(page);
       const facts = selectedCropFacts(cropData, ["MC"]);
       assert(!facts.some(({ id }) => id === "398"));
-      // Search by native suffix to locate the distinct green pepper output.
+      // 按原生后缀搜索，以定位独立的青椒产物。
       const pepper = facts.find(
         (crop) => crop.id === "Cornucopia_BellPepperGreen",
       );
@@ -2474,9 +2474,9 @@ async function main() {
       await selectMods(page, modPacks, ["SVE"]);
       await openParsnipSeed();
       const sveRows = await jojaRows(page);
-      // Independent source expectations: SVE 1.15.11's native Data/Shops
-      // multiplies the 20g seed purchase value by .9 or .7. Event 502261
-      // broadens stock seasons; it does not introduce another price markup.
+      // 基于独立来源的预期：SVE 1.15.11 的原生 Data/Shops
+      // 将 20g 的种子购买价乘以 0.9 或 0.7。事件 502261
+      // 扩大供货季节，沿用原有价格计算。
       const expected = [
         ["FlashShifter.StardewValleyExpandedCP_Parsnip_Seeds", 18, "前购买。"],
         [
@@ -2499,8 +2499,8 @@ async function main() {
         assert(!row.text.includes("25g"));
       }
       await readOnlyConditions(page);
-      // The seed is a flower planting and has no entry in the default crop
-      // list. Its own supported native seed route remains directly queryable.
+      // 该种子属于花卉种植项，默认作物列表中没有对应条目。
+      // 它自身支持的原生种子获取途径仍可直接查询。
       const sunflowerPage = await context.newPage();
       try {
         await sunflowerPage.goto(`${url}/#/crop/pages/seed/index?id=431`, {
@@ -2585,7 +2585,7 @@ async function main() {
       };
     });
     await check("crop-mod-pins-and-v19-global-persistence", async () => {
-      // This focused crop group owns its cross-domain pin setup as well.
+      // 这组定向作物检查也负责准备所需的跨领域置顶。
       await openFishList(page);
       await visibleInput(page).fill("鲤鱼");
       const pinFish = page

@@ -1,7 +1,7 @@
-"""Render the cooking page from explicit facts and declared, injected resources.
+"""根据明确事实及声明后注入的资源渲染料理页面。
 
-Layer: rendering. This module performs no file I/O or cooking calculations.
-The build supplies the current catalogue and a reader for declared source paths.
+本模块属于渲染层。构建流程提供现行图鉴和声明的来源路径读取器。
+本模块直接消费输入，独立于文件 I/O 和料理计算。
 """
 
 from html import escape
@@ -58,7 +58,7 @@ def _help(source):
 
 
 def render_page(data, source, *, encoded_payload, global_assets="", assembly=None):
-    """Return one complete embedded cooking document, without source inference."""
+    """根据明确输入返回一份完整的嵌入式料理文档。"""
     if not isinstance(data, dict) or data.get("profile") not in ("vanilla", "modded"):
         raise ValueError("Cooking renderer requires the current explicit catalogue")
     if not isinstance(encoded_payload, str) or not encoded_payload:

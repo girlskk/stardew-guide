@@ -1,4 +1,4 @@
-# Optional XNB collection. Versions match the currently used local environment.
+# 用于可选的 XNB 采集。依赖版本与当前本地环境一致。
 pythonnet==3.1.0
 clr_loader==0.3.1
 cffi==2.1.1

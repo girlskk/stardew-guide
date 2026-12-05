@@ -1,7 +1,7 @@
-"""Configuration and failure tests for the maintenance-only dependency probe.
+"""检查仅供维护使用的依赖探测配置和失败行为。
 
-Small temporary metadata fixtures have independent expected versions. No game,
-dependency installation, browser launch, project artifacts or network access.
+使用小型临时元数据夹具及独立的版本预期。
+检查无需游戏、依赖安装、浏览器、项目产物或网络访问。
 """
 
 from __future__ import annotations
@@ -182,7 +182,7 @@ class EnvironmentInputs(unittest.TestCase):
 
     @staticmethod
     def fixture_distribution(directory):
-        """Version metadata fixture; no third-party package is installed or loaded."""
+        """提供版本元数据夹具，无需安装或加载第三方包。"""
         metadata = directory / "json5-0.15.0.dist-info"
         metadata.mkdir(parents=True)
         (metadata / "METADATA").write_text(

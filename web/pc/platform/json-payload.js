@@ -1,4 +1,4 @@
-/* Strict JSON transport. Callers supply their one current format explicitly. */
+/* 严格的 JSON 传输。调用方须明确传入唯一的现役格式。 */
 (function (root, factory) {
   "use strict";
   const api = factory();
@@ -83,7 +83,7 @@
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    // Preserve a BOM so JSON.parse rejects it instead of silently changing text.
+    // 保留 BOM，让 JSON.parse 明确拒绝此内容，避免静默改变文本。
     const text = new TextDecoder("utf-8", {
       fatal: true,
       ignoreBOM: true,

@@ -1,7 +1,6 @@
-"""Read accepted explicit models into a maintenance-only entity coverage ledger.
+"""读取已接受的显式模型，生成维护专用的实体覆盖台账。
 
-An accepted handbook binds the declared build profiles. The ledger projects
-their explicit model facts and public light domain descriptions.
+已接受的手册绑定所声明的构建配置。台账投影其中明确的模型事实和公开轻量领域描述。
 """
 
 import argparse
@@ -95,7 +94,7 @@ def audit_profile(build, profile, bundle, professions, skill_codes, descriptions
 
 
 def audit_profile_data(data, profile, professions, skill_codes, descriptions):
-    """Project explicit accepted facts; no files, domain queries or UI state."""
+    """投影已接受的显式事实，过程独立于文件、领域查询和界面状态。"""
     assert profile in PROFILES
     bundle = data["profile-bundle"]
     declared = bundle["assemblies"]["processing"]["inputs"][
@@ -733,8 +732,7 @@ def audit_profile_data(data, profile, professions, skill_codes, descriptions):
                 }
             )
     apply_descriptions(entities, descriptions)
-    # This join is deliberately independent of the descriptor producer. A
-    # nonempty string alone must not certify a broken plant kind projection.
+    # 此关联独立于描述生成器。植物类型投影即使返回非空文本，也须核对实际内容。
     for plant in plants:
         native, rule = require_plant_identity(plant)
         if rule != "normal":
@@ -828,7 +826,7 @@ def audit_profile_data(data, profile, professions, skill_codes, descriptions):
 
 
 def validate_descriptor(value):
-    """Validate the documented output shape independently of the JS producer."""
+    """独立于 JS 生产者验证文档约定的输出结构。"""
     assert set(value) == {
         "status",
         "owner",
@@ -1075,7 +1073,7 @@ def apply_descriptions(entities, projection):
 
 
 def validate_acceptance(receipt, build, index, *, root=ROOT):
-    """Bind the accepted receipt and complete work profiles to the formal entry."""
+    """将已接受的回执及完整工作配置绑定到正式入口。"""
     assert receipt["status"] == "passed", "An accepted delivery receipt is required."
     assert all(
         receipt[key] is True for key in ("readbackAllBytesEqual", "authorityIndexLast")

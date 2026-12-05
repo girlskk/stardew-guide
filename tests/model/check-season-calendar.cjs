@@ -1,5 +1,5 @@
 "use strict";
-// Independent local-day simulation, including explicitly estimated mature windows.
+// 以本地日期进行独立模拟，包含明确估算的成熟时段。
 const assert = require("node:assert/strict");
 const Calendar = require("../../web/core/domains/crops/season-calendar.mjs");
 const Model = require("../../web/core/domains/crops/planting-model.mjs");

@@ -1,9 +1,9 @@
-# The handbook has one published entry; Chinese copies are optional exports.
+# 手册只有一个发布入口，中文文件名的副本按需导出。
 /星露谷数据手册.html
 /.DS_Store
 /Thumbs.db
 
-# Machine-specific Codex settings, generated output, and installed dependencies.
+# 本机 Codex 设置、生成产物和已安装依赖。
 /.codex/
 /.build/
 /.build/dependencies/pylibs/
@@ -14,7 +14,7 @@
 __pycache__/
 *.pyc
 
-# Keep raw captures local; version only explicit source catalogues and metadata.
+# 原始采集文件留在本机，只跟踪明确列出的来源目录资料及元数据。
 /data_sources/*
 !/data_sources/README.md
 !/data_sources/assets/

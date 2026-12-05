@@ -1,4 +1,4 @@
-"""Independent scope, dependency and failure contracts for the check entry."""
+"""独立检查检查入口的范围、依赖和失败处理契约。"""
 
 from __future__ import annotations
 
@@ -137,8 +137,8 @@ class ManagedEntityCoverageChecks(unittest.TestCase):
 
 class RunnerChecks(unittest.TestCase):
     def setUp(self):
-        # Runner fixtures never audit or rewrite the real repository. Dedicated
-        # tests below bind the real audit to their own temporary workspace.
+        # 检查运行器的测试样例在隔离的临时工作区写入数据。
+        # 下方专门的用例也将实际文档审查绑定至各自的临时工作区。
         self.real_documentation_audit = Runner.audit_documentation
         guard = patch.object(
             Runner, "audit_documentation", return_value={"status": "passed"}

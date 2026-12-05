@@ -1,4 +1,4 @@
-"Project same-build native fish and processing facts for the two mobile planning packages."
+"从同批构建的原生鱼类和加工事实为两种手机规划分包生成输入。"
 
 import json
 

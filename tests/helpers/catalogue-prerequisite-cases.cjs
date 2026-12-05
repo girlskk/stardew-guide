@@ -1,4 +1,4 @@
-// Actual current entry points and public metadata APIs.
+// 使用当前实际入口及公开元数据 API。
 "use strict";
 const Cell = require("./item-detail-cell-oracle.cjs");
 const { reportRelativePath, reportUrl } = require("./pc-report-path.cjs");

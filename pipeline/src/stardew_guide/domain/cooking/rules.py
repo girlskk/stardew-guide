@@ -1,8 +1,8 @@
-"""Pure cooking facts from explicit native records and declared conditions.
+"""从明确的原生记录和条件进行纯料理规则计算。
 
-Object.Duration uses 700 real milliseconds per game minute. Buff.Duration is
-already milliseconds. These contracts follow Object.GetFoodOrDrinkBuffs,
-Object.TryCreateBuffsFromData, Object.ModifyItemBuffs and the SpaceCore patch.
+Object.Duration 按每游戏分钟 700 实际毫秒换算，Buff.Duration 已是毫秒。
+合同遵循 Object.GetFoodOrDrinkBuffs、Object.TryCreateBuffsFromData、
+Object.ModifyItemBuffs 和 SpaceCore 补丁。
 """
 
 from __future__ import annotations
@@ -54,12 +54,11 @@ QUALITY_ATTRIBUTES = frozenset(
 
 
 def native_item_predicate(rule, arguments, *, item_id, item):
-    """Prove a supported native item-only predicate, or return None.
+    """证实受支持且仅涉及物品的原生条件，或返回 None。
 
-    The caller has already located this object by its qualified native ID and
-    supplies its native fields plus complete ContextTags. No player/world
-    predicate or missing field is treated as true. Existing object query rules
-    own category/type/ID/tag matching; edibility uses the native inclusive range.
+    调用方已经按 qualified 原生 ID 定位物品，并提供原生字段和完整 ContextTags。
+    玩家和世界条件以及缺失字段保持未知。类别、类型、ID 和标签匹配沿用现有物品查询规则，
+    可食用性使用原生含端点范围。
     """
     if (
         not isinstance(item_id, str)
@@ -104,8 +103,8 @@ def native_item_predicate(rule, arguments, *, item_id, item):
     ):
         return None
     if rule == "ITEM_CONTEXT_TAG":
-        # The source records contain static identity/category/pack tags. A
-        # missing quality/preserve/runtime tag is not evidence of its absence.
+        # 来源记录包含静态的身份、类别和内容包标签。
+        # 品质、加工口味或运行时标签缺失时，应保留未知。
         def static(value):
             return value.startswith(
                 ("category_", "id_o_", "item_", "cornucopia_", "modid_")
@@ -128,13 +127,12 @@ def native_item_predicate(rule, arguments, *, item_id, item):
 
 
 def spawn_stack_bounds(min_stack, max_stack, *, is_recipe, original_stack):
-    """Native ApplyItemFields bounds before optional quantity modifiers.
+    """给出应用可选数量修正前的原生 ApplyItemFields 边界。
 
-    Evidence: game.item-query-resolver, ItemQueryResolver.ApplyItemFields.
-    Inputs are explicit native integer fields, a real recipe flag and the
-    query-created item's original stack (or None if it is unknown). Output is
-    (minimum, maximum) items per acquisition, with (None, None) for an unknown
-    preserved original stack. This is not a sorted pair of the input values.
+    证据来自 game.item-query-resolver 的 ItemQueryResolver.ApplyItemFields。
+    输入为明确的原生整数字段、实际配方标记及查询创建物品的原始堆叠量，
+    未知时为 None。输出为单次获取件数的（最小值，最大值）；
+    需保留且未知的原始堆叠量返回 (None, None)。结果取自原生规则。
     """
     if (
         type(min_stack) is not int
@@ -165,7 +163,7 @@ def f32(value):
 
 
 def profession_prices(item_id, item, quality, *, bear=False):
-    """Explicit farming profession × tapper table from native rule inputs."""
+    """用原生规则输入生成明确的耕种职业与采液人组合表。"""
     result = {}
     for mode in ("none", "nonartisan", "artisan", "rancher"):
         price = sale_price(
@@ -185,7 +183,7 @@ def profession_prices(item_id, item, quality, *, bear=False):
 
 
 def event_sale_input(item_id, item, quality, rules):
-    """Explicit raw sale inputs for native objects with conditional base prices."""
+    """为具有条件性基础价格的原生物品提供明确的销售原始输入。"""
     if not any(
         item_id.removeprefix("(O)") in rule["prices"] for rule in rules.values()
     ):
@@ -200,7 +198,7 @@ def event_sale_input(item_id, item, quality, rules):
 
 
 def cask_aging_days(input_quality, output_quality, multiplier):
-    """Native Cask DayUpdate: explicit quality thresholds and float32 days."""
+    """应用原生 Cask DayUpdate 的明确品质阈值和 float32 天数。"""
     thresholds = {0: 56, 1: 42, 2: 28, 4: 0}
     if (
         input_quality not in thresholds
@@ -225,11 +223,10 @@ def cask_aging_days(input_quality, output_quality, multiplier):
 def native_flavored_object(
     item, ingredient, flavor_type, *, ingredient_id=None, roe_base_price=None
 ):
-    """Captured game.object-data-definition CreateFlavored* object fields.
+    """获取源于 game.object-data-definition 的 CreateFlavored* 原生物品字段。
 
-    Prices reuse the shared native base-creation rule. Edibility comes from
-    each actual constructor, never from a sale multiplier or displayed name.
-    Input quality is supplied separately by the machine's explicit case.
+    价格共用原生基础生成规则。可食用性来自实际构造函数，
+    售价倍率和展示名称与其无关。设备的明确情形单独提供输入品质。
     """
     if ingredient is None:
         if flavor_type != "honey":
@@ -326,7 +323,7 @@ def attributes(values):
 
 
 def evaluate_item(item_id, item, quality, *, buff_definitions, extension=None):
-    """Return fixed numeric facts; source labels are added by the data adapter."""
+    """返回固定数值事实，来源标签由数据适配器添加。"""
     if not isinstance(item_id, str) or not item_id.startswith("(O)"):
         raise ValueError("Cooking requires a native qualified object ID")
     if quality not in (0, 1, 2, 4):
@@ -384,7 +381,7 @@ def evaluate_item(item_id, item, quality, *, buff_definitions, extension=None):
     if extension.get("EatenStaminaRestoredOverride") is not None:
         energy = extension["EatenStaminaRestoredOverride"]
     if item_id == "(O)434":
-        # The native branch returns before ordinary recovery/extension hooks.
+        # 原生分支提前返回，跳过常规恢复与扩展钩子。
         energy, health = None, 0
     effects = []
     raw_effects = item.get("Buffs") or []
@@ -396,7 +393,7 @@ def evaluate_item(item_id, item, quality, *, buff_definitions, extension=None):
             raise ValueError("Missing cooking BuffId " + reference)
         definition = buff_definitions[reference] if reference else {}
         values = attributes(definition.get("Effects"))
-        # Buff constructor adds explicitly supplied attributes to referenced data.
+        # Buff 构造函数将显式提供的属性加到其引用数据上。
         additional = attributes(raw.get("CustomAttributes"))
         if quality and item.get("Category") == -7:
             additional = {
@@ -458,11 +455,11 @@ def evaluate_item(item_id, item, quality, *, buff_definitions, extension=None):
 
 
 def flavored_object(item, ingredient, multiplier):
-    """EMC adds one raw ingredient Price contribution per consumed stack.
+    """EMC 对每批消耗材料的一个堆叠量计入一次原材料 Price。
 
-    This function models one explicitly selected input stack. Amount/quality do
-    not multiply that raw Price in EMC.Utils.applyCraftingChanges (IL_026e-0292).
-    Recovery and object buff definitions are copied unchanged by that patch.
+    此函数处理一个明确选中的堆叠。EMC.Utils.applyCraftingChanges
+    的 IL_026e-0292 规则不会用数量或品质乘以该原始 Price。
+    补丁原样复制恢复值与物品增益定义。
     """
     if type(multiplier) not in (int, float) or not math.isfinite(multiplier):
         raise ValueError("Flavor price multiplier must be finite")

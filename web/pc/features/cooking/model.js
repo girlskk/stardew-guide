@@ -734,8 +734,8 @@
       ingredient.label + ingredientQuantity(ingredient);
     function productionIngredientText(data, ingredient) {
       const { qualityIds, copyQualityInput, candidateReferences } = ingredient;
-      // Machine output matching also records possible main-input qualities.
-      // Only copied quality or an explicit slot restriction qualifies the label.
+      // 匹配设备产物时，也会记录可能的主原料品质。
+      // 仅当产物继承品质或对应栏位存在明确限制时，才生成品质标签。
       if (!qualityIds?.length || (candidateReferences && !copyQualityInput)) {
         return ingredientText(ingredient);
       }
@@ -1182,8 +1182,8 @@
       const groupKey = (item) =>
         JSON.stringify([item.name, item.contentPack, item.description]);
       const counts = new Map();
-      // Same display metadata only determines a visible disambiguation hint. Every
-      // record and selection still keeps its independent native item ID.
+      // 显示元数据相同仅用于决定是否显示区分提示。
+      // 记录和选择各自保留独立的原生物品 ID。
       for (const item of items) {
         const key = groupKey(item);
         counts.set(key, (counts.get(key) || 0) + 1);

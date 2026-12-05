@@ -1,5 +1,5 @@
 "use strict";
-// Independent examples for the real two-profile export. Use '-' to read a candidate through stdin.
+// 真实双配置导出的独立样例。使用 '-' 从标准输入读取候选产物。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -347,7 +347,7 @@ assert.equal(continuous.suitableDays, 85);
 assert.equal(seasonOffset("winter", "fall"), 3);
 assert.equal(seasonLabel("winter", 3), "次年秋季");
 assert.equal(seasonLabel("summer", 2), "冬季");
-// Late suitable seasons count toward the denominator without restarting a crop killed by winter.
+// 后续适宜季节计入分母，被冬季冻死的作物不会重新生长。
 const intermittent = { ...corn, seasons: ["fall", "spring"] };
 const gap = plantingDates(intermittent, 1, 4, {
   ...cornWindow,
@@ -495,7 +495,7 @@ for (const mods of [[], allModIds]) {
 }
 assert.equal(wine.rank, 2250 / 56);
 assert.equal(wine.primary.find((f) => f.key === "days").text, "56 天");
-// Derive each expected order from the native facts before display rounding.
+// 在显示取整前，根据原生事实推导各预期顺序。
 for (const [scene, sort, ascending, field] of [
   [
     "woody",

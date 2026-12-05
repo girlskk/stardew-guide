@@ -1,4 +1,4 @@
-"""Public images keep native identity across consumers and incremental captures."""
+"""不同消费者与增量采集之间的公共图片均保留原生标识。"""
 
 from __future__ import annotations
 

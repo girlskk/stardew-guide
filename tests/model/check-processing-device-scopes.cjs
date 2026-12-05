@@ -1,4 +1,4 @@
-// Current explicit catalogue policy and preferences. No files, DOM or captures.
+// 核对当前显式图鉴策略和偏好，输入独立于文件、DOM 或采集结果。
 "use strict";
 const assert = require("node:assert/strict");
 const Fish = require("../../web/pc/features/fish/processing-model.js");

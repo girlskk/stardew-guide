@@ -1,10 +1,12 @@
-/* Actual-artifact Windows Chrome crop profit and note lifecycle checks.
- * No source overlays or user profiles.
- * --candidate --build-root --output --temp --playwright --chrome are required.
- * Standalone reports come from each profile's outputs in the same build.
- * This suite checks explicit new values and column/dialog identity, not timing.
- * --focus acquisition-details uses only Mod file/HTTP by PC source details and natural-note probes.
- * --focus crop-profit-notes skips unrelated fish checks; --width selects one PC viewport.
+/*
+ * 在 Windows Chrome 中使用实际产物核对作物利润及注释的生命周期。
+ * 使用交付源码及独立上下文。
+ * 必填参数：--candidate --build-root --output --temp --playwright --chrome。
+ * 独立报告来自同批构建各配置的 outputs。
+ * 本套件核对明确的新值、列及弹窗身份。
+ * --focus acquisition-details 仅使用 Mod 的 file
+ * HTTP 入口，核对 PC 来源详情和自然说明。
+ * --focus crop-profit-notes 跳过无关鱼类检查，--width 选择一种 PC 视口。
  */
 "use strict";
 
@@ -624,7 +626,7 @@ async function dialog(frame, selector, seed, onOpen, extras = []) {
     detailParagraphs: paragraphs.length,
   };
 }
-// Off-page crop rows can retain the static reference prices until displayed.
+// 未显示的作物行可保留静态参考价，直到所在页显示。
 async function showRow(frame, table, selector) {
   const row = table.locator(selector);
   if (await row.isVisible()) {
@@ -1238,8 +1240,8 @@ async function handbook(browser, url, identity) {
           .elementHandle();
         assert.equal(original[0], "name");
         assert.equal(original.at(-1), "acquisition");
-        // Settings include devices outside this season. Move through those
-        // entries until the action passes exactly one rendered column.
+        // 设置包含本季以外的设备。逐个越过这些条目，
+        // 直到此操作恰好越过一个已渲染列。
         const settings = await openSettings(frame, matrix);
         const entries = settings.panel.locator(
           ".guide-column-setting[data-guide-column-id]",
@@ -1382,9 +1384,9 @@ async function handbook(browser, url, identity) {
             false,
             "Leaving closes temporary source details",
           );
-        // A synthetic DOM click bypasses native modal hit testing in both
-        // builds. Local tabs are preferences. Only a route change deactivates
-        // the page and closes its temporary dialogs automatically.
+        // 两个构建中，合成的 DOM 点击都绕过原生弹窗命中测试。
+        // 局部标签属于偏好。页面仅在路由变化时停用，
+        // 并自动关闭临时弹窗。
         const switchPanel = async (modal, tab, selectedAttribute) => {
           assert(await modal.evaluate((node) => node.matches(":modal")));
           assert.equal(await tab.getAttribute(selectedAttribute), "false");

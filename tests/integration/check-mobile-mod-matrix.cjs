@@ -1,4 +1,4 @@
-/* Read both shipping artifacts, then exhaustively check the supported Mod subsets. */
+/* 读取两份交付产物，再穷尽核对支持的 Mod 子集。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -215,8 +215,8 @@ const sameIds = (actual, expected, label) =>
 const profile = (payload, mods) =>
   payload.profiles[mods.length ? "modded" : "vanilla"];
 
-// This oracle reads source ownership, declared eligibility clauses and native joins
-// without using generated counts or an exported catalogue projector.
+// 测试预期直接读取来源归属、已声明的适用条件和原生关联，
+// 独立于生成的统计数量及导出的图鉴投影器。
 function rawCatalogue(facts, mods) {
   const allowed = new Set(["V", ...mods]);
   const enabled = (requires = []) =>

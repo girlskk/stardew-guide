@@ -1,9 +1,8 @@
-"""Collect declared combat equipment evidence once; ordinary builds only read it.
+"""一次性采集已声明的战斗装备证据，常规构建只读取结果。
 
-Inputs: installed game assets, user CP exports and active supported author files.
-Output: equipment.json, equipment-manifest.json and their finite raw evidence.
-No save is read, no game is started, no prior source package is overwritten and
-no hashes, restore points or general Content Patcher execution are introduced.
+输入为已安装的游戏资源、用户提供的 CP 导出及受支持的现役作者文件。
+输出 equipment.json、equipment-manifest.json 及范围明确的原始证据。
+采集无需读取存档、启动游戏、覆盖早期来源包、计算哈希、创建恢复点或执行通用 Content Patcher。
 """
 
 from __future__ import annotations
@@ -19,7 +18,7 @@ from datetime import datetime, timezone
 from io import StringIO
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules from the checkout.
+# 从工作区导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(
@@ -142,7 +141,7 @@ def need(condition, message):
 
 
 def exact_method_excerpt(text, name):
-    """Select a real C# member definition, never a same-name invocation."""
+    """取得真正的 C# 成员定义，排除同名调用。"""
     match = re.search(
         r"^(?P<indent>[\t ]+)(?:public|private|internal|protected)[^\n]*\b"
         + re.escape(name)
@@ -213,8 +212,7 @@ def token_resolver(uid, translations, config, translation_sources=None, used=Non
                 ):
                     used.add(translation_sources[key])
                 return str(translations[key])
-            # Config substitutions are evidence of this supported configuration;
-            # their raw conditions stay separately attached to the source record.
+            # 配置替换是该受支持配置的证据，相应的原始条件仍独立附在来源记录上。
             if token in config and isinstance(config[token], (str, int, float, bool)):
                 return str(config[token])
             return match[0]
@@ -225,10 +223,10 @@ def token_resolver(uid, translations, config, translation_sources=None, used=Non
 
 
 def active_author_files(mod_root, resolve):
-    """Follow only literal active Include declarations, retaining their When.
+    """只跟随按字面指定且生效的 Include 声明，保留其 When 条件。
 
-    This is a finite source walk, not a CP patch interpreter. Dynamic includes
-    unrelated to our exact equipment targets do not become guessed inputs.
+    只在明确的来源范围内遍历，无需解释 CP 补丁。
+    与确切装备目标无关的动态 Include 不会作为输入。
     """
     queue, seen, records = [("content.json", [], [])], set(), []
     while queue:
@@ -297,8 +295,8 @@ def capture(
         need(not vanilla_staging.exists(), "Choose fresh equipment capture staging")
         collect_assets(game_root, vanilla_staging, ASSETS)
     else:
-        # Explicit same-batch development captures may be merged into a fresh
-        # formal package; no source package or older snapshot is resumed.
+        # 明确属于同一批次的开发采集可以并入新建的正式包。
+        # 每次从当前输入构建，不续用已有来源包或旧快照。
         for asset in ASSETS:
             name = asset.replace("/", "_") + ".json"
             if not (vanilla_staging / name).is_file():
@@ -529,9 +527,8 @@ def capture(
                         conditionText=condition_text(resolve(conditions)),
                         sourceRefs=[ref + "#" + shop_id + "/" + offer_id],
                     )
-                    # Direct authored offers absent from this captured progress
-                    # are still genuine queryable acquisition facts. Keep their
-                    # actual conditions; do not evaluate a collector's events.
+                    # 作者直接定义的报价即使未出现在采集结果中，仍是可查询的获取事实。
+                    # 保留实际条件，独立于采集者触发的事件。
                     direct_id = resolved_offer["ItemId"]
                     if (
                         isinstance(direct_id, str)
@@ -588,8 +585,8 @@ def capture(
                 continue
             if asset == "Buffs":
                 buff = resolve(value)
-                # Only the actual BuffEffects members can be applied. Unknown
-                # author fields such as Effects.Luck are not LuckLevel.
+                # 仅应用实际的 BuffEffects 成员。
+                # 作者声明的未知字段不会生效，例如 Effects.Luck 与 LuckLevel 不同。
                 buff["Effects"] = {
                     field: amount
                     for field, amount in (buff.get("Effects") or {}).items()
@@ -658,8 +655,8 @@ def capture(
                                 + "/"
                                 + field,
                             )
-                # The scoped clothing tables are not in the runtime export;
-                # direct authored native entries and their conditions suffice.
+                # 运行时导出没有这些限定范围的服饰表。
+                # 直接使用作者定义的原生条目及其实际条件即可。
                 mod_assets[asset][key] = resolved
     mod_assets["Buffs"].update(
         {
@@ -668,17 +665,16 @@ def capture(
             if key not in mod_assets["Buffs"]
         }
     )
-    # Explicit native namespaces remain a secondary authored identity lookup;
-    # no display name is ever used. All supported current records should have
-    # an author Entries owner or be the original game's exact native ID.
+    # 显式的原生命名空间可作为作者身份的次要查询依据，显示名仅供展示。
+    # 受支持的现役记录应由作者的 Entries 明确归属，或对应原版游戏的精确原生 ID。
     unowned = []
     for asset, qualifier in QUALIFIERS.items():
         for key in mod_assets[asset]:
             item_id = "(" + qualifier + ")" + key
             if item_id not in identities:
                 unowned.append(item_id)
-    # These native tool/weapon keys are provided by the author's C# registration
-    # or under a supported native namespace and retain that explicit provenance.
+    # 这些原生工具和武器键由作者的 C# 注册代码提供，或位于受支持的原生命名空间。
+    # 保留其明确来源。
     for item_id in list(unowned):
         raw_key = item_id.split(")", 1)[1]
         matches = [
@@ -707,9 +703,8 @@ def capture(
                 ],
             )
             unowned.remove(item_id)
-    # These native definitions are always loaded for Guidebook tooltips, but
-    # their actual obtaining paths and ability providers require Trinket Tinker.
-    # Its uninstalled integration is not a reader-progress restriction.
+    # 手册提示框总是加载这些原生定义，但实际获取方式和能力提供者需要 Trinket Tinker。
+    # 该集成是否安装属于内容依赖，与读者进度无关。
     tt_items = [
         "(TR)DN.SnS_" + key + "Keychain"
         for key in ("Book", "Emeritus", "HectorWolf", "OwlBoy")
@@ -749,8 +744,8 @@ def capture(
                 "Actual translated values consumed by the retained native author entries.",
                 version,
             )
-    # Runtime WearableData and author branches use one identity per item/buff;
-    # the author's condition wins over its current-context materialization.
+    # 运行时 WearableData 与作者数据为每个物品和增益组合使用同一身份。
+    # 作者条件优先于该条件在当前场景中的计算结果。
     seen = {(row["itemId"], row["buffId"]) for row in wearable_rules}
     for item_id, value in runtime["spacechase0.SpaceCore/WearableData"].items():
         buff_id = value.get("BuffIdToApply")
@@ -895,7 +890,7 @@ def capture(
             notEnabled=[],
         ),
     )
-    # Compare numeric/display business fields, not environment-specific refs.
+    # 比较数值及展示业务字段，排除各环境专用的来源引用。
     for item_id in modified_by:
         modified_by[item_id] = list(dict.fromkeys(modified_by[item_id]))
     modded = prepare(
@@ -996,11 +991,10 @@ def capture(
 
 
 def capture_equipment_semantics(game_root, staging, assets):
-    """Capture the finite real equipment classes and their reviewed rule facts.
+    """采集范围明确的实际装备类及其经核对的规则事实。
 
-    ILSpy is the one official shared batch tool, never a product dependency.
-    Numeric values below are keyed by native IDs and checked against these
-    actual source methods. They are not inferred from translated descriptions.
+    ILSpy 是维护批次使用的唯一正式共用工具。
+    下方数值以原生 ID 为键，依据这些实际源码方法核对，翻译描述仅用于展示。
     """
     tool = (
         WORK
@@ -1099,8 +1093,7 @@ def capture_equipment_semantics(game_root, staging, assets):
         )
         texts[typename] = text
         if typename == "StardewValley.Farmer":
-            # Keep only the actual damage method used for Yoba/Phoenix/
-            # Protection rather than an entire unrelated Farmer decompilation.
+            # 只保留尤巴、凤凰和保护效果实际使用的 Farmer 伤害方法。
             match = re.search(
                 r"^\tpublic void takeDamage\([^\n]+\).*?^\t\}", text, re.M | re.S
             )
@@ -1575,7 +1568,7 @@ def capture_equipment_semantics(game_root, staging, assets):
 
 
 def refresh_melee_mechanisms(staging, package):
-    """Finish native baseline mechanisms from this batch's existing cache."""
+    """使用本批已有缓存补齐原生近战基线机制。"""
     need(
         package.is_relative_to((WORK / ".build/source-capture").resolve()),
         "Equipment capture must remain in source-capture staging",
@@ -1727,7 +1720,7 @@ def refresh_melee_mechanisms(staging, package):
 
 
 def extend_acquisitions(game_root, staging, package, *, refresh=False):
-    """Add new declared acquisition evidence to this authorized current batch."""
+    """向当前获授权批次添加新声明的获取证据。"""
     need(
         package.is_relative_to((WORK / ".build/source-capture").resolve()),
         "Equipment capture must remain in source-capture staging",
@@ -1795,8 +1788,8 @@ def extend_acquisitions(game_root, staging, package, *, refresh=False):
             r'^(?P<indent>[\t ]+)case "' + re.escape(name) + r'":', text, re.M
         )
         if match is None:
-            # The compiler-generated C# may dispatch by string length/letter;
-            # retain the containing actual case, never fabricate a case label.
+            # 编译器生成的 C# 可能按字符串长度或字符分发。
+            # 保留实际包含目标的 case 及原标签。
             anchor = text.find('"' + name + '"')
             need(anchor >= 0, "Missing actual acquisition action " + name)
             matches = list(
@@ -1987,9 +1980,8 @@ def extend_acquisitions(game_root, staging, package, *, refresh=False):
         "Native fishing treasure weapon conditions, independent "
         "conditional rolls, and instance innate enchantment calls.",
     )
-    # The only active supported author Tailoring declaration is an East Scarp
-    # optional-NPC recipe whose output is absent from this supported catalogue.
-    # Keep the base recipe facts distinct rather than inventing its hat record.
+    # 唯一生效且受支持的作者 Tailoring 声明是东斯卡普可选 NPC 的配方。
+    # 其产出不在受支持图鉴中，故单独保留基础配方事实，帽子须有独立来源才能收录。
     for profile, facts in base["profiles"].items():
         capture_profile = "vanilla" if profile == "vanilla" else "runtime"
         shops = read_source_json(
@@ -2166,10 +2158,10 @@ def extend_acquisitions(game_root, staging, package, *, refresh=False):
 
 
 def capture_trinket_appearance(game_root, staging, package, tool):
-    """Collect only native static frog rows and their actual prismatic rule.
+    """仅采集青蛙的原生静态记录及其实际五彩规则。
 
-    One independent same-version evidence package; earlier source snapshots and
-    game installation are never overwritten. ILSpy is a maintenance input only.
+    生成独立的同版本证据包，保留早期来源快照及游戏安装。
+    ILSpy 仅作为维护输入。
     """
     game_root, staging, package, tool = (
         Path(path).resolve() for path in (game_root, staging, package, tool)
@@ -2241,7 +2233,7 @@ def capture_trinket_appearance(game_root, staging, package, tool):
     lerp = exact_method_excerpt(utility, "Lerp")
     need("return a + t * (b - a);" in lerp, "Native prismatic interpolation changed")
     image, xnb = XnbTextures(game_root).read("TileSheets/companions")
-    import clr  # noqa: F401 - register the CLR namespace importer before System imports.
+    import clr  # noqa: F401 - 导入 System 前先注册 CLR 命名空间导入器。
     from Microsoft.Xna.Framework import Color
     from System.Diagnostics import FileVersionInfo
 

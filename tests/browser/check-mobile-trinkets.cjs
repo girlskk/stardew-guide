@@ -4,7 +4,7 @@ const {
   selectCatalogueChoice,
 } = require("../helpers/mobile-catalogue-controls.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Read actual shared equipment H5 payload and dedicated trinket journeys. */
+/* 读取实际共享装备的 H5 载荷，并操作饰品专属页面。 */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { sortControl } = require("../helpers/mobile-list-controls.cjs");
 const {

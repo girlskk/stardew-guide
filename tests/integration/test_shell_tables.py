@@ -1,4 +1,4 @@
-"""Pure shell slots and table contracts reject implicit display-derived data."""
+"""检查纯外壳插槽和表格契约，拒绝从显示值推导业务数据。"""
 
 import json
 import sys

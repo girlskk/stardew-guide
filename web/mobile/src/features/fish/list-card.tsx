@@ -25,7 +25,7 @@ function locationPreview(fish: Fish): string {
     return prefix + (fish.habitats.length ? "见魔法鱼饵规则" : "未收录");
   }
 
-  // Reserve space for whole names and an omission marker in the iPhone 16 footer.
+  // 在 iPhone 16 卡片底部为完整名称和省略标记留出空间。
   const budget = 26;
   let preview = prefix + first.name;
   for (const [index, location] of rest.entries()) {

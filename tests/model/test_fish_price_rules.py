@@ -1,4 +1,4 @@
-"""Independent handwritten fish price contracts, without captured-data oracle."""
+"""手工编写独立的鱼类售价契约用例，预期值独立于采集数据。"""
 
 import subprocess
 import sys

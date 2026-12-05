@@ -1,5 +1,5 @@
-// Same-batch product interactions in Windows Chrome. Only Storage failures are
-// injected; complete generated scripts and public lifecycle APIs stay intact.
+// 在 Windows Chrome 中执行同批产物操作，故障仅注入 Storage。
+// 使用完整的生成脚本和公开生命周期 API。
 "use strict";
 const fs = require("node:fs");
 const { readPages } = require("../helpers/table-pagination-browser.cjs");
@@ -1621,8 +1621,8 @@ async function lifecycle(page, kind) {
       );
       document.getElementById("site-dialog").close();
     });
-    // A new partial-content frame legitimately restores the materials tab while
-    // keeping the hidden economy body inert. Select the actual lifecycle target.
+    // 新的部分内容子页可恢复到材料标签页，
+    // 隐藏的经济内容区仍不可交互。应选择真实的生命周期目标。
     frame = await route(page, "#/fish/ponds");
     await frame.locator("#pond-economy-tab").click();
     await frame
@@ -1829,8 +1829,8 @@ async function sharedScope(page) {
     await frame.locator("#priority-spring .priority-search").inputValue(),
     "",
   );
-  // Restore this scenario before its own lifecycle checks; Mod and Susan must
-  // each exercise their actual current instance, not the temporary vanilla one.
+  // 在自身生命周期检查前恢复此场景。Mod 和 Susan
+  // 须分别操作自己的当前实例，与临时原版实例分开。
   await picker.locator("summary").click();
   await picker.locator("#app-mod-all").click();
   await picker.locator("#app-mod-apply").click();
@@ -1849,8 +1849,8 @@ async function sharedScope(page) {
 }
 async function contentProjection(page) {
   let frame = await route(page, "#/processing/crops/spring");
-  // A fresh processing page opens on routes. Persist comparison first so
-  // the newly selected content must leave the route bodies unmounted.
+  // 新打开的加工页默认显示加工途径。先持久化对比选项，
+  // 以验证新选内容保持途径区未挂载。
   await frame
     .locator('#priority-spring [data-processing-view="compare"]')
     .click();

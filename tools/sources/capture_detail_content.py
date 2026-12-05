@@ -1,8 +1,7 @@
-"""Finite same-version map connections and vanilla quest evidence; no save reads.
+"""采集同版本的指定地图连接和原版任务证据，无需读取存档。
 
-Map bindings come from captured native Location/CreateOnLoad IDs and CP Load
-targets. Retain only fishing locations and maps with an edge into that scope;
-conditional source variants stay distinct, never treated as always accessible.
+地图绑定来自采集到的原生 Location/CreateOnLoad ID 与 CP Load 目标。
+只保留钓鱼地点和有连接通往该范围的地图。条件来源变体分别保留，且按各自条件判断可达性。
 """
 
 import argparse
@@ -45,7 +44,7 @@ SPECIAL_ORDER_ASSETS = (
 
 
 def native_text_assets(game, assets):
-    """Read explicit string dictionaries without retaining unrelated content."""
+    """读取明确指定的字符串字典，仅保留相关内容。"""
     from pythonnet import load
 
     load("coreclr")
@@ -88,7 +87,7 @@ def _capture_destination(destination):
 
 
 def capture_item_exchange_dialogue(game, destination):
-    """Retain only six native item-acceptance keys in English and Chinese."""
+    """只保留六个原生物品接收键的英文和中文文本。"""
     destination = _capture_destination(destination)
     npcs = ("Kent", "Gus", "Sandy", "George", "Wizard", "Willy")
     locales = ("en", "zh-CN")
@@ -163,7 +162,7 @@ def capture_item_exchange_dialogue(game, destination):
 
 
 def capture_event_item_context(game, destination, ilspy, stage):
-    """Retain native Beach event13 and the three reviewed item-context members."""
+    """保留原生 Beach 的 event13 及审查过的三个物品场景成员。"""
     destination = _capture_destination(destination)
     assets = ("Data/Events/Beach", "Data/Events/Beach.zh-CN")
     dictionaries = native_text_assets(game, assets)
@@ -242,8 +241,8 @@ def capture_event_item_context(game, destination, ilspy, stage):
     (destination / filename).write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", "utf8"
     )
-    # Captures stay in explicit staging. Import the registered native ID after
-    # reviewing the complete members; normal reads never consult staging.
+    # 采集结果留在明确指定的暂存位置。
+    # 核对完整成员后按已登记原生 ID 导入，普通读取只使用正式来源。
     (destination / "Event.ItemContext.cs").write_text(
         "// Exact native Stardew Valley 1.6.15.24356 members; official ILSpyCmd 8.2.0.7535.\n"
         + "\n\n".join(parts)
@@ -289,7 +288,7 @@ def capture_event_item_context(game, destination, ilspy, stage):
 
 
 def capture_special_orders(game, destination, stage):
-    """Append three raw vanilla assets for existing native quest-item details."""
+    """为现有原生任务物品详情添加三个原版原始资源。"""
     destination = _capture_destination(destination)
     from unpack_assets import collect_assets
 
@@ -359,7 +358,7 @@ def capture_special_orders(game, destination, stage):
 
 
 def event_transitions(source, file_manifest, location_ids):
-    """Keep only authored event map switches into already catalogued sites."""
+    """只保留通往现役图鉴地点的作者配置事件地图切换。"""
     result = []
     for relative in file_manifest:
         if not relative.startswith("mods/") or not relative.endswith(".json"):
@@ -472,7 +471,7 @@ def capture(game, accepted, destination, ilspy):
         profile: read_asset(source, "Data/Locations", content=profile == "modded")
         for profile in ("vanilla", "modded")
     }
-    # Farm is a native game-created location; it has no CreateOnLoad record.
+    # Farm 是游戏创建的原生地点，没有 CreateOnLoad 记录。
     for values in locations.values():
         values["Farm"] = dict(CreateOnLoad=dict(MapPath="Maps/Farm"))
     scoped = {

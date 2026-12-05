@@ -1,11 +1,11 @@
-/* P0.1 actual-artifact Chrome baseline. No source overlays or product mutations.
- * Inputs: --candidate index.html --output directory --temporary-root directory
- *         --playwright installed-module-path --chrome executable-path
- * --width 1366|1920, --kinds planting,processing and --protocols http narrow performance-only coverage.
- * --measure-groups JSON-file times only explicit five-field identities,
- * retaining the full navigation sequence as untimed preparation.
- * --repetitions defaults to 5; --smoke runs one pass for harness diagnostics only.
- * Output belongs to checks; Chromium profiles belong to .build. No dependencies installed.
+/*
+ * P0.1 在 Chrome 中使用实际产物的基线，直接读取交付源码。
+ * 输入：--candidate index.html --output directory --temporary-root directory
+ *       --playwright installed-module-path --chrome executable-path
+ * --width 1366|1920、--kinds planting,processing 和 --protocols http 缩小性能覆盖范围。
+ * --measure-groups JSON-file 只测明确的五字段身份，完整导航保留为不计时的准备。
+ * --repetitions 默认为 5。--smoke 仅运行一遍，用于诊断测试工具。
+ * 输出归检查目录，Chromium 配置放在 .build。脚本无需安装依赖。
  */
 "use strict";
 const { listenHttp } = require("../helpers/listen-http.cjs");
@@ -316,7 +316,7 @@ async function main() {
           timezoneId: "Asia/Shanghai",
           reducedMotion: "no-preference",
         });
-        // Seed the scenario fixture once per fresh context; reload must use actual saved settings.
+        // 每个新上下文仅写入一次场景样例，重载必须读取实际保存的设置。
         await context.addInitScript(
           ({ packs, susan }) => {
             if (window !== top) {

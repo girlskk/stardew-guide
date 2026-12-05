@@ -1,8 +1,8 @@
-"""Combine complete current views and render the explicit animal template.
+"""整合当前完整视图，并渲染显式声明的动物模板。
 
-Rendering layer: crop/fish producers own their final layouts and resources.
-This consumer checks only their explicit contracts, without inspecting HTML,
-moving data blocks, searching resource text, or reconstructing business inputs.
+本模块属于渲染层。作物和鱼类生产者各自负责最终布局和资源。
+本模块仅校验显式契约，无须检查 HTML、移动数据块、搜索资源文本
+或重建业务输入。
 """
 
 import json
@@ -33,7 +33,7 @@ ANIMAL_MODEL_RESOURCES = (
 def render(
     crop_view, fish_view, animal_template, animals, profile, source, *, assembly
 ):
-    """Render four complete pages and their explicit same-scenario assemblies."""
+    """渲染四个完整页面及其同场景的显式装配。"""
     if (
         not isinstance(crop_view, dict)
         or set(crop_view) != {"pages", "assemblies"}
@@ -64,8 +64,7 @@ def render(
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown animal render profile")
     assets = embedded_assets("animals", source)
-    # Template substitution is deliberately one pass: source data can contain
-    # placeholder-looking text without being interpreted as another render slot.
+    # 模板只替换一次。来源数据中与占位符同形的文字作为普通内容保留。
     animal_page = Template(animal_template).substitute(
         {
             "profile": assembly.parameter(

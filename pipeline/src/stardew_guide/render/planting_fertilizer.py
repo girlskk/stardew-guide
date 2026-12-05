@@ -1,4 +1,4 @@
-"""Speed-Gro scenarios using local HoeDirt.applySpeedIncreases phase rules."""
+"""按本地 HoeDirt.applySpeedIncreases 的阶段规则生成生长激素情形。"""
 
 from stardew_guide.data import planting_fertilizers
 from stardew_guide.domain.crops import fertilizer as fertilizer_rules

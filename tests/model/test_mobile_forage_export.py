@@ -1,4 +1,4 @@
-"""Positive native forage membership, conditional sources and numeric facts."""
+"""核对原生采集物的明确归属、条件来源及数值事实。"""
 
 from __future__ import annotations
 

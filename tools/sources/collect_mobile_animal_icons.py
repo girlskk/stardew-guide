@@ -1,4 +1,4 @@
-"""Finite animal and animal-product sprite capture with native dimensions."""
+"""在明确范围内采集动物及其产物的精灵图，保留原生尺寸。"""
 
 from __future__ import annotations
 
@@ -79,8 +79,8 @@ def main():
     specs = {profile: specifications(profile) for profile in ("vanilla", "modded")}
     wanted = {row["sourceTexture"] for row in specs["modded"].values()}
     loads, edits = declared_textures(game, wanted)
-    # The three native ES goat assets use the explicitly captured GoatSkin
-    # configuration token and a lowercase TargetWithoutPath token.
+    # 三个原生东斯卡普山羊资产使用明确采集的 GoatSkin 配置标记
+    # 和小写的 TargetWithoutPath 标记。
     es_relative = "East Scarp REMASTERED/East Scarp Core"
     es_root = WORK / "data_sources/assets/mods" / es_relative
     es_content = read_source_json(es_root / "content.json")

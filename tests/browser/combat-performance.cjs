@@ -1,5 +1,6 @@
-/* Actual-artifact home timing for the current six-domain handbook.
- * The completed former-cohort measurement remains a numeric reference only. */
+/*
+ * 对当前六领域手册的实际首页计时；较早已完成的那组测量仅保留为数字参考。
+ */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

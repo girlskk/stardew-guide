@@ -1,4 +1,4 @@
-// Delegation also covers acquisition dialogs created after the page loads.
+// 事件委托也覆盖页面加载后才创建的获取详情弹框。
 (() => {
   document.addEventListener(
     "click",
@@ -7,8 +7,8 @@
       if (dialog?.tagName !== "DIALOG" || !dialog.open || event.detail === 0) {
         return;
       }
-      // A backdrop click targets the dialog itself; its padding does too.
-      // Check its border box so padding, content and keyboard activation stay open.
+      // 点击背景或内边距时，事件目标都是弹框本身。
+      // 用弹框边框盒判断点击位置，避免因内边距、内容或键盘操作误关闭。
       const rect = dialog.getBoundingClientRect();
       const x = event.clientX;
       const y = event.clientY;

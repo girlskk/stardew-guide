@@ -201,11 +201,11 @@ test("flower acquisition filters by visible native planting and forage routes", 
       conditions,
       [],
     ).others.map((entry) => entry.id);
-  assert(find("crop").includes("(O)591")); // Tulip
-  assert(!find("crop").includes("(O)418")); // Crocus
+  assert(find("crop").includes("(O)591")); // 郁金香
+  assert(!find("crop").includes("(O)418")); // 番红花
   assert(find("forage", "winter").includes("(O)418"));
   assert(!find("forage").includes("(O)591"));
-  assert(!find("forage", "winter").includes("(O)402")); // Sweet pea
+  assert(!find("forage", "winter").includes("(O)402")); // 甜豌豆
 
   const sources = queryPlants(
     data.profiles.modded,

@@ -1,4 +1,4 @@
-// Same-batch flower-honey names, semantic interactions and current state in real Chrome.
+// 在实际 Chrome 中核对同批花蜜名称、语义化交互与当前状态。
 "use strict";
 
 const fs = require("node:fs");

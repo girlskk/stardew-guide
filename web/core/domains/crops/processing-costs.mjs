@@ -1,4 +1,4 @@
-// Explicit cost and harvest-route selection. No DOM, storage or display parsing.
+// 按明确的事实选择成本和收获路线，计算独立于 DOM、存储和展示文本。
 function kindId(plant) {
   if (
     !plant ||

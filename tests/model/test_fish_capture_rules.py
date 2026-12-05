@@ -1,4 +1,4 @@
-"""Independent current capture contracts, with no generated-data oracle."""
+"""独立的现行捕获契约检查，校验依据直接来自手工样例。"""
 
 import subprocess
 import sys
@@ -12,8 +12,7 @@ sys.path.insert(0, str(WORK / "pipeline/src"))
 
 
 def definition(*, times="600 2600", weather="both"):
-    # The legacy Data/Fish season slot deliberately says winter. Location rules
-    # and their complete definition variants determine actual seasons.
+    # 特意将 Data/Fish 原有季节栏设为冬季。实际季节由地点规则及其完整定义变体决定。
     return "/".join(
         [
             "Test",

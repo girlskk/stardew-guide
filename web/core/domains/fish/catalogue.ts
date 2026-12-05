@@ -91,7 +91,7 @@ export function selectQualityPrices(
     rivera: conditions.rivera,
   });
 }
-/** An active event label is warranted only when it changes this fish's price. */
+/** 仅在某个已启用事件改变这条鱼的售价时显示该事件。 */
 export function riveraAffects(fish: Fish, conditions: FishConditions): boolean {
   if (!conditions.rivera) {
     return false;
@@ -137,7 +137,7 @@ function matchesCapture(
   if (season === "all" && method === "all") {
     return true;
   }
-  // A matching season and method must occur in the same habitat at this site.
+  // 季节和钓法必须在此钓点的同一个栖息条件中同时匹配。
   return fish.habitats.some(
     (habitat) =>
       (!site || habitat.siteIds.includes(site.id)) &&
@@ -190,7 +190,7 @@ export function queryFishingSites(
     );
 }
 
-/** Search/filter first, then partition. A hidden pin is never deleted. */
+/** 先搜索和筛选，再分组。筛选隐藏置顶项时保留其置顶状态。 */
 export function queryFish(
   profile: MobileFishProfile,
   query: FishQuery,

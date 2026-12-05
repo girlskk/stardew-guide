@@ -22,7 +22,7 @@ function readDataset<T>(name: MobileDataset, value: unknown): T {
   return value as T;
 }
 
-/** The builder validates complete domain graphs before delivery. */
+/** 构建时验证完整的领域数据关系后再交付。 */
 export async function readDeliveredData<T>(
   name: MobileDataset,
   readPackage?: () => Promise<unknown>,

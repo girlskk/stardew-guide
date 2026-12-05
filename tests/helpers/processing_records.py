@@ -1,8 +1,7 @@
-"""Validation-only reader for current registry references and lazy route rows.
+"""只用于验证现行注册表引用和按需加载的路线行。
 
-Production rendering uses explicit ProcessingRows inputs. This helper decodes
-actual current artifacts for complete-value, row-order and malformed-input
-checks; it is not a production build or rule dependency.
+生产渲染使用显式 ProcessingRows 输入。此帮助器解码实际产物，核对完整值、
+行顺序和格式错误情形，独立于生产构建和规则。
 """
 
 import json
@@ -54,7 +53,7 @@ class _CellText(HTMLParser):
 
 
 def route_bodies(page):
-    """Read only the current explicit UTF16 row-source contract for checks."""
+    """按现行显式 UTF-16 行来源契约读取数据，供检查使用。"""
     sections = list(_ROUTE_BODY.finditer(page))
     if not sections:
         if _ROW_MANIFEST.search(page) or _ROW_SOURCES.search(page):
@@ -144,7 +143,7 @@ def route_bodies(page):
 
 
 def expand_route_rows(page):
-    """Explicit tooling reader; browsers only expand the active route table."""
+    """供工具显式读取路线行。浏览器只展开当前激活的路线表。"""
     templates = route_bodies(page)
     if not templates:
         return page
@@ -268,7 +267,7 @@ def _key(record):
 
 
 def read_records(page):
-    """Read current reference markers in DOM order; reject retired inline data."""
+    """按 DOM 顺序读取现行引用标记，并拒绝已退役的内联数据。"""
     page = expand_route_rows(page)
     registries = _REGISTRY.findall(page)
     if len(registries) > 1:
@@ -292,7 +291,7 @@ def read_records(page):
 
 
 def verify_roundtrip(original, packed):
-    """Check every occurrence and all surrounding HTML, not only unique values."""
+    """检查每次出现的值及其周围的全部 HTML，包括重复值。"""
     before, after = read_records(original), read_records(packed)
     if [_key(r) for r in before] != [_key(r) for r in after]:
         raise ValueError("Processing record values or ordering changed while packing")

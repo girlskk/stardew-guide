@@ -1,9 +1,8 @@
-"""Declare lossless page fragments while their rendering inputs are available.
+"""趁渲染输入仍可用时声明可无损拼接的页面片段。
 
-Layer: rendering. A caller supplies a source reader and explicitly declares
-resource or data identities. Private temporary tokens survive normal string
-composition; ``finish`` expands only those tokens into a complete document and
-its ordered assembly contract. No completed HTML is parsed for resources.
+本模块属于渲染层。调用方提供来源读取器，并显式声明资源或数据的标识。
+内部临时标记在普通字符串组装中保留，``finish`` 只展开这些标记，生成完整文档及
+有序的装配契约。资源直接来自声明，无须解析成品 HTML。
 """
 
 import re
@@ -26,7 +25,7 @@ def _text(value, label):
 
 
 def expand_assembly(assembly):
-    """Validate and expand the sole current explicit fragment contract."""
+    """验证并展开唯一现役的显式片段契约。"""
     if (
         not isinstance(assembly, dict)
         or set(assembly) != {"definition", "inputs"}
@@ -107,7 +106,7 @@ def expand_assembly(assembly):
 
 
 class PageAssembly:
-    """Own one rendering operation's explicit resource and data declarations."""
+    """管理一次渲染操作中明确声明的资源和数据。"""
 
     def __init__(self, reader):
         if not callable(reader):
@@ -144,7 +143,7 @@ class PageAssembly:
         return TOKEN_START + self.token_scope + ":ref:" + local_id + TOKEN_END
 
     def parameter(self, identity, text, *, kind):
-        """Bind one explicitly owned environment input to the common definition."""
+        """将明确归属的单项环境输入绑定到公共页面定义。"""
         if self.finished:
             raise ValueError("Page assembly has already finished")
         identity = _text(identity, "input identity")
@@ -164,7 +163,7 @@ class PageAssembly:
         return TOKEN_START + self.token_scope + ":input:" + identity + TOKEN_END
 
     def source(self, relative):
-        """Read a declared path; only explicit JS/CSS inputs become resources."""
+        """读取已声明路径，仅明确给出的 JS 和 CSS 输入可作为资源。"""
         if not isinstance(relative, str) or not relative:
             raise ValueError("Invalid explicit page resource path")
         text = _text(self.reader(relative), "source text")
@@ -177,7 +176,7 @@ class PageAssembly:
         return text
 
     def finish(self, markup):
-        """Return complete HTML and its precise literal/reference sidecar."""
+        """返回完整 HTML 和精确记录原文与引用的配套数据。"""
         if self.finished or not isinstance(markup, str) or not markup:
             raise ValueError("Invalid or already finished page assembly")
         parts, start = [], 0

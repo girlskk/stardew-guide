@@ -1,4 +1,4 @@
-// Crop item names use public item details; only the explicit aging action owns a local scenario dialog.
+// 作物名称使用公共物品详情，仅明确的陈酿操作打开局部试算弹框。
 (() => {
   "use strict";
   const P = window.CropPage;

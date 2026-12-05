@@ -1,4 +1,4 @@
-/* Actual independent H5 device journeys at the approved iPhone 16 dimensions. */
+/* 在获准的 iPhone 16 尺寸下操作实际独立 H5 设备页面。 */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");

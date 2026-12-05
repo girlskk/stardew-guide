@@ -1,4 +1,4 @@
-// Crop controls apply edits directly to the active PC page.
+// 作物控件直接将更改应用到当前激活的 PC 页面。
 (() => {
   "use strict";
   const P = window.CropPage;

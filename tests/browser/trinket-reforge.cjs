@@ -1,4 +1,4 @@
-/* Same-batch actual Chrome acceptance. No source overlay or game execution. */
+/* 在 Chrome 中验收同批实际产物，直接使用交付源码，无需运行游戏。 */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");

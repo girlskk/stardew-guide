@@ -1,9 +1,8 @@
-"""Finite native behavior facts for the monsters already in the catalogue.
+"""为图鉴已有怪物提供范围明确的原生行为事实。
 
-This source adapter reads only declared current semantic members. Rules attach
-to native monster IDs and constructor data; display names never select a rule.
-It does not add monsters, calculate a player's combat outcome or infer missing
-behaviors from the common Sword & Sorcery health multiplier.
+该来源适配器只读取已声明的现役语义成员。规则关联原生怪物 ID 和构造函数数据，
+显示名仅用于展示。怪物收录、玩家战斗结果计算及缺失行为的验证由各自流程负责。
+Sword & Sorcery 的通用生命倍率并不提供其他行为的证据。
 """
 
 import json
@@ -89,7 +88,7 @@ SPACECORE_CLASSES = dict(
 
 
 def attach_monster_behaviors(package, profile, monsters):
-    """Attach current rule arrays, preserving the supplied native directory."""
+    """关联现役规则数组，保留输入中的原生目录。"""
     root = Path(package).resolve()
     manifest = json.loads((root / "catalogues/combat-rules.json").read_text("utf8"))
     if manifest.get("schemaVersion") != 1 or manifest.get("packageId") != "public-data":
@@ -290,7 +289,7 @@ def attach_monster_behaviors(package, profile, monsters):
         elif native_class == "Ghost":
             if "isGlider.Value = true;" not in native_text:
                 raise ValueError("Native Ghost constructor movement override required")
-            # The Ghost constructor overrides the raw Data/Monsters flag.
+            # Ghost 的构造函数会覆盖 Data/Monsters 中的原始标记。
             monster["isGlider"] = True
             add(
                 "movement",

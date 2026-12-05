@@ -1,5 +1,5 @@
-// Actual local catalogue view; independent native target enumeration is an oracle,
-// never a product directory or an emulation of unloading content by row filtering.
+// 使用实际本地图鉴视图，以独立枚举的原生目标作为预期，
+// 按真实的内容加载和卸载行为校验图鉴。
 "use strict";
 const {
   describeBundle,

@@ -9,7 +9,7 @@ indent_size = 4
 
 [*.{py,pyi,js,mjs,cjs,ts,mts,cts,tsx,jsx,css,scss,json,html,toml}]
 insert_final_newline = true
-# Embedded strings and templates can contain significant spaces.
+# 内嵌字符串和模板中的空格可能有实际含义。
 
 [{data_sources,outputs,.build,node_modules}/**]
 indent_style = unset

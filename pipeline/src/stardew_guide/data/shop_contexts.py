@@ -1,9 +1,8 @@
-"""Shared display contexts for native shops with declared author evidence.
+"""为具有明确作者证据的原生商店提供共用展示场景。
 
-Layer: pure evidence/display adaptation. Callers locate their own same-version
-translation and source references. This module neither reads assets nor imports
-a domain or infers identities from names. Anonymous vendors retain a role label
-when the captured translation does not establish a Chinese personal name.
+此层只做纯证据和展示适配。调用方提供版本一致的翻译与来源引用。
+本模块无需读取资产或导入领域，按原生 ID 定位实体。
+如果已采集翻译无法证实中文人名，匿名商贩继续使用角色标签。
 """
 
 from __future__ import annotations
@@ -134,7 +133,7 @@ def farmhouse_upgrade_label(minimum):
 
 
 def npc_relationship_label(npc_id, states, npc_names, *, negate):
-    """Describe the NPC alternatives after the caller handles the player scope."""
+    """调用方处理玩家适用范围后，描述各个备选 NPC。"""
     labels = {
         "Friendly": "普通相识",
         "Roommate": "室友同住",
@@ -154,13 +153,13 @@ def npc_relationship_label(npc_id, states, npc_names, *, negate):
 
 
 def shop_context_request(shop_id):
-    """Return the exact author pack/key to locate, or None for other shops."""
+    """返回要查询的精确作者内容包及其键。其他商店返回 None。"""
     entry = _CONTEXTS.get(shop_id)
     return entry[1:] if entry else None
 
 
 def resolve_shop_context(shop_id, translation, source_refs):
-    """Project a proven shop context using caller-owned language evidence."""
+    """使用调用方提供的语言证据投影已核实的商店场景。"""
     entry = _CONTEXTS.get(shop_id)
     if entry is None:
         return None

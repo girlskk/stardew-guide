@@ -1,10 +1,10 @@
-"""Finite mobile seed acquisition adapter over current declared source inputs.
+"""用现役声明的来源适配有限的手机种子获取方式。
 
-Layer: evidence/data adaptation. Normal export reads declared captured shops and
-CP patches, then reuses existing shop matching/pricing and acquisition owners.
-No PC model, save, installed game or formatted report participates. Gold quotes
-are per seed at 100% margins; barter remains a native material amount. Coverage
-is partial, and unresolved random prices stay None rather than a copied range.
+所属层为证据与数据适配。正常导出读取已声明的商店和 CP 补丁采集，
+然后复用现有的商店匹配、定价与获取适配。
+输入独立于 PC 模型、存档、游戏安装和格式化报告。
+金币报价为利润率 100% 下每颗种子的价格，以物易物保留原生材料数量。
+资料覆盖有限，无法确定的随机价格保留为 None。
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ METHOD_LABELS = {
     "fishing": "钓鱼获取",
     "machine": "设备加工",
 }
-# These finite producers describe the same shop entries as the structured offer
-# projection. Keep their additional notes within the actual channel card.
+# 这些范围明确的生产器与结构化报价投影描述了相同商店条目。
+# 额外说明一并呈现在实际渠道卡片中。
 METHOD_OFFERS = {
     "433": ("Traveler", "(O)433"),
     "347": ("Traveler", "(O)347"),
@@ -80,7 +80,7 @@ def contains_offer_rule(offer_id, shop_id, rule):
 
 
 def declared_condition_evidence(source_root):
-    """Resolve the two current seed-unlock events by native event identity."""
+    """按原生事件身份解析现役两种种子解锁事件。"""
     root = Path(source_root) / "data_sources/assets"
     manifest = read_source_json(root / "manifest.json")
     requests = (
@@ -120,7 +120,7 @@ def declared_condition_evidence(source_root):
 
 
 def declared_shop_dependencies(source_root):
-    """Resolve native shop/entry claims from declared CP definitions, not IDs."""
+    """根据已声明的 CP 定义解析原生商店及条目归属。"""
     root = Path(source_root) / "data_sources/assets"
     manifest = read_source_json(root / "manifest.json")
     files = [
@@ -189,8 +189,8 @@ def declared_shop_dependencies(source_root):
                                 reference
                             )
             elif len(target) == 1:
-                # CP can replace the whole native shop record through its
-                # fields; SVE's Joja Items and price modifiers use this form.
+                # CP 可以通过字段替换整条原生商店记录。
+                # SVE 的 Joja Items 和价格修正均使用这种方式。
                 shop_id = normalize(target[0])
                 shops.setdefault(shop_id, set()).add(pack)
                 evidence.setdefault(("shop", shop_id), []).append(reference)
@@ -224,7 +224,7 @@ def condition_terms(query):
 
 
 def readable_conditions(query):
-    """Describe explicit native terms; unsupported terms stay a visible gap."""
+    """描述明确的原生条件，并标出尚不支持的条件。"""
     if not query or constant_condition(query) is True:
         return []
     seasons = {"spring": "春季", "summer": "夏季", "fall": "秋季", "winter": "冬季"}
@@ -315,7 +315,7 @@ def readable_conditions(query):
 
 
 def price_variants(base, entry, shop, route):
-    """Enumerate only unresolved declared modifier predicates, not player saves."""
+    """只枚举尚未求解且已声明的价格修正条件，无需读取玩家存档。"""
     terms = condition_terms(route)
     modifiers = [
         *(entry.get("PriceModifiers") or []),
@@ -420,7 +420,7 @@ def _merge_terms(left, right):
 
 
 def merge_offers(records):
-    """Merge equivalent native route branches without losing any real restriction."""
+    """合并等效的原生路线分支，保留所有实际限制。"""
     pending = list(records)
     changed = True
     while changed:
@@ -469,9 +469,8 @@ def merge_offers(records):
         if record["shopId"] == "Joja" and not any(
             term.startswith("SEASON ") for term in terms
         ):
-            # There is genuinely no season gate on the warehouse and Joja-day
-            # routes. Keep that difference explicit rather than merging them
-            # into ordinary seasonal offers with the same price.
+            # 仓库和 Joja 活动日路线确实没有季节限制。
+            # 应保留这个条件差异，即使其价格与常规季节报价相同。
             if any("仓库竣工" in line for line in record["conditions"]):
                 record["conditions"].append("全年出售。")
         record.pop("_members")
@@ -491,11 +490,10 @@ def _label(objects, native, localizer):
 
 
 def price_for_route(base, entry, shop, condition):
-    """Resolve only modifier facts guaranteed by this native purchase route.
+    """只解析该原生购买路线保证成立的价格修正事实。
 
-    Exact top-level conjunctions can prove a price query or its negation.
-    Other conditions remain unknown; no current player state is inferred and
-    no price arithmetic is duplicated from the shared price owner.
+    精确的顶层“且”条件能够证实价格查询或其否定条件。
+    其他条件保留未知，与当前玩家状态无关。价格计算继续使用共用规则。
     """
     terms = {
         term.strip()
@@ -541,7 +539,7 @@ def project_offers(
     condition_evidence=None,
     shop_details=None,
 ):
-    """Project existing parsed offers, preserving original route dependencies."""
+    """投影已有解析报价，并保留原始路线依赖。"""
     shop_claims, entry_claims, _, claim_refs = claims
     result = []
     source_prefix = "public-data:" + ("game/" if profile == "vanilla" else "content/")
@@ -566,7 +564,7 @@ def project_offers(
         if not vanilla_rule:
             dependencies.update(entry_claims.get((shop_id, rule), ()))
             if not shop_claims.get(shop_id) and not entry_claims.get((shop_id, rule)):
-                # Unknown creation cannot become an always-on vanilla route.
+                # 来源不明的产出不得显示为始终可用的原版路线。
                 continue
         try:
             label, label_refs = shop_display_name(
@@ -575,8 +573,7 @@ def project_offers(
         except (ValueError, KeyError):
             label, label_refs = (shop_labels or {}).get(shop_id, "商店名称待补充"), []
         if shop_id == "FlashShifter.StardewValleyExpandedCP_YellowJunimoVendor":
-            # The same native shop is verified and named by the existing
-            # finite Ancient Seeds acquisition owner.
+            # 现有的上古种子获取规则已核实并命名了同一家原生商店。
             label = "祝尼魔森林 · 黄色祝尼魔商店"
         if shop_id == "FlashShifter.StardewValleyExpandedCP_ZoeyVendor":
             name_token = "{{i18n:Morris.10Hearts5.03}}"
@@ -723,7 +720,7 @@ def project_offers(
 
 
 def random_seed_offers(shop_id, shop, objects, seed_ids, config):
-    """Read explicit random-item pools and apply native traveling-cart filters."""
+    """读取明确的随机物品池，应用原生旅行货车筛选。"""
     from stardew_guide.domain.crops.object_queries import (
         purchase_matches,
         query_matches,
@@ -789,7 +786,7 @@ def random_seed_offers(shop_id, shop, objects, seed_ids, config):
 
 
 def load(source_root, profile, crops, objects, owners, sources, *, shops=None):
-    """Read the same declared source snapshot and reuse finite source owners."""
+    """读取同一份已声明的来源快照，复用现有的有限来源适配器。"""
     from stardew_guide.data.guide_context import asset, manifest, vanilla_asset
     from stardew_guide.data.planting_acquisition import SHOP_NAMES, offers
     from stardew_guide.data.processing_cornucopia_acquisition import (

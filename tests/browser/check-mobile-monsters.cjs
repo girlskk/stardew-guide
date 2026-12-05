@@ -1,4 +1,4 @@
-/* Verify the shipped H5 monster journeys on the iPhone 16 viewport. */
+/* 在 iPhone 16 视口下验证交付的 H5 怪物页面操作。 */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");

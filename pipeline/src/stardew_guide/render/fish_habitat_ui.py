@@ -1,4 +1,4 @@
-"""Explicit habitat display projection and Markdown formatting."""
+"""明确投影栖息地展示数据并生成 Markdown 格式。"""
 
 
 def content_counts(rows):

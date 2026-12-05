@@ -1,4 +1,4 @@
-/* Exercise the delivered WeChat catalogue and settings through DevTools. */
+/* 使用开发者工具操作已交付的微信图鉴和设置。 */
 "use strict";
 
 const assert = require("node:assert/strict");

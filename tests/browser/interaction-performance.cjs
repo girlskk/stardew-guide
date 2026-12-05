@@ -1,9 +1,9 @@
-/* Explicit actual-artifact interaction baseline. Navigation remains p0's concern.
- * --candidate --output --temp --playwright --chrome; --diagnostic true is one
- * file/vanilla repetition and can never stand in for the normal 66/330 baseline.
- * --operations id,id selects measured operations, preserving their original
- * preceding actions as untimed setup in the same context and canonical order.
- * Requiring this module exposes only pure coverage/summary contracts.
+/*
+ * 实际产物交互基线，导航由 P0 测量。
+ * 参数：--candidate --output --temp --playwright --chrome。
+ * --diagnostic true 仅做一次 file/vanilla 诊断，不替代正常的 66/330 基线。
+ * --operations id,id 选择计时操作。其原本在前的操作仍在同一上下文中按既定顺序执行，不计时。
+ * 通过 require() 加载此模块时，只提供纯覆盖和汇总契约。
  */
 "use strict";
 const assert = require("node:assert/strict");

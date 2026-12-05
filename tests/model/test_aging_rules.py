@@ -1,4 +1,4 @@
-"""Independent crop iridium-reference arithmetic without captured outputs."""
+"""独立核算铱星作物参考值，无须读取已采集产物。"""
 
 import subprocess
 import sys
@@ -138,7 +138,7 @@ assert (
         )
         self.assertIsNone(aging.evaluate(route("custom"), [rule(machine="(BC)12")]))
         self.assertIsNone(aging.evaluate(route("custom"), [rule("different")]))
-        # The native Wine ID closes directly to the source cask rule.
+        # 原生 Wine ID 直接对应源陈酿桶规则。
         self.assertEqual(aging.evaluate(route(), [rule("348", "4")])["days"], 14)
         tags_only = {
             "_machine": "(BC)163",

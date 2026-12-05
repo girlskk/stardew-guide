@@ -1,8 +1,8 @@
-"""Planting method facts from explicit records and price conditions.
+"""根据显式记录和价格条件计算种植方式事实。
 
-Prices and returns are g, quantities are items, and workload is device days.
-Route indices refer to the complete original per-item arrays, including disabled
-entries. Names, paths, times, content ownership and serialization are adapters.
+售价及收益以金币计，数量以件计，工作量以设备天计。
+路线索引引用每种物品的原始完整路线数组，包括已停用的条目。
+名称、路径、时间、内容归属和序列化由适配器负责。
 """
 
 import math
@@ -19,10 +19,9 @@ class Method(TypedDict):
 
 
 def seasonal_raw_sales(plant, objects):
-    """Return the seasonal batch-hour comparison's explicit reference prices.
+    """返回季节批次工时比较采用的明确参考售价。
 
-    This reference uses the original epsilon/Tiller threshold. It is distinct
-    from a current profession's sale matrix.
+    参考值采用原有的 epsilon 与农耕人阈值，现役职业售价使用独立矩阵。
     """
     require_kind_id(plant)
     return {
@@ -36,10 +35,10 @@ def seasonal_raw_sales(plant, objects):
 
 
 def seasonal_net(plant, selections, *, sequential=False):
-    """Return crop plot seasonal g with the consumer's explicit sum contract.
+    """根据消费者指定的求和方式计算一格作物的季节净利润，单位为金币。
 
-    Method values use Python's sum. Seasonal comparison cells accumulate each
-    yield in order; sequential=True keeps their distinct floating-point result.
+    方式比较使用 Python 的 sum。季节比较单元格逐项累加各产出，
+    sequential=True 保留这一累加顺序产生的浮点结果。
     """
     if type(sequential) is not bool:
         raise TypeError("Seasonal accumulation condition must be bool")
@@ -59,11 +58,10 @@ def seasonal_net(plant, selections, *, sequential=False):
 
 
 def evaluate(plants, objects, routes, *, profession, bear) -> dict:
-    """Build the complete method catalogue and one set of numerical choices.
+    """生成完整的种植方式图鉴和一组数值选项。
 
-    Each plant's kindId is its required source-declared classification. Every
-    plant, including woody plants, still receives selected-device input plans.
-    Neither current device ownership nor translated plant kinds select routes.
+    每种植物的 kindId 由来源声明。所有植物都可获得所选设备对应的投入方案，
+    包括树木类植物。路线选择独立于当前设备拥有情况和植物类别译名。
     """
     if profession not in prices.MODES:
         raise ValueError("Unknown planting price profession: " + str(profession))

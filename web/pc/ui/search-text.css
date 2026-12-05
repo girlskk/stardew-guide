@@ -1,4 +1,4 @@
-/* One search-hit treatment for report tables, detail links and search choices. */
+/* 报告表格、详情链接和搜索选项共用匹配文本的标记样式。 */
 mark.guide-search-hit {
   background: #ffe6a3;
   color: inherit;

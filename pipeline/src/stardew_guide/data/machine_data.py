@@ -1,4 +1,4 @@
-"""Ordered effective machine data from the chosen independently captured profile."""
+"""来自所选独立采集配置的有序生效设备数据。"""
 
 import copy
 import json

@@ -1,8 +1,7 @@
-"""Explicit same-scenario inputs for checks; never imported by product code.
+"""为检查提供显式的同场景输入，产品代码独立于本帮助器。
 
-Input: selected build directory and profile. Output: validated JSON/page data.
-Dependencies: Python standard library and the generated profile bundle. Missing
-or inconsistent inputs fail instead of falling back to source-adjacent caches.
+接收所选构建目录和场景，输出已校验的 JSON 和页面数据。
+依赖 Python 标准库和生成的场景资料包。输入缺失或不一致时直接报错。
 """
 
 from __future__ import annotations

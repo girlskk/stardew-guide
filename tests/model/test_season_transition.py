@@ -1,4 +1,4 @@
-"""Pure transition-page input contracts, with explicit cultivation policy."""
+"""纯换季页面输入契约，包含明确栽培规则。"""
 
 import copy
 import subprocess

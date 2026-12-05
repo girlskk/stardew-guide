@@ -1,4 +1,4 @@
-/* PC cooking controls and results. */
+/* PC 料理控件与结果。 */
 (() => {
   "use strict";
   const node = (tag, text) => {

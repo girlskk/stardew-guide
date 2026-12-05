@@ -1,4 +1,4 @@
-// Explicit model inputs, with independent game-rule examples. No DOM or storage.
+// 用独立游戏规则样例验证显式模型输入，无需 DOM 或存储。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -15,8 +15,8 @@ const M = context.FishingSiteModel;
 const near = (actual, expected) =>
   assert(Math.abs(actual - expected) < 1e-7, `${actual} != ${expected}`);
 require("./check-site-projection.cjs")(M);
-// SpawnFishData.GetChance: .4 +/- .1 = .5 / .3; GameLocation's independent
-// fish-data roll: .6 +/- .1 = .7 / .5, then multiply the two valid probabilities.
+// SpawnFishData.GetChance 中 0.4 加减 0.1 得到 0.5 和 0.3。
+// GameLocation 的独立判定为 0.6 ± 0.1，即 0.7 或 0.5。再乘两个有效概率。
 const entry = {
   chance: 0.4,
   base: 0.6,
@@ -46,8 +46,8 @@ near(
   M.catchProbability({ ...entry, ignore: true }, { ...state, dailyLuck: -0.1 }),
   0.3,
 );
-// The fish-data .9 cap precedes the luck addition; each effective roll is
-// clamped separately, and a negative base may become positive after luck.
+// 鱼类数据先应用 0.9 上限，再加运气，每次有效判定单独限制范围。
+// 基础值为负时，加上运气加成后仍可能转为正数。
 near(
   M.catchProbability(
     { ...entry, base: 1 },
@@ -79,8 +79,8 @@ near(
   0,
 );
 near(M.catchProbability(entry, { level: 0, depth: 0 }), 0.24);
-// Luck changes competition only for flagged entries; it changes neither price
-// nor quality. A manually declared low-price fish gains share as luck rises.
+// 运气只影响带标记记录间的竞争，价格和品质独立计算。
+// 手动声明的低价鱼会随运气上升而提高占比。
 const prices = (value) => ({
   id: String(value),
   name: String(value),
@@ -132,8 +132,8 @@ assert.deepEqual(
   Array.from(M.qualityDistribution(conditions)),
   Array.from(M.qualityDistribution({ ...conditions, dailyLuck: 0.1 })),
 );
-// Ordered asset-row keys are mandatory even when another condition would
-// hide a row. Public ruleId values are not a replacement row identity.
+// 即使某个条件会隐藏记录，也要提供按顺序排列的资源行键。
+// 公开 ruleId 表示规则身份，资源行仍使用独立身份。
 for (const invalidKey of [undefined, null, "", "   ", 0, 7, false, {}]) {
   const invalid = {
     ...gates,
@@ -186,11 +186,11 @@ const independent = {
   ],
 };
 const independentRows = M.evaluate(independent, conditions, fish).rows;
-// Two shuffled independent tests: .2*(1-.8/2)=.12 and .8*(1-.2/2)=.72;
-// condition on the .84 modeled total to obtain 1/7 and 6/7.
+// 随机排列两项独立判定，0.2 × (1 − 0.8 ÷ 2) = 0.12，0.8 × (1 − 0.2 ÷ 2) = 0.72。
+// 按建模总概率 0.84 归一后，分别得到 1/7 和 6/7。
 near(independentRows.find((row) => row.fish.id === "100").p, 1 / 7);
 near(independentRows.find((row) => row.fish.id === "300").p, 6 / 7);
-// Coal is an explicit global input: every fish consumes one unit per smoke.
+// 煤炭是显式全局输入，每条鱼熏制一次消耗一份。
 const original = M.fishValue(fish.get("100"), conditions, [1, 0, 0, 0]);
 for (const coal of [0, 100, 150, 175.5, 250, 1000]) {
   const value = M.fishValue(
@@ -202,8 +202,8 @@ for (const coal of [0, 100, 150, 175.5, 250, 1000]) {
   near(value.smoked, original.smoked + 250 - coal);
   near(value.best, Math.max(100, 200 - coal));
 }
-// Exclusion descriptions carry stable IDs. Translations never decide whether
-// a reason denotes an ordinary condition or an unsupported capture rule.
+// 排除原因使用稳定 ID。
+// 普通条件与不支持的捕获规则按 ID 区分，翻译只用于展示。
 const baseEntry = { ...gates, ...entry, fish: "100", ruleKey: "coverage-A" };
 const reasonCases = [
   [
@@ -317,8 +317,8 @@ assert(!unsupported.complete);
 assert.equal(unsupported.modeledMinutes, 0);
 assert.equal(unsupported.raw, null);
 assert.equal(unsupported.rows.length, 0);
-// Current capture fields are mandatory even when season/content would hide a
-// row. Display strings, including an empty issues list, never supply rules.
+// 当前捕获字段始终必需，即使季节或内容会隐藏该行。
+// 显示字符串和空问题列表都只用于呈现，规则由结构化数据提供。
 const invalidCaptureFields = [
   ["weatherId", undefined],
   ["weatherId", null],

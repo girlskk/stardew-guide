@@ -1,5 +1,5 @@
-// Actual packaged pages: equipment, profession descriptions and processing atlases.
-// This runner never overlays source or treats a model-only result as browser acceptance.
+// 在实际打包页面中核对装备、职业说明和加工图鉴。
+// 脚本直接使用产物源码，浏览器验收通过实际界面完成。
 "use strict";
 
 const fs = require("node:fs");
@@ -452,8 +452,8 @@ async function deviceFields(page, identity) {
     }
     const expected = structuredClone(before);
     if (spec.filter && spec.exercise) {
-      // Selecting all after clearing devices makes every newly selected device
-      // column visible. A filter reset restores devices but keeps column settings.
+      // 清空设备后再全选时，每个新选设备的列会显示。
+      // 重置筛选会恢复设备，保留列设置。
       const visible = new Set([
         ...before.atlas.visibleColumns.matrix,
         ...options,
@@ -480,7 +480,7 @@ async function deviceFields(page, identity) {
       nativeSelectionsRestored: true,
     });
   }
-  // The formal independent crop and processing reports share these producers.
+  // 正式的独立作物报告与加工报告共用这些生产者。
   for (const [kind, resource] of [...standaloneReports]
     .filter(([url]) => url.startsWith("/reports/" + identity.profile + "/"))
     .map(([url, value]) => [
@@ -1330,7 +1330,7 @@ async function timingDetails(page) {
   for (const text of ["室外", "室内", "雨"]) {
     assert((value.note + " " + value.duration).includes(text));
   }
-  // The default fish equipment selection excludes the drying rack.
+  // 鱼类默认选中的设备不含烘干机。
   const picker = host.locator(".atlas-devices");
   await picker.locator(":scope > summary").click();
   await picker

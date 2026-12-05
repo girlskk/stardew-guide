@@ -1,4 +1,4 @@
-"""Independent planting method facts, with handwritten prices and route choices."""
+"""独立的种植方式事实，配有手工编写的价格和路线选择。"""
 
 import subprocess
 import sys

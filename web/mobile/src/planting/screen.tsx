@@ -253,7 +253,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
           },
     [topic, devices, start, day, end, place, season],
   );
-  // Keep the topic's source choices available when a narrower season has no matches.
+  // 更窄的季节范围没有匹配结果时，仍保留当前主题的来源选项。
   const allSeasonRows = useMemo(() => {
     if (!topic || (!selectedMods.length && topic.scene !== "aging")) {
       return null;

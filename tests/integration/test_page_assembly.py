@@ -1,4 +1,4 @@
-"""Lossless explicit fragments, without interpreting completed HTML source."""
+"""验证显式片段的无损装配，直接比较成品 HTML 源码。"""
 
 import json
 import sys

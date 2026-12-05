@@ -1,4 +1,4 @@
-"""Pure provenance summary for independently checked processing rules."""
+"""为独立核验的加工规则汇总纯来源信息。"""
 
 
 def summary(data, evidence):

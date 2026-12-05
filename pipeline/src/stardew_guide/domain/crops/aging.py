@@ -1,9 +1,8 @@
-"""Crop-route iridium reference aging from explicit ordered machine records.
+"""从显式有序的作物路线设备记录计算铱星陈酿参考值。
 
-Amounts are g per batch, g per raw input and g per cask day; quantities are
-items and days are game days. This preserves the handbook's reference-price
-projection. Profession/event repricing and complete game cask simulation are
-separate consumers and are not inferred here.
+计价单位为每批、每件原材料和每陈酿桶天的金币数。
+数量以件计，天数为游戏天。结果保留手册的参考价格投影。
+职业与事件重定价和完整原生陈酿模拟由各自消费者负责。
 """
 
 import math
@@ -46,11 +45,11 @@ def _multiplier(value):
 
 
 def evaluate(route, rules):
-    """Return ordered reference facts, or None for a non-aging/disabled route.
+    """返回有序参考事实。非陈酿路线和已停用路线返回 None。
 
-    Wine/beer/mead/pale-ale references retain their explicit fallback rates.
-    Each matching cask rule overwrites the preceding rate in source order;
-    only its first output supplies AgingMultiplier, defaulting to one.
+    葡萄酒、啤酒、蜂蜜酒与淡啤酒保留明确的回退速率。
+    按来源顺序，每条匹配的陈酿桶规则覆盖前一速率。
+    仅取该规则首个产出的 AgingMultiplier，默认值为一。
     """
     if not isinstance(route, dict) or not isinstance(rules, (list, tuple)):
         raise TypeError("Aging needs an explicit route and ordered machine rules")

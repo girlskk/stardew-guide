@@ -1,9 +1,8 @@
-"""Merge explicit native-ID records into the one current public asset store.
+"""将明确的原生 ID 记录并入唯一的现役公开资源库。
 
-Inputs are staged JSON below .build, a native asset ID, origin and source
-identity/version. New records extend the shared facts; an existing different
-record requires its exact native ID in --replace-id. Known sources must match
-their accepted versions. Obsolete physical resources are reported for cleanup.
+输入包括 .build 下暂存的 JSON、原生资源 ID、来源出处以及来源身份与版本。
+新记录扩充共用事实。要覆盖已存在且内容不同的记录，须在 --replace-id 中给出其确切原生 ID。
+已知来源须匹配其已接受版本。已失效的实体资源会在输出中列为待清理。
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ def _unique_object(pairs):
 
 
 def merge_records(current, incoming, replace_ids=()):
-    """Merge complete native records, preserving original keyed/list order."""
+    """合并完整的原生记录，保留原有键顺序和列表顺序。"""
     if isinstance(incoming, dict):
         if any(not isinstance(key, str) or not key for key in incoming):
             raise ValueError("Nonempty native record keys required")
@@ -192,8 +191,8 @@ def import_asset(
     obsolete = []
     old_relative = definition.get(origin)
     target = origin + "/" + asset_id.replace("/", "_") + ".json"
-    # Equal facts share one physical resource. Changing one origin later splits
-    # that alias so the other origin continues to describe its own native facts.
+    # 内容相同的事实共用一个实际资源。
+    # 后续某个来源变化时拆分这一共享引用，其他来源仍指向各自的原生事实。
     if other in definition and merged == other_value:
         target = definition[other]
     elif old_relative and other in definition and old_relative == definition[other]:
@@ -238,7 +237,7 @@ def import_asset(
     ):
         manifest["files"].pop(old_relative, None)
         obsolete.append(str(root / old_relative))
-    # All native identity/structure/version/conflict checks finish before writes.
+    # 所有原生身份、结构、版本及冲突检查须在写入前完成。
     targets = []
     for relative, raw in writes.items():
         path = (root / relative).resolve()

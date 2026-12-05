@@ -1,4 +1,4 @@
-/* Explicit affected combat operations only. Actual artifacts, no source overlays. */
+/* 仅核对明确受影响的战斗操作，使用实际产物。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

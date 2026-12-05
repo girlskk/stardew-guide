@@ -63,9 +63,9 @@ for k, o in objects_by_id.items():
             "Cornucopia_PalmNut": "棕榈果",
             "Cornucopia_PalmOil": "棕榈油",
         }.get(k, o.get("Name", k).replace("Cornucopia_", ""))
-# Respect the real rule order, nested overrides, and inherited machine settings.
+# 按实际规则顺序处理嵌套覆盖和继承的设备设置。
 R, MILL = machine_data.load()
-# Native machine labels for the complete supported processing rules.
+# 完整支持的加工规则所用的原生设备名称。
 MN = {
     "12": ("小桶", "Keg"),
     "15": ("罐头瓶", "Preserves Jar"),
@@ -119,7 +119,7 @@ for mid in sorted(existing):
 
 
 def route_record(facts):
-    """Project explicit route facts into the existing ordered display record."""
+    """将明确的路线事实投影为现有的有序展示记录。"""
     steps = []
     for step in facts["steps"]:
         kind, index = step["sourceRef"]
@@ -148,7 +148,7 @@ def route_record(facts):
 
 
 def seed_cost(seed):
-    # Public acquisition is derived from the environment, never a personal save.
+    # 公开获取方式根据内容环境计算，与个人存档无关。
     if seed == "885":
         return V.seed_cost(seed, objects_by_id)
     found = shop_seed_cost(seed, objects_by_id)
@@ -347,8 +347,8 @@ if not any(p["seed"] == "251" for p in plants):
         )
     )
 
-# Resolve woody planting sources before computing returns, so any verified
-# reference cost is shared by the tables and every profession scenario.
+# 先确定树木类种植材料的来源，再计算收益。
+# 这样表格与每个职业场景都能共用已核实的参考成本。
 
 woody_sources = build_woody_acquisition(
     {"plants": plants, "objects": objects_by_id, "profile": PROFILE}
@@ -370,10 +370,9 @@ for plant in plants:
     if "cost" in acquisition:
         plant["cost"] = acquisition["cost"]
 
-# Acquisition reference values can be barter/crafting valuations rather than
-# money paid. Profit from already obtained, nonpurchasable seeds deducts zero.
-# Possible limited, random and conditional gold offers still qualify as buying;
-# their unresolved reference quote must never become zero merely because null.
+# 获取参考价可表示以物易物或制作估值。已取得且无法购买的种子按零成本计算收益。
+# 限量、随机和条件性金币报价也属于购买方式。
+# 这类报价的参考值为 null 时，仍应保留未知状态。
 for plant in plants:
     plant["seedPurchaseAvailable"] = bool(purchase_sources(plant["nativeSeedId"]))
     plant["seedCost"] = (

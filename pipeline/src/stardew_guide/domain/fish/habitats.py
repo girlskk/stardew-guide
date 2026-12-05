@@ -1,8 +1,8 @@
-"""Capture facts from explicit current fish rules and definition variants.
+"""从显式现役鱼类规则及定义变体计算捕获事实。
 
-Contract 1 uses stable method/weather IDs, HHMM intervals (including 2400–2600),
-event IDs and source condition facts. Translated labels, evidence reads and
-serialization belong to the habitat/site adapters. No player save is consulted.
+合同 1 使用稳定的捕获方式和天气 ID、HHMM 时段（含 2400–2600）、
+事件 ID 及来源条件事实。译文、证据读取和序列化由栖息地或钓点适配器负责。
+场景独立于玩家存档。
 """
 
 import re
@@ -41,11 +41,10 @@ class HabitatFacts(TypedDict):
 
 
 def catch_profile(definition: str | None, *, source_refs: list[str]) -> dict:
-    """Project native Data/Fish characteristics, not an encounter's requirements.
+    """投影原生 Data/Fish 的鱼类特征，遭遇条件由各条规则提供。
 
-    Lengths are the native definition's integer inch parameters. Actual rod
-    catches additionally apply BobberBar's size calculation and rod rules.
-    Trap definitions have different offsets and no fishing minigame attributes.
+    长度为原生定义的整数英寸参数。用鱼竿实际钓起的长度还应用 BobberBar 的
+    体长计算和鱼竿规则。蟹笼定义使用不同字段偏移，且不含钓鱼小游戏属性。
     """
     if not isinstance(source_refs, list) or any(
         not isinstance(ref, str) or not ref for ref in source_refs
@@ -172,7 +171,7 @@ def evaluate(
     method: Literal["rod", "trap"],
     inherited: bool,
 ) -> HabitatFacts:
-    """Normalize current raw facts; a rod identity is always producer supplied."""
+    """归一化现役原始事实，鱼竿捕获身份始终由生产器提供。"""
     if not isinstance(rule, Mapping) or not isinstance(definition, str):
         raise ValueError("Capture requires an explicit rule and fish definition")
     if not isinstance(when, Mapping) or not isinstance(definition_when, Mapping):
@@ -251,7 +250,7 @@ def evaluate(
 
 
 def identity(location_id: str, facts: HabitatFacts, definition: str | None) -> tuple:
-    """Merge seasonal variants by stable capture facts, never display labels."""
+    """按稳定捕获事实合并季节变体，展示标签仅用于显示。"""
     capture = facts["capture"]
     return (
         location_id,

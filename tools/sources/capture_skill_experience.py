@@ -1,7 +1,7 @@
-"""Capture finite current spell-positioning and custom-skill book IL.
+"""采集范围明确的现役法术定位与自定义技能书 IL。
 
-The game is not run. Captures belong to explicit .build staging and are merged
-through import_public_evidence.py into the public native-member store.
+采集过程无需运行游戏。先将结果存入明确的 .build 暂存目录，
+再由 import_public_evidence.py 合并到公开原生成员库。
 """
 
 from __future__ import annotations

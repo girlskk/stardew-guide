@@ -1,4 +1,4 @@
-"""Collect the declared vanilla crop, object, machine and shop assets."""
+"""采集已声明的原版作物、物品、设备与商店资源。"""
 
 from unpack_assets import main
 

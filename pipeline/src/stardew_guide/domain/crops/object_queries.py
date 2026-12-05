@@ -1,10 +1,9 @@
-"""Captured object queries for reference quotes and possible gold purchases.
+"""参考报价和可能的金币购买所用的已采集物品查询规则。
 
-These are two intentionally different matching contracts. Reference quotes use
-the original narrow per-item grammar and first-ID comparison; purchases also
-support captured object pools and item-only compound conditions. Neither reads
-assets or evaluates a player's game state. Unsupported or malformed queries
-cannot establish a source, including when nested inside a negated condition.
+参考报价使用原有的窄范围逐物品语法和首个 ID 匹配。
+购买匹配还支持已采集的物品池和仅涉及物品的复合条件。
+两者都独立于资产读取及玩家状态。
+不支持或格式错误的查询无法证实来源，即使查询位于否定条件中。
 """
 
 import json
@@ -26,7 +25,7 @@ def _query(query):
 
 
 def object_id(value):
-    """Return a bare object ID; other item types or empty IDs are not objects."""
+    """返回裸物品 ID。其他物品类型或空 ID 无法匹配。"""
     _query(value)
     if not value or any(c.isspace() for c in value):
         return None
@@ -39,8 +38,8 @@ def object_id(value):
 
 
 def _simple_id(value):
-    # The quote matcher historically strips any source item qualifier. This is
-    # deliberately different from the object-only purchase matcher.
+    # 报价匹配历来会去掉来源中任意物品类型限定符。
+    # 购买匹配仅接受普通物品类型，适用范围更窄。
     return re.sub(r"^\([A-Za-z]+\)", "", value)
 
 
@@ -70,12 +69,12 @@ def _item_tags(item_id, obj):
 
 
 def reference_matches(query, item_id, obj):
-    """Match the quote adapter's narrow, first-ID per-item condition grammar."""
+    """按报价适配器的窄范围逐物品条件匹配首个 ID。"""
     _inputs(item_id, obj)
     _query(query)
     if query is None or query == "":
         return True
-    # A richer parser here would silently turn additional sources into quotes.
+    # 扩展此处解析规则会把更多来源悄然纳入报价。
     if '"' in query:
         return False
     matches = []
@@ -98,7 +97,7 @@ def reference_matches(query, item_id, obj):
 
 
 def _terms(query):
-    """Split conjunctions while preserving commas in quoted subconditions."""
+    """拆分“且”条件，同时保留带引号的子条件中的逗号。"""
     terms, start, quoted, escaped = [], 0, False, False
     for index, char in enumerate(query):
         if escaped:
@@ -183,7 +182,7 @@ def _purchase_value(query, item_id, obj):
 
 
 def purchase_matches(query, item_id, obj):
-    """Match supported captured item conditions, without player-state GSQs."""
+    """匹配受支持的已采集物品条件，无需解析玩家状态 GSQ。"""
     _inputs(item_id, obj)
     _query(query)
     if query is None or query == "":
@@ -192,7 +191,7 @@ def purchase_matches(query, item_id, obj):
 
 
 def query_matches(query, item_id, obj, *, avoid_repeat):
-    """Whether a captured item query can yield this object at some visit."""
+    """判断采集到的物品查询能否在某次访问中产出该物品。"""
     _inputs(item_id, obj)
     _query(query)
     if type(avoid_repeat) is not bool:
@@ -208,7 +207,7 @@ def query_matches(query, item_id, obj, *, avoid_repeat):
             and object_id(query) == item_id
         )
     if parts[0] == "rsv_choose_k":
-        # Captured RSV has inverted prev.Add handling when avoidRepeat=true.
+        # 采集到的 RSV 规则在 avoidRepeat=true 时反向处理 prev.Add 的结果。
         return (
             not avoid_repeat
             and len(parts) > 2
@@ -221,7 +220,7 @@ def query_matches(query, item_id, obj, *, avoid_repeat):
         "Object",
         "O",
     ):
-        # Buyback and other item types do not establish an object purchase.
+        # 回购和其他物品类型不足以证明可以购买该物品。
         return False
     tail, numbers = parts[2:], []
     while tail and re.fullmatch(r"-?\d+", tail[0]):

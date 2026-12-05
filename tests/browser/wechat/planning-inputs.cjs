@@ -260,8 +260,8 @@ module.exports = async function verifyPlanningInputs({
     await openConditions(page, "pairing");
     await findExclusion(page, food.name);
     const panel = await find(page, "#planning-condition-pairing-panel");
-    // input() can return while the previous list still has many identical
-    // variant buttons. Wait until the filtered row belongs to this dish.
+    // input() 返回时，旧列表可能仍有许多相同的变体按钮。
+    // 等待筛选后的结果行确实属于本菜品。
     const variants = await settle(`${food.name}的品质选择按钮`, async () => {
       const rows = await panel.$$("view[class*=mobile-module__row]");
       if (rows.length !== 1 || !(await button(rows[0], `排除 ${food.name}`))) {

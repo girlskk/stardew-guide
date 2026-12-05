@@ -29,7 +29,7 @@ section[id^="woody-"] > .planting-controls {
   white-space: normal;
 }
 
-/* Search and select controls share a row until the available width requires wrapping. */
+/* 搜索与选择控件优先同行排列，空间不足时换行。 */
 .planting-controls > [data-role="planting-search-host"] {
   box-sizing: border-box;
   flex: 0 1 280px;

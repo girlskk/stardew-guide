@@ -1,4 +1,4 @@
-/* Actual-artifact acceptance for three generic forging categories and native skill conditions. */
+/* 使用实际产物验收三个通用锻造分类及原生技能条件。 */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");

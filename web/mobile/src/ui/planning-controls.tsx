@@ -22,8 +22,8 @@ export function NumberField({
   updateWhileTyping?: boolean;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
-  // Clearing an in-progress edit restores the value shown before typing,
-  // even when Apply receives the tap before the input loses focus.
+  // 编辑时清空输入会恢复输入前显示的值，
+  // 即使在输入框失焦前先点了应用按钮也一样。
   const beforeEdit = useRef<number | null>(null);
   function update(text: string) {
     const number = Number(text);

@@ -1,15 +1,13 @@
-"""Validate explicit native-ID ownership declarations shared by source adapters.
+"""校验各来源适配器共用的明确原生 ID 归属声明。
 
-Layer: pure data adaptation. No files, names, namespaces or display labels are
-used to infer a content owner. Missing IDs remain missing for the caller.
+该层仅作纯数据适配。内容归属直接取自声明，缺失 ID 由调用方处理。
 """
 
 CONTENT_PACKS = frozenset(
     {"V", "MC", "MF", "AM", "CR", "SVE", "RSV", "ES", "SNS", "BF"}
 )
 
-# Exact creator UniqueIDs from the current captured manifests. Object ID text
-# is never used to infer an owner.
+# 精确的作者 UniqueID 来自现役采集清单，物品 ID 文本不提供归属依据。
 CREATOR_PACKS = {
     "cornucopia.cookingrecipes": "CR",
     "cornucopia.morecrops": "MC",
@@ -27,12 +25,11 @@ CREATOR_PACKS = {
 def object_owners(
     objects, vanilla_objects, declarations, definitions, internal_items=()
 ):
-    """Resolve raw O IDs from explicit creation patches and creator evidence.
+    """根据明确的创建补丁和作者证据解析原始 O 类 ID。
 
-    Definitions are (creator UniqueID, native Entries) pairs, selected by the
-    source adapter from top-level Data/Objects patches. A patch to an existing
-    object's fields cannot claim its creation. Explicit capture declarations
-    resolve shared/fallback definitions; unresolved conflicts fail visibly.
+    定义由创建者的 UniqueID 与原生 Entries 组成，由来源适配器从顶层 Data/Objects
+    补丁中选出。对已有物品字段的补丁不能声明物品归其创建。共享或回退定义依据
+    明确的采集声明解析，无法解决的冲突直接报错。
     """
     import re
 
@@ -71,7 +68,7 @@ def object_owners(
 
 
 def declared_owners(manifest):
-    """Return the current manifest's complete, validated native-ID mapping."""
+    """返回现役清单中完整且经校验的原生 ID 映射。"""
     entries = manifest.get("itemPacks") if isinstance(manifest, dict) else None
     if not isinstance(entries, dict):
         raise ValueError("Explicit current native item ownership mapping required")

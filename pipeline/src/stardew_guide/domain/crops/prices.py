@@ -1,4 +1,4 @@
-"""Crop sale rules from Object.getPriceAfterMultipliers, independent of save data."""
+"""根据 Object.getPriceAfterMultipliers 执行作物销售规则，无需读取存档。"""
 
 import math
 import struct
@@ -23,10 +23,10 @@ def sale_price(
     artifact_eligible=False,
     artifact_book=False,
 ):
-    """Apply quality, then the combined profession/event multiplier once.
+    """先计算品质，再应用一次合并的职业与事件倍率。
 
-    A bear-prefixed mode is convenient for sparse HTML value bindings. This
-    function changes sale value only, never a raw object's machine input price.
+    带 bear 前缀的模式便于绑定稀疏的 HTML 数值。
+    函数只改销售价值，原始物品的设备输入价保留原值。
     """
     if mode.startswith("bear:"):
         mode, bear = mode[5:], True
@@ -57,7 +57,7 @@ def sale_price(
 
 
 def sell(data, item, price, mode, quality=0, tiller=True, bear=None):
-    """Price a handbook object from its explicit current category and conditions."""
+    """根据明确的现役类别和条件为手册物品计算售价。"""
     obj = data["objects"][item]
     category = obj["category"]
     if not tiller and category in (-75, -79, -80):

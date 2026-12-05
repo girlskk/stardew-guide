@@ -2,7 +2,7 @@ import type { Equipment } from "./contracts";
 
 export interface WeaponRating {
   readonly ruleId: "weapon-base-v2";
-  /** Handbook reference points, 0–100; neither a native stat nor measured DPS. */
+  /** 手册参考评分，范围为 0 至 100，独立于游戏属性和实测每秒伤害。 */
   readonly score: number;
   readonly methodology: string;
 }
@@ -18,14 +18,14 @@ function expectedDamagePoints(
   criticalPower: number,
 ): number {
   const rolls = max - min + 1;
-  // Ordinary hits roll equally over both endpoints; native hits deal at least 1.
+  // 普通命中的伤害在两端均包含的区间内等概率取值，原生规则的伤害至少为 1。
   const ordinary = (min + max) / 2 + (min === 0 ? 1 / rolls : 0);
   if (ordinary >= damageScale || criticalChance === 0) {
     return clamp(ordinary / damageScale) * 80;
   }
 
-  // GameLocation.damageMonster converts the float critical roll to an int.
-  // Below the scale cap the number of damage rolls is bounded by the scale.
+  // GameLocation.damageMonster 将浮点暴击随机结果转成整数。
+  // 低于刻度上限时，伤害随机取值的数量受该刻度限制。
   let criticalTotal = 0;
   const power = float(criticalPower);
   for (let roll = min; roll <= max; roll++) {
@@ -36,7 +36,7 @@ function expectedDamagePoints(
   return clamp(expected / damageScale) * 80;
 }
 
-/** Fixed reference scale: unaffected by names, prices, filters or comparison pool. */
+/** 固定参考量表，独立于名称、售价、筛选条件和对比对象集合。 */
 export function weaponRating(
   item: Pick<Equipment, "kind" | "stats">,
 ): WeaponRating | null {
@@ -67,7 +67,7 @@ export function weaponRating(
   ) {
     return null;
   }
-  // MeleeWeapon.DoDamage adjusts a dagger's base critical chance.
+  // MeleeWeapon.DoDamage 会调整匕首的基础暴击概率。
   const chance = clamp(
     item.kind === "dagger"
       ? float(float(float(critChance) + float(0.005)) * float(1.12))

@@ -1,4 +1,4 @@
-/** Namespaced native identities are lookup values, not English labels. */
+/** 按带命名空间的原生标识查找，英文名称仅供展示。 */
 export function displayEnglish(
   value: string | null | undefined,
   nativeId?: string,

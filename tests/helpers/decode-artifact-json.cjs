@@ -1,4 +1,4 @@
-/* Execute the current decoder carried by the actual handbook, using native Node streams. */
+/* 使用 Node 原生流执行实际手册中的当前解码器。 */
 "use strict";
 const assert = require("node:assert/strict");
 const vm = require("node:vm");

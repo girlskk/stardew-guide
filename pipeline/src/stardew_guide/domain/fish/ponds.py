@@ -1,9 +1,8 @@
-"""Pure current FishPond rule selection and production quantities.
+"""执行现役 FishPond 的纯规则选择和产量计算。
 
-Inputs are one fish's id/base, the complete same-scenario object table and the
-ordered captured FishPondData rules. In-memory contract 1 returns raw rule values;
-names, content ownership, provenance, notes and serialization belong to the stage
-adapter. Prices are g, quantities are items, and durations are game days/minutes.
+输入为单条鱼的 id 和 base、同场景的完整物品表及有序的 FishPondData 采集规则。
+内存合同 1 返回原始规则值。名称、内容归属、来源、说明和序列化由阶段适配器负责。
+售价以金币计，数量以件计，时长以游戏天或分钟计。
 """
 
 import json
@@ -78,7 +77,7 @@ def _f32(value):
 
 
 def _quantity(product):
-    # These are the captured game's item-query quantity fields, not old settings.
+    # 这些数量字段来自采集到的游戏物品查询。
     lower = product.get("minquantity", product.get("minstack", -1))
     upper = product.get("maxquantity", product.get("maxstack", -1))
     if lower is None:
@@ -93,10 +92,10 @@ def _quantity(product):
 
 
 def _population_expansion(rule):
-    """Return capacities reached by UpdateMaximumOccupancy/ResolveNeeds."""
+    """返回 UpdateMaximumOccupancy 和 ResolveNeeds 可达到的容量。"""
     fixed = rule.get("MaxPopulation", -1)
     if fixed > 0:
-        # The game returns immediately for fixed-capacity ponds, ignoring gates.
+        # 对固定容量的鱼塘，游戏直接返回容量并跳过扩容限制。
         return fixed, []
     gates = {
         int(pop): choices
@@ -105,7 +104,7 @@ def _population_expansion(rule):
     }
     thresholds = sorted(gates)
     initial = thresholds[0] - 1 if thresholds else 10
-    # A gate blocks its own population until the request is fulfilled.
+    # 每道扩容限制会阻止鱼塘达到相应数量，直至满足请求。
     steps = [
         dict(
             population=pop,
@@ -125,7 +124,7 @@ def evaluate(
     objects: Mapping[str, Mapping[str, Any]],
     rules: Sequence[Mapping[str, Any]],
 ) -> PondResult:
-    """Evaluate current explicit evidence without reading or mutating inputs."""
+    """求值现役明确证据，无需读写外部资源，输入保留原值。"""
     item = objects[fish["id"]]
     assert item["Price"] == fish["base"], ("Fish prices need refreshing", fish["id"])
     tags = {tag.lower() for tag in (item.get("ContextTags") or [])}
@@ -231,7 +230,7 @@ def evaluate(
                 ),
             )
         )
-    # Lowest precedence wins; among equal values the first successful entry wins.
+    # 数字优先级最低的获胜。同级条目按顺序采用首个成功项。
     rewards = sorted(rewards, key=lambda reward: reward["precedence"])
     out["rewards"] = rewards
     out["byPopulation"] = {}

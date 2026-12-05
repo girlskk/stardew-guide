@@ -37,7 +37,7 @@ export const defaultsMonsterQuery: MonsterQuery = Object.freeze({
   dropItemId: "all",
 });
 
-/** Use the same membership rule as the detail/list projection for cold counts. */
+/** 首次统计数量时，复用与详情和列表投影相同的归属规则。 */
 export function countMonsters(
   data: MonsterCatalogueView,
   selectedMods: readonly string[],

@@ -1,4 +1,4 @@
-"""Probability inputs for the handbook's explicitly bounded regular-fish model."""
+"""提供手册明确限定范围的常规鱼类模型的概率输入。"""
 
 import json
 import re
@@ -208,8 +208,8 @@ def build():
         for aid, area in areas.items():
             entries = []
             for iid, h in loc["general"] + area["rows"]:
-                # The habitat carries its compatible seasonal/progression definition.
-                # A winter rod definition must not be overwritten by a fall crab-pot one.
+                # 栖息地携带与其匹配的季节和进度定义。
+                # 保留冬季鱼竿记录，避免被秋季蟹笼记录覆盖。
                 capture = capture_facts(h)
                 r = h["rule"]
                 f = (
@@ -329,7 +329,7 @@ def build():
                     "entries": entries,
                 }
             )
-    # Crab pots are already documented in the fish catalogue, not mixed into rod EV.
+    # 鱼类图鉴已有蟹笼资料，鱼竿期望收益单独计算。
     from stardew_guide.data.fishing_access import build as fishing_access
 
     access = fishing_access(

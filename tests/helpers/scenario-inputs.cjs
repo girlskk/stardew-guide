@@ -1,4 +1,4 @@
-// Explicit same-batch JSON reader for Node checks. No source-adjacent cache fallback.
+// Node 检查显式读取同批 JSON，使用同批构建目录。
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");

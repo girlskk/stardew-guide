@@ -1,4 +1,4 @@
-"""Independent value and byte expectations for the explicit JSON transport encoder."""
+"""对显式 JSON 传输编码器提供独立的值和字节预期。"""
 
 import base64
 import gzip

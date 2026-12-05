@@ -1,6 +1,6 @@
 const prefix = "(Monster)";
 
-/** Namespace the exact native monster key for routes and shared pins. */
+/** 为完整的原生怪物键添加命名空间，用于路由和共用置顶。 */
 export function monsterEntityId(nativeId: string): string {
   return prefix + nativeId;
 }

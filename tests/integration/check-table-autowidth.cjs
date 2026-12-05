@@ -8,8 +8,8 @@ const script = fs.readFileSync(
     require("node:path").join(WORK, "web/pc/ui/table-autowidth.js"),
   "utf8",
 );
-// These intrinsic fixtures deliberately use the synchronous fallback; queued
-// browser frame scheduling and release are exercised independently below.
+// 这些内在规则样例有意使用同步回退，
+// 浏览器帧队列调度和释放在下方独立检查。
 const app = environment(
   [
     '<html data-app-kind="test"><body><table id="test">',
@@ -90,8 +90,8 @@ assert(parseFloat(next.style.width) > 100);
 table.tBodies[0].replaceChildren();
 fit();
 assert(sizes().every((n) => n >= 64));
-// basicHTML has no layout engine. Supply just the computed display and recipe
-// padding used by the actual report CSS; retain the real sizing script above.
+// basicHTML 没有布局引擎，仅补充实际报告 CSS 使用的
+// 计算后 display 与配方内边距。上方仍使用真实尺寸脚本。
 function fixture(body, computed = true, definitions = null) {
   const instance = environment(
     `<html data-app-kind="test"><body>${body}</body></html>`,
@@ -279,7 +279,7 @@ assert.deepEqual(
   "restoring filtered recipes restores all summary widths",
 );
 
-// Verify semantic widths and full text in a DOM fixture.
+// 在 DOM 样例中核对语义宽度和完整文本。
 const definitions = [
   { id: "entity", kind: "text", fixed: true },
   { id: "amount", kind: "number", unit: "g/item" },

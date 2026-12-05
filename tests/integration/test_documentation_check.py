@@ -1,4 +1,4 @@
-"""Regression cases for documentation checks; no product builds or cleanup."""
+"""文档机械检查的回归用例，独立于产品构建和清理。"""
 
 import importlib.util
 import sys

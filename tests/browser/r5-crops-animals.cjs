@@ -1,5 +1,5 @@
-// Current generated product, Windows Chrome, both entry protocols and all profiles.
-// Fault injection is confined to Storage I/O; product scripts remain unchanged.
+// 在 Windows Chrome 中使用当前生成产物，覆盖两种入口协议及所有配置。
+// 故障仅注入 Storage I/O，直接使用交付脚本。
 "use strict";
 const fs = require("node:fs");
 const { readPages } = require("../helpers/table-pagination-browser.cjs");

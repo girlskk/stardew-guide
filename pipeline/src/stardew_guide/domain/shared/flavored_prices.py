@@ -1,7 +1,7 @@
-"""Native flavored-object base creation prices, before sale professions/quality.
+"""提供应用销售职业和品质前的原生带口味物品基础生成价格。
 
-Actual shared consumers are crop output preparation and fish route preparation.
-No evidence I/O, owner/name inference, user conditions or patch interpretation.
+当前由作物产出与鱼类路线准备流程共用。
+所需数据均为显式输入，独立于证据读写、归属和名称推断、用户条件或补丁解释。
 """
 
 import math
@@ -21,7 +21,7 @@ NATIVE_OUTPUT_IDS = {
 
 
 def output_id(kind):
-    """Resolve a native FLAVORED_ITEM kind once, before creating route facts."""
+    """生成路线事实前解析一次原生 FLAVORED_ITEM 类型。"""
     if kind not in NATIVE_OUTPUT_IDS:
         raise ValueError("Unsupported native flavored output kind: " + str(kind))
     return NATIVE_OUTPUT_IDS[kind]

@@ -1,4 +1,4 @@
-// Complete shared adapters: delayed hydration, projection and explicit release.
+// 运行完整的共用适配器，检查延迟激活、投影及显式释放。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -366,8 +366,8 @@ assert.equal(
   undefined,
   "the retired numeric controller is absent",
 );
-// Domains supply current settings; the shared adapter presents static labels
-// and forwards one fresh patch without owning the meaning of either action.
+// 领域提供当前设置。共用适配器展示静态标签，
+// 并转发一次新补丁。两个操作的含义都由领域决定。
 {
   const actionApp = environment(
     '<html><body><main class="app-ready"><div class="scroll"><table id="action-table"><colgroup>' +
@@ -568,7 +568,7 @@ assert.equal(
   );
   assert.equal(actionDoc.querySelector("[data-guide-table-action]"), null);
 }
-// Reset publishes only column settings.
+// 重置时只发布列设置。
 const extra = doc.createElement("div");
 extra.className = "scroll";
 const sortTable = doc.createElement("table");
@@ -670,7 +670,7 @@ assert.equal(
   0,
   "Final release removes the public document listener",
 );
-// Status is caller-owned: adjacent crop-looking nodes are never inferred.
+// 状态由调用方管理，相邻的作物样式节点不参与推断。
 for (const className of [
   "planting-filter-status",
   "transition-filter-status",
@@ -707,7 +707,7 @@ for (const className of [
   );
   section.remove();
 }
-// Keep live cells intact while projecting semantic metadata on active tables.
+// 在激活的表格上投影语义元数据时，保持现有单元格完整。
 {
   const section = doc.createElement("section");
   section.innerHTML =
@@ -754,7 +754,7 @@ for (const className of [
   assert.equal(cell.firstChild, replacement);
   section.remove();
 }
-// Refresh must retain the actual input, its selection and its sibling order.
+// 刷新时保留实际输入元素、其选择状态及其同级顺序。
 {
   const host = doc.createElement("div");
   host.innerHTML =

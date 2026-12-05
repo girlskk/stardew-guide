@@ -1,8 +1,7 @@
-"""Shared published-content comparison using only the Python standard library.
+"""仅使用 Python 标准库比较已发布内容。
 
-Only JSON object-key order and fishing prerequisite event order are ignored.
-All other arrays, complete page markup, scripts and markup remain
-significant. Inputs are handbook strings/profiles; outputs describe differences.
+比较时仅忽略 JSON 对象键的顺序及钓鱼前置事件的顺序。
+其余数组的顺序、完整页面标记和脚本都参与比较。输入是手册文本和内容环境，输出描述差异。
 """
 
 import json
@@ -27,7 +26,7 @@ SHELL_SCRIPTS = [
 
 
 def decode_handbook(source):
-    """Read only the current plain-HTML delivery, including acceptance references."""
+    """仅读取现行明文 HTML 交付物及其验收引用。"""
     match = PAYLOAD.search(source)
     if not match:
         raise ValueError("Handbook app-payload is missing")
@@ -44,7 +43,7 @@ def decode_handbook(source):
 
 
 def read_bound_handbook(index, build_root):
-    """Read an accepted index with the complete profile bundles from its build."""
+    """读取已验收的 index 及同次构建的完整场景资料包。"""
     from stardew_guide.build.handbook_payload import SCENARIOS
     from stardew_guide.build.validation import validate_handbook_profiles
 

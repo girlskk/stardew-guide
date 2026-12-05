@@ -1,4 +1,4 @@
-"""Independent harvest-return contracts with no captured product as oracle."""
+"""独立检查收获收益契约，校验依据独立于已采集的产品。"""
 
 import copy
 import subprocess

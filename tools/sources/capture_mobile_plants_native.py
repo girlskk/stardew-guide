@@ -1,7 +1,7 @@
-"""Finite same-version WildTrees asset and native plant member evidence.
+"""采集范围明确的同版本 WildTrees 资源及原生植物成员证据。
 
-The native asset and five manifest-declared authored additions are separate
-facts, not a replayed Content Patcher runtime. Normal builds read this evidence.
+原生资源与清单声明的五个作者新增项分别记录。
+正常构建直接读取此证据，无需模拟 Content Patcher 运行。
 """
 
 from __future__ import annotations

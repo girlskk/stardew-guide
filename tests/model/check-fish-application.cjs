@@ -434,8 +434,8 @@ for (const [reference, nativeReference, primary, semantic, methods] of [
 assert.deepEqual(clone(app.describe({ id: "(O)missing" })), {
   status: "unavailable",
 });
-// Complete entity details use their native ID and current content, independent
-// of the list's query. Literal captured matrices make axis errors observable.
+// 完整实体详情按原生 ID 读取当前内容，独立于列表查询。
+// 使用实际采集的字面矩阵暴露维度错误。
 const detailFacts = clone(source);
 const expectedRaw = [
   [100, 125, 150, 200],
@@ -591,7 +591,7 @@ assert.equal(
   "ready",
   "Unmodeled income does not hide captured location facts",
 );
-// Site details must not enter any price, probability or quality projection.
+// 钓点详情独立于价格、概率和品质投影。
 function measuredApplication(facts, options, rejectProcessing = false) {
   const calls = { range: 0, query: 0, quality: 0 };
   const context = vm.createContext({
@@ -648,7 +648,7 @@ function measuredApplication(facts, options, rejectProcessing = false) {
     calls,
   };
 }
-// Selected item facts do not request complete processing economics or other flavors.
+// 选定物品的事实只需当前内容，独立于完整加工收益或其他风味。
 const itemFacts = clone(source);
 for (const row of itemFacts.fish) {
   row.base = row.prices[0][0];
@@ -776,8 +776,8 @@ for (const reference of [
     "Unknown exact qualities or variants do not acquire an implicit selection",
   );
 }
-// Current facts fail before any table or selected item is opened. Explicit null
-// remains valid and is distinct from an omitted native preserve field.
+// 当前事实错误须在任何表格或详情打开前报出。
+// 显式 null 合法，与原生加工品字段缺失区分。
 for (const edit of [
   (data) => {
     delete data.processing.inputs[0].preserve;

@@ -1,7 +1,7 @@
 "use strict";
 
-// Real page-reader input with one inert page per domain. Individual tests
-// attach their explicit item providers after the shell creates each frame.
+// 真实的页面读取器输入，每个领域对应一个未激活页面。
+// 各测试在外壳创建相应子页后接入自己明确的物品数据提供者。
 module.exports = function itemShellPages() {
   const pieces = {};
   const definitions = {};

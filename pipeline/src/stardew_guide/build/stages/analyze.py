@@ -1,4 +1,4 @@
-"""Normalize verified game assets; never reconstruct the runtime from selected packs."""
+"""归一化已验证的游戏资产，直接使用其确定的运行时结果。"""
 
 import json
 import re
@@ -60,7 +60,7 @@ for key, value in objects.items():
     match = re.search(r"\[LocalizedText Strings[\\/]Objects:([^\]]+)\]", label)
     value["zh"] = strings.get(match[1], value.get("Name", key)) if match else label
 
-# Seasonal wild-seed mixtures are outside the handbook's planting scope.
+# 各季节的野生种子混合包超出手册的种植范围。
 crops = {
     seed: row
     for seed, row in pool("Data/Crops").items()

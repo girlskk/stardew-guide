@@ -1,4 +1,4 @@
-// Explicit page input adapter. Rules and projections belong to the application.
+// 页面输入适配器显式读取输入，规则和投影由应用负责。
 (() => {
   "use strict";
   const read = (id) => JSON.parse(document.getElementById(id).textContent);

@@ -2,7 +2,7 @@
   "use strict";
   const kind = document.documentElement.dataset.appKind;
   const main = document.querySelector("main");
-  // The renderer owns page structure; bind only its declared view hosts.
+  // 页面结构由渲染器负责，仅绑定它声明的视图容器。
   let routeKey = null;
   function show(view, season, topic, entity) {
     if (window.frameElement?.hidden || window.GuidePage?.isDisposed?.()) {

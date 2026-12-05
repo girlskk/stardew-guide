@@ -1,7 +1,6 @@
-"""Verified special mod seed sources used by processing-route hints.
+"""为加工路线提示提供已核实的 Mod 特殊种子来源。
 
-This module only supplies readable acquisition text and provenance. It never
-changes seed costs or processing calculations.
+此模块提供可读的获取文案和来源。种子成本和加工计算由对应领域负责。
 """
 
 import json
@@ -75,9 +74,8 @@ def _unconditional(area, seasons):
 def _sve(seed):
     data, source = _mod_source(FTM)
     short = seed.removeprefix(SVE_ID)
-    # FTM's current Loot protocol uses the object's native Name code. Resolve
-    # that attribute from the explicit object ID; never infer it from a label
-    # or manufacture it by replacing characters in the ID.
+    # FTM 当前 Loot 协议使用物品的原生 Name 值。
+    # 从明确的物品 ID 定位记录并读取属性，无需从标签或改写后的 ID 推导。
     english_name = asset("Data/Objects")[seed]["Name"]
     _require(
         isinstance(english_name, str) and bool(english_name.strip()),
@@ -210,8 +208,8 @@ def _sve(seed):
             "processing void seed drop and truce conditions",
         )
         refs.append(source + "#" + area_id)
-    # This captured JSONC contains unquoted numeric field keys in unrelated
-    # patches. Validate its hash, then read only the two quoted event entries.
+    # 采集到的 JSONC 在无关补丁中含有不带引号的数字字段键。
+    # 校验哈希后，只读取两个带引号的事件条目。
     event_path = MODS_ROOT / (SVE + "code/NPCs/Krobus.json")
     event_ref = event_path.relative_to(DATA_ROOT).as_posix()
     raw = event_path.read_bytes()
@@ -289,8 +287,7 @@ def _buttonfruit():
         asset("Data/CraftingRecipes")["Seed Maker"].split("/")[4] == "s Farming 9",
         "processing seed maker level",
     )
-    # Import at call time to keep the special-source module usable by the shared
-    # transition acquisition code without introducing a module import cycle.
+    # 调用时再导入，使共用的换季材料获取逻辑可使用该特殊来源模块，避免循环导入。
     from stardew_guide.data.transition_acquisition import shop_details
 
     notes, refs = shop_details("Lemurkat.EastScarp_JessieSeedShop")
@@ -393,7 +390,7 @@ def _sweet_tea():
 
 
 def special_acquisition(plant, data):
-    """Return verified uncommon mod acquisition text, or None for other seeds."""
+    """返回已核实的罕见 Mod 获取说明。其他种子返回 None。"""
     if IS_VANILLA:
         return None
     seed, _ = require_plant_identity(plant)

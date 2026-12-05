@@ -1,4 +1,4 @@
-"""Ordinary outdoor crops which survive each adjacent season boundary."""
+"""可在相邻季节切换时存活的普通户外作物。"""
 
 from stardew_guide.domain.crops.returns import require_kind_id, require_plant_identity
 
@@ -19,9 +19,8 @@ def build_transition_data(data, crops, unlocks, descriptions):
             continue
         if native_seed == "890":
             continue
-        # The acquisition adapter has already interpreted the complete captured
-        # location-rule signature. Display notes and individual rule names are
-        # not a second source of cultivation policy.
+        # 获取适配器已经解释完整的地点规则签名。
+        # 展示说明和各规则名称只供展示，不参与栽培规则计算。
         source = descriptions.get(seed)
         if (
             not isinstance(source, dict)

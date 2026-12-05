@@ -1,5 +1,5 @@
-// Pure current-version state, storage and lifecycle contracts. No browser or
-// source rewriting; independent values expose boundary errors directly.
+// 纯规则核对当前版本的状态、存储和生命周期合同。
+// 采用独立数值暴露边界错误，范围限于模型及模块状态。
 "use strict";
 const assert = require("node:assert/strict");
 const S = require("../../web/pc/features/fish/state.js");
@@ -283,8 +283,8 @@ assert.deepEqual(
   defaults,
   "Current state does not retain fields for an unregistered display table",
 );
-// The shorter smoke heading describes proceeds after coal, rather than the
-// gain relative to selling the fish. Choosing is per fish and per quality.
+// 简短熏鱼标题表示扣煤后的收入，
+// 相对于直卖的增值另算。按每条鱼和每种品质独立选择。
 const siteModel = require("../../web/core/domains/fish/sites.mjs");
 const weighted = siteModel.fishValue(
   { prices: [[100, 200, 300, 400]], smoked: [[[90, 360, 430, 650]]] },
@@ -538,8 +538,8 @@ page.registerCleanup(() => cleanup++);
 assert.equal(cleanup, 2);
 require("./check-fish-pack-filters.cjs");
 require("./check-fish-input-runtime.cjs");
-// Execute the current PC page owners and fish children unchanged. One common
-// client belongs to the page; child disposal must not cancel it a second time.
+// 直接执行当前 PC 页面所有者和鱼类子模块。共用客户端归页面所有，
+// 子模块释放时避免再次取消客户端。
 {
   const fs = require("node:fs");
   const path = require("node:path");

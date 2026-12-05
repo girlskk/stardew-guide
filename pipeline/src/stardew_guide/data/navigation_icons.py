@@ -1,7 +1,7 @@
-"""Read the explicit native icon evidence for the six shell modules.
+"""读取六个外壳模块明确声明的原生图标证据。
 
-Data adapter: one public catalogue path in, module-ID/data-URL mapping out.
-No game install, names, domain rules or rendered pages are consulted at build time.
+数据适配器接收公开图鉴路径，输出模块 ID 至数据 URL 的映射。
+构建时无需访问游戏安装、名称、领域规则或已渲染页面。
 """
 
 import base64

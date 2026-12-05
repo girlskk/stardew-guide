@@ -1,4 +1,4 @@
-// Transport only. The same item-domain view is used in the handbook/reports.
+// 仅负责传输，手册与报告使用同一个物品领域视图。
 (() => {
   "use strict";
   let request = null;

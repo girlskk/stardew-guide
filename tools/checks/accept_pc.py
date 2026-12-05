@@ -1,4 +1,4 @@
-"""Run PC checks in an isolated batch and retire it after successful acceptance."""
+"""在隔离批次中执行 PC 检查，验收通过后清理该批次。"""
 
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def acceptance_arguments(raw_args, batch):
 
 
 def run_entity_coverage(batch, py, summary):
-    """Verify the accepted formal build and retain its compact coverage receipt."""
+    """验证已接受的正式构建并保留精简的覆盖回执。"""
     formal = WORK / PC_FORMAL_ROOT
     index = WORK / "index.html"
     accepted_path = formal / PC_FORMAL_ACCEPTANCE_RECEIPT

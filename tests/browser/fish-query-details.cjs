@@ -1,4 +1,4 @@
-/* Actual current artifact: smoking category, single material choice and pond acquisition. */
+/* 在当前实际产物中核对熏制分类、单一材料选择和鱼塘获取途径。 */
 "use strict";
 
 const fs = require("node:fs");

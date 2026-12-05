@@ -1,8 +1,8 @@
-"""Pure cultivation policy from explicit captured crop and extension records.
+"""从明确的作物和扩展采集记录执行纯栽培规则。
 
-Memory contract 1: stable policy IDs, boolean cultivation facts, current
-year-round location IDs, and a nullable early-harvest state. All values have no
-unit. Evidence paths, translated notes and asset access belong to the adapter.
+内存合同 1 提供稳定的规则 ID、布尔栽培事实、当前全年可用地点 ID
+及可为 null 的早收状态。这些值均无单位。
+证据路径、说明翻译及资产读写由适配器提供。
 """
 
 
@@ -13,8 +13,8 @@ def _require(condition, message):
 
 def _location(seed, crop):
     rules = crop.get("PlantableLocationRules") or []
-    # XNB extraction and SMAPI represent the same captured enum values using
-    # integers and names respectively; neither is a user preference format.
+    # XNB 提取和 SMAPI 分别用整数、名称表示相同的采集枚举值。
+    # 两者都是来源格式，用户偏好另有定义。
     signature = {
         (
             r.get("Id"),
@@ -104,12 +104,11 @@ def _early_harvest(seed, crop, early, extension):
 
 
 def evaluate(seed, crop, *, early, extension):
-    """Return typed cultivation facts without reading files or a scene.
+    """返回带类型的栽培事实，无需读取文件或场景。
 
-    seed is the base stable planting ID, crop is its same-scene Data/Crops
-    record, early is required bool, and extension is an explicit record/None.
-    The adapter supplies the extension only where the early-harvest rule needs
-    it. Neither the crop nor extension is mutated.
+    seed 为稳定的基础种植 ID，crop 为该场景的 Data/Crops 记录。
+    early 为必填布尔值，extension 为明确记录或 None。
+    适配器仅在早收规则需要扩展记录时提供。输入记录均保留原值。
     """
     _require(
         isinstance(seed, str) and bool(seed) and not seed.isspace(),

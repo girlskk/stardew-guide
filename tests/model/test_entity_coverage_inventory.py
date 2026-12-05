@@ -1,4 +1,4 @@
-"""Maintenance ledger contracts, using explicit small facts without game files."""
+"""维护台账契约检查，使用明确的小型样例，无须读取游戏文件。"""
 
 import json
 import sys

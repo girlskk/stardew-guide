@@ -1,11 +1,9 @@
-"""Check declared maintenance dependencies without installing or generating.
+"""检查已声明的维护依赖。
 
-Tools layer: explicit configuration and installed dependency metadata in,
-compact JSON and a meaningful exit code out. No product, game, DOM view or
-historical result imports. Python 3.12 is the bootstrap interpreter; modes
-select only their actual dependencies. All probes are offline. A legacy DOM
-bundle uses recorded vendor provenance and an API probe, not a claim of live
-upstream integrity verification. R2 will replace that fallback with npm.
+工具层接收明确的配置和已安装依赖的元数据，输出精简 JSON 及表明结果的退出码。
+无需引入产品、游戏、DOM 视图或历史结果。使用 Python 3.12 启动；各模式只检查实际依赖。
+所有探针均离线运行。旧 DOM 资料包依据已记录的供应商来源和 API 探针核对，
+上游实时完整性不在验证范围内。R2 将以 npm 取代该回退方案。
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules from the checkout.
+# 从工作区导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT
@@ -140,7 +138,7 @@ def declared_python(scope):
 
 
 def distribution_in_directory(name, directory):
-    """An explicit package directory cannot use another installation's metadata."""
+    """指定了包目录时，元数据须来自同一目录中的安装。"""
     normalized = re.sub(r"[-_.]+", "-", name).lower()
     matches = [
         distribution

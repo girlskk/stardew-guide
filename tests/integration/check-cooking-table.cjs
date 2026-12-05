@@ -1,5 +1,5 @@
-// Complete cooking/semantic presentation sources in an offline DOM. These are
-// event, identity, batching and lifecycle contracts, not native layout claims.
+// 在离线 DOM 中运行完整的料理与语义展示源码。这些
+// 检查覆盖事件、身份、批处理和生命周期，原生布局由浏览器验收。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -234,8 +234,8 @@ assert.equal(
 );
 assert.equal(table.tBodies[0].rows[0], secondRows[0]);
 assert.equal(memberScans, 0);
-// Visit remote and previous pages without retaining their row DOM. The full
-// ordered result, raw values, detail dispatch and current-page reuse survive.
+// 访问较远页与上一页，期间不保留其行 DOM。完整的有序结果、
+// 原始值、详情调度和当前页复用仍有效。
 const pageInput = doc.querySelector(
   "[data-guide-table-pagination=pair-table] input",
 );

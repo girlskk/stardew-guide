@@ -1,4 +1,4 @@
-// Lazy crop transition presentation; membership/query/order come from CropApplication.
+// 作物转季视图按需渲染，归属、查询和排序由 CropApplication 提供。
 (() => {
   "use strict";
   const P = window.CropPage;

@@ -1,9 +1,9 @@
-"""Equipment facts from native production assets and explicit route identities.
+"""根据原生生产资产与明确路线身份提供设备事实。
 
-Layer: data adaptation. ``prepare`` accepts complete facts, not a save or DOM.
-``build`` reads only the current declared source boundary. Recipe amounts are
-items per craft, prices are gold, construction waits are game days. Missing
-learning evidence is explicit; an empty/native null unlock is never a default.
+数据适配层的 ``prepare`` 接收完整事实，独立于存档和 DOM。
+``build`` 只读取当前声明的来源。配方数量为每次制作所需件数，
+价格以金币计，建造等待时间以游戏天计。
+学习证据缺失时明确标出，空值或原生 null 不作为默认解锁方式。
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ ORPHAN_MACHINE_IDS = {
 
 
 def catalogue_domains(*, profile, machines, big_craftables, route_domains):
-    """Cover real native production entities without inventing sale routes."""
+    """收录真实的原生生产实体，销售路线须有独立证据。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Equipment requires a current environment")
     if not all(
@@ -106,7 +106,7 @@ def prepare(
     operation_notes=(),
     recipe_variants=(),
 ):
-    """Return the catalogue of native operating and conditional recipe facts."""
+    """返回原生操作与条件配方的事实图鉴。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Equipment requires a current environment")
     if not isinstance(device_domains, dict) or any(
@@ -629,9 +629,8 @@ def prepare(
                 "Supported equipment has no effective native entity: " + mid
             )
         entity = building if building is not None else big_craftables[mid]
-        # The supported building's established handbook display name is a
-        # presentation mapping keyed by its native ID, not a fabricated game
-        # translation asset (Strings/Buildings was not captured).
+        # 手册已采用的建筑显示名称是按原生 ID 建立的展示映射。
+        # 尚未采集 Strings/Buildings，无法提供游戏翻译资产。
         name = (
             "磨坊"
             if building is not None
@@ -712,8 +711,7 @@ def prepare(
                             "LostItems": "遗失物品商店",
                             "DesertFestival_Kent": "沙漠节肯特摊位",
                         }.get(shop_id, "商店（未提供名称）"),
-                        # The adapter's verified public quote is computed by the
-                        # same native shop-price helper as the existing lookup.
+                        # 适配器与现有查询共用原生商店计价函数，计算已核实的公开参考价。
                         cost=cost,
                         nativePrice=offer.get("Price"),
                         stock=offer.get("AvailableStock"),
@@ -843,7 +841,7 @@ def prepare(
 
 
 def build(data, *, device_domains, include_acquisition_materials=True):
-    """Read existing current sources for the supplied supported-route union."""
+    """为已提供的受支持路线并集读取现役来源。"""
     from stardew_guide.data.content_packs_crops import item_pack, machine_pack
     from stardew_guide.data.device_acquisition import (
         _shop_recipe_price,
@@ -918,8 +916,8 @@ def build(data, *, device_domains, include_acquisition_materials=True):
                             else None
                         )
                 except (KeyError, ValueError):
-                    # No invented quote for trades, conditional price modifiers
-                    # or query-based offers. Raw conditions and refs remain.
+                    # 交易、条件性价格修正和基于查询的报价需有证据才能定价。
+                    # 原始条件和引用照常保留。
                     offer["_equipmentPrice"] = None
     variants = []
     native_recipes = asset("Data/CraftingRecipes")

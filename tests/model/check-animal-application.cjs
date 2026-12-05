@@ -1,5 +1,5 @@
 const Fixtures = require("../helpers/effective-domain-inputs.cjs");
-// Independent shared PC/mobile application contracts; no DOM or file inputs.
+// 独立核对 PC 和手机共用的应用合同，输入与 DOM、文件无关。
 ("use strict");
 const assert = require("node:assert/strict");
 const Application = require("../../web/pc/features/animals/application.js");
@@ -578,7 +578,7 @@ assert.deepEqual(
   ],
 );
 assert.equal(JSON.stringify(isolatedRequest.preferences), isolatedBefore);
-// The item provider only reads native states/prices; a full route producer is forbidden here.
+// 物品提供者只读取原生状态和价格，此处只能使用这两类输入。
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");

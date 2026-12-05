@@ -1,4 +1,4 @@
-// Shared by bundled reports. Controllers keep state while hidden and do DOM work on demand.
+// 打包报告共用此机制。控制器隐藏时保留状态，按需操作 DOM。
 (() => {
   const callbacks = [];
   let refreshing = false;
@@ -70,8 +70,8 @@
       };
     },
   };
-  // Picker menus and explanatory text do not reveal a report table. Avoid
-  // broadcasting a full lifecycle pass just because those details were opened.
+  // 选择菜单和说明文本的打开不会显示新的报告表格，
+  // 因此无需广播整轮生命周期事件。
   document.addEventListener(
     "toggle",
     (event) => {

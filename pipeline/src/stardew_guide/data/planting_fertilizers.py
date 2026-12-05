@@ -1,7 +1,7 @@
-"""Explicit soil choices shared by PC calendars and the mobile crop adapter.
+"""PC 日历和手机作物适配器共用的显式土壤选项。
 
-Native identity/speed scenarios come from the pure crop owner. Display names
-are local input or the established PC labels; this module performs no I/O.
+原生身份和加速场景取自纯作物规则。展示名来自明确输入或现有 PC 标签。
+此模块不读写文件或其他外部资源。
 """
 
 from stardew_guide.domain.crops import fertilizer
@@ -21,11 +21,11 @@ GROWTH_SOURCE = "data_sources/semantics/game/HoeDirt.Paddy.cs#applySpeedIncrease
 
 
 def catalogue(objects, localizer, *, object_source_prefix):
-    """Ten soil selections, retaining the source object ID and speed scenario.
+    """提供十种土壤选项，并保留来源的物品 ID 和加速场景。
 
-    The ``none`` value denotes no soil choice, not a game entity. All other
-    IDs must exist in the explicit same-profile native object records. Quality
-    and water-retention fertilizers are valid choices with no growth boost.
+    ``none`` 表示不选择土壤，其中没有游戏实体。
+    其他所有 ID 均须在同配置显式原生物品记录中存在。
+    保质和保水肥料均是有效选项，其加速值为零。
     """
     return [
         dict(

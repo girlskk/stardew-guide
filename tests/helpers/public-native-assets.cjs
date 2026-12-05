@@ -2,8 +2,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-// Independent artifact checks read the declared native identity directly.
-// File naming, date, process environment and a selected capture are not keys.
+// 独立的产物检查直接读取声明的原生身份。
+// 文件名、日期、进程环境及所选采集均只提供上下文。
 function readNativeAsset(
   assetId,
   { content = false, sourceRoot = path.resolve(__dirname, "../..") } = {},

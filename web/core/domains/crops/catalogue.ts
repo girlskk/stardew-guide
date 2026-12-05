@@ -102,7 +102,7 @@ export function cropEntityId(crop: Pick<Crop, "id">): string {
   return `(O)${crop.id}`;
 }
 
-/** Selections are already normalized by the public profession boundary. */
+/** 职业公开接口已规范化所选职业。 */
 export function cropConditions(
   professions: ProfessionSelections,
 ): CropConditions {
@@ -113,7 +113,7 @@ export function cropConditions(
   };
 }
 
-/** Select the authoritative row; do not repeat the game's sale formula here. */
+/** 直接选择权威记录，售价沿用游戏规则的已计算结果。 */
 export function selectCropPrices(
   crop: Crop,
   professions: ProfessionSelections,
@@ -121,7 +121,7 @@ export function selectCropPrices(
   return crop.prices[cropConditions(professions).tiller ? 1 : 0];
 }
 
-/** Keep a quality when any of the visible planting paths can yield it. */
+/** 只要任一可见种植路径可以产出该品质，就保留它。 */
 export function cropQualityCells<T>(
   plantings: readonly Pick<CropPlanting, "qualityMask">[],
   values: readonly [T, T, T, T],
@@ -140,7 +140,7 @@ export function cropQualityCells<T>(
 
 const paddyAppliedBit = 4;
 
-/** Python owns growth_calendar, including stage rounding and early harvest. */
+/** growth_calendar 由 Python 生成，包含各生长阶段取整及提前收获。 */
 export function selectCropGrowth(
   planting: Pick<CropPlanting, "growth">,
   professions: ProfessionSelections,
@@ -230,7 +230,7 @@ export function summarizePlantingGrowth(
 
 export interface CropListItem {
   readonly crop: Crop;
-  /** Current profession, normal quality, gold per item: also the sort value. */
+  /** 当前职业下普通品质的单份售价，单位为金币，也用作排序值。 */
   readonly price: number;
 }
 export interface CropListResult {
@@ -239,7 +239,7 @@ export interface CropListResult {
   readonly total: number;
 }
 
-/** The flower category has its own product entry; facts retain native identity. */
+/** 花卉有独立的产品入口，事实记录沿用其原生标识。 */
 export function queryCrops(
   profile: MobileCropProfile,
   query: CropQuery,
@@ -320,7 +320,7 @@ export function getCrop(
   return profile.crops.find((crop) => crop.id === id);
 }
 
-/** Locate a seed by native ID in the current content projection, never a name. */
+/** 在当前内容投影中按原生 ID 定位种子。 */
 export function getSeed(
   profile: MobileCropProfile,
   id: string,
@@ -336,7 +336,7 @@ export function getSeed(
 
 export { parseMobileCropData } from "./validation";
 
-/** Display summary of recorded repeatable gold quotes, not an unlock check. */
+/** 汇总已记录的可重复金币报价，解锁条件另行处理。 */
 export function seedPurchaseRange(
   seed: CropSeed,
 ): readonly [number, number] | null {

@@ -1,8 +1,7 @@
-"""Run explicit quick, domain, delivery or mobile checks against one declared batch.
+"""对一个已声明的批次运行显式 quick、domain、delivery 或 mobile 检查。
 
-This maintenance entry never builds or publishes, installs dependencies, changes
-product rules, or substitutes source into the candidate. Performance is optional.
-Missing dependencies fail; prerequisite failures leave dependents skipped.
+此维护入口直接使用候选产物，其职责限于执行检查。构建、发布、安装依赖、变更产品规则和替换源码均另有入口。
+性能检查可选。缺少依赖时记为失败；前置条件失败时跳过依赖它的检查。
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-# Disable bytecode writes before importing local modules from the checkout.
+# 从工作区导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
@@ -256,7 +255,7 @@ def arguments(argv=None):
 
 
 def registry(args) -> list[Check]:
-    """Small explicit command registry; no fixture source extraction or discovery."""
+    """小型显式命令注册表，检查入口以明确配置为准。"""
     py = (sys.executable, "-B", "-X", "utf8")
     node = args.node or "node"
 
@@ -267,8 +266,8 @@ def registry(args) -> list[Check]:
         return (node, str(WORK / file), *map(str, flags))
 
     if args.mode == "mobile":
-        # These scripts consume only the current independent mobile product.
-        # WeChat file inspection does not claim a developer-tools runtime result.
+        # 这些脚本只消费现役独立手机产物。
+        # 微信文件检查与开发者工具运行验收分别记录。
         return [
             Check(
                 "mobile-input-set",
@@ -2945,8 +2944,7 @@ def registry(args) -> list[Check]:
         ("chrome-query-refinement", "functional"),
         ("query-refinement-measurement", "measure"),
     ):
-        # Large targeted diagnostics run only by explicit identity, never as an
-        # incidental addition to ordinary delivery or historical budgets.
+        # 大范围定向诊断必须显式指定项目，普通交付或历史预算检查不会自动触发。
         if args.only == [check_id] and args.browser:
             result.append(
                 Check(
@@ -3144,7 +3142,7 @@ def select_checks(checks, args) -> set[str]:
 
 
 def validate_selection(checks, mode, selected):
-    """Keep PC, maintenance and independent mobile checks within their declared scope."""
+    """将 PC、维护和独立手机检查限定在各自声明的范围内。"""
     allowed = set(TARGETS) - {"pc"} if mode == "mobile" else {"pc", "maintenance"}
     for check in checks:
         if check.id not in selected:
@@ -3156,7 +3154,7 @@ def validate_selection(checks, mode, selected):
 
 
 def selection_contracts():
-    """Read current selection and targets without running checks or writing files."""
+    """读取当前的检查选择和目标，无需执行检查或写入文件。"""
     result = {}
     for mode in ("quick", "delivery", "mobile"):
         args = arguments(["--mode", mode, "--list"])
@@ -3177,7 +3175,7 @@ def selection_contracts():
 
 
 def verify_inputs(args):
-    """Bind the index and require all direct reports from the declared build."""
+    """绑定正式入口所用的 index，并校验已声明构建的全部直接报告。"""
     candidate, build = (
         args.candidate.resolve(),
         args.build_root.resolve(),
@@ -3410,8 +3408,8 @@ def run(args):
         for status in ("passed", "failed", "skipped")
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    # Publish the new execution identity before checking references to a reused
-    # result path. Auditing the previous file would miss a superseded citation.
+    # 检查复用结果路径的引用前，先写入本次执行身份。
+    # 读取旧结果会漏报已被替代的引用。
     args.output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", "utf8"
     )
@@ -3431,7 +3429,7 @@ def run(args):
 
 
 def audit_documentation(root):
-    """Use the same read-only audit as the standalone documentation command."""
+    """使用与独立文档命令相同的只读审计。"""
     from check_docs import audit
 
     return audit(root)

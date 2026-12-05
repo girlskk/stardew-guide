@@ -1,9 +1,10 @@
-"""Finite native machine traversal shared by the actual animal and fish consumers.
+"""动物和鱼类实际消费者共用的有限原生设备遍历。
 
-Prices are base g/output item. Counts/fuels are item units; route amount, fuels
-and work are per initial input item. Step days are device-days/batch (1600 game
-minutes/day); calendarDays and minutes keep their distinct source units/nulls.
-Source references, translated paths, content ownership and file I/O are adapters.
+价格以每件产出的基础金币数计，数量和燃料以物品件数计。
+路线产量、燃料及工作量均按每件初始投入计算。
+步骤天数以每批设备天计，每天 1600 游戏分钟。calendarDays 和 minutes
+保留各自的来源单位及 null 状态。
+来源引用、路径译文、内容归属和文件读写由适配器负责。
 """
 
 import math
@@ -255,7 +256,7 @@ class _Routes:
                         rate = float(custom.get("AgingMultiplier", 1))
                         if rate <= 0:
                             raise ValueError(f"Invalid cask aging rate: {rate}")
-                        # OutputCask copies its input; ApplyItemFields doesn't use ItemId.
+                        # OutputCask 复制输入物品，ApplyItemFields 不读取 ItemId。
                         remaining = {0: 56, 1: 42, 2: 28, 4: 0}
                         for target in _QUALITIES:
                             if target > q:
@@ -374,15 +375,16 @@ class _Routes:
                     if not fuel_variant:
                         break
                 options.extend(variants)
-                break  # First matching rule per machine, as in the game.
+                break  # 与游戏一致，每台设备取第一条匹配规则。
         return options
 
 
 def evaluate_inputs(objects, machines, inputs, *, resolve_flavored=None):
-    """Explicit input states -> ordered finite routes, at most four steps.
+    """从明确的输入状态生成最长四步的有序有限路线。
 
-    Each input has id/item/price/quality/preserve. Input IDs are consumer-owned
-    stable identities. This function knows no profession, domain or source I/O.
+    每个输入包含 id、item、price、quality、preserve。
+    输入 ID 由消费者定义为稳定身份。此函数仅执行共用规则，输入无需职业、
+    领域私有数据或来源读写。
     """
     if not isinstance(objects, Mapping) or not isinstance(machines, Mapping):
         raise TypeError("Machine routes require explicit object and machine mappings")

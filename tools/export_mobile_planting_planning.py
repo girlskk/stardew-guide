@@ -1,4 +1,4 @@
-"Export dated planting and four specialist crop planning tasks from a supplied same-build pair of PC profiles."
+"从同批构建的两套 PC 配置导出按日期计算的种植规划和四个作物专题。"
 
 import argparse
 import json
@@ -85,7 +85,7 @@ def project(model, result, mobile, woody):
         season: [row["seed"] for row in rows]
         for season, rows in model["transition"].items()
     }
-    # Native honey without a nearby flower is priced as the unflavoured object.
+    # 附近没有花朵时，原生蜂蜜按无口味的物品定价。
     wild_honey = {
         mode: sell(result, "340", result["objects"]["340"]["price"], mode)
         for mode in MODES

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** The stable domain loader shares one successful request across its pages. */
+/** 领域数据加载器在该领域各页面间复用一次成功请求的结果。 */
 export function usePlanningData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{
     data: T | null;

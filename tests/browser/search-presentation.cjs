@@ -1,4 +1,4 @@
-/* Actual artifact: shared literal highlighting and domain-owned display priority. */
+/* 在实际产物中核对共用字面高亮及各领域控制的展示优先级。 */
 "use strict";
 
 const fs = require("node:fs");
@@ -693,7 +693,7 @@ async function fishVisibilityEvidence(page) {
   }
   return results;
 }
-// Off-page rows may be cached until their page becomes active.
+// 离开当前页的行可以缓存，直到所属页激活。
 async function visitPages(frame, spec, visit) {
   const table = frame.locator(spec.table);
   const id = await table.getAttribute("id");

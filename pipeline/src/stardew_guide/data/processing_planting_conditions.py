@@ -1,7 +1,7 @@
-"""Verified planting restrictions retained alongside processing acquisitions.
+"""与加工获取信息一起保留已核实的种植限制。
 
-Processing compares ingredients already owned, so these notes describe how a
-crop can be grown rather than filtering recipes by the reader's save progress.
+加工以已持有材料为比较对象，因此只说明作物栽培条件。
+读者存档进度不参与配方筛选。
 """
 
 from functools import lru_cache
@@ -39,7 +39,7 @@ def _extensions():
 
 
 def conditions(plant, *, native_crop=None):
-    """Return plain-language notes and captured references for one plant."""
+    """返回一株植物的可读说明与采集引用。"""
     if require_kind_id(plant) != "crop":
         return {
             "notes": [],

@@ -1,8 +1,8 @@
-"""Capture seventeen explicit native sprites for cold-start mobile navigation.
+"""采集手机导航冷启动使用的十七张明确原生精灵图。
 
-Fourteen sprites reuse declared captures, including the native Starfruit Wine
-color variant. Milk, a fishing bobber and the first Mummy frame are finite
-native captures from the matched installation. Normal builds read only this evidence.
+其中十四张复用已声明的采集，包括原生杨桃果酒的颜色变体。
+牛奶、一个钓鱼浮标和木乃伊第一帧直接从匹配的安装中定点采集。
+常规构建只读取此证据。
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ CATEGORY_IDS = (
 
 
 def native_sprite_defaults(game):
-    """Retain the constructor chain that owns the default monster frame width."""
+    """保留管理怪物默认帧宽的构造函数调用链。"""
     import clr
 
     clr.AddReference(str(game / "smapi-internal/Mono.Cecil.dll"))
@@ -189,7 +189,7 @@ def capture(game):
     for category, native in (("animal-products", "184"), ("sites", "695")):
         original = objects[native]
         asset, index = texture_name(original.get("Texture")), original["SpriteIndex"]
-        texture, _ = textures.read(asset)  # Initializes the existing CPU-only decoder.
+        texture, _ = textures.read(asset)  # 初始化现有的纯 CPU 解码器。
         if type(index) is not int or index < 0:
             raise ValueError("Explicit native object sprite index required")
         rect = [index * 16 % texture.width, index * 16 // texture.width * 16, 16, 16]

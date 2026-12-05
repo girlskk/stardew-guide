@@ -1,4 +1,4 @@
-// Independent item identity, provider composition and explicit variant contracts.
+// 独立核对物品身份、提供者组合和显式变体合同。
 "use strict";
 const assert = require("node:assert/strict");
 const M = require("../../web/pc/features/items/model.js");

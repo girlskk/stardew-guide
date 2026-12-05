@@ -1,4 +1,4 @@
-// Independent numeric expectations for pure smoking and pond projections.
+// 用独立数值核对纯熏鱼和鱼塘投影。
 "use strict";
 const assert = require("node:assert/strict");
 const Smoke = require("../../web/core/domains/fish/smoking.mjs");

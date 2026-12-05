@@ -1,4 +1,4 @@
-// Item-domain view. Domain providers own all facts and calculated values.
+// 物品领域视图。所有事实和计算值均由领域提供者负责。
 (() => {
   "use strict";
   const node = (tag, text) => {

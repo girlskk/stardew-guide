@@ -1,4 +1,4 @@
-/* Verify visible catalogue sprites in the delivered WeChat simulator. */
+/* 在交付的小程序模拟器中核对图鉴图标确实可见。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -148,8 +148,8 @@ function decodeScreenshot(base64) {
 }
 
 function spriteMatch(sprite, screenshot, box, fit, viewport) {
-  // Ignore transparent pixels and colors close to the two empty icon frames.
-  // This makes a successfully decoded but unpainted image fail the check.
+  // 忽略透明像素以及接近两种空白图标边框的颜色。
+  // 这样即使图像成功解码，只要没有绘制出来也会检查失败。
   const blank = [
     [241, 245, 235],
     [232, 239, 223],
@@ -177,13 +177,13 @@ function spriteMatch(sprite, screenshot, box, fit, viewport) {
   const height = fit === "aspectFit" ? sprite.height * fitted : box.height;
   const left = box.left + (box.width - width) / 2;
   const top = box.top + (box.height - height) / 2;
-  // Screenshot and element APIs can use page or screen origins. Allow only a
-  // vertical shift within the device chrome and minor pixel rounding at left.
+  // 截图 API 与元素 API 可能分别使用页面和屏幕原点。允许
+  // 设备外框范围内的纵向偏移及左边缘少量的像素取整偏差。
   const chrome = Math.ceil(
     (viewport.screenHeight - viewport.windowHeight + 4) * scale,
   );
-  // At fractional simulator zoom, narrow sprites may be only a pixel wide
-  // per native column. Allow one screenshot pixel for resampling and rounding.
+  // 模拟器缩放比例为小数时，细窄图标的每个原始像素列可能仅占一像素。
+  // 允许一像素的截图偏差，用于重采样和取整。
   const offsets =
     Math.min(width / sprite.width, height / sprite.height) * scale < 2
       ? [

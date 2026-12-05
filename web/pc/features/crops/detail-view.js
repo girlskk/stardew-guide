@@ -1,4 +1,4 @@
-// Explicit aging-route renderer; item names and plant facts use the common item view.
+// 直接渲染给定的陈酿路线，物品名称和植物事实共用物品视图。
 (() => {
   "use strict";
   const number = (value) => window.GuideSemanticColumns.formatNumber(value);

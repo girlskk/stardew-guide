@@ -1,4 +1,4 @@
-// Independent site query/result/presentation contracts. No DOM or old-code oracle.
+// 独立核对钓点查询、结果与呈现合同，预期来自显式事实。
 "use strict";
 const assert = require("node:assert/strict");
 const V = require("../../web/pc/features/fish/sites-presenter.js");

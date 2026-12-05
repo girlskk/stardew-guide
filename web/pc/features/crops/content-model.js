@@ -1,4 +1,4 @@
-// Pure projection of captured crop/processing data onto explicit content choices.
+// 按明确的内容选择对已采集的作物与加工数据做纯投影。
 (function (root, factory) {
   "use strict";
   const api = factory(

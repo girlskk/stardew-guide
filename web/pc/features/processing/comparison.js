@@ -1,4 +1,4 @@
-// Processing data transport and matrix presentation. Querying belongs to ProcessingApplication.
+// 负责加工数据传输和矩阵展示，查询交给 ProcessingApplication。
 (() => {
   "use strict";
   const { registry, index, deviceAcquisition } =

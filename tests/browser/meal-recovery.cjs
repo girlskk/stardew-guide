@@ -1,4 +1,4 @@
-/* Exercise the visible recovery planner with the vanilla profile. */
+/* 使用原版配置操作可见的恢复规划。 */
 "use strict";
 
 const assert = require("node:assert/strict");

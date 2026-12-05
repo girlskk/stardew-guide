@@ -1,5 +1,5 @@
-// Full current item view/client scripts with independent transport and DOM surfaces.
-// Browser geometry, native focus and file/HTTP delivery remain actual-artifact checks.
+// 运行当前完整的物品视图与客户端脚本，显式提供独立传输和 DOM 环境。
+// 浏览器几何位置、原生焦点及 file / HTTP 交付仍通过实际产物检查。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -11,8 +11,8 @@ const source = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const script = (file) => "<script>" + source(file) + "</script>";
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
-// Native dispatch may checkpoint microtasks between callbacks. Run the real
-// registered listeners in order, without advancing timers until bubbling ends.
+// 原生事件派发可能在回调间处理微任务。按顺序运行
+// 实际注册的监听器，冒泡结束前不推进计时器。
 async function clickWithListenerCheckpoints(e, target) {
   const path = [];
   for (let current = target; current; current = current.parentNode) {
@@ -390,8 +390,8 @@ async function readyProcessing(e, profile = "vanilla") {
   return { frame, seen, sent };
 }
 (async () => {
-  // Execute the real condition runtime with current read-only host configuration.
-  // Saved values deliberately differ from defaults so a hidden read is observable.
+  // 以当前只读宿主配置执行实际条件运行时。
+  // 保存值故意不同于默认值，以便观察隐式读取。
   for (const configuration of [
     { mode: "shell", profile: "vanilla", readOnly: true },
     { mode: "shell", profile: "vanilla", readOnly: false },
@@ -562,7 +562,7 @@ async function readyProcessing(e, profile = "vanilla") {
     });
     view.dispose();
   }
-  // Two real requirements may reference one item; returning restores its exact occurrence.
+  // 两项真实需求可引用同一物品，返回时恢复确切的引用位置。
   {
     const e = fixture();
     const make = e.doc.createElement.bind(e.doc);
@@ -639,7 +639,7 @@ async function readyProcessing(e, profile = "vanilla") {
     );
     view.dispose();
   }
-  // Related entities share the same history; section and full reference disambiguate focus.
+  // 关联实体共享同一历史，由分区和完整引用区分焦点位置。
   for (const related of [
     { kind: "combat-monster", id: "native:monster" },
     { kind: "fishing-site", id: "Town|River" },
@@ -814,7 +814,7 @@ async function readyProcessing(e, profile = "vanilla") {
     view.dispose();
     e.context.GuideItemDetails.dispose();
   }
-  // Native BC materials resolve to a canonical device, while the clicked occurrence keeps its original reference.
+  // 原生 BC 材料解析为标准设备，点击位置仍保留其原始引用。
   {
     const e = fixture();
     const seen = [];
@@ -964,7 +964,7 @@ async function readyProcessing(e, profile = "vanilla") {
     view.dispose();
     e.context.GuideItemDetails.dispose();
   }
-  // The embedded client accepts only its parent and exact request/protocol identity.
+  // 嵌入客户端只接受父窗口及请求与协议身份完全匹配的消息。
   {
     const e = fixture();
     const client = e.context.GuideItemDetails;
@@ -1088,7 +1088,7 @@ async function readyProcessing(e, profile = "vanilla") {
     assert.equal(e.handlers.pagehide.length, 0);
     assert.equal(client.open({ id: "(O)x" }), false);
   }
-  // A real iframe load failure can be retried with a new host, without navigation.
+  // 真实 iframe 加载失败可用新宿主重试，无需导航。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1126,7 +1126,7 @@ async function readyProcessing(e, profile = "vanilla") {
     );
     client.dispose();
   }
-  // Standalone reports use the real declared profile and one current session after iframe load.
+  // iframe 加载后，独立报告使用实际声明的配置和一个当前会话。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1215,7 +1215,7 @@ async function readyProcessing(e, profile = "vanilla") {
     assert.equal(e.doc.querySelector("iframe"), null);
     assert.equal(e.doc.getElementById("item-detail-dialog"), null);
   }
-  // A superseded child query cannot tear down the host used by Back or refresh.
+  // 过时的子页查询不能销毁返回或刷新所用的宿主。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1331,7 +1331,7 @@ async function readyProcessing(e, profile = "vanilla") {
     assert.equal(time.timers.size, 0);
     client.dispose();
   }
-  // Refresh during the shared preparation sends only the latest query and snapshot.
+  // 共用准备期间刷新，只发送最新查询和快照。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1364,7 +1364,7 @@ async function readyProcessing(e, profile = "vanilla") {
     assert.equal(time.timers.size, 0);
     client.dispose();
   }
-  // Closing or leaving invalidates an already-running query, including queued callbacks.
+  // 关闭或离开时使正在运行的查询失效，包括已排队的回调。
   for (const action of ["close", "deactivate", "pagehide", "dispose"]) {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1430,7 +1430,7 @@ async function readyProcessing(e, profile = "vanilla") {
     }
     assert.equal(time.timers.size, 0);
   }
-  // A never-loading host and a nonresponding ready host have separate bounded waits.
+  // 从未加载的宿主和已就绪却无响应的宿主各有独立、有界的等待。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1488,7 +1488,7 @@ async function readyProcessing(e, profile = "vanilla") {
     );
     client.dispose();
   }
-  // Closing, deactivating, page hiding and releasing cancel a pending preparation once.
+  // 关闭、停用、页面隐藏和释放都只取消一次待完成的准备工作。
   for (const action of ["close", "deactivate", "pagehide", "dispose"]) {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -1543,7 +1543,7 @@ async function readyProcessing(e, profile = "vanilla") {
     }
     assert.equal(time.timers.size, 0);
   }
-  // View promises may finish in any order; clear/leave/dispose never revive an old entity.
+  // 视图 Promise 可能乱序完成，清空、离开或释放均不得恢复旧实体。
   {
     const e = fixture();
     const pending = [];
@@ -1614,7 +1614,7 @@ async function readyProcessing(e, profile = "vanilla") {
     assert.equal(await view.open({ id: "(O)no" }), false);
     e.context.GuideItemDetails.dispose();
   }
-  // Same-flavor stars share one option; numeric presentation never changes source values or arbitrary strings.
+  // 同一风味的各星级共享一个选项，数值展示保留原值及任意字符串。
   {
     const e = fixture();
     const id = "(O)flavored";
@@ -1693,9 +1693,9 @@ async function readyProcessing(e, profile = "vanilla") {
     view.dispose();
     e.context.GuideItemDetails.dispose();
   }
-  // The actual shell resolves registered BC identities through one read-only
-  // descriptor and preserves unknown/variant requests.
-  // Professions are real shell-owned pure facts and work without an active domain or hidden provider iframe.
+  // 实际外壳通过一个只读描述符解析已注册的 BC 身份，
+  // 并保留未知身份与变体请求。
+  // 职业使用外壳管理的真实纯事实，无需激活领域或隐藏的数据提供 iframe。
   {
     const e = standalonePanelFixture();
     const button = e.doc.querySelector(
@@ -2031,7 +2031,7 @@ async function readyProcessing(e, profile = "vanilla") {
       callback({ persisted: false });
     }
   }
-  // Shell preparation timeout invalidates the exact unready frame; retry really loads anew.
+  // 外壳准备超时时使确切的未就绪子页失效，重试会重新加载。
   {
     const e = shellFixture();
     const service = e.context.GuideItemDetailService;
@@ -2118,8 +2118,8 @@ async function readyProcessing(e, profile = "vanilla") {
       callback({ persisted: false });
     }
   }
-  // Both standalone transports use the same canonical resolution and cancel a
-  // pending descriptor without resurrecting the modal.
+  // 两种独立报告传输使用同一个标准解析，
+  // 取消待处理描述符时不会重新打开弹窗。
   {
     const e = fixture({ standalone: true });
     const client = e.context.GuideItemDetails;
@@ -2218,7 +2218,7 @@ async function readyProcessing(e, profile = "vanilla") {
       callback({ persisted: false });
     }
   }
-  // The actual shell prepares only public providers; no hidden page activation or DOM reading.
+  // 实际外壳只准备公开数据提供者，无需激活隐藏页面或读取 DOM。
   {
     const e = shellFixture();
     await tick();

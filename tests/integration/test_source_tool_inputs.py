@@ -1,4 +1,4 @@
-"""Exercise collection command contracts without loading CLR or collecting assets."""
+"""独立于 CLR 和实际资产采集，检查采集命令契约。"""
 
 from __future__ import annotations
 

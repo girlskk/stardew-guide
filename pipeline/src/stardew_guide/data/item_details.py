@@ -1,8 +1,7 @@
-"""Own facts for the already collected native objects.
+"""提供已收集原生物品自身的事实。
 
-Layer: evidence adaptation. Inputs are the explicit cooking source package,
-native object metadata and native scene roles. It does not inspect a save or
-the installed game and does not select objects by their use as an ingredient.
+所属层为证据适配，输入为明确的料理来源包、原生物品元数据和场景角色。
+适配无需读取存档或已安装游戏，物品选择也独立于料理材料用途。
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ def _qid(value):
 
 
 def validate_stardrop_consumption(sources):
-    """Guard the retained native branch; the domain itself reads no evidence."""
+    """核对已保留的原生分支，领域直接接收显式事实。"""
     evidence = sources["assets"]["rules/consumption"]
     game = [row for row in evidence["assemblies"] if row["id"] == "game"]
     if len(game) != 1 or game[0]["assemblyVersion"] != "1.6.15.24356":
@@ -115,10 +114,10 @@ TRIGGER_USE_ITEMS = (
 
 
 def adventurer_cache_contents(sources, objects, trigger):
-    """Read the four authored random grants, including both native potion cases.
+    """读取作者定义的四组随机奖励，包括原生药剂的两种情形。
 
-    This finite adapter preserves the complete author conditions and candidate
-    identities. It does not resolve Random, HasFlag or the collector's progress.
+    此适配器范围明确，保留全部作者条件和候选身份。
+    Random、HasFlag 及采集者进度仍由相应消费者处理。
     """
     native = "MadDog.HashtagBearFam_Adventurer_Cache"
     trigger_id = "MadDog.Bearfam_AdventurerCacheOpened"
@@ -245,7 +244,7 @@ def adventurer_cache_contents(sources, objects, trigger):
 
 
 def trigger_item_uses(sources, objects):
-    """Project bounded current item-use triggers, without a recipe/reward matrix."""
+    """投影现役范围内的物品使用触发器。配方和奖励关系由各自来源提供。"""
     if sources["profile"] == "vanilla":
         return []
     raw = sources["assets"]
@@ -393,7 +392,7 @@ def trigger_item_uses(sources, objects):
 
 
 def validate_festival_and_tea_uses(semantics, raw):
-    """The retained native members prove these existing objects' own uses."""
+    """已保留的原生成员证实这些现有物品自身的用途。"""
     shops = raw["Data/Shops"]
     if not any(
         row.get("TradeItemId") in ("CalicoEgg", "(O)CalicoEgg")
@@ -439,7 +438,7 @@ def validate_festival_and_tea_uses(semantics, raw):
 
 
 def golden_key_context(sources):
-    """Only the two current SVE rescue branches; no event/NPC catalogue."""
+    """只涵盖现役 SVE 的两个救援分支。"""
     native = "FlashShifter.StardewValleyExpandedCP_Golden_Key"
     result = []
     for source in sources["mods"]:
@@ -489,7 +488,7 @@ def golden_key_context(sources):
 
 
 def shop_dependencies(sources, *, owner_pack, expand):
-    """Native providers of added shops/offers, shared by both source projections."""
+    """新增商店与报价的原生提供者，供两个来源投影共用。"""
     vanilla = sources["vanilla"].get("Data/Shops", {})
     shops, offers = {}, {}
 
@@ -562,7 +561,7 @@ def shop_dependencies(sources, *, owner_pack, expand):
 
 
 def crafting_dependencies(sources, *, owner_pack, expand):
-    """Native providers of recipes added by the supported content packs."""
+    """受支持内容包新增配方的原生提供者。"""
     vanilla = set(sources["vanilla"].get("Data/CraftingRecipes", {}))
     result = {}
     for mod in sources["mods"] if sources["profile"] != "vanilla" else []:
@@ -585,7 +584,7 @@ def crafting_dependencies(sources, *, owner_pack, expand):
 
 
 def crafting_learning(value, *, localizer):
-    """A null auto-learning sentinel is not an initial recipe grant."""
+    """null 是自动学习的哨兵值，初始配方仍取自明确的发放规则。"""
     tokens = (value or "").split()
     if tokens and tokens[0] == "s":
         tokens = tokens[1:]
@@ -611,7 +610,7 @@ def crafting_learning(value, *, localizer):
 
 
 def _teaching(value, known):
-    """Read native crafting grant commands; native recipe keys are exact IDs."""
+    """读取原生制作配方的发放命令，配方键用作精确的原生 ID。"""
 
     def strings(raw):
         if isinstance(raw, str):
@@ -647,7 +646,7 @@ def _teaching(value, known):
 
 
 def read_detail_assets(source_root, game_version, identities):
-    """Read exact declared current raw context entries, without path discovery."""
+    """读取当前明确声明的原始场景条目。"""
     from .public_evidence import collection, evidence_ref, read_evidence_json
 
     package, manifest = collection(source_root, "entity-context")
@@ -677,7 +676,7 @@ def read_detail_assets(source_root, game_version, identities):
 
 
 def read_quest_contexts(source_root, game_version):
-    """Read the explicit original-game quest context, never a Mod/save replay."""
+    """读取明确的原版任务场景，无需模拟 Mod 或存档。"""
     values, refs = read_detail_assets(
         source_root,
         game_version,
@@ -699,7 +698,7 @@ def read_quest_contexts(source_root, game_version):
 
 
 def quest_context_cases(sources, source_root):
-    """The captured native quests plus the explicit supported SVE axe override."""
+    """采集到的原生任务及明确支持的 SVE 斧头覆盖。"""
     base = read_quest_contexts(source_root, sources["source"]["gameVersion"])
     override = []
     if sources["profile"] == "modded":
@@ -760,7 +759,7 @@ def quest_context_cases(sources, source_root):
 
 
 def mod_scene_appearances(sources):
-    """Follow the captured SnS native definition/group/action/region chain."""
+    """沿采集的 SnS 原生定义、分组、动作与区域的关系链定位。"""
     assets = {}
     for source in sources["mods"] if sources["profile"] == "modded" else []:
         if source["modId"] != "DN.SnS":
@@ -858,7 +857,7 @@ def build(
     shop_dependencies,
     recipe_dependencies,
 ):
-    """Return facts for the existing native object set, without expanding it."""
+    """返回已有原生物品集合的事实，范围以该集合为限。"""
     raw = sources["assets"]
     validate_stardrop_consumption(sources)
     objects = {
@@ -948,8 +947,8 @@ def build(
         records[native]["effects"].append(row)
         return row
 
-    # These constants are read from the retained native methods, not translated
-    # descriptions. Guards fail if the captured rule has changed underneath.
+    # 这些常量取自已保留的原生方法。
+    # 如果采集依据中的规则已变化，保护检查就会失败。
     checks = {
         "game.fishing-rod": ["maxTackleUses = 20", "num2 *= 0.5f", '"(O)908"'],
         "game.bobber-bar": ["* 24", "bobberBarHeight += 12", "challengeBaitFishes = 3"],
@@ -1430,7 +1429,7 @@ def build(
         ["挖掘获得的遗失之书用于补全图书馆藏书，与阅读以获得永久能力的书籍分开。"],
         symbol="getDescription",
     )
-    # A compact own-acquisition summary, not a reverse drop/production matrix.
+    # 简要列出物品自身的获取方式，掉落和产出反查由其他查询负责。
     mining_nodes = {
         "909": ["95"],
         "848": ["843", "844"],
@@ -1611,8 +1610,7 @@ def build(
             )
         )
 
-    # These are the current object's own interactions. They neither enumerate
-    # arbitrary uses nor replay a captured player's quest progress.
+    # 这里记录当前物品自身的交互，范围限于该物品，并且独立于采集者的任务进度。
     npc_rule = semantics["game.npc-item-exchange"]
     if 'case "(O)71":' not in npc_rule or 'who.hasQuest("102")' not in npc_rule:
         raise ValueError("Current native O71 task consumer required")
@@ -1787,7 +1785,7 @@ def build(
         sem("game.fishing-rod", "openTreasureMenuEndFunction:GoldenBobber")
     )
 
-    # Only the two already catalogued native order items are projected.
+    # 只投影图鉴已有的两种原生订单物品。
     orders_id = "asset.game:Data/SpecialOrders"
     strings_id = "asset.game:Strings/SpecialOrderStrings.zh-CN"
     orders, order_strings = contexts[orders_id], contexts[strings_id]
@@ -1806,9 +1804,8 @@ def build(
                 or (change.get("TargetField") or [None])[0] in {"Wizard", "Wizard2"}
                 or {"Wizard", "Wizard2"} & set(change.get("Fields") or {})
             ):
-                # This captured optional-framework patch changes only end-of-order
-                # removal. It does not change the purpose, recipient or rewards
-                # projected here; do not claim that removal is universal.
+                # 采集到的可选框架补丁只影响订单结束时的回收。
+                # 这里投影的用途、接收人及奖励仍相同，回收需满足补丁适用条件。
                 if (
                     change.get("TargetField") == ["Wizard2"]
                     and change.get("Entries") == {"ItemToRemoveOnEnd": None}
@@ -1913,8 +1910,7 @@ def build(
                 )
             return matches[0]
 
-        # SpaceCore's effective native object extension, rather than an earlier
-        # overwritten patch, owns the actual NPC allow-list for these two items.
+        # 这两项物品实际的 NPC 允许名单来自 SpaceCore 当前生效的原生物品扩展。
         extension_asset = "spacechase0.SpaceCore/ObjectExtensionData"
         for native, npc in [
             ("MadDog.HashtagBearFam_Teren_Book", "MadDog.HashtagBearFam.Teren"),

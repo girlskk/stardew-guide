@@ -1,5 +1,5 @@
-// Actual current animal UI, foraging quality and public lifecycle in Windows Chrome.
-// One PC viewport; no source injection, browser installation or timing claims.
+// 在 Windows Chrome 中核对实际当前动物界面、采集物品质与公开生命周期。
+// 使用一种 PC 视口，不注入源码、不安装浏览器，也不记录时序结果。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -484,8 +484,8 @@ async function scenario(browser, url, identity) {
       await picker.locator("summary").click();
       await picker.locator('[data-device-picker-action="none"]').click();
       await page.keyboard.press("Escape");
-      // Independently specified units: period / 28 * annual-average days per season * explicit truffles.
-      // Native truffle 430 at level 0 is ordinary quality, 625 g each; no model/application oracle.
+      // 独立指定单位：期间天数 / 28 × 全年每季平均天数 × 明确的松露数量。
+      // 等级为 0 时，原生松露 430 为普通品质，每份 625 g。预期独立于模型和应用。
       const cases = [
         { days: 28, average: 17.3, truffles: 3, units: 51.9 },
         { days: 56, average: 17.3, truffles: 3, units: 103.8 },

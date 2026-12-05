@@ -1,4 +1,4 @@
-"""Export only the recovery planner using the current structured profile pair."""
+"""使用当前一对结构化配置，仅导出恢复性价比规划。"""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Capture the declared production device sprites, retaining native rectangles."""
+"""采集已声明的生产设备精灵图，保留原生矩形。"""
 
 from __future__ import annotations
 
@@ -63,8 +63,7 @@ def main():
                     spriteIndex=definition["SpriteIndex"],
                 )
         specs[profile] = rows
-    # Content asset names are case insensitive. This definition and its Load
-    # declaration use the two recorded spellings of the same asset.
+    # 内容资产名不区分大小写。此定义及其 Load 声明使用同一资产的两种已记录拼写。
     declaration_names = {
         "Mods/FlashShifter.StardewValleyExpandedCP/Statue Of Treasure": "Mods/FlashShifter.StardewValleyExpandedCP/Statue of Treasure",
     }
@@ -81,8 +80,7 @@ def main():
                 image, path = native.read(texture)
             else:
                 if qid in specs["vanilla"] and spec == specs["vanilla"][qid]:
-                    # Native devices retain their original game icon. Optional
-                    # texture reskins do not create a second device identity.
+                    # 原生设备保留游戏初始图标，可选换肤仍使用同一设备身份。
                     image, path = native.read(texture)
                 else:
                     image = None
@@ -130,7 +128,7 @@ def main():
                 dataUrl=data_url(sprite),
             )
         profiles[profile] = dict(items=items)
-    # The native decoder initializes the matching MonoGame runtime.
+    # 原生解码器初始化匹配的 MonoGame 运行时。
     from System.Diagnostics import FileVersionInfo
 
     version = str(

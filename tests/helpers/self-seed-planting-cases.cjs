@@ -1,5 +1,5 @@
-// Actual-artifact self-seed planting union. Native crop identities determine
-// the affected set; neither labels nor section text provide business identity.
+// 核对实际产物中自留种种植项的并集。受影响的集合按原生作物身份确定，
+// 标签与分段文字只供展示。
 "use strict";
 const Cell = require("./item-detail-cell-oracle.cjs");
 module.exports = function selfSeedPlantingCases(context) {
@@ -143,8 +143,8 @@ module.exports = function selfSeedPlantingCases(context) {
       expected.length,
       "All native rule outputs survive the union",
     );
-    // Soybeans already show all four quality prices in the food section.
-    // The common detail omits the duplicate price from the planting section.
+    // 大豆的食物区已展示四种品质的价格。
+    // 共用详情因此在种植区省略重复的价格。
     const foodOwnsPrice = id === "Cornucopia_Soybeans";
     assert.deepEqual(section.rows.columns, [
       "当前收获物",

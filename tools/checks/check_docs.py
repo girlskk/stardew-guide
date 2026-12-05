@@ -1,7 +1,6 @@
-"""Validate local documentation links, anchors, navigation and writing boundaries.
+"""核对本地文档的链接、锚点、导航和写入边界。
 
-This reads documentation and referenced files only. It does not build products,
-fetch websites, validate historical execution claims or delete anything.
+只读取文档及其引用文件。构建产物、读取网站、验证历史执行和删除文件均由各自入口处理。
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ CURRENT_ENTRIES = (
 
 
 def prose_lines(text):
-    """Keep line numbers while excluding fenced examples from link checks."""
+    """保留行号，链接检查时跳过围栏代码块中的示例。"""
     fence = None
     for number, line in enumerate(text.splitlines(), 1):
         marker = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
@@ -80,7 +79,7 @@ def anchors(text):
 
 
 def inline_links(line):
-    """Read inline destinations, including escaped/nested parentheses and <...>."""
+    """读取行内链接目标，支持转义括号、嵌套括号和 <...> 形式。"""
     for match in re.finditer(r"!?\[[^\]\n]*\]\(", line):
         start = match.end()
         if start < len(line) and line[start] == "<":
@@ -118,7 +117,7 @@ def document_links(text):
         return " ".join(label.split()).casefold()
 
     for number, raw in prose_lines(text):
-        # Do not treat a literal Markdown example in an inline code span as a link.
+        # 行内代码中的 Markdown 字面量示例无需检查为链接。
         line = re.sub(r"(`+).*?\1", "", raw)
         definition = re.match(r"^ {0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))", line)
         if definition:
@@ -138,7 +137,7 @@ def document_links(text):
         remainder = re.sub(explicit, "", line)
         for match in re.finditer(r"(?<!\\)\[([^\[\]\n]+)\](?![\[(])", remainder):
             key = label_key(match.group(1))
-            # A bare bracketed phrase without a definition is ordinary text.
+            # 方括号中的词组如果没有链接定义，按普通文本处理。
             if key in definitions:
                 yield number, definitions[key]
 

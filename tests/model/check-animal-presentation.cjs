@@ -1,5 +1,5 @@
-// Independent typed-result and presentation examples. No old implementation,
-// generated page, label parsing or current user's conditions are an oracle.
+// 结果类型与呈现使用独立样例。
+// 预期与旧实现、生成页面、标签解析和当前用户条件无关。
 "use strict";
 const assert = require("node:assert/strict");
 const Animals = require("../../web/core/domains/animals/planning.js");
@@ -289,7 +289,7 @@ assert.deepEqual(
     "names are identical; repeated quality routes deduplicate by native " +
     "combination",
 );
-// Force a real high-quality direct-sale choice alongside the two processing routes.
+// 让高品质直卖真实参与选择，并同时提供两条加工路线。
 const mixedWithDirect = mixedModel.animal(hen, {
   ...s,
   quality: "expected",
@@ -636,8 +636,8 @@ assert.deepEqual(eggRows.at(-1), {
 });
 assert.equal(eggRows[0].itemId, "680");
 assert.equal(eggRows[0].contentPack, "V");
-// Deliberately inconsistent raw values prove that the presenter uses the
-// supplied economics and period totals rather than computing its own rules.
+// 故意使用彼此不一致的原始值，确认展示层直接读取
+// 传入的经营值和周期总量，计算仍由规则层负责。
 const explicit = {
   ...slime,
   gain: 12,

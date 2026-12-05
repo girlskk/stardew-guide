@@ -1,4 +1,4 @@
-// Independent state and I/O contracts. No DOM, generated HTML or old settings.
+// 独立核对状态及读写合同，输入与 DOM、生成 HTML 和旧设置无关。
 "use strict";
 const assert = require("node:assert/strict");
 const S = require("../../web/pc/features/animals/state.js");
@@ -65,8 +65,8 @@ if (process.argv.includes("--pig-planning-guards-only")) {
   process.exit(0);
 }
 require("./check-animal-presentation.cjs");
-// Deliberately equal translated names: identity/House cannot be inferred from
-// the display label. A shared product has both owners and must match either.
+// 故意使用相同的翻译名称，检验身份及 House 不由标签推导。
+// 共用产物同时属于两个所有者，筛选任意一个都应命中。
 const ownerData = {
   pigPlanning: require("../helpers/pig-planning-fixture.cjs"),
   animals: [
@@ -642,9 +642,9 @@ assert.equal(calculation.coal, 25);
 assert.equal(calculation.hayPrice, 0);
 assert.equal(calculation.luck, 0.05);
 assert.deepEqual(calculation.devices, ["mayo"]);
-// Current GameLocation.GetHarvestSpawnedObjectQuality: gold trial precedes
-// silver. Level-10 constants below are the C# float32 values, independent of
-// the JS implementation; salePrice quality rounding happens before weighting.
+// 当前 GameLocation.GetHarvestSpawnedObjectQuality 先抽金星，
+// 再抽银星。这里的 10 级常量取自 C# 单精度值，
+// 独立于 JS 实现。salePrice 先对品质售价取整，再加权。
 const forage = Animals.create({
   pigPlanning: require("../helpers/pig-planning-fixture.cjs"),
   objects: {
@@ -818,7 +818,7 @@ assert.deepEqual(
   selected,
   "Both read and write failures retain the most recent normalized choice",
 );
-// Storage I/O failure is not an absent/invalid current-version preference.
+// Storage 读写失败与当前版本偏好缺失或无效分别验收。
 let readRejected = false;
 let writeRejected = false;
 let stored = null;

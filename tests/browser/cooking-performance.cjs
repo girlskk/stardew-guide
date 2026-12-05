@@ -1,4 +1,4 @@
-// Current cooking-only PC sampling. Historical measurements keep their recorded operation contracts.
+// 当前仅对 PC 料理采样。历史测量继续采用其记录中的操作契约。
 "use strict";
 const Item = require("../helpers/item-detail-browser.cjs");
 const assert = require("node:assert/strict");

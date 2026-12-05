@@ -1,4 +1,4 @@
-"""Rule regressions against the explicit current combat evidence package."""
+"""基于显式的现行战斗证据包执行规则回归。"""
 
 import base64
 import io
@@ -9,7 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORK / "pipeline/src"))
@@ -2516,8 +2516,8 @@ class CombatRules(unittest.TestCase):
         )
         actual = drops["SVE:FTM:Highlands Rare Event Spawn - Spring:Loot"]
         for native_type, monster_id in native_ids.items():
-            # Read complete source candidate lists independently of the
-            # adapted outcome identity. Each duplicate is a real list entry.
+            # 直接读取完整来源候选列表，无需从适配后的结果身份回推。
+            # 每个重复项都是实际列表条目。
             expected = [
                 candidate["Settings"]["Loot"].count(766)
                 for candidate in highlands["MonsterTypes"]

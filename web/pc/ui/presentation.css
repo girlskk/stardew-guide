@@ -64,7 +64,7 @@ html
   }
 }
 
-/* The host arranges real groups; only each group draws a card. */
+/* 容器负责排列实际分组，由各组自己绘制卡片。 */
 html body .guide-control-groups {
   display: flex !important;
   flex-direction: row;

@@ -1,4 +1,4 @@
-"""Handwritten phase-reduction and calendar expectations, without adapters."""
+"""手工指定生长阶段缩减与日历预期，无须使用适配器。"""
 
 import subprocess
 import sys
@@ -92,8 +92,8 @@ assert (
         )
 
     def test_float32_combined_boost_at_integer_boundary(self):
-        # 33% + 10% over 100 phase days is float32(43), removing 43 days.
-        # Host-double .33+.1 would ceil 43.00000000000001 to 44 instead.
+        # 33% 和 10% 加速应用到 100 个阶段日，按 float32 得 43，故扣减 43 天。
+        # 宿主双精度运算会向上取整 43.00000000000001，误得 44。
         self.assertEqual(
             speed_phases([5] * 20, 0.33, agriculturist=True), [2] * 3 + [3] * 17
         )
@@ -148,8 +148,8 @@ assert (
             ),
             [2, 3],
         )
-        # Native three-pass cap adopts Agr even though its extra integer days
-        # are zero when other boosts have already reached the phase limit.
+        # 即使其他加速已达到阶段限制，导致农业学家的额外整数天数为零，
+        # 原生三轮上限仍包含农业学家的加成。
         self.assertEqual(
             growth_conditions(
                 [3, 3, 5, 8, 9],

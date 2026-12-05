@@ -1,9 +1,9 @@
-"""Pure table markup from explicit semantic columns and raw sort values.
+"""从显式语义列及原始排序值生成纯表格标记。
 
-Layer: rendering. Caller supplies formatted cells separately from raw values,
-column IDs, kinds, units and presentation widths. No data files,
-HTML parsing, pricing, labels-as-business-identities or formatted-value parsing.
-Explicit alignment is presentation only; absent alignment follows column kind.
+本模块属于渲染层。调用方分别提供已格式化的单元格及原始值、列 ID、
+类型、单位和显示宽度。直接消费这些输入，独立于数据文件、HTML 解析及定价。
+标签用于展示，业务标识和排序原值独立传入。
+显式对齐方式仅用于展示，缺省时由列类型决定。
 """
 
 import html
@@ -15,7 +15,7 @@ SEASONS = frozenset(("spring", "summer", "fall", "winter"))
 
 
 def format_number(value, unit=None):
-    """Display only: money uses whole gold, other quantities one decimal."""
+    """仅用于显示。金额以整数金币呈现，其余数量保留一位小数。"""
     if value is None:
         return "—"
     if type(value) not in (int, float) or not math.isfinite(value):

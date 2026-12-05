@@ -1,4 +1,4 @@
-// Catalogue session: data loading and cancellable directory preparation.
+// 图鉴会话负责加载数据和可取消的目录准备。
 (() => {
   "use strict";
   function create({

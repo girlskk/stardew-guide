@@ -1,4 +1,4 @@
-"""Run the current stardew_guide.build.unified command from the repository."""
+"""从仓库根目录运行现役 stardew_guide.build.unified 命令。"""
 
 import sys
 from pathlib import Path

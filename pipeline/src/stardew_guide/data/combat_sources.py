@@ -1,4 +1,4 @@
-"""Read the explicitly captured combat package; never consult a game install."""
+"""读取显式采集的战斗包，无需访问游戏安装目录。"""
 
 import json
 from pathlib import Path
@@ -25,7 +25,7 @@ PACKAGE = "public-data"
 
 
 def evidence_files(package):
-    """Validate the current explicit manifest and actual producer consumers."""
+    """验证当前明确声明的清单及实际使用证据的生产器。"""
     root = Path(package).resolve()
     document = json.loads((root / "catalogues/combat.json").read_text("utf8"))
     if document.get("schemaVersion") != 1 or document.get("packageId") != PACKAGE:

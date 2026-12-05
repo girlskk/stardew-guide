@@ -1,4 +1,4 @@
-// Explicit content projection and lazy DOM rows, with independent fixture expectations.
+// 用独立夹具预期核对显式内容投影和 DOM 行的延迟装载。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -601,8 +601,8 @@ assert.throws(
   () => context.GuideCropContent.projectRouteRows("priority-spring", body),
   /differ from explicit route index/,
 );
-// Source, inline-only and per-button context notes remain complete in the one
-// existing details dialog; no disclosure, hidden copy or view state survives.
+// 来源、仅内联说明和各按钮的上下文备注完整保留在同一个现有详情弹窗中。
+// 额外展开区、隐藏副本和视图状态随改动退出。
 {
   const entries = {
     A: {
@@ -765,7 +765,7 @@ assert.throws(
   assert.throws(() => api.readData(), /disposed/);
   assert.throws(() => api.createCell("A", entries.A), /disposed/);
 }
-// Widths consume the same explicit catalogue even if an inert carrier differs.
+// 即使无交互数据载体不同，各视口宽度也读取同一份显式图鉴。
 {
   const catalogue = {
     devices: [

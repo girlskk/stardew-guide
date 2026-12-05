@@ -1,4 +1,4 @@
-// Pure performance selection and coverage contracts; no browser, files or timers.
+// 纯性能选取和覆盖契约，在无浏览器、文件和计时器的条件下执行。
 "use strict";
 const assert = require("node:assert/strict");
 const KINDS = ["planting", "processing", "fish", "animals", "cooking"];
@@ -132,7 +132,7 @@ function validateMeasureGroups(groups, selection) {
   }
   return allowed.filter((group) => requested.has(groupKey(group)));
 }
-// Full preparation order is unchanged even when only some steps are timed.
+// 即使只对部分步骤计时，完整准备顺序仍保持不变。
 function navigationPlan(selection) {
   const selected = selection.measureGroups
     ? new Set(selection.measureGroups.map(groupKey))
@@ -175,8 +175,8 @@ function navigationPlan(selection) {
 function summarize(result) {
   const groups = new Map();
   for (const run of result.runs) {
-    // The first P0 capture stored the measured dimensions in the identity field.
-    // Recover its exact identity from the measured dimensions; timings are untouched.
+    // 首次 P0 采集把实测尺寸写入身份字段。
+    // 依据实测尺寸找回精确身份，保留原有计时。
     if (typeof run.viewport === "object") {
       run.observedViewport = run.viewport;
       run.viewport = `${run.viewport.width}x${run.viewport.height}`;

@@ -1,4 +1,4 @@
-// Concrete content assertions against the actual common detail service and DOM.
+// 针对实际共用详情服务与 DOM 断言具体内容。
 "use strict";
 const Cell = require("./item-detail-cell-oracle.cjs");
 module.exports = function detailCompletenessCases(c) {
@@ -828,9 +828,9 @@ module.exports = function detailCompletenessCases(c) {
       reference: coffeeRef,
       harvestSections: coffeeHarvests.map((value) => value.id),
     };
-    // Current native plans do not have a self-edible mixed harvest. Exercise that
-    // finite contract using the actual artifact's public model, without replacing
-    // any provider, source module or current catalogued record.
+    // 当前原生种植方案中不存在自身可食用的混合收获物。
+    // 通过实际产物的公开模型验证这一有限范围的契约，
+    // 使用原有的数据提供者、源码模块及当前图鉴记录。
     proof.otherHarvest = await page.evaluate((item) => {
       const Model = window.GuideItemDetailModel;
       if (!Model) {
@@ -1730,8 +1730,8 @@ module.exports = function detailCompletenessCases(c) {
           !section(result, "cooking:cooking-ingredient-source-status"),
           "A proved fishing source does not show an unrecorded ingredient-source notice",
         );
-        // Packed catalogue rows only contain the display summary. Read the
-        // typed method from the owner that publishes the native fishing fact.
+        // 打包图鉴行只包含展示摘要。应读取发布原生钓鱼事实的一方
+        // 所提供的类型化方法。
         const description = await frame.evaluate(
           (id) => GuideItemFacet.describe({ id }),
           example.id,

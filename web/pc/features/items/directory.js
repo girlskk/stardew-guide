@@ -1,4 +1,4 @@
-// Pure directory claims. Owners enumerate facts; the shell only transports them.
+// 仅处理目录归属声明。各领域枚举事实，外壳负责传输。
 (function (root, factory) {
   "use strict";
   const api = factory(

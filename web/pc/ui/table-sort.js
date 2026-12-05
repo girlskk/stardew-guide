@@ -112,7 +112,7 @@
     });
   }
   window.initReportTableSort = init;
-  // Binding updates may reorder values without pretending to be user clicks.
+  // 绑定更新后可直接重新排序，无需模拟用户点击。
   window.sortReportTable = (table, header, direction) => {
     init(table);
     return sorters.get(table)?.(header, direction) ?? false;

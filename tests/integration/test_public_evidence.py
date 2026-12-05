@@ -1,4 +1,4 @@
-"""Public member sharing, isolated projections and explicit incremental imports."""
+"""检查公共成员共享、隔离投影和显式增量导入。"""
 
 from __future__ import annotations
 

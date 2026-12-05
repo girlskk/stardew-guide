@@ -1,4 +1,4 @@
-/** Native profession catalogue and legal selections shared by PC and mobile. */
+/** PC 与手机共用的原生职业目录和合法选择。 */
 export type SkillId = "farming" | "foraging" | "fishing" | "mining" | "combat";
 
 export interface ProfessionSelection {
@@ -167,7 +167,7 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Reject orphaned, cross-skill and incompatible native profession IDs. */
+/** 拒绝缺少前置、跨技能或互不相容的原生职业 ID。 */
 export function normalizeProfessions(value: unknown): ProfessionSelections {
   const input = record(value) ? value : {};
   const result: Record<SkillId, ProfessionSelection> = {
@@ -192,7 +192,7 @@ export function normalizeProfessions(value: unknown): ProfessionSelections {
   return result;
 }
 
-/** A parent change clears incompatible children; other skills retain selection. */
+/** 更改前置职业时清除不相容的后续职业，其他技能的选择保持原样。 */
 export function selectProfession(
   value: ProfessionSelections,
   skillId: SkillId,

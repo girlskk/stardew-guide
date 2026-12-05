@@ -1,5 +1,5 @@
-// Independent game profession IDs and observable cross-domain condition results.
-// No DOM, storage, transport, generated HTML or implementation-source evaluation.
+// 独立的游戏职业 ID 与可观察的跨领域条件结果。
+// 直接测试规则，输入与 DOM、存储、传输、生成 HTML 和实现源码无关。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");

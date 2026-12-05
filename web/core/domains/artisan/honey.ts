@@ -27,7 +27,7 @@ export interface HoneyEntry {
 
 export interface HoneyListEntry extends HoneyEntry {
   readonly priceRange: readonly [number, number] | null;
-  /** At least one recorded production case matches the selected global events. */
+  /** 至少有一条已记录的生产情形符合所选全局事件。 */
   readonly available: boolean;
 }
 
@@ -66,7 +66,7 @@ export function normalizeHoneyQuery(value: unknown): HoneyQuery {
   };
 }
 
-/** A flavor has no separate game item ID; its native preserve is part of its identity. */
+/** 风味在游戏中没有独立物品 ID，原生 preserve 字段中的风味 ID 参与标识。 */
 export function honeyEntityId(itemId: string, preserve: string | null): string {
   return JSON.stringify(["honey", itemId, preserve]);
 }
@@ -98,8 +98,8 @@ export function isHoneyIdentity(value: string): boolean {
 }
 
 /**
- * Derive flavor records from explicit honey membership and native output preserves.
- * Event-dependent production remains in the catalogue when its event is inactive.
+ * 依据明确的花蜜归类和原生产物的 preserve 字段派生风味记录。
+ * 即使所需事件未启用，依赖该事件的生产记录也保留在图鉴中。
  */
 function honeyIndex(profile: MobileArtisanProfile): HoneyIndex {
   const cached = honeyIndexes.get(profile);

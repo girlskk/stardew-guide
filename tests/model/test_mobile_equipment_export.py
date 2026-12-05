@@ -1,4 +1,4 @@
-"""Native equipment identity, numeric semantics, coverage and source projection."""
+"""检查原生装备标识、数值语义、覆盖范围和来源投影。"""
 
 from __future__ import annotations
 
@@ -83,8 +83,8 @@ class EquipmentExportTests(unittest.TestCase):
         infinity = self.item("(W)62")
         self.assertEqual(infinity["level"], 17)
         self.assertEqual(infinity["sale"], dict(status="known", price=850))
-        # .02 is stored as float32 below the double literal .02: the engine
-        # truncates this component before defense adds its separate term.
+        # .02 转为 float32 时小于双精度字面量 .02。
+        # 引擎先截断这一项，再加上防御的独立项。
         native = next(
             row for row in self.facts["vanilla"]["equipment"] if row["id"] == "(W)62"
         )
@@ -108,7 +108,7 @@ class EquipmentExportTests(unittest.TestCase):
         self.assertEqual(cat["displayStats"]["weight"], 2)
         self.assertEqual(cat["stats"]["critChance"], 0.02)
         self.assertIsNone(self.item("(W)62")["displayStats"]["weight"])
-        # Club native default is speed -8 and weight1.5, omitted in tooltip.
+        # 棍棒的原生默认速度为 -8、重量为 1.5，提示框省略这两项。
         stats = dict(speed=-8, knockback=1.5, critChance=0.02, critMultiplier=3)
         self.assertEqual(
             weapon_display(stats, 2),
@@ -209,8 +209,7 @@ class EquipmentExportTests(unittest.TestCase):
         yeti = self.item("(W)48")["acquisition"]["entries"]
         self.assertTrue(any("80–99层" in entry["conditionText"] for entry in yeti))
         self.assertEqual(len({entry["id"] for entry in yeti}), len(yeti))
-        # Mod monster loot is an additional independent source of a vanilla
-        # ring, not a new content dependency on the item or vanilla reward.
+        # Mod 怪物的掉落是原版戒指的额外独立来源。原版物品和奖励的内容依赖维持原值。
         crab = self.item("(O)810", "modded")
         source = next(
             entry

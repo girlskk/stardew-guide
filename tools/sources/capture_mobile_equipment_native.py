@@ -1,7 +1,7 @@
-"""Capture finite native equipment pricing, level, tooltip and icon members.
+"""采集范围明确的原生装备定价、等级、提示和图标成员。
 
-Reads the matched assembly through Mono.Cecil; never starts the game. Normal
-production consumes the resulting declared evidence rather than an install.
+通过 Mono.Cecil 读取匹配版本的程序集，无需启动游戏。
+常规生产仅读取本工具生成的声明证据，无需访问游戏安装目录。
 """
 
 from __future__ import annotations

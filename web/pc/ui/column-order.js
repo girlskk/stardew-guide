@@ -1,7 +1,7 @@
 (() => {
   const visible = (table) =>
     !window.reportVisibility || window.reportVisibility.isVisible(table);
-  // Domain state owns preferences; this adapter only binds explicit semantic cells.
+  // 领域状态管理偏好，适配器仅绑定明确的语义单元格。
   window.initSemanticTableColumns = ({
     tables,
     definitions,
@@ -113,7 +113,7 @@
         }
         settings?.refresh();
       }
-      // External records were read first; drain this synchronous physical reorder.
+      // 外部变更记录已先读取，此处清空同步调整物理顺序产生的记录。
       observer?.takeRecords();
     };
     const submit = (change) => {

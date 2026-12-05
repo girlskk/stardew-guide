@@ -1,8 +1,8 @@
-"""Mobile production devices projected from the current public equipment facts.
+"""根据现役公开设备事实投影手机端生产设备。
 
-IDs retain their native qualifier; Mill retains its Data/Buildings identity.
-Amounts are items, quotes are gold or the declared currency, waits are minutes
-or game days. Unknown machine-query results remain explicit nulls.
+ID 保留原生类型限定符，磨坊沿用 Data/Buildings 的身份。
+数量以件计，报价以金币或声明的货币计，等待时间以分钟或游戏天计。
+未知设备查询结果明确保留为 null。
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ ANVIL_MINUTES = 10
 
 
 def mushroom_schedule(machine_id, rule):
-    """A collected log waits for the next morning before starting its native timer."""
+    """采集过的蘑菇树桩将在翌日早晨开始原生计时。"""
     if machine_id != "(BC)MushroomLog" or rule["Id"] != "Default":
         return None
     triggers = rule.get("Triggers") or []
@@ -43,7 +43,7 @@ def mushroom_schedule(machine_id, rule):
 
 
 def method_descriptions(source_root):
-    """Finite player descriptions of declared same-version output delegates."""
+    """为已声明、版本一致的产出委托提供范围明确的玩家说明。"""
     text = read_semantic_text(source_root, "game.object").replace("\r\n", "\n")
     fragments = {
         "OutputStatueOfEndlessFortune": (
@@ -213,7 +213,7 @@ def identity_json(values):
 
 
 def random_chance(bits):
-    """A single native RANDOM gate, excluding distance, luck or other operands."""
+    """单个原生 RANDOM 限制，不含距离、运气或其他操作数。"""
     if len(bits) != 2 or bits[0] != "RANDOM":
         return None
     try:
@@ -224,7 +224,7 @@ def random_chance(bits):
 
 
 def stack_bonus(modifiers, minimum, maximum):
-    """Only split an isolated multiplier with proven, disjoint quality gates."""
+    """仅在能证实各品质条件互斥时拆分单独的乘数。"""
     if len(modifiers) != 1 or minimum != maximum:
         return None
     modifier = modifiers[0]
@@ -276,7 +276,7 @@ def stack_bonus(modifiers, minimum, maximum):
 
 
 def rule_quality_group(rule):
-    """Group adjacent fixed-output quality branches with identical other facts."""
+    """对相邻、其余事实一致的固定产出品质分支分组。"""
     triggers = rule.get("Triggers") or []
     outputs = rule.get("OutputItem") or []
     if len(triggers) != 1 or len(outputs) != 1:
@@ -323,7 +323,7 @@ def morning_schedule(qid, machine, rule):
 def describe_machine_rule(
     rule, *, item_label, objects, tags, methods, identity, trigger_condition_labels=None
 ):
-    """Describe native input selectors and outputs without formatted fallbacks."""
+    """描述原生输入选择和产出，直接使用结构化来源。"""
     trigger_condition_labels = trigger_condition_labels or {}
     categories = {
         "category_fruits": "作物-水果",
@@ -378,7 +378,7 @@ def describe_machine_rule(
     by_lower = {"(o)" + key.lower(): "(O)" + key for key in objects}
 
     class RuleNames(Mapping):
-        """Resolve only the native objects used by this rule or predicate."""
+        """只解析此规则或条件实际用到的原生物品。"""
 
         def __getitem__(self, key):
             if (
@@ -671,7 +671,7 @@ def describe_machine_rule(
 
 
 def acquisition_channels(row, *, localize, recipe_dependencies):
-    """Display each actual acquisition route once, with its own terms and cost."""
+    """每条实际获取路线连同各自的条件和费用显示一次。"""
     native = row["id"]
     offers = row["offers"]
     acquisition = row["acquisition"]
@@ -684,9 +684,9 @@ def acquisition_channels(row, *, localize, recipe_dependencies):
         if (source.get("shopId"), source.get("offerId")) in offer_ids or (
             offers and source["id"] == "purchase:" + native
         ):
-            continue  # Reuse the native offer's label, condition and quote together.
+            continue  # 同时复用原生报价的标签、条件和金额。
         if has_purchase_recipe and source["id"] == "crafting:" + native:
-            continue  # The recipe's corresponding shop offer supplies the terms.
+            continue  # 交易条款来自配方对应的商店报价。
         title = (
             "解锁制作配方"
             if source["kind"] == "crafting"
@@ -725,7 +725,7 @@ def acquisition_channels(row, *, localize, recipe_dependencies):
             )
         )
 
-    # The author documents these equipment rewards independently of shop recipes.
+    # 作者在商店配方之外单独记录了这些设备的奖励来源。
     starting_routes = {
         "Dehydrator": (
             "FarmCave",
@@ -776,7 +776,7 @@ def project(
         big_craftables=craftables,
         route_domains={"Mill": ["crops"]},
     )
-    # Acquisition consumes only these explicit object and device identities.
+    # 获取方式只使用这些明确的物品和设备身份。
     normalized = dict(
         profile=profile,
         objects={
@@ -883,8 +883,7 @@ def project(
             key = (native, rule["Id"])
             dependencies = requires([owner, *providers.get(key, [])])
             if key not in native_rules and key not in providers:
-                # Keep the verified full-combination rule, explicitly scoped to
-                # that full combination instead of guessing its creator.
+                # 保留已核实的规则，适用范围限定在完整组合。作者归属仍需明确证据。
                 dependencies = requires(pack["id"] for pack in packs)
             triggers = rule.get("Triggers") or []
             minutes = rule.get("MinutesUntilReady", -1)
@@ -1025,15 +1024,14 @@ def project(
                 fact for fact in operation["facts"] if fact["id"] != "activation"
             ]
         if rules:
-            # Per-rule input selectors and automatic work are now fully shown
-            # alongside outputs, rather than repeated as generic usage prose.
+            # 各规则的输入选择条件和自动操作已随产出完整展示，用途文案无需重复。
             operation["facts"] = [
                 fact
                 for fact in operation["facts"]
                 if fact["id"] not in {"inputs", "activation", "input-quantity"}
             ]
             if qid == "(BC)Anvil":
-                # The native reforge output description already contains the cost.
+                # 原生重铸产出描述已经包含费用。
                 operation["consumables"] = []
         if row["kind"] == "building":
             for fact in operation["facts"]:

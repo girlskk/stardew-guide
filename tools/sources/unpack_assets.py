@@ -1,8 +1,8 @@
-"""Explicit XNB collection into build staging; never imported by product code.
+"""显式采集 XNB 到构建暂存目录，供维护工具使用。
 
-Input: a game installation and one declared asset list.
-Output: JSON files in an explicitly chosen .build collection directory.
-Dependencies: stdlib, lazily loaded pythonnet/CLR and the selected game assemblies.
+输入为游戏安装目录和一份明确声明的资源列表。
+输出为指定的 .build 采集目录中的 JSON 文件。
+依赖标准库、延迟加载的 pythonnet/CLR 和选定的游戏程序集。
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def parse_arguments(assets: tuple[str, ...], description: str):
 
 
 def collect_assets(game_root: Path, output: Path, assets: tuple[str, ...]):
-    # Argument and filesystem validation have completed before loading the runtime.
+    # 参数和文件系统检查已完成，可以加载运行时。
     sys.path.insert(0, str(WORK / ".build/dependencies/pylibs"))
     from pythonnet import load
 

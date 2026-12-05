@@ -1,5 +1,5 @@
 "use strict";
-// Domain application regression: explicit planting modes, query windows and shared price/work settlement.
+// 领域应用回归覆盖显式种植模式、查询时段及共用的价格和工作期结算。
 const assert = require("node:assert/strict");
 const Crop = require("../../web/pc/features/crops/application.js");
 const State = require("../../web/pc/features/crops/planting-state.js");

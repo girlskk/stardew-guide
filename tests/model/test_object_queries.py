@@ -1,4 +1,4 @@
-"""Independent captured-object query and intentionally distinct quote rules."""
+"""独立核对已采集物品查询及有意保留差异的报价规则。"""
 
 import json
 import math
@@ -9,7 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(WORK / "pipeline/src"))
 from stardew_guide.domain.crops import object_queries as queries  # noqa: E402

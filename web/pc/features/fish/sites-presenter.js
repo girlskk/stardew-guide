@@ -1,4 +1,4 @@
-// Explicit site results to display records and prose. No DOM, storage or probability calculations.
+// 将明确的钓点结果转换为展示记录和说明，独立于 DOM、存储和概率计算。
 ((root) => {
   "use strict";
   const number = (value) =>

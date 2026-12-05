@@ -1,7 +1,7 @@
-"""Read the declared native pig-planning evidence and adapt current facts.
+"""读取已声明的原生养猪规划证据，适配现役事实。
 
-No installed-game or save access during a normal build. Native method IDs and
-weather-entry IDs select evidence; display names never identify a rule.
+正常构建无需读取本机游戏或存档。按原生方法 ID 和天气条目 ID 选取证据，
+展示名称仅用于界面。
 """
 
 import re

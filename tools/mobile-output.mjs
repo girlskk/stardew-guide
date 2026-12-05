@@ -121,7 +121,7 @@ function cleanReplacedProduct(
   );
 
   const systemRoot = process.env.SystemRoot ?? "";
-  // A Windows path can start with a slash or drive label without being complete.
+  // Windows 路径可能以斜杠或驱动器标识开头，却仍不是完整路径。
   if (path.win32.parse(systemRoot).root.length < 3) {
     throw new Error(
       `Could not start ${target} output cleanup for ${retired}: ` +
@@ -158,7 +158,7 @@ function cleanReplacedProduct(
   };
 
   cleanup("Plan");
-  // Windows PowerShell writes UTF-8 with a BOM.
+  // Windows PowerShell 写入带 BOM 的 UTF-8。
   const plan = JSON.parse(
     readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""),
   );
@@ -257,7 +257,7 @@ export async function publishMobileProduct(workspace, target, id) {
       if (!delay || !["EPERM", "EBUSY"].includes(error.code)) {
         throw error;
       }
-      // Windows may still hold a staged file briefly after it was copied.
+      // 复制暂存文件后，Windows 可能仍短暂占用它。
       await pause(delay);
     }
   }

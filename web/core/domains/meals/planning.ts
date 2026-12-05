@@ -174,7 +174,7 @@ export function mealOrder(key: MealQuery["sort"][0]) {
     }
     const left = a.jointDuration;
     const right = b.jointDuration;
-    // Day-bound effects have no comparable millisecond value.
+    // 当日有效的效果无法用可比较的毫秒数表示。
     const group = { timed: 0, day: 1, none: 2, unknown: 3 };
     return (
       group[left.kind] - group[right.kind] ||
@@ -196,7 +196,7 @@ export function orderedMealGoals(
   attrs: readonly Attribute[],
   weights: Readonly<Record<string, number>>,
 ) {
-  // Stable sort leaves equal weights in the source attribute order.
+  // 稳定排序保留权重相同的属性在来源中的顺序。
   return attrs
     .filter((attr) => Object.hasOwn(weights, attr.id))
     .sort((a, b) => (weights[b.id] ?? 1) - (weights[a.id] ?? 1));

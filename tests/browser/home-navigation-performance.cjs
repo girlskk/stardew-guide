@@ -1,7 +1,8 @@
-/* Home navigation batch: actual-artifact P0 navigation before/after.
- * Reuses the unchanged P0 timer, explicit crop deep link and UI navigation.
+/*
+ * 首页导航批次：使用实际产物测量 P0 变更前后的导航。
+ * 复用原有 P0 计时、明确的作物深层链接及界面导航。
  * --phase before|after --candidate --output --temporary-root --playwright --chrome
- * Raw execution files stay under .build and are cleanup inputs, not retained evidence.
+ * 原始执行文件放在 .build，供清理流程使用。
  */
 "use strict";
 const fs = require("node:fs");

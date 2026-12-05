@@ -1,4 +1,4 @@
-// Read the actual current delivery and compare its complete same-batch pages.
+// 读取当前实际交付，比较同批完整页面。
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");

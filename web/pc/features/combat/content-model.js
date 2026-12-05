@@ -1,4 +1,4 @@
-/* Effective combat facts: explicit owner/dependencies, no patch interpreter. */
+/* 战斗有效事实提供明确的归属和依赖，补丁解释由来源层处理。 */
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

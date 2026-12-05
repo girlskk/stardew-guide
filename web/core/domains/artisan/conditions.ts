@@ -6,7 +6,7 @@ export const defaultsArtisanEvents: ArtisanEvents = Object.freeze({
   marnieCheese: false,
   sigMansplainsHoney: false,
 });
-/** User selections are explicit and retain the native current-player implication. */
+/** 显式传入用户选择，保留游戏规则对当前玩家的含义。 */
 export function normalizeArtisanEvents(value: unknown): ArtisanEvents {
   const input =
     typeof value === "object" && value !== null && !Array.isArray(value)

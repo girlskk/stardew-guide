@@ -1,5 +1,5 @@
-// Independent literal expectations for the new domain atlas values and common
-// query/state. No DOM, storage, game capture, generated page or source rewriting.
+// 为新领域图鉴数值与共用查询和状态提供独立的字面预期。
+// 检查直接使用明确输入，独立于 DOM、存储、游戏采集、生成页面及源码改写。
 "use strict";
 const assert = require("node:assert/strict");
 const Fish = require("../../web/pc/features/fish/processing-model.js");

@@ -1,4 +1,4 @@
-// DOM adapter for the captured-content projection; route bodies stay inert until opened.
+// 对接已采集内容投影的 DOM 适配器，路由内容按需激活。
 (() => {
   "use strict";
   const input = window.GuideEffectiveInput.validate(window.GuideCropInput);

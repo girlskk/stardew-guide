@@ -1,7 +1,7 @@
-"""Shared, verified player-facing acquisition and cultivation descriptions.
+"""共用的获取与栽培说明，面向玩家且已有证据核实。
 
-Calculation records keep their original fields. All report views consume this
-separate presentation registry instead of exposing legacy status/GSQ notes.
+计算记录保留原始字段。所有报告视图使用独立的展示注册表，
+由其提供适合玩家的说明。
 """
 
 from functools import lru_cache
@@ -35,7 +35,7 @@ def cost_assets():
 
 
 def cost_notes(plant, data):
-    """Explain the existing reference cost without changing the model's value."""
+    """说明现有参考成本，保留模型原值。"""
     seed, _ = require_plant_identity(plant)
     cost = plant["cost"]
     notes, sources = [], []
@@ -104,16 +104,15 @@ def cost_notes(plant, data):
 
 
 def inline_notes(plant, source, care):
-    """Keep practical conditions in tables, complete alternate steps in details."""
+    """表格保留实际条件，详情列出完整的备选步骤。"""
     source_notes = source.get("inlineNotes", source["notes"])
     if require_kind_id(plant) == "crop" and require_plant_identity(plant)[0] == "499":
-        # The extended seed-maker workflow belongs to the dialog.  The actual
-        # shop prerequisite remains visible without repeating that workflow.
+        # 详细的种子生产器流程由弹窗说明。商店的实际前置条件继续展示，流程无需重复。
         source_notes = (
             ["完成社区中心修复庆典后，可进入祝尼魔森林购买。"] if not IS_VANILLA else []
         )
     if require_kind_id(plant) == "crop" and require_plant_identity(plant)[0] == "745":
-        # The cultivation note already gives the more precise festival timing.
+        # 栽培说明已提供更准确的节日时间。
         source_notes = []
     return list(dict.fromkeys([*source_notes, *care["notes"]]))
 
@@ -149,8 +148,7 @@ def build(data):
                 or acquisition(plant, data)
             )
             extra = crop_notes(plant)
-            # Restrictions belong in the cultivation block, not twice in the
-            # source and cultivation blocks with slightly different phrasing.
+            # 限制条件统一放在栽培区块，来源区块无需重复描述。
             source = {**source, "notes": [n for n in source["notes"] if n not in extra]}
             care["notes"].extend(n for n in extra if seed != "499")
         assert source["summary"] and source["sources"], (

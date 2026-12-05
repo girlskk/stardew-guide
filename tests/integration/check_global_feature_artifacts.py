@@ -1,8 +1,7 @@
-"""Check retired features and retained interfaces in actual generated artifacts.
+"""在实际生成产物中检查已退役功能和现存接口。
 
-Inputs are the selected handbook, its two base sets of independent reports, and
-explicit current source files. Current plaintext handbook pages are reconstructed before
-checking their full markup and scripts. No DOM/source override is used.
+接收所选手册、其两套基础独立报告及显式的现役源码。
+先还原现行明文手册页面，再完整检查标记和脚本。检查直接使用实际产物。
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "pipeline/src"))
 sys.path.insert(0, str(ROOT / "tests/helpers"))
@@ -303,7 +302,7 @@ class Markup(HTMLParser):
 
 
 def presentation_failures(parsed):
-    """Retired displays must be absent, including currently inactive sections."""
+    """已退役的展示必须退出，包括当前未激活的区块。"""
     failures = []
     for node in parsed.nodes:
         attrs = node["attrs"]
@@ -327,7 +326,7 @@ def presentation_failures(parsed):
 
 
 def project_processing_net_column(source):
-    """Only the explicitly changed processing column; all other cells stay exact."""
+    """只投影显式变更的加工列，其余单元格须逐字一致。"""
     if not isinstance(source, str) or not (
         "priority-record" in source or re.search(r"加工(?:售价|净回款)g/原料", source)
     ):
@@ -348,7 +347,7 @@ def project_processing_net_column(source):
 
 
 def project_b7(value):
-    """Only newly declared structured fields and explicit binding attributes."""
+    """只投影新声明的结构化字段和显式绑定属性。"""
     if isinstance(value, dict):
         return {
             key: project_b7(item)
@@ -375,7 +374,7 @@ def project_b7_block(value):
 
 
 def acquisition_details_audit(source, registry, *, require_literal_cells=True):
-    """Audit the current source-only cells and canonical complete note facts."""
+    """审查当前仅展示来源的单元格与规范的完整说明事实。"""
     assert registry and all(isinstance(seed, str) and seed for seed in registry)
     counts = {
         "entries": len(registry),
@@ -425,7 +424,7 @@ def acquisition_details_audit(source, registry, *, require_literal_cells=True):
 
 
 def processing_matrix_acquisition_audit(source, registry, data_blocks):
-    """Routes retire acquisition cells; the matrix retains its actual input/wiring."""
+    """加工路线去掉获取方式单元格，加工矩阵保留实际输入和绑定。"""
     counts = acquisition_details_audit(source, registry, require_literal_cells=False)
     assert counts["cells"] == 0, (
         "Processing routes must not retain literal acquisition cells"
@@ -499,11 +498,10 @@ def processing_matrix_acquisition_audit(source, registry, data_blocks):
 
 
 def compare_seed_value_tables(baseline, baseline_build_root, candidate):
-    """Compare every unchanged cell; separately check declared merged sources.
+    """比较所有未变更单元格，另行核对明确合并的来源。
 
-    Changed seed expenses and their profit cells are validated by the independent
-    seed-value artifact check. This projection never discards whole tables or
-    admits changes to buyable crops, growth, yields, routes, or woody returns.
+    种子支出及相关收益单元格由独立的种子价值产物检查验证。
+    投影保留全部表格，并要求可购买作物、生长、产量、路线和木本收益一致。
     """
     sys.path.insert(0, str(ROOT / "pipeline/src"))
     from processing_records import expand_route_rows
@@ -630,8 +628,7 @@ def compare_seed_value_tables(baseline, baseline_build_root, candidate):
                 if keyed:
                     assert len({key(row) for row in rrows}) == len(rrows)
                     assert {key(row) for row in lrows} == {key(row) for row in rrows}
-                    # Seasonal rankings and annual order intentionally respond to
-                    # changed profit. Other ordered table rows remain strict.
+                    # 季节排名与年度顺序按利润变化重新排序。其他有序表格仍逐行严格比较。
                     if seasonal or comparison or year:
                         lrows, rrows = sorted(lrows, key=key), sorted(rrows, key=key)
                     else:
@@ -713,12 +710,10 @@ def compare_seed_value_tables(baseline, baseline_build_root, candidate):
 def compare_presentation_baseline(
     baseline, baseline_build_root, candidate, changes="presentation"
 ):
-    """Keep complete differences while requiring all business inputs/tables equal.
+    """保留全部差异，并要求所有业务输入和表格相同。
 
-    Only the two retired display-count metadata fields are projected out.
-    JSON strings containing delayed processing HTML remain fully significant.
-    Table subtrees include complete markup, attributes and ordered rows; this
-    comparison does not discard page HTML or claim the entire pages are equal.
+    投影仅移除两项已退役的展示计数元数据。包含延迟加工 HTML 的 JSON 字符串仍完整参与比较。
+    表格子树包含全部标记、属性和有序行。比较保留页面 HTML，结论限于已核对内容。
     """
     baseline_source, before = read_bound_handbook(baseline, baseline_build_root)
     after = decode_handbook(candidate)
@@ -855,8 +850,8 @@ def compare_presentation_baseline(
 
 def check_page(source, kind, identity, standalone, scripts):
     parsed = Markup(source)
-    # Reconstruct every seasonal body from the explicit current source pool.
-    # An unmounted tbody still has its full source and receives the same checks.
+    # 依据显式现役来源池重建每个季节的表格正文。
+    # 尚未挂载的 tbody 仍有完整来源，执行同样的检查。
     deferred_sources = list(route_bodies(source).values())
     deferred = [Markup(body) for body in deferred_sources]
     nodes = parsed.nodes + [node for template in deferred for node in template.nodes]
@@ -1379,8 +1374,7 @@ def main():
             pages = profiles.get(scenario, {}).get("pages", {})
             if set(pages) != set(PAGE_KINDS):
                 report["failures"].append(scenario + ": expected all six domain pages")
-            # Cooking and combat have their own actual-artifact gates. This check
-            # owns the retained features of the four established domains.
+            # 料理与战斗各有自己的真实产物检查。此处覆盖四个原有领域当前保留的功能。
             for kind in KINDS:
                 if kind in pages:
                     report["pages"].append(

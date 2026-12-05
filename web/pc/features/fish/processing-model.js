@@ -1,5 +1,5 @@
-// Fish-owned values for explicit native recipe facts. Existing smoking and roe
-// sale rules remain the single public owners of those respective calculations.
+// 鱼类领域为明确的原生配方提供计算值。
+// 熏鱼和鱼籽售价仍分别由其现有公开规则统一计算。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

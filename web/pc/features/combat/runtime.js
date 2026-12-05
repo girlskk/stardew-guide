@@ -1,4 +1,4 @@
-/* Single combat page lifecycle. Shell owns environment/navigation boundaries. */
+/* 战斗页面共用一个生命周期，外壳负责环境和导航的边界。 */
 (() => {
   "use strict";
   window.GuidePageEntry = Object.freeze({

@@ -1,4 +1,4 @@
-/* Combat presentation owns DOM and detail history, never rule evaluation. */
+/* 战斗展示层负责 DOM 和详情历史，规则计算归领域模型。 */
 (() => {
   "use strict";
   const node = (tag, text) => {
@@ -948,7 +948,7 @@
         queryKey: entity.record.id,
         sort: null,
       });
-      // History retains the page in the same presentation owner, never in saved business preferences.
+      // 历史记录在原展示层中保留页码，业务偏好单独保存。
       pagination.restorePage(owner.itemSourcePage);
       function draw() {
         clear();

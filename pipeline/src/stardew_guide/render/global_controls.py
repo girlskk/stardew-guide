@@ -1,8 +1,7 @@
-"""Render the shared global maintenance component and its explicit resources.
+"""渲染共用的全局设置组件及其显式资源。
 
-Layer: resource adapter. Declared scene and mode produce explicit current
-condition resources and the standalone maintenance component. Page templates
-place these fragments directly; no completed report is inspected or modified.
+本模块属于资源适配层。根据声明的场景和模式生成现行条件资源
+和独立报告的设置组件，页面模板直接放置这些片段。
 """
 
 import json
@@ -29,7 +28,7 @@ def script_source(source=None, *, shell=False):
     reader = (
         source if source is not None else lambda name: (WORK / name).read_text("utf8")
     )
-    # The shell and artifact checks share this exact bootstrap prefix.
+    # 外壳与产物检查共用完全相同的启动代码前缀。
     context = (
         "window.GUIDE_CONDITION_CONTEXT={"
         'mode:"shell",'
@@ -54,7 +53,7 @@ def context_script(*, embedded, profile, assembly=None):
 
 
 def assets(*, embedded, profile, source, assembly=None):
-    """Compose current resources from the caller's explicit resource reader."""
+    """由调用方提供明确的资源读取器，据此组装当前资源。"""
     return (
         "<style>"
         + source("web/pc/shell/conditions-panel.css")

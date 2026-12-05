@@ -1,4 +1,4 @@
-"""Independent cultivation rules and current evidence-adapter contracts."""
+"""独立检查栽培规则与现行证据适配器契约。"""
 
 import copy
 import subprocess

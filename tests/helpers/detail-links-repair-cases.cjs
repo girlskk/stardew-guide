@@ -1,4 +1,4 @@
-// Same-batch actual-artifact cases for native inline links and habitat actions.
+// 在同批实际产物上运行原生行内链接与栖息地操作的用例。
 "use strict";
 const { reportRelativePath, reportUrl } = require("./pc-report-path.cjs");
 const Cell = require("./item-detail-cell-oracle.cjs");
@@ -761,8 +761,8 @@ module.exports = function detailLinkRepairCases(context) {
       );
       await closeItem(page, i);
 
-      // Two separate festival vendors request the same currency for coffee.
-      // Their links exercise exact focus restoration within a single table.
+      // 两个独立的节日摊贩用相同货币交换咖啡。
+      // 利用这两个链接验证同一表格内准确恢复焦点。
       const coffeeId = "(O)395";
       const currencyId = "(O)CalicoEgg";
       const coffee = await show(page, frame, { id: coffeeId });

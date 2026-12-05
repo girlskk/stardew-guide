@@ -1,6 +1,6 @@
 "use strict";
 
-// Generated runtime is an explicit production input. Its sole source stays in core.
+// 生成的运行时是显式生产输入，唯一源码位于 core。
 const path = require("node:path");
 const { buildSync } = require("esbuild");
 const root = path.resolve(__dirname, "..");

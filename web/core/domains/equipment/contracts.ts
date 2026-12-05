@@ -22,7 +22,7 @@ export interface EquipmentStats {
   readonly immunity: number | null;
   readonly armorValue: number | null;
 }
-/** Producer-calculated native tooltip points; null where inapplicable or unproved. */
+/** 生产者计算的原生提示点数，不适用或未经证实时为 null。 */
 export interface EquipmentDisplayStats {
   readonly speed: number | null;
   readonly weight: number | null;
@@ -101,10 +101,10 @@ export interface TrinketQuery {
   readonly contentPack: string;
 }
 export interface Equipment {
-  /** Complete native qualified ID; never replace the type prefix. */
+  /** 包含原生类型前缀的完整 ID，前缀保持原样。 */
   readonly id: string;
   readonly name: string;
-  /** Evidence-backed English display name; null when unavailable, never an identity. */
+  /** 有证据支持的英文显示名称，缺失时为 null，仅用于展示。 */
   readonly en: string | null;
   readonly contentPack: string;
   readonly requires: readonly string[];
@@ -113,7 +113,7 @@ export interface Equipment {
   readonly kind: EquipmentKind;
   readonly trinket: TrinketDetails | null;
   readonly description: string;
-  /** Native base equipment level, null where inapplicable or not proved. */
+  /** 原生基础装备等级，不适用或未经证实时为 null。 */
   readonly level: number | null;
   readonly stats: EquipmentStats;
   readonly displayStats: EquipmentDisplayStats;

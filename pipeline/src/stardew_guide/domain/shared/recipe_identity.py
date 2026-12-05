@@ -1,4 +1,4 @@
-"""Pure stable recipe identity shared by crop and processing consumers."""
+"""作物与加工消费者共用的纯稳定配方身份。"""
 
 import json
 

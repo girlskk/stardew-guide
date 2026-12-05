@@ -1,4 +1,4 @@
-/* Only affected equipment interactions; actual candidate and unchanged budgets. */
+/* 仅测受影响的装备操作，使用实际候选产物与原有预算。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

@@ -77,7 +77,7 @@ export interface EquipmentListResult {
   readonly others: readonly Equipment[];
   readonly total: number;
 }
-/** Search/order/pin grouping accepts current projected facts; no equipment formulas. */
+/** 搜索、排序和置顶分组接收当前投影事实，装备计算由领域规则负责。 */
 export function queryEquipment(
   profile: MobileEquipmentProfile,
   query:

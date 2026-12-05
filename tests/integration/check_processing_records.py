@@ -1,4 +1,4 @@
-"""Verify complete-value packing and unchanged row HTML against every profile."""
+"""在每个场景中验证完整值打包和行 HTML。"""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def example(records):
-    # Current markers reference a single JSON registry. No retired inline codec.
+    # 现役标记统一引用一个 JSON 注册表。
     rows = []
     for index, record in enumerate(records):
         record_id = [0, 0, 1, 2][index]
@@ -126,8 +126,8 @@ def unit_checks():
             page, "priority-row-manifest", lambda value: {**value, "ranges": ranges}
         )
 
-    # Equal keys with different insertion order deduplicate, while numerical
-    # differences and false-versus-zero remain distinct complete JSON values.
+    # 含相同键值但插入顺序不同的对象应去重。
+    # 数值差异以及 false 和零的区别仍须作为不同的完整 JSON 值保留。
     record = {
         "cropKey": "seed:crop",
         "machine": "12",
@@ -156,7 +156,7 @@ def unit_checks():
     assert "\\u003c/script>" in packed
     assert defer_route_rows(packed) == packed
     assert defer_route_rows(expand_route_rows(packed)) == packed
-    # The lightweight index must preserve original row order and decoded text.
+    # 轻量索引须保留原始行顺序和解码后的文本。
     index = json.loads(
         re.search(
             r'<script id="priority-route-index" type="application/json">(.*?)</script>',

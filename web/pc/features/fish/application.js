@@ -1,4 +1,4 @@
-// Fish application: explicit page facts and normalized state to ordered results.
+// 鱼类应用根据明确的页面事实和规范状态生成已排序的结果。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;
@@ -80,7 +80,7 @@
         .toLowerCase();
     const habitatMatches = (fish, season) =>
       !season || fish.habitatSeasons.includes(season);
-    // Explicit practical-importance order for every available material, independent of translated names.
+    // 为所有可用材料明确指定实用优先级，独立于名称译文。
     const materialPriority = new Map(
       [
         // 发展、解锁与设备制作

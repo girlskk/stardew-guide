@@ -1,4 +1,4 @@
-/* Focused readback of the actual built forage package. No source overlays. */
+/* 直接读取实际构建的采集包。 */
 "use strict";
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
@@ -222,7 +222,7 @@ async function choose(page, label, index) {
   await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
-  // Hover waits for the native sheet's opening transition before drag geometry.
+  // 先用悬停等待原生表单的打开过渡结束，再读取拖拽所需的几何位置。
   await group.hover();
   let selected = Number(
     await picker.locator('input[type="hidden"]').first().inputValue(),
@@ -472,7 +472,7 @@ async function main() {
         ),
         before,
       );
-      // Route visibility can precede Taro's deferred return-scroll restoration.
+      // 目标路由可能先显示，Taro 随后才恢复返回页面的滚动位置。
       await page.waitForFunction((previousCount) => {
         const page = [...document.querySelectorAll(".taro_page")].find(
           (element) =>

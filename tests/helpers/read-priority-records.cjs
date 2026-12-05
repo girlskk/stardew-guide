@@ -1,4 +1,4 @@
-// Explicit test/tool readers. Keep the production DOM in its packed form.
+// 测试和工具的显式读取器，生产 DOM 保持打包形态。
 const registries = new WeakMap();
 const marker =
   /<span class="priority-record" data-record-id="([^"]*)"><\/span>/;
@@ -125,8 +125,8 @@ function readPriorityRecord(node, root = node.ownerDocument) {
   if (node.dataset.recordId === undefined) {
     throw new Error("Missing processing record reference");
   }
-  // A supplied Document is authoritative. basicHTML can expose another fixture
-  // through Document.ownerDocument after a second document has been created.
+  // 以传入的 Document 为准。建立第二个文档后，basicHTML 的
+  // Document.ownerDocument 可能指向另一个样例。
   const document = root?.nodeType === 9 ? root : root?.ownerDocument || root;
   if (!registries.has(document)) {
     const data = document.querySelector("#priority-record-data");

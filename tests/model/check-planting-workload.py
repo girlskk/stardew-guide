@@ -1,4 +1,4 @@
-"""Compare forward batch flow against the route engine's reverse workload calculation."""
+"""比较正向批次流转与路线引擎逆向算出的加工工作量。"""
 
 import json
 import math
@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -57,8 +57,8 @@ for mode, scenario in scenarios.items():
 assert not {"plants", "selectionPlans", "selectionRoutes"} & methods.keys()
 for mode, variant in methods["professions"].items():
     assert "plants" not in variant
-    # Workload is independent of price mode. Verify all serialized route work
-    # in reverse from the original final batch; no winning-route assumption.
+    # 设备工作量独立于售价模式。
+    # 从原始最终批次反推每条序列化路线的工作量，覆盖所有路线。
     for iid, routes in variant["selectionRoutes"].items():
         originals = [
             route
@@ -126,7 +126,7 @@ if inputs.data_profile != "vanilla":
         == 82.5
     )
     assert evaluated["artisan"][cucumber]["Dehydrator"]["daysPerHarvest"] == 2.75 / 5
-# Every raw-sale choice needs zero processing, including real multi-output crops.
+# 所有原料直卖选项的加工工作量均为零，包括真实的多产出作物。
 assert all(
     v["raw"]["daysPerHarvest"] == 0 and not v["raw"]["workPerHarvest"]
     for v in evaluated["artisan"].values()
@@ -180,8 +180,7 @@ for mode, variant in methods["professions"].items():
                     "known revenue and seed expense cannot produce unknown profit",
                 )
             else:
-                # A processing route may itself have unknown auxiliary expense.
-                # This structured amount is independent of seed availability.
+                # 加工路线本身可能有未知辅助成本。该结构化值与种子可得性无关。
                 assert choice != "raw" and value["workPerHarvest"], (
                     mode,
                     seed,

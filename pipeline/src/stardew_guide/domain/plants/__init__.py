@@ -1,1 +1,1 @@
-"""Pure woody-plant rules from explicit native facts."""
+"""根据明确原生事实执行纯树木类植物规则。"""

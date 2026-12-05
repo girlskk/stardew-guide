@@ -1,5 +1,6 @@
-/* Focused actual artifact: current pair catalogues, literal search, query
- * scopes, reward explanations and skill references. */
+/*
+ * 定点核对实际产物的现役配对图鉴、字面搜索、查询范围、奖励说明和技能引用。
+ */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");
@@ -1397,8 +1398,8 @@ async function enchantmentRows(page, i) {
     });
   }
   await reset(f, i);
-  // Shared conditions belong to the operation detail. Verify each operation
-  // through a real result row, independently of the result-specific text.
+  // 共享条件归属操作详情。通过真实结果行逐项验证操作，
+  // 并独立核对结果专属文案。
   const checkedOperations = new Set();
   for (const result of expected) {
     if (
@@ -1525,7 +1526,7 @@ async function relatedOperationCategories(page, i) {
   };
 }
 async function skills(page, i) {
-  // Native names may contain line breaks that the browser collapses in prose.
+  // 原生名称可能含有换行，浏览器在普通文本中会将其折叠。
   const prose = (value) => value.replace(/\s+/g, " ").trim();
   if (!truth[i.profile].skills.length) {
     const f = await route(page);
@@ -1562,8 +1563,8 @@ async function skills(page, i) {
       (branch) => branch.parentId === null && branch.level === 5,
     );
     assert.equal(roots.length, 2);
-    // find() searched for the skill name. A match anywhere in a branch
-    // moves that entire family ahead of nonmatches, preserving ties.
+    // find() 搜索了技能名称。分支任一处匹配，
+    // 会提升该技能家族的显示顺序；同优先级仍维持原顺序。
     const matches = (root) =>
       skill.branches
         .filter(

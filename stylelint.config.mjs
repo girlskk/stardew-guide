@@ -18,7 +18,7 @@ export default {
     {
       files: ["web/mobile/**/*.scss"],
       rules: {
-        // WeChat exposes the page root as a type selector.
+        // 微信使用类型选择器匹配页面根节点。
         "selector-type-no-unknown": [true, { ignoreTypes: ["page"] }],
       },
     },

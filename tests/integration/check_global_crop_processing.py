@@ -1,8 +1,7 @@
-"""Check explicit same-batch crop inputs, candidate pages and standalone reports.
+"""核对同批显式作物输入、候选页面和独立报告。
 
-This entry checks actual same-batch integration and exercises the public
-current processing references with actual candidate data. It does not inject source into
-the candidate, compute a second business model, or write file hashes.
+检查同批实际集成，并以实际候选数据调用现行公开加工引用。
+检查使用交付候选原有的源码和业务结果，无须写入文件哈希。
 """
 
 import argparse
@@ -14,7 +13,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(WORK / "pipeline/src"))
 sys.path.insert(0, str(WORK / "tests/helpers"))

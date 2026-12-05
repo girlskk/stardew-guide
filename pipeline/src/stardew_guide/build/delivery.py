@@ -1,7 +1,6 @@
-"""Handoff the validated build tree, publish metadata, then replace index.
+"""移交已验证的构建目录，发布元数据，最后替换 index。
 
-A failure reports exactly which outputs were updated. The authority index is
-written last, and the formal execution tree follows that authority boundary.
+失败时准确报告已更新的产物。正式执行目录遵循最后写入的权威入口 index。
 """
 
 import os
@@ -37,7 +36,7 @@ def work_directory_exists(path):
 
 @contextmanager
 def formal_delivery_lock(formal_work):
-    """Give one command exclusive use of the fixed formal work directory."""
+    """将固定的正式工作目录交给单个命令独占使用。"""
     formal_work = Path(formal_work).absolute()
     if formal_work.parts[-len(PC_FORMAL_ROOT.parts) :] != PC_FORMAL_ROOT.parts:
         raise ValueError(f"Unexpected formal PC work directory: {formal_work}")
@@ -76,7 +75,7 @@ def move_work_directory(source, target):
 
 
 def verify_work_files(build_root, files):
-    """Read generated reports and complete profiles at their actual work-tree paths."""
+    """从实际工作目录中读取生成的报告和完整环境配置。"""
     for relative, expected in files.items():
         path = build_root / relative
         if path.read_bytes() != expected:
@@ -84,7 +83,7 @@ def verify_work_files(build_root, files):
 
 
 def publish_formal_build(formal_work, staged_work, destination, outputs, work_files):
-    """Handoff validated work under the caller's formal delivery lock."""
+    """在调用方持有的正式交付锁下移交已验证的构建结果。"""
     destination = Path(destination).absolute()
     formal_work = Path(formal_work).absolute()
     staged_work = Path(staged_work).absolute()
@@ -154,10 +153,10 @@ def publish_formal_build(formal_work, staged_work, destination, outputs, work_fi
 
 
 def publish_outputs(root, outputs, *, replace=None):
-    """Publish explicit relative-path -> bytes outputs; return committed paths.
+    """发布显式的相对路径与字节映射，返回已经写入的路径。
 
-    replace is an injected filesystem operation for failure tests, defaulting
-    to Path.replace. There is no rollback or backup protocol.
+    replace 是为失败测试注入的文件系统操作，默认使用 Path.replace。
+    该流程直接报告已写入路径，无回滚或备份协议。
     """
     root = Path(root).resolve()
     if "index.html" not in outputs:
@@ -186,7 +185,7 @@ def publish_outputs(root, outputs, *, replace=None):
     updated = []
     replace = replace or (lambda source, target: source.replace(target))
     try:
-        # Stage every output in its target filesystem before updating any file.
+        # 先在各自的目标文件系统中暂存全部产物，再更新目标文件。
         for relative in ordered:
             target = root / relative
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -189,7 +189,7 @@ export function selectCookingProfile(
       link: link(entry.link),
     })),
   };
-  // Reuse the current read-only scope across the catalogue, dish and ingredient pages.
+  // 图鉴、料理和原料页面共用当前的只读范围。
   recentProjection.set(data, { key, profile: projected });
   return projected;
 }
@@ -242,7 +242,7 @@ export function cookingActiveBuffs(
   if (cached) {
     return cached;
   }
-  // Single-item consumption applies buffs in native order and replaces equal buff IDs.
+  // 食用一份物品时，按原生顺序应用增益，同 ID 的增益会被替换。
   const current = new Map<string, CookingBuff>();
   for (const buff of variant.buffs) {
     if (buff.duration.kind === "none") {

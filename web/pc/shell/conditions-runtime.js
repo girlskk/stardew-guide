@@ -115,8 +115,8 @@
       if (!event.persisted) {
         return;
       }
-      // Another report can save current-version choices while this owner is frozen.
-      // Resume with those choices and a new revision so cached children refresh too.
+      // 本所有者冻结期间，其他报告可能保存了当前版本的选择。
+      // 恢复时应用这些选择并更新修订号，让已缓存的子页面也刷新。
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
         if (saved?.schemaVersion !== C.schemaVersion) {

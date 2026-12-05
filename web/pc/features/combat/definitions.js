@@ -1,4 +1,4 @@
-/* Combat view metadata and semantic columns. Pure, shared by state and model. */
+/* 战斗视图元数据和语义列。由状态与模型共用，定义保持纯净。 */
 (function (root, factory) {
   "use strict";
   const api = factory();

@@ -1,8 +1,8 @@
-"""Seed/sapling reference quotes from explicit current shop price records.
+"""从显式的现役商店价格记录提供种子和苗木参考报价。
 
-Amounts are g per offered item. None is an unresolved reference, while zero is
-known. Source enum integers and names are both current captured game formats;
-no player state, asset reading or display labels participate in these rules.
+金额为每件商品折合金币。None 表示参考价未确定，零表示已知零价。
+枚举整数与名称都来自现役游戏采集格式。
+计算独立于玩家状态、资产读取和展示标签。
 """
 
 import math
@@ -20,12 +20,12 @@ def _number(value, field):
 
 
 def constant_condition(query):
-    """Resolve literal conjunctions, leaving game-state queries unknown."""
+    """解析字面的“且”条件，游戏状态查询保留未知。"""
     if query is not None and not isinstance(query, str):
         raise TypeError("Shop condition must be a string or null")
     if not query:
         return True
-    # Quoted ANY/ALL arguments do not introduce top-level conjunctions.
+    # ANY 或 ALL 内带引号的参数不会被拆成顶层的“且”条件。
     terms = re.split(
         r',(?=(?:[^"\\]*(?:\\.[^"\\]*)*"[^"\\]*(?:\\.[^"\\]*)*")*[^"\\]*(?:\\.[^"\\]*)*$)',
         query,
@@ -39,13 +39,12 @@ def constant_condition(query):
 
 
 def modified_price(value, modifiers, mode="Stack", include_conditions=()):
-    """Apply one ordered price layer, truncating only after that whole layer.
+    """应用一层有序的定价规则，整层完成后才截断。
 
-    Minimum/Maximum apply each active modifier to the original input. Stack
-    applies the next modifier to the preceding result. Unknown conditions are
-    omitted when another rule establishes the reference; without that anchor,
-    their price remains unknown. Explicit included conditions are not evaluated
-    against a particular player's progress.
+    Minimum 和 Maximum 将每个生效修正作用于初始输入。
+    Stack 将后一个修正作用于前一步的结果。其他规则能确定参考价时，
+    省略未知条件。无此依据时，保留价格未知。
+    明确指定的条件独立于个人玩家进度。
     """
     if value is None:
         return None
@@ -122,7 +121,7 @@ def modified_price(value, modifiers, mode="Stack", include_conditions=()):
 
 
 def offer_price(value, entry, shop, include_conditions=()):
-    """Apply item then shop price layers with the original two truncations."""
+    """先应用条目、再应用商店价格层，分别保留原有的截断。"""
     if not isinstance(entry, dict) or not isinstance(shop, dict):
         raise TypeError("Shop price layers require explicit entry and shop objects")
     ignore_shop = entry.get("IgnoreShopPriceModifiers", False)
@@ -145,11 +144,10 @@ def offer_price(value, entry, shop, include_conditions=()):
 
 
 def offer_price_range(value, entry, shop, include_conditions=()):
-    """Inclusive extrema of the declared finite native RandomAmount choices.
+    """计算已声明的原生 RandomAmount 有限选项中的最小和最大报价。
 
-    Enumerate explicit amounts and reuse the same two-layer calculation,
-    including each layer's truncation and Stack/Minimum/Maximum behavior.
-    Conditional queries are still explicit inputs, never player-state reads.
+    枚举明确金额并复用同一套双层计算，包括各层的截断和
+    Stack、Minimum 及 Maximum 规则。条件查询由调用方明确提供。
     """
     layers = [
         entry.get("PriceModifiers") or [],
@@ -184,12 +182,11 @@ def offer_price_range(value, entry, shop, include_conditions=()):
 
 
 def reference_quote(offers):
-    """Choose the original offer index and reference price without display data.
+    """根据结构化输入选择原始报价索引并计算参考价。
 
-    Known repeatable offers are preferred. Within the selected pool gold comes
-    before barter, then price, and exact ties retain source order. A limited
-    barter offer can identify an acquisition route without establishing a seed
-    cost; a limited gold price remains a known price.
+    优先选择已知且可重复购买的报价。在选定集合内，金币购买优先于以物易物，
+    再比较价格。完全相同的报价保留来源顺序。
+    限量易货能证实获取渠道，但种子成本需有独立报价。限量金币报价仍为已知价格。
     """
     if not isinstance(offers, (list, tuple)):
         raise TypeError("Reference offers must be an ordered array")

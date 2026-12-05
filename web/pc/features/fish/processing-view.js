@@ -1,4 +1,4 @@
-// Fish atlas binds the common view to the one fish application/lifecycle.
+// 鱼类加工图鉴将公共视图接入统一的鱼类应用及生命周期。
 (() => {
   "use strict";
   const P = window.GuideFishPage;

@@ -1,7 +1,7 @@
-"""Append explicitly missing cooking assets to this unaccepted source batch.
+"""将明确缺失的料理资源添加到尚未验收的来源批次。
 
-Existing evidence entries are never replaced. This maintenance action is not a
-normal build stage. Inputs and consumer are recorded before product adoption.
+已有证据条目保留原样。此命令只在维护时明确调用。
+资料被产品采用之前须记录输入与消费者。
 """
 
 import argparse

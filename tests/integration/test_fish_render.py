@@ -1,4 +1,4 @@
-"""Pure current fish renderer: explicit fragments, data, layout and resource order."""
+"""现役鱼类纯渲染器检查，覆盖显式片段、数据、布局和资源顺序。"""
 
 import json
 import re

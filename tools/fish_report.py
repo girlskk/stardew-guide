@@ -1,4 +1,4 @@
-"""Run the current stardew_guide.build.fish_report command from the repository."""
+"""从仓库根目录运行现役 stardew_guide.build.fish_report 命令。"""
 
 import sys
 from pathlib import Path

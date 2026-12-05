@@ -62,8 +62,8 @@
       source.machineId === "Mill"
         ? { kind: "processing-device", id: "Mill" }
         : { id: source.machineId };
-    // Compare proved machine behavior, not native record aliases or translated
-    // paragraphs. Source identities remain in the catalogue for evidence/query.
+    // 比较经证实的设备行为。原生记录别名和译文不参与比较，
+    // 图鉴仍保留来源标识，供证据查阅和查询。
     const semanticValue = (value) =>
       Array.isArray(value)
         ? value.map(semanticValue)
@@ -167,8 +167,8 @@
         }
         return visible;
       }
-      // Each stage owns one current dependency tuple. Results contain facts only;
-      // focus, pages, expanded content and other mutable view state stay outside.
+      // 各阶段分别维护一组当前依赖。结果只包含事实，
+      // 焦点、页码、展开内容及其他可变视图状态独立管理。
       function memo(id, dependencies, calculate) {
         const previous = stages.get(id);
         if (
@@ -675,8 +675,8 @@
           evidenceSelectors: [...evidence],
         });
       }
-      // Entity facets use explicit identity and global conditions only. Table and
-      // planning preferences never enter this projection, including hidden providers.
+      // 实体信息投影只接收明确的标识与全局条件，
+      // 包括后台提供者在内，表格和规划偏好都保持独立。
       function itemFacet(reference, conditions, preview = { events: {} }) {
         const description = describe(reference);
         if (description.status !== "ready") {

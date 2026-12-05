@@ -1,4 +1,4 @@
-// Explicit offline DOM helper. Executes complete product scripts unchanged; no browser layout claims.
+// 显式离线 DOM 辅助工具，执行完整的产物脚本，用于行为检查。
 const vm = require("node:vm");
 require("../../.build/dependencies/html-qa/basichtml.cjs");
 function environment(html, storage = new Map(), options = {}) {
@@ -115,7 +115,7 @@ function environment(html, storage = new Map(), options = {}) {
     }
     this.append(...nodes);
   };
-  // ChildNode insertion is variadic in the browser, including comment anchors.
+  // 浏览器中的 ChildNode 插入方法可接收多个参数，包括注释锚点。
   for (const prototype of [P, Object.getPrototypeOf(doc.createComment(""))]) {
     Object.defineProperty(prototype, "isConnected", {
       configurable: true,
@@ -173,9 +173,9 @@ function environment(html, storage = new Map(), options = {}) {
     }
   };
   doc.removeEventListener = P.removeEventListener;
-  // Native events fix the propagation path before invoking any listener. A
-  // listener may detach its target while a document outside-click listener
-  // must still see the original ancestors through the public composedPath API.
+  // 原生事件在调用监听器前就确定传播路径。监听器可能移除目标节点，
+  // 但监听文档外部点击的一方仍需通过公开的 composedPath API
+  // 看到目标原有的祖先节点。
   P.dispatchEvent = function (e) {
     e.target = this;
     const path = [];
@@ -237,8 +237,8 @@ function environment(html, storage = new Map(), options = {}) {
     this.open = false;
   };
   P.focus = function () {};
-  // Match browser boolean-attribute reflection; basicHTML otherwise leaves a
-  // stale hidden attribute after setting hidden=false during route changes.
+  // 模拟浏览器对布尔属性的反映规则。否则路由切换中设为 hidden=false 后，
+  // basicHTML 仍会留下失效的 hidden 属性。
   Object.defineProperty(P, "hidden", {
     configurable: true,
     get() {
@@ -371,9 +371,9 @@ function environment(html, storage = new Map(), options = {}) {
   };
   function normalize(root) {
     uppercase(root);
-    // basicHTML treats colgroup as void and dynamic tags as lowercase. Apply
-    // the browser-shaped DOM shim to actual lazy parsing too, without opening
-    // or prehydrating any product content on behalf of the test.
+    // basicHTML 把 colgroup 当成空元素，并把动态标签转为小写。
+    // 在实际延迟解析时也应用符合浏览器行为的 DOM 补丁，
+    // 由测试决定何时打开并激活产品内容。
     const tables = [
       ...(root.tagName === "TABLE" ? [root] : []),
       ...root.querySelectorAll("table"),
@@ -397,9 +397,9 @@ function environment(html, storage = new Map(), options = {}) {
   };
   setHTML._basicHTMLSetter = nativeSet;
   Object.defineProperty(P, "innerHTML", { ...inner, set: setHTML });
-  // basicHTML does not consistently tokenize executable script text as raw
-  // text (for example the decoder's i<binary.length). Keep script hosts in
-  // the DOM, then execute the original, unchanged source below.
+  // basicHTML 有时不会将可执行脚本标记为原始文本，
+  // 例如解码器中的 i<binary.length。先将脚本宿主保留在 DOM，
+  // 然后在下方执行原样源码。
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   const scriptType = (attributes) =>
     (
@@ -508,7 +508,7 @@ function environment(html, storage = new Map(), options = {}) {
     },
     scrollTo: () => {},
   };
-  // The offline DOM does not simulate viewport geometry.
+  // 离线 DOM 的覆盖范围不包括视口几何布局。
   const media = new Map();
   const matchMedia = (query) => {
     if (!media.has(query)) {
@@ -530,7 +530,7 @@ function environment(html, storage = new Map(), options = {}) {
     }
     return media.get(query);
   };
-  // Queue browser frame work explicitly; this fixture does not invent layout.
+  // 明确将浏览器帧任务入队，样例只模拟任务调度。
   const animationFrames = new Map();
   let nextAnimationFrame = 0;
   const context = vm.createContext({

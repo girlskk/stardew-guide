@@ -1,4 +1,4 @@
-"""Handwritten animal-route rules, independent of adapters and old outputs."""
+"""手工编写动物加工路线规则用例，独立于适配器和旧产物。"""
 
 import subprocess
 import sys
@@ -53,7 +53,7 @@ class AnimalRouteRuleContracts(unittest.TestCase):
         self.assertTrue(expected["egg"][0])
         self.assertEqual(expected["milk"][0], [])
         self.assertEqual(expected["egg"][0][0]["steps"][0]["machine"], "machine-code")
-        # Name is the native game code used to construct item_* context tags.
+        # Name 是生成 item_* 上下文标签所用的原生游戏代码。
         tagged = {"m": machine(rule(Triggers=[{"RequiredTags": ["item_white_egg"]}]))}
         self.assertTrue(evaluate(items, tagged, ["egg"])["egg"][0])
 
@@ -340,7 +340,7 @@ assert (
         result = evaluate(
             objects(), {"m": machine(rule(OutputItem=[output]))}, ["egg"]
         )["egg"]
-        # Mean stack 3 -> 3 + .75*2 = 4.5 -> 4.5*(.75 + .25*2) = 5.625.
+        # 平均堆叠数量为 3，依次得到 3 + .75*2 = 4.5，4.5*(.75 + .25*2) = 5.625。
         self.assertEqual(
             [result[0][0][key] for key in ["amount", "price", "quality", "work"]],
             [5.625, 125, 4, 1],

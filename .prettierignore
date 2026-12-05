@@ -1,4 +1,4 @@
-# Local dependencies, caches, source evidence and published output.
+# 本地依赖、缓存、来源证据和发布产物。
 /.build/
 /.codex/
 /.venv/
@@ -9,9 +9,9 @@
 /*.html
 **/package-lock.json
 
-# Template substitution and significant whitespace need separate checks.
+# 模板替换及具有语义的空白需单独检查。
 /pipeline/src/stardew_guide/render/templates/
 /web/mobile/src/index.html
 
-# Documentation has its own maintenance rules.
+# 文档遵循单独的维护规范。
 **/*.md

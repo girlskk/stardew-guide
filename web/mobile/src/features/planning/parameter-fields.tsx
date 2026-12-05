@@ -98,7 +98,7 @@ export function formatGold(value: number | null | undefined): string {
     return formatNumber(value);
   }
   const magnitude = Math.abs(value);
-  // Expected values can arrive just below an exact half gold after floating-point arithmetic.
+  // 浮点运算后，期望值可能略低于精确的半金币。
   const rounded = Number.isInteger(magnitude)
     ? magnitude
     : Math.round(magnitude + Number.EPSILON * Math.max(1, magnitude));

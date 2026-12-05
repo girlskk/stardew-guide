@@ -1,4 +1,4 @@
-"""Project edible variants and their native shop offers into the recovery planner."""
+"""为恢复规划投影可食用品种及其原生商店报价。"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ QUALITIES = (0, 1, 2, 4)
 
 
 def branch(flag, no, yes):
-    """Identical condition branches need only one unit price in the delivery."""
+    """条件相同的分支在交付数据中共用一份单价。"""
     return no if no == yes else [flag, no, yes]
 
 
@@ -169,8 +169,8 @@ def project(catalogues, pc, sources):
         )
         variants[item, quality, preserve, origin].append((rank, case))
 
-    # Native objects supply the common-quality case even when no specialist
-    # catalogue claims the item. Other qualities need a declared variant.
+    # 即使专用图鉴未收录该物品，原生物品仍提供普通品质情形。
+    # 其他品质需要明确声明对应变体。
     native_effects = {}
     for item, facts in items.items():
         obj = objects[item[3:]]
@@ -196,8 +196,9 @@ def project(catalogues, pc, sources):
             actions=actions,
             rank=0,
         )
-        # Bush.GetShakeOffItem returns these two native items. Bush.shake
-        # grants an iridium berry for profession 16, otherwise normal.
+        # Bush.GetShakeOffItem 返回这两种原生物品。
+        # Bush.shake 为拥有职业 16 的玩家产出铱星浆果，
+        # 其余情况下产出普通品质浆果。
         if item in {"(O)296", "(O)410"}:
             berry = evaluate_item(
                 item,
@@ -246,8 +247,8 @@ def project(catalogues, pc, sources):
                 rank=0,
             )
 
-    # A four-quality value table describes the effect/price *if* obtained.
-    # Its source must separately support that item quality.
+    # 四档品质值表描述获得对应品质后的效果和售价。
+    # 获取来源还须独立证实该物品品质可得。
     woody_rules = defaultdict(list)
     for plant in catalogues["plants"]["plants"]:
         for production in plant["production"]:
@@ -261,9 +262,8 @@ def project(catalogues, pc, sources):
 
     def quality_sources(domain, record, item):
         if domain == "catalogue" and record["catchProfile"]["methodId"] == "trap":
-            # CrabPot.DayUpdate initializes catch quality to 0; DeluxeBait
-            # sets it to 1. A second source (such as beach forage) adds its
-            # own qualities independently for the same native object.
+            # CrabPot.DayUpdate 将捕获品质初始化为 0，DeluxeBait 将其设为 1。
+            # 同一原生物品的其他来源，例如沙滩采集，独立添加各自可获得的品质。
             return [(3, [])]
         if domain == "crops":
             return [
@@ -353,9 +353,8 @@ def project(catalogues, pc, sources):
                     rank=4,
                 )
 
-    # Product offers identify the item, its item quality and its preserve. A
-    # machine can additionally carry a distinct input-price origin (e.g. roe).
-    # Preserve distinct production cases when that changes the edible instance.
+    # 商品报价明确物品、品质和加工口味。设备还可以携带独立的输入价格来源，例如鱼籽。
+    # 若产出方式会改变可食用实例，应保留不同生产情形。
     artisan = catalogues["artisan"]
     artisan_items = {i["id"]: i for i in artisan["items"]}
     inputs = {
@@ -368,8 +367,7 @@ def project(catalogues, pc, sources):
             artisan_groups[key].append(v)
     for (item, quality, preserve), entries in artisan_groups.items():
         buffs, actions = native_effects.get(item, ([], []))
-        # The native item owns its food/drink effects even when a flavor makes
-        # an otherwise inedible reference edible.
+        # 即使调味使原本不可食用的基础品变得可食用，食物与饮品效果仍取自原生物品。
         if item not in native_effects:
             base = evaluate_item(
                 item,

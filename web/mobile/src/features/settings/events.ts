@@ -23,7 +23,7 @@ export type SettingsEvent = EventPresentation &
     | { readonly kind: "fishing"; readonly field: FishingStoryId }
   );
 
-/** Presentation for the existing global selections, keyed by native conditions. */
+/** 为现有全局选择生成展示信息，以原生条件为键。 */
 export const settingsEvents: readonly SettingsEvent[] = [
   {
     id: JSON.stringify(["book-read", "(O)Book_Artifact"]),
@@ -140,7 +140,7 @@ export function isSettingsEventSelected(
   return preferences[event.field];
 }
 
-/** Map a settings-page action to the current preference fields atomically. */
+/** 将一次设置页操作对应的当前偏好字段作为整体更新。 */
 export function settingsEventChange(
   event: SettingsEvent,
   enabled: boolean,

@@ -1,9 +1,8 @@
-"""Merge a finite verified native capture into the stable public evidence store.
+"""将范围明确且已验证的原生采集并入稳定的公开证据库。
 
-The input is an explicit staged JSON document. Existing native members remain
-unless the capture supplies the same signature. Conflicting same-version member
-bodies require their exact signatures in --replace-member; dates never choose a
-winner. This tool does not collect data, read saves or create a dated package.
+输入为明确暂存的 JSON 文档。采集只会替换签名相同的现有原生成员。
+同版本成员的正文冲突时，须在 --replace-member 中提供确切签名，日期不参与取舍。
+本工具仅合并证据，无需另行采集、读取存档或按日期创建包。
 """
 
 from __future__ import annotations
@@ -129,7 +128,7 @@ def merge_document(
             incoming["methodIds"] = list(
                 dict.fromkeys([*existing.get("methodIds", []), *signatures])
             )
-        # Common asset references belong to the public source and stay explicit.
+        # 公共资产引用由公共来源提供，继续明确保存。
         if "assetRefs" in existing:
             incoming["assetRefs"] = existing["assetRefs"]
             for field in existing["assetRefs"]:

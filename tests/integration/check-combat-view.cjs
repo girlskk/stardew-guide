@@ -1,4 +1,4 @@
-// Execute unchanged combat/shared view scripts; no browser layout claims.
+// 执行原样的战斗与共用视图脚本，本检查覆盖视图行为。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -1185,7 +1185,7 @@ function run() {
   assert(itemText().includes("采矿等级－2"));
   close();
   route("equipment", "melee");
-  // Replaced native name buttons are resolved after a global redraw.
+  // 全局重绘后解析替换后的原生名称按钮。
   open("(W)4");
   const originalItemRequest = itemRequest;
   const originalName = originalItemRequest.options.trigger;
@@ -1201,7 +1201,7 @@ function run() {
     "Resolve current combat native name",
   );
   close();
-  // Ordinary filters, settings and native comparison remain connected.
+  // 普通筛选、设置与原生对比保持连通。
   assert.equal($("combat-weapon-type-control").hidden, false);
   assert(
     [...$("combat-weapon-type").querySelectorAll("option")].some(
@@ -1377,7 +1377,7 @@ function run() {
     beforeComparison,
     "All comparison transitions leave saved preferences unchanged",
   );
-  // Literal free search promotes the matched child and highlights safely without replacing sort.
+  // 字面搜索提升匹配的子项并安全高亮，保留当前排序。
   route("monsters", "catalogue");
   reset();
   const beforeSort = JSON.stringify(preferences.sorts);
@@ -1455,7 +1455,7 @@ function run() {
   );
   close();
   reset();
-  // Entry conditions belong to the single location information detail; explicit reward actions retain scoped queries.
+  // 进入条件归属唯一的地点资料详情；显式奖励操作保留限定查询范围。
   route("locations", "catalogue");
   reset();
   assert(
@@ -1524,7 +1524,7 @@ function run() {
   );
   close();
   reset();
-  // Monster subdetails expose both current query controls and exactly the structured reward groups.
+  // 怪物子详情同时展示当前查询控件和完整对应的结构化奖励分组。
   route("monsters", "catalogue");
   const openedMonster = open("fixture:mod-monster", "monster-drops");
   assert(
@@ -1604,7 +1604,7 @@ function run() {
   choose("combat-detail-reward", "(O)fixture:ore");
   assert.equal(relation("monster-drops").tBodies[0].children.length, 1);
   close();
-  // Two peer skill columns preserve each native root and its separate child elements.
+  // 两个并列的技能列各自保留原生根节点和独立子元素。
   route("skills", "catalogue");
   assert.equal(preferences.schemaVersion, 11);
   const roots = data.skills[0].branches.filter(
@@ -1822,7 +1822,7 @@ function run() {
   returnItem();
   assert(doc.querySelector("[data-combat-skill-progression]"));
   close();
-  // Equipment details omit operation lists; complete enchantment results stay in their own module.
+  // 装备详情省略操作列表，完整附魔结果仍在独立模块中。
   route("equipment", "melee");
   reset();
   open("(W)4");
@@ -1916,7 +1916,7 @@ function run() {
     );
   }
   reset();
-  // Workshop main and private operation detail share native option tables and existing item details.
+  // 工坊主页与私有操作详情共用原生选项表和既有物品详情。
   route("equipment", "melee");
   const beforeWorkshopResize = (env.handlers.resize || []).length;
   route("forging", "workshop");
@@ -2101,7 +2101,7 @@ function run() {
     beforeWorkshopResize,
     "Leaving workshop releases its option table listeners",
   );
-  // Per-item summaries, shared costs, structured parameter tables and explicit income groups.
+  // 核对逐项摘要、共用成本、结构化参数表及明确的收入分组。
   route("forging", "reforge");
   reset();
   assert.deepEqual(
@@ -2442,7 +2442,7 @@ function run() {
   close();
   reset();
   assert.equal(table().tBodies[0].children.length, viewReforgeTargets.length);
-  // The three explicit non-range conditions are visible and never fall back to the whole entity.
+  // 三个明确的非范围条件均可见，各自保留查询边界。
   route("monsters", "catalogue");
   reset();
   assert.deepEqual(

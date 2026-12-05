@@ -1,8 +1,7 @@
-"""Verify unchanged export bytes, explicit replacement and failure isolation.
+"""核对原字节导出、显式替换和失败隔离。
 
-The temporary workspace is beneath .build; no published handbook or user
-export is changed. This integration check depends only on the output adapter
-and Python's standard library.
+在 .build 下的临时工作区内测试，正式手册及用户导出保持原样。
+集成检查仅依赖输出适配器和 Python 标准库。
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
-"""Capture only eight native trinket English display-name keys, without a game.
+"""仅采集八个原生饰品的英文显示名称键，无需运行游戏。
 
-The maintained native Data/Trinkets IDs select exact LocalizedText tokens. This
-finite source supplements English names; no snapshot or game data is upgraded.
+已维护的 Data/Trinkets 原生 ID 用于确定准确的 LocalizedText 词元。
+本次采集只补充英文名，保留现有快照和游戏数据版本。
 """
 
 from __future__ import annotations

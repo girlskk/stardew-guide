@@ -1,4 +1,4 @@
-/* Actual current handbook: adopted animal equipment, artifact prices and adaptive groups. */
+/* 核对当前实际手册已采用的动物设备、产物售价与响应式分组。 */
 "use strict";
 
 const fs = require("node:fs");

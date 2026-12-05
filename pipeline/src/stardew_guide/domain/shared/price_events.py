@@ -1,4 +1,4 @@
-"""Pure explicit event-price selection; no data, environment or view reads."""
+"""纯计算明确的事件价格选项，独立于数据读取、环境和视图。"""
 
 import copy
 
@@ -10,7 +10,7 @@ def enabled(events, identifier):
 
 
 def object_prices(objects, rules, events, *, field="Price"):
-    """Return fresh object facts with current conditional base g/item prices."""
+    """返回新的物品事实，包含当前条件下的基础金币单价。"""
     result = dict(objects)
     for identifier, rule in rules.items():
         active = enabled(events, identifier)
@@ -31,7 +31,7 @@ def object_prices(objects, rules, events, *, field="Price"):
 
 
 def route_values(route, events):
-    """Select sparse route facts produced by the same native route algorithm."""
+    """选择由同一原生路线算法生成的稀疏路线事实。"""
     result = route
     for identifier, values in route.get("eventValues", {}).items():
         if enabled(events, identifier):
@@ -40,7 +40,7 @@ def route_values(route, events):
 
 
 def data_values(data, events):
-    """Apply explicit prices/routes before the existing profession calculation."""
+    """在现有职业计算之前应用显式价格与路线数据。"""
     result = copy.deepcopy(data)
     result["objects"] = object_prices(
         result["objects"], data.get("priceEvents", {}), events, field="price"

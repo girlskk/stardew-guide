@@ -1,6 +1,6 @@
 export const dryingRackId = "Cornucopia_DryingRack";
 
-/** The order of native machine IDs distinguishes the allowed routes. */
+/** 用原生设备 ID 的排列顺序区分允许的路线。 */
 export const planningWayId = (machines: readonly string[]) =>
   JSON.stringify(machines);
 

@@ -1,6 +1,6 @@
-// Actual B13 query controls and unchanged numeric results, Windows Chrome only.
-// No source overlays. Canonical expected seasons/ownership come from same-batch
-// generated inputs, not displayed words, columns or inferred object identities.
+// 仅在 Windows Chrome 中核对实际 B13 查询控件及既有数值结果。
+// 直接使用产物源码。季节与所属关系的标准预期依据
+// 同批生成输入，独立于显示文字、列位置及推断得出的对象身份。
 "use strict";
 const fs = require("node:fs");
 const { readPages } = require("../helpers/table-pagination-browser.cjs");
@@ -786,8 +786,8 @@ async function animals(page, identity, { partial = false } = {}) {
     numericCellsUnchanged: true,
   };
 }
-// Narrow maintenance acceptance: existing real-product driver and reporting,
-// without unrelated navigation, probability, numeric-rule or timing matrices.
+// 使用现有真实产物驱动与报告进行定点维护验收。
+// 覆盖范围限于本次相关的操作。
 async function filterStyle(picker, select) {
   const reference = await select.evaluate((node) => {
     const style = getComputedStyle(node);

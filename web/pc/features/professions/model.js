@@ -1,4 +1,4 @@
-// Read-only profession facts. Selection and all calculations remain with owners.
+// 只读职业事实。职业选择和各项计算仍由对应模块负责。
 (function (root, factory) {
   "use strict";
   const api = factory(

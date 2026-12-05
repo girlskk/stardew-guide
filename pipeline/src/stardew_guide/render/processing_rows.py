@@ -1,8 +1,8 @@
-"""Render processing records and deferred rows from explicit structured inputs.
+"""根据显式结构化输入渲染加工记录及延迟加载的行。
 
-Layer: rendering. Records are already priced by the domain preparation stage;
-this module only preserves identity, deduplicates equal complete records and
-serializes each rendered row once. No HTML parser, column lookup or rule calculation.
+本模块属于渲染层。领域准备阶段已计算价格。此处保留标识，
+按完整的相等记录去重，并对每个渲染行只序列化一次。
+渲染独立于 HTML 解析、列查找和规则计算。
 """
 
 import json

@@ -1,8 +1,7 @@
-"""Capture native fish sprites for the two current source environments.
+"""采集当前两套来源环境中的原生鱼类精灵图。
 
-This explicit maintenance command reuses the existing native sprite decoder. It
-reads only fish identities and texture declarations from the captured source;
-normal mobile builds consume the resulting evidence and never load the game.
+本维护命令复用原生精灵图解码器，仅从已采集来源读取鱼类身份和纹理声明。
+常规手机构建使用生成的证据，无需加载游戏。
 """
 
 from __future__ import annotations
@@ -93,7 +92,7 @@ def main():
                 + item_id[3:]
             )
         print(profile, len(profiles[profile]["items"]), "captured fish sprites")
-    # XNB decoding has initialized the existing .NET runtime by this point.
+    # 运行到这里时，XNB 解码已经初始化了现有的 .NET 运行时。
     from System.Diagnostics import FileVersionInfo
 
     game_version = str(

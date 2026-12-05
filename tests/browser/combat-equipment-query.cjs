@@ -1,4 +1,4 @@
-/* Actual current equipment artifact: scoped queries, concise facts and linked acquisitions. */
+/* 核对当前实际装备产物的查询范围、精简事实和获取途径链接。 */
 "use strict";
 
 const {
@@ -936,8 +936,8 @@ async function acquisition(page, identity) {
     (await frame.locator("#combat-detail-title").innerText()).trim(),
     sample.monster.name,
   );
-  // Monster names open the information view. The source row carries the
-  // precise pair, while the separate reward action starts at all locations.
+  // 点击怪物名称打开资料。来源行携带
+  // 精确配对，单独的奖励入口则从所有地点开始。
   assert.equal(
     await body
       .locator("#combat-detail-location-search,#combat-detail-reward-search")

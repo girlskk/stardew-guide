@@ -1,5 +1,5 @@
-// Same-batch Windows Chrome desktop acceptance.
-// No source overlays, simulated business data, game-progress assumptions or timing budgets.
+// 同批 Windows Chrome 桌面验收。
+// 使用真实业务资料，检查不依赖个人游戏进度，且不设时序预算。
 "use strict";
 
 const {
@@ -1187,8 +1187,8 @@ async function crossModuleRestore(page) {
       id: snsShield,
     });
     await waitItem(page, snsShield);
-    // The shell modal blocks the Mod picker. After changing the selection,
-    // the retained entity route must report exclusion without reopening it.
+    // 外壳弹窗会挡住 Mod 选择器。更改选择后，
+    // 原有的实体路由应直接报告已被排除，无需重新打开。
     await closeItem(page);
     frame = await selectPacks(
       page,

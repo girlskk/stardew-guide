@@ -1,8 +1,7 @@
-"""Capture qualified native equipment icons, preserving native sprite sizes.
+"""采集带限定身份的原生装备图标，保留精灵图原生尺寸。
 
-Finite maintenance only: matched native XNB textures, final CP exports, and
-explicit Load declarations from same-version supported content packs. Builds
-consume the resulting evidence and never read the game installation.
+仅供定点维护。输入为匹配的原生 XNB 纹理、CP 最终导出和受支持的同版本内容包中明确的 Load 声明。
+构建直接消费生成的证据，无需读取游戏安装目录。
 """
 
 from __future__ import annotations
@@ -83,7 +82,7 @@ def rectangle(kind, index, width):
 
 
 def declared_textures(game, wanted):
-    """Inspect exact target declarations, refusing unsupported image edits."""
+    """核对明确的目标声明，发现不受支持的图像修改时拒绝采集。"""
     manifest = read_source_json(WORK / "data_sources/catalogues/equipment.json")
     loads, edits = {}, set()
     for relative in PACK_ROOTS.values():
@@ -101,7 +100,7 @@ def declared_textures(game, wanted):
                 r'["\']Action["\']\s*:\s*["\'](?:Load|EditImage)["\']', text
             ):
                 continue
-            # Only files with exact relevant target tokens enter the JSON reader.
+            # 只有具有精确相关目标标记的文件才会交给 JSON 读取器。
             targets = re.findall(r'"Target"\s*:\s*"([^"\n]+)"', text)
             normalized = {
                 value.strip().replace("\\\\", "/").replace("{{ModId}}", uid)

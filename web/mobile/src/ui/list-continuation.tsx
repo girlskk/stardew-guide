@@ -2,7 +2,7 @@ import { View } from "@tarojs/components";
 import Taro, { useDidHide, useDidShow } from "@tarojs/taro";
 import { useEffect, useId, useState } from "react";
 
-/** Append already queried results when the end of this list approaches. */
+/** 接近列表末尾时，追加已查询出的结果。 */
 export function ListContinuation({
   remaining,
   onContinue,

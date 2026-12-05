@@ -1,4 +1,4 @@
-/* Shipped H5 list controls and whole-card journeys at the approved iPhone 16 viewport. */
+/* 在获准的 iPhone 16 视口下核对交付的 H5 列表控件及整卡操作。 */
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -208,8 +208,8 @@ async function assertFresh(page, domain, expectedIds, expectedSort) {
   );
 }
 async function returnToList(page, domain, listRoute) {
-  // The URL changes before Taro finishes hiding the departing list. Wait for
-  // that real transition, otherwise its own Back button can still be selected.
+  // URL 先变化，Taro 随后才隐藏离开的列表。等待实际切换结束，
+  // 以免选到旧列表的返回按钮。
   await entries(page, domain).first().waitFor({ state: "hidden" });
   await visible(page.getByLabel("返回上页", { exact: true }))
     .last()
@@ -575,8 +575,8 @@ async function main() {
                   ? '[class*="footer"]'
                   : '[aria-label^="售价 "], [class*="price"], [data-content-pack], [class*="navigation"]';
           let hit = row().locator(selector).first();
-          // A vanilla equipment card can legitimately have no price or Mod
-          // badge. Its right-hand empty area still belongs to the whole card.
+          // 原版装备卡片允许没有价格或 Mod 标记。
+          // 卡片右侧的空白仍属于整张卡片。
           if (target === "metric" && !(await hit.count())) {
             hit = row().locator('[class*="end"]').first();
             const box = await hit.boundingBox();
@@ -587,8 +587,8 @@ async function main() {
             );
           } else {
             await hit.waitFor();
-            // Native image/text children may deliberately pass pointer events to
-            // their card button. Tap their painted coordinates as a user does.
+            // 原生图像和文本子元素可将指针事件交给卡片按钮。
+            // 在其绘制位置点击，以模拟玩家操作。
             const box = await hit.boundingBox();
             assert(box);
             await page.mouse.click(

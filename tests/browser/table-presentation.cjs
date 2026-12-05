@@ -1,4 +1,4 @@
-// Same-batch Windows Chrome checks over file and HTTP.
+// 在 Windows Chrome 中通过 file 及 HTTP 入口检查同批产物。
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");

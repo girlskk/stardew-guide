@@ -1,4 +1,4 @@
-/* Focused readback of built fish details. No source overlays or screenshots. */
+/* 直接读取构建后的鱼类详情，本检查无需覆盖源码或截图。 */
 "use strict";
 const {
   selectMods: selectSettingsMods,
@@ -30,7 +30,7 @@ const handset = {
   ...devices["iPhone 16"],
   viewport: { width: 393, height: 852 },
 };
-// The attribute represents a real source record, including records grouped for reading.
+// 该属性标识真实的来源记录，也包含为便于阅读而分组的记录。
 selectors.setTestIdAttribute("data-habitat-id");
 
 const root = path.resolve(__dirname, "../..");
@@ -693,7 +693,7 @@ async function openMy(page) {
   await visible(page.getByLabel("钓鱼5级职业", { exact: true })).waitFor();
 }
 
-// Drive the actual H5 picker, including its committed selection and wheel position.
+// 操作实际 H5 选择器，核对其已提交的选择和滚轮位置。
 async function choose(page, label, index) {
   const picker = visible(
     page
@@ -1373,7 +1373,7 @@ async function main() {
             ...matrix,
           });
         }
-        // Keep the current iPhone 16 layout readable with the largest formatted values.
+        // 用最长的格式化值核对当前 iPhone 16 布局的可读性。
         const layouts = [];
         for (const viewport of [handset.viewport]) {
           await page.setViewportSize(viewport);

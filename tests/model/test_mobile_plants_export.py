@@ -1,4 +1,4 @@
-"""Actual source coverage, independent plant rules and thin annual projections."""
+"""核对实际来源覆盖、独立的植物规则及精简的一年生作物投影。"""
 
 from __future__ import annotations
 

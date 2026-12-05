@@ -1,4 +1,4 @@
-/* Open real packed-data consumers in the generated H5 product. */
+/* 在生成的 H5 产物中打开实际消费打包数据的页面。 */
 "use strict";
 
 const assert = require("node:assert/strict");

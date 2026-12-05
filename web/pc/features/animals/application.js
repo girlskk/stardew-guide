@@ -1,4 +1,4 @@
-// One DOM-free application for animal results, queries, ordering and details.
+// 统一提供动物结果、查询、排序和详情，独立于 DOM。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

@@ -1,4 +1,4 @@
-"""Independent local new-planting windows and mature-regrowth estimates."""
+"""独立核算本地新播种时间窗口及成熟后再生估算。"""
 
 import sys
 import unittest
@@ -11,7 +11,7 @@ MODES = ("new-each-season", "continuous-regrowth")
 
 
 def reference(growth, seasons, query, start, mode):
-    """Tick each season independently without consuming production results."""
+    """独立逐日推进各季历，预期值独立于生产结果。"""
     ordered = [value for value in rules.SEASONS if value in seasons]
     expected = {}
     for season in ordered if query == "all" else [query]:

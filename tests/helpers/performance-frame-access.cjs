@@ -1,4 +1,4 @@
-// Browser-observation adapter for the navigation measurement, with no CLI or browser launch.
+// 供导航测量使用的浏览器观察适配器，命令行和浏览器由调用方管理。
 "use strict";
 const assert = require("node:assert/strict");
 const FRAME_ACCESS_METHOD =

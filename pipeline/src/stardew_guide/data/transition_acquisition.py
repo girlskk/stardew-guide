@@ -1,7 +1,7 @@
-"""Readable acquisition routes for outdoor crops used to bridge seasons.
+"""为跨季户外作物提供可读的获取路线。
 
-Use captured offers rather than the legacy reference-price note. This is a
-curated practical route, not an exhaustive inventory or a personal unlock check.
+使用采集到的实际报价。这里只列出实际可用的部分路线，
+玩家是否解锁由各自的条件决定。
 """
 
 import json
@@ -49,8 +49,8 @@ def asset_ref(name, key):
 
 @lru_cache(None)
 def offer_objects():
-    # Shop matching needs the complete game objects (context tags and base
-    # prices), not the report's compact localized object dictionary.
+    # 匹配商店条目需要完整游戏物品数据，包括上下文标签和基础价格。
+    # 报告中精简的本地化物品字典无法提供这些字段。
     return asset("Data/Objects")
 
 
@@ -402,8 +402,8 @@ def acquisition(plant, data):
         if o["shopId"] in SHOPS and o["price"] is not None
     ]
     require(found, "no verified practical acquisition for " + plant["seed"])
-    # Prefer a regular coin purchase at the reference price. Festival offers
-    # are not selected merely because they appeared first in the asset.
+    # 优先选择可按参考价购买的常规金币渠道。
+    # 节日商品仅在满足选择条件时纳入，与其在资产中的出现顺序无关。
     chosen = min(
         found,
         key=lambda o: (

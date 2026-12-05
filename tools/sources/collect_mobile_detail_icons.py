@@ -1,9 +1,8 @@
-"""Capture six explicitly evidenced native detail UI sprites, without a game run.
+"""采集已有明确证据的六张原生详情界面精灵图，无需运行游戏。
 
-This maintenance command reads the current 1.6.15.24356 game assembly and two
-vanilla XNB textures. Normal mobile builds consume only the resulting evidence.
-The finite source rectangles come from Item.DrawMenuIcons and the energy,
-health and default-currency branches of IClickableMenu.drawHoverText.
+本维护命令读取现役 1.6.15.24356 游戏程序集及两个原版 XNB 纹理。
+常规手机构建仅读取输出证据。
+原始矩形来自 Item.DrawMenuIcons 及 IClickableMenu.drawHoverText 的体力、生命值和默认货币分支。
 """
 
 from __future__ import annotations

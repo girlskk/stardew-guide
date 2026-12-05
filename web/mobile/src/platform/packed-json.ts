@@ -8,7 +8,7 @@ for (let i = 0; i < alphabet.length; i++) {
 }
 const maxJsonBytes = 64 * 1024 * 1024;
 
-/** Decode the same build-validated carrier on H5 and WeChat. */
+/** H5 和微信解码同一个已经在构建时验证的载荷。 */
 export function decodePackedJson(value: unknown): unknown {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error("Invalid packed JSON carrier");

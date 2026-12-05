@@ -1,4 +1,4 @@
-"""Manifest-backed processing ownership, independent of names and ID prefixes."""
+"""来源清单决定加工归属，独立于名称和 ID 前缀。"""
 
 import json
 import sys
@@ -111,7 +111,7 @@ class ProcessingOwnerTests(unittest.TestCase):
                 ),
                 "utf8",
             )
-            # A real-looking but undeclared file cannot create a claim.
+            # 看似真实但未经声明的文件不足以证明归属。
             (folder / "not-a-declared-source.json").write_text(
                 json.dumps(
                     dict(

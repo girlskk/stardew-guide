@@ -1,4 +1,4 @@
-"""The shared source parser preserves the two real adapters' input syntax."""
+"""共用来源解析器保留两个现役适配器的输入语法。"""
 
 import sys
 import unittest

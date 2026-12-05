@@ -1,6 +1,6 @@
 import type { MobileForageData, MobileForageProfile } from "./contracts";
 
-/** Project each recorded source/use dependency, preserving season-location pairs. */
+/** 按各条记录的来源和用途依赖投影，保留季节与地点的配对。 */
 export function selectForageProfile(
   data: MobileForageData,
   selectedMods: readonly string[],

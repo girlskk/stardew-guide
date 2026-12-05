@@ -1,8 +1,7 @@
-"""Project current fish facts into the independent mobile catalogue contract.
+"""将现役鱼类事实投影为独立手机图鉴合同。
 
-Data adaptation only: native identities and structured habitats come from the
-existing fish stages; prices come from the shared Python domain calculation.
-No rendered document, platform API or saved user choice is an input.
+此处只做数据适配。原生身份和结构化栖息地来自已有鱼类阶段，
+价格由共用 Python 领域计算提供。输入不依赖已渲染文档、平台 API 或保存的用户选择。
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ def _minimum_fishing_level(habitat):
     if capture["method"] == "trap":
         return None
     if MINE_RULE_KEYS.get(habitat["locationId"]) == capture["ruleKey"]:
-        # The native MineShaft.getFish branch does not apply Data/Fish gates.
+        # 原生 MineShaft.getFish 分支不使用 Data/Fish 的限制。
         return 0
     own_level = rule.get("minfishinglevel", 0)
     if type(own_level) is not int or own_level < 0:
@@ -52,7 +51,7 @@ def _minimum_fishing_level(habitat):
 
 
 def restoration(item_id, sources):
-    """Four native qualities, with signed restoration distinct from inedibility."""
+    """四档原生品质。有正负号的恢复值与不可食用状态分别表达。"""
     assets = sources["assets"]
     obj = assets["Data/Objects"][item_id]
     if type(obj["Edibility"]) is not int:
@@ -96,11 +95,10 @@ def _position(value):
 
 
 def habitat_context(habitat):
-    """Adapt native applicability; display text and habitat IDs are not parsed.
+    """适配原生适用条件，直接读取结构化来源。
 
-    Positions retain native tile rectangles, days are inclusive game-month days,
-    and condition is retained only as native evidence. Passive-festival IDs keep
-    their native spelling; night-market context uses its native location ID.
+    位置保留原生图块矩形，日期为游戏月内含端点的天数，condition 仅作为原生证据。
+    被动节日 ID 保留原生拼写，夜市场景使用原生地点 ID。
     """
     rule, capture = habitat["rule"], habitat["capture"]
     condition = rule.get("condition")
@@ -150,7 +148,7 @@ def habitat_context(habitat):
             "Current",
             "LEGENDARY_FAMILY",
         ]:
-            # The ordinary legendary fish excludes its family-order variant.
+            # 普通传说鱼与传说鱼家族任务变体分别处理。
             continue
         elif name.lstrip("!") == "PLAYER_HAS_SEEN_EVENT":
             reasons.add("event")
@@ -172,8 +170,8 @@ def _catch_profile(row, native_habitats):
     details = row["catchProfile"]
     if details["methodId"] != "unrecorded":
         return details
-    # A content patch can activate Data/Fish after a story event and be absent
-    # in the runtime snapshot. Habitat extraction already retains that evidence.
+    # 内容补丁可以在剧情事件后启用新的 Data/Fish 条目，运行时快照中可能没有该条目。
+    # 栖息地采集已经保留相应证据。
     definitions = {
         entry.get("definition") for entry in native_habitats if entry.get("definition")
     }
@@ -195,12 +193,11 @@ def _catch_profile(row, native_habitats):
 def project(
     *, profile, provenance, packs, fish, source_habitats, sources, sites, icons
 ):
-    """Return schema3 facts; prices are g and restoration is per consumed fish.
+    """返回 schema3 事实。售价以金币计，恢复量以每条食用的鱼计。
 
-    Habitat clock values retain native HHMM; icon is null only when no
-    corresponding captured asset exists. Empty siteIds means no rod site
-    represents this capture rule. Other empty lists mean no
-    known matching values, rather than a guessed default condition.
+    栖息地时间保留原生 HHMM。仅在缺少对应采集资产时，icon 为 null。
+    siteIds 为空表示该捕获规则没有对应的鱼竿钓点。
+    其他列表为空表示没有已知的匹配值。
     """
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown mobile profile")

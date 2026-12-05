@@ -1,5 +1,5 @@
-/* Pure object-season query. Capture seasons select pond fish; they never
- * enter the year-round production, probability or income model.
+/*
+ * 纯对象季节查询。按捕获季节选择鱼塘鱼，全年产量、概率和收益独立计算。
  */
 ((root) => {
   "use strict";

@@ -1,12 +1,12 @@
-"""Pure eligibility predicates from the captured Object.getPriceAfterMultipliers.
+"""根据已采集的 Object.getPriceAfterMultipliers 提供纯适用性判定。
 
-Inputs are the game's original internal Name and numeric Category. Localized
-labels, production origin and item IDs are not substitutes for those inputs.
+输入为游戏原始内部 Name 与数值 Category。
+本地化标签、产出来源及物品 ID 用于其他职责。
 """
 
 
 def rancher_applies(internal_name, category):
-    """Whether profession 0 adds its sale multiplier to this object."""
+    """判断职业 0 是否对该物品应用售价倍率。"""
     name = internal_name.lower() if isinstance(internal_name, str) else ""
     return category in (-5, -6, -18) or any(
         token in name for token in ("mayonnaise", "cheese", "cloth", "wool")

@@ -1,4 +1,4 @@
-/* Only combat structure; colors, controls, tables and dialogs use shared styles. */
+/* 此处定义战斗页面的结构。配色、控件、表格和弹框共用公共样式。 */
 .combat-skill-experience {
   font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
   font-size: 15px;
@@ -416,7 +416,7 @@
   color: inherit;
 }
 
-/* Comparison uses the same equipment table; the action and name columns stay visible. */
+/* 比较区复用装备表格，操作列和名称列保持可见。 */
 .combat-compare-toggle {
   min-width: 40px;
   min-height: 44px;

@@ -1,4 +1,4 @@
-"""Build declared inputs in fresh spaces, validate, then publish index last."""
+"""在全新目录中构建声明的输入并验证，最后发布 index。"""
 
 from __future__ import annotations
 
@@ -55,9 +55,9 @@ PROFILES = ("vanilla", "modded")
 
 
 def validate_sources():
-    """Validate the declared public sources before either projection executes."""
-    # Rebuild the explicit shared runtime before checking/copying production inputs.
-    # The PC reports embed this module; no external script is needed when offline.
+    """在两个投影中的任意一个运行前，验证声明的公开来源。"""
+    # 检查和复制生产输入前，先重新构建明确声明的共享运行时。
+    # PC 报告内嵌此模块，离线使用无需外部脚本。
     subprocess.run(["node", str(W / "tools/build_core.cjs")], cwd=ROOT, check=True)
     validate_inputs(W, DATA_ROOT, SOURCE_W)
     for relative in manifest()["files"]:
@@ -67,7 +67,7 @@ def validate_sources():
 
 
 def prepare(name):
-    """Prepare one scenario in the current build work root."""
+    """在本次构建的工作根目录中准备一个场景。"""
     return prepare_execution(BUILD, name, W)
 
 
@@ -133,7 +133,7 @@ def run_stage(dest, name, step, environment, *, arguments=(), runner=subprocess.
 
 
 def read_work_reports(build):
-    """Record the bytes of the declared reports before switching the work tree."""
+    """切换工作目录前记录已声明报告的实际字节。"""
     reports = {}
     for name in PROFILES:
         for filename in REPORT_FILES:
@@ -150,7 +150,7 @@ def receipt_bytes(record):
 
 
 def output_bytes(shell, validation, validation_dir):
-    """Collect the index and its generated structure and syntax checks."""
+    """收集 index 及其生成的结构与语法检查结果。"""
     checks = validation_dir / "verified-build-checks.json"
     return {
         "index.html": shell.encode("utf8"),
@@ -159,7 +159,7 @@ def output_bytes(shell, validation, validation_dir):
 
 
 def write_receipt(destination, record):
-    """Replace one complete JSON receipt atomically in its destination directory."""
+    """在回执的目标目录中原子替换完整 JSON 文件。"""
     destination.parent.mkdir(parents=True, exist_ok=True)
     work_directory_exists(destination.parent)
     ordinary_path_exists(destination, stat.S_ISREG, "PC receipt")
@@ -176,7 +176,7 @@ def write_receipt(destination, record):
 
 
 def preserved_formal_receipt(receipt, index, index_bytes):
-    """Identify an already accepted delivery when assembly reproduces its index."""
+    """组装结果复现已验收的 index 时，识别这次已接受的正式交付。"""
     if not ordinary_path_exists(receipt, stat.S_ISREG, "PC formal acceptance receipt"):
         return False
     if not index.is_file() or index.read_bytes() != index_bytes:
@@ -295,7 +295,7 @@ def _build(args, root, formal, formal_work, work_override, scope):
     if args.candidate_root:
         receipt_root = root / "validation"
     try:
-        # Complete preflight runs before creating any execution or output space.
+        # 创建执行目录或输出空间前，完成所有预检。
         validate_sources()
         if formal or work_override == formal_work:
             scope.enter_context(formal_delivery_lock(formal_work))
@@ -334,7 +334,7 @@ def _build(args, root, formal, formal_work, work_override, scope):
             dest = prepare(name)
             if args.prepare_only:
                 continue
-            # A formal handoff moves the generated report files to the fixed root.
+            # 正式交付时将生成的报告文件移到固定根目录。
             report_root = formal_work if formal_batch is not None else BUILD
             environment = scenario_environment(
                 dest,
@@ -419,7 +419,7 @@ def _build(args, root, formal, formal_work, work_override, scope):
             and preserved_formal_receipt(formal_receipt, index, outputs["index.html"])
         )
         if formal and args.assemble_only and not preserve_acceptance:
-            # Invalidate old acceptance before the authority index can change.
+            # 在正式入口 index 可能更新前，先作废旧验收记录。
             outputs[formal_receipt.relative_to(root).as_posix()] = receipt_bytes(
                 {"status": "pending", "runId": run_id}
             )
@@ -582,7 +582,7 @@ def _build(args, root, formal, formal_work, work_override, scope):
             "passed": error_record is None,
             "failure": error_record,
         }
-        # Attempts and formal acceptance have independent lifetimes.
+        # 构建尝试与正式验收分别维护生命周期。
         if receipt_root is not None:
             write_receipt(receipt_root / "build-execution.json", record)
 

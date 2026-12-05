@@ -1,9 +1,8 @@
-"""Pure unmodified equipment values from game 1.6.15.24356 semantics.
+"""根据游戏 1.6.15.24356 语义计算未修改的装备原始值。
 
-The finite methods are declared by the public equipment.native evidence.
-Prices are native store values in gold; raw probability and multiplier inputs
-retain the game's float32 storage where its level calculation depends on it.
-This module performs no I/O and does not model player combat damage.
+公开 equipment.native 证据声明了范围明确的方法。价格为原生商店金币售价。
+等级计算依赖原生 float32 存储时，原始概率与倍率采用相同精度。
+此纯模块无需读写外部资源，玩家战斗伤害由独立模型计算。
 """
 
 from __future__ import annotations
@@ -17,11 +16,11 @@ SCYTHES = {"(W)47", "(W)53", "(W)66"}
 
 
 def parrot_levels(*, coin_value_gold=None):
-    """Unbounded native coin rolls; expectation follows the geometric series.
+    """原生金币抽取次数无上限，期望值由几何级数计算。
 
-    TrinketEffect.OnDamageMonster repeats NextDouble <= level*0.1 until its
-    first failed draw. This is not the probability of generating a level.
-    A nullable explicit gold value keeps pickup conversion separate from rolls.
+    TrinketEffect.OnDamageMonster 重复判定 NextDouble <= level*0.1，
+    到首次失败时停止。等级生成概率由独立规则计算。
+    可为 null 的明确金币值将拾取转换与抽取次数分开。
     """
     if coin_value_gold is not None and (
         type(coin_value_gold) not in (int, float)
@@ -67,7 +66,7 @@ def f32(value):
 
 
 def weapon_level(qid, stats, *, precision, weapon_type):
-    """MeleeWeapon.getItemLevel, including integer division and float stores."""
+    """实现 MeleeWeapon.getItemLevel，包括整数除法和浮点存储。"""
     average = int((stats["minDamage"] + stats["maxDamage"]) / 2)
     score = f32(
         int(
@@ -113,7 +112,7 @@ def weapon_display(stats, weapon_type):
 
 
 def values(row, native):
-    """Calculate only proven base-type values; unknown type semantics stay null."""
+    """仅计算有证据的基础类型值，未知类型语义保留为 null。"""
     level = None
     sale = dict(status="unknown", price=None)
     display = dict.fromkeys(("speed", "weight", "critChanceBonus", "critPowerBonus"))

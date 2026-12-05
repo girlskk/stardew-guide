@@ -1,4 +1,4 @@
-// Real current catalogue model/state/view and shared controllers; no geometry claim.
+// 运行当前真实的图鉴模型、状态、视图和共用控制器，核对行为。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -156,7 +156,7 @@ const scripts = [
       1,
       "Detached stale controls cannot open another entity",
     );
-    // The actual runtime rejects stale loads and recovers without replaying old data.
+    // 实际运行时会拒绝过时加载，并在恢复时直接使用当前数据。
     const host = d.getElementById("catalogue");
     const pending = [];
     let current = true;

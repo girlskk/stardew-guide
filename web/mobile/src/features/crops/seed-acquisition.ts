@@ -2,7 +2,7 @@ import { formatNumber } from "../../../../core/shared/format-number.mjs";
 import type { SeedOffer } from "../../../../core/domains/crops/contracts";
 import { money } from "./labels";
 
-/** Same gold/range/barter wording for seed and woody-plant purchase routes. */
+/** 种子和木本植物的购买路线共用金币价格、范围及以物易物的措辞。 */
 export function seedOfferCost(offer: SeedOffer): string {
   if (offer.kind === "trade") {
     return offer.trade

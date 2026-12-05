@@ -1,4 +1,4 @@
-// Dialog frame presentation. Owners retain close/cancel/apply and history state.
+// 负责弹框边框及控件的展示，关闭、取消、应用和历史状态由所有者管理。
 (() => {
   "use strict";
   const frames = new WeakMap();

@@ -1,8 +1,7 @@
-"""Merge captured native cooking sprites into the public image catalogue.
+"""将采集的原生料理精灵图合并到公开图像目录。
 
-Inputs: explicit catalogues and Objects snapshots, vanilla XNB textures and final
-Content Patcher texture exports. Native identities and derived rule identities
-merge into one maintained public catalogue. The game installation is read only.
+输入为显式图鉴与 Objects 快照、原版 XNB 纹理及 Content Patcher 最终纹理导出。
+原生身份与派生规则身份合并到同一份现役公开目录。游戏安装目录只读。
 """
 
 from __future__ import annotations
@@ -52,8 +51,8 @@ def specifications(catalogue: dict, objects: dict) -> dict[str, dict]:
 
 
 def exported_texture(directory: Path, asset: str) -> Path:
-    # CP exports flatten asset path separators. The nested form also permits an
-    # explicitly maintained texture directory without fuzzy basename matching.
+    # CP 导出会将资产路径分隔符展平。
+    # 嵌套形式也支持明确维护的纹理目录，无需模糊匹配文件名。
     options = [
         directory / (asset.replace("/", "_") + ".png"),
         directory.joinpath(*asset.split("/")).with_suffix(".png"),
@@ -67,7 +66,7 @@ def exported_texture(directory: Path, asset: str) -> Path:
 
 
 class XnbTextures:
-    """Read Texture2D payloads using the installed MonoGame LZX decoder, no GPU."""
+    """使用已安装的 MonoGame LZX 解码器读取 Texture2D 载荷，无需 GPU。"""
 
     def __init__(self, game_root: Path):
         self.game_root = game_root
@@ -162,7 +161,7 @@ class XnbTextures:
         readers = []
         for _ in range(seven_bit()):
             readers.append(stream.read(seven_bit()).decode("utf8"))
-            integer()  # reader version
+            integer()  # 读取器版本
         shared_count, reader_index = seven_bit(), seven_bit()
         if (
             shared_count
@@ -182,8 +181,8 @@ class XnbTextures:
             or len(pixels) != length
         ):
             raise ValueError(f"Unsupported or incomplete Texture2D payload: {path}")
-        # XNA content textures store premultiplied RGBA. PNG exports use straight
-        # alpha; reverse the premultiplication before encoding the native pixels.
+        # XNA 内容纹理保存的是预乘 RGBA。PNG 导出使用非预乘透明度，
+        # 因此在编码原生像素前要还原预乘。
         pixels = bytearray(pixels)
         for offset in range(0, len(pixels), 4):
             alpha = pixels[offset + 3]
@@ -204,7 +203,7 @@ def data_url(image) -> str:
 
 
 class DyeColors:
-    """Evaluate the installed game's tag-color method without starting a game."""
+    """执行已安装游戏的标签颜色方法，无需启动游戏。"""
 
     def __init__(self, game_root: Path):
         sys.path.insert(0, str(WORK / ".build/dependencies/pylibs"))
@@ -238,19 +237,19 @@ class DyeColors:
     def color(
         self, item_id: str, objects: dict, default=(255, 255, 255, 255)
     ) -> tuple[int, int, int, int]:
-        # TailoringMenu.GetDyeColor special-cases this native item before tags.
+        # TailoringMenu.GetDyeColor 在检查标签前会对这一原生物品做特殊处理。
         if item_id == "(O)74":
             return 255, 255, 255, 255
         source = objects[item_id.removeprefix("(O)")]
         item, tags = self.allocate(self.item_type), self.tag_set_type()
         for tag in source.get("ContextTags") or []:
             tags.Add(tag)
-        # GetContextTags returns this non-null cache while _contextTagsDirty is
-        # false. No item constructor, registry, save or asset runtime is invoked.
+        # _contextTagsDirty 为假时，GetContextTags 返回这个非空缓存。
+        # 此路径无需调用物品构造函数、注册表、存档或资产运行时。
         self.tags_field.SetValue(item, tags)
         color = self.color_from_tags(item)
-        # The creating rule supplies the default when GetDyeColor returns null:
-        # EMC White, native flavored wine Purple, and native flavored juice Green.
+        # GetDyeColor 返回 null 时，由产出规则提供默认颜色。
+        # EMC 使用 White，原生调味果酒使用 Purple，原生调味果汁使用 Green。
         return (
             (int(color.R), int(color.G), int(color.B), int(color.A))
             if color is not None
@@ -332,15 +331,14 @@ def collect_profile(profile: str, specs: dict, load_texture) -> dict:
             raise ValueError(f"Empty source texture: {asset}")
 
         def sprite(index):
-            # This is Game1.getSourceRectForStandardTileSheet's actual formula,
-            # including author textures whose width is not a multiple of 16.
+            # 这是 Game1.getSourceRectForStandardTileSheet 的实际公式，
+            # 也适用于纹理宽度并非 16 的倍数的作者资源。
             x, y = index * TILE % width, index * TILE // width * TILE
             if x >= width or y >= height:
                 raise ValueError(f"Sprite {index} is outside {asset}: {item_id}")
             if x + TILE > width or y + TILE > height:
-                # Birch Water's authored 15x16 image has a fully transparent
-                # right edge. Transparent padding reproduces that missing
-                # transparent sample; never invent opaque outside pixels.
+                # 白桦树汁原图为 15×16，右边缘完全透明。
+                # 用透明像素补齐缺失的采样位置，图外区域保持透明。
                 if (
                     x + TILE > width
                     and texture.getchannel("A")
@@ -459,7 +457,7 @@ def main() -> int:
                 print(f"{profile}: {len(value['variants'])} native wine/juice variants")
             print(output)
             return 0
-        # Validate the complete texture set before decoding or creating output.
+        # 解码或创建产物前，验证完整纹理集合。
         runtime_paths, missing = {}, []
         for asset in sorted(
             {spec["sourceTexture"] for spec in specs["modded"].values()}

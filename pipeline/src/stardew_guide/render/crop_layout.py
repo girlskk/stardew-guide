@@ -1,8 +1,8 @@
-"""Render crop hosts from explicit same-source table views and layout options.
+"""根据明确的同源表格视图和布局选项渲染作物页面容器。
 
-Layer: rendering. Inputs are ordered rendered tables, search markup, visible
-planting IDs and an injected template reader. No assets, pricing, HTML parsing,
-browser state or source mutation; standalone and embedded share table records.
+本模块属于渲染层。输入包括排好顺序且已渲染的表格、搜索标记、
+可见的种植 ID 和注入的模板读取器。独立报告和嵌入页面共用表格记录。
+渲染直接消费输入，独立于资源读取、定价、HTML 解析、浏览器状态和来源修改。
 """
 
 from html import escape
@@ -12,7 +12,7 @@ TEMPLATES = "pipeline/src/stardew_guide/render/templates/"
 
 
 def production_days(dates):
-    """Compact the supplied month-day facts without changing their calendar."""
+    """压缩展示所给的月内日期，保持原有季历。"""
     if not isinstance(dates, list) or any(
         type(day) is not int or not 1 <= day <= 28 for day in dates
     ):
@@ -62,7 +62,7 @@ def controls(role, search=""):
 
 
 def bind_tables(views, assemblies, identity):
-    """Bind an explicitly prepared table per layout; hosts remain common."""
+    """为每种布局绑定明确准备的表格，继续复用公共容器。"""
     if assemblies is None:
         return views
     if not isinstance(identity, str) or not identity:
@@ -115,7 +115,7 @@ def table_variants(
 
 
 def season(fragments, *, embedded, source):
-    """Render one explicit layout without rebuilding any table business values."""
+    """按显式布局渲染，直接使用现有表格业务值。"""
     mode = "embedded" if embedded else "standalone"
     values = {
         key: escape(fragments[key], quote=True) for key in ("season", "season_label")

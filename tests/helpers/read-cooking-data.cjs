@@ -1,4 +1,4 @@
-// Independent current transport acceptance reader; no production codec import.
+// 独立读入当前传输产物以验收，解码过程独立于生产编解码器。
 "use strict";
 const zlib = require("node:zlib");
 const { TextDecoder } = require("node:util");

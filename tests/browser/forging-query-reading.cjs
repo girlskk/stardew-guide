@@ -1,4 +1,4 @@
-/* Actual packaged forging queries and reading order; no source overlays. */
+/* 核对实际打包的锻造查询与阅读顺序。 */
 "use strict";
 
 const fs = require("node:fs");

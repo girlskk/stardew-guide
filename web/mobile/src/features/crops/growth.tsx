@@ -7,7 +7,7 @@ import styles from "../../ui/mobile.module.scss";
 import cropStyles from "../../ui/crops.module.scss";
 import { growthSummaryText } from "./labels";
 
-/** Only the selected native scenario supplies effect status; these are not editing controls. */
+/** 效果状态仅来自所选的原生情形，此处用于展示。 */
 export function GrowthEffectTags({
   effects,
   inline = false,

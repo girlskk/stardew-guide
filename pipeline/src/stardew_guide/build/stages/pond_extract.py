@@ -1,4 +1,4 @@
-"""Use the selected final pond and object assets; never reconstruct CP precedence."""
+"""使用选定的最终鱼塘与物品资产，直接保留 CP 已应用的覆盖顺序。"""
 
 import json
 import re

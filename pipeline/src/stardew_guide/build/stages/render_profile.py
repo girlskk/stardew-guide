@@ -1,8 +1,7 @@
-"""Render complete embedded views from explicit adjacent model outputs.
+"""从同目录下明确的模型产物渲染完整嵌入视图。
 
-Build adapter: reads same-scenario prepared crop views/models, fish report and
-animal data, checks their source catalogue, then calls the public renderer.
-Packaging receives the result and never reconstructs domain inputs from HTML.
+构建适配器读取同场景已准备好的作物视图和模型、鱼类报告及动物数据，
+核对来源目录后调用公开渲染器。打包直接接收结果，领域输入来自原始模型。
 """
 
 import json

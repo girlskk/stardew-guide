@@ -1,5 +1,5 @@
 const WORK = require("node:path").resolve(__dirname, "../..");
-// Exercise the actual delegated handler with event/rectangle inputs. No DOM or browser.
+// 以事件与矩形输入操作实际委托处理器，不依赖 DOM 或浏览器。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");

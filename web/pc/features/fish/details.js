@@ -1,4 +1,4 @@
-// Fish names use the common item view; fishDetail/itemFacet own the full facts.
+// 鱼名共用物品视图，完整事实由 fishDetail 和 itemFacet 提供。
 (() => {
   "use strict";
   const P = window.GuideFishPage;

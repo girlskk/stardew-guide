@@ -1,4 +1,4 @@
-"""Handwritten crop route contracts, independent of assets and old engines."""
+"""手工编写的作物路线契约样例，独立于资源和旧引擎。"""
 
 import subprocess
 import sys
@@ -290,8 +290,7 @@ assert (
             )["options"][0]["output"],
             "mid",
         )
-        # Missing effective native outputs fail explicitly, rather than silently
-        # replacing a selected rule with an unrelated later fallback.
+        # 已选规则缺少实际生效的原生产出时，应明确报错，避免改用无关的后续备选规则。
         rule["OutputItem"] = [{"ItemId": "missing"}, {"ItemId": "final"}]
         with self.assertRaisesRegex(ValueError, "Missing native crop route output"):
             engine.step_options(
@@ -590,8 +589,7 @@ class ConditionalRouteContracts(unittest.TestCase):
         self.assertEqual(
             routes[0]["requirements"][0]["id"], routes[1]["requirements"][0]["id"]
         )
-        # With no unconditionally legal machine choice, neither maximum price
-        # may become the automatic guaranteed outcome.
+        # 设备没有无条件合法的选项时，两个最高价格均不能自动成为保证结果。
         from stardew_guide.domain.crops.processing_work import select_routes
 
         self.assertIsNone(

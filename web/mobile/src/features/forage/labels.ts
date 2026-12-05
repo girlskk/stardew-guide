@@ -32,7 +32,7 @@ export function money(value: number): string {
   return formatNumber(value, 0);
 }
 
-/** Presentation summaries only; filtering and prices belong to core. */
+/** 仅生成展示摘要，筛选和售价由核心负责。 */
 export function itemSeasons(item: Forage): readonly ForageSeason[] {
   const known = new Set(item.sources.flatMap((source) => source.seasons));
   return seasonOrder.filter((season) => known.has(season));

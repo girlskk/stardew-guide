@@ -7,7 +7,7 @@ import Taro, {
   useUnload,
 } from "@tarojs/taro";
 
-/** One navigation-stack list instance; no storage or cross-entry restoration. */
+/** 对应导航栈中的一个列表实例，状态跟随本次进入保留。 */
 export function useListSession(enter: () => void): void {
   const enterRef = useRef(enter);
   enterRef.current = enter;

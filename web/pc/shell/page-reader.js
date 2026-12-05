@@ -1,4 +1,4 @@
-// Bind explicit environment inputs to one renderer-declared page per module.
+// 每个模块将明确的环境输入绑定到渲染器声明的一个页面。
 (() => {
   "use strict";
   const pageKinds = [

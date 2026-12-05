@@ -1,4 +1,4 @@
-"""Independent maintenance-ledger sets and accepted identity, not product tests."""
+"""独立核对维护台账的集合与已验收产物标识。"""
 
 import argparse
 import json
@@ -24,7 +24,7 @@ def check_inventory_header(value):
 
 
 def read_skill_facts(bundle_path):
-    """Read the accepted declaration through the explicit resource loader only."""
+    """仅通过显式资源加载器读取已验收的声明。"""
     loader = ROOT / "tools/checks/entity_descriptions.cjs"
     script = r"""
 const fs = require("node:fs");
@@ -353,7 +353,7 @@ def main():
 
 
 def check_summary(value):
-    """Validate current descriptors independently, including bounded summaries."""
+    """独立校验现行描述符，包括有范围限制的摘要。"""
     assert set(value) == {
         "status",
         "owner",
@@ -385,7 +385,7 @@ def check_summary(value):
 
 
 def check_monster_appearance(rows, combat):
-    """Both native spawn membership representations are positive evidence."""
+    """两种原生生成归属表达均可提供正向证据。"""
     for monster in combat["monsters"]:
         related = [
             spawn
@@ -404,7 +404,7 @@ def check_monster_appearance(rows, combat):
 
 
 def check_device_learning_repairs(equipment):
-    """Require each repaired device's native learning or quote witness, not just known."""
+    """要求每台已修复设备均具备原生学习或报价证据。"""
     devices = {row["id"]: row for row in equipment["devices"]}
     expected = {
         "13": (
@@ -492,7 +492,7 @@ def check_device_learning_repairs(equipment):
 
 
 def check_scene_objects(objects, cooking, rows):
-    """Independently join native Object rules, not display words or Type alone."""
+    """根据原生 Object 规则独立关联场景物品，避免依赖展示词语或仅按 Type 判断。"""
     special = {"590": "artifact-spot", "SeedSpot": "seed-spot", "PotOfGold": "gold-pot"}
     world = set()
     for item in cooking["ingredientItems"]:
@@ -529,8 +529,7 @@ def check_scene_objects(objects, cooking, rows):
         assert row["descriptor"]["brief"] == scene["brief"]
         acquisition = row["acquisitionSummary"]
         assert acquisition["semantic"] == "appear"
-        # The current captured generation rules cover the other scene IDs;
-        # these nine definitions still have no verified appearance consumer.
+        # 现有采集到的生成规则已涵盖其他场景 ID。这九条定义仍无已核实的出现规则。
         known = native not in {"0", "75", "76", "77", "452", "750", "792", "793", "794"}
         assert acquisition["methodIds"] == (["spawn"] if known else [])
         assert acquisition["coverage"] == ("known" if known else "not-assessed")
@@ -569,9 +568,9 @@ def check_descriptions(
     plant_sources,
     skills,
 ):
-    """Independent joins against native fields and positive owner records.
+    """根据原生字段和明确的归属记录独立建立关联。
 
-    Does not call the inventory projector or use a facet/Chinese label as oracle.
+    判断依据取自原生证据，独立于台账投影器、详情分项和中文标签。
     """
     ordinary = {item["id"]: item for item in cooking["ingredientItems"]}
     for identity, item in ordinary.items():
@@ -810,8 +809,7 @@ def check_descriptions(
         assert {"kind": "skill-reference", **native} in row["relations"]
     check_monster_appearance(rows, combat)
     assert ("item", "(BC)Mill") not in rows
-    # Independent witnesses for the distinction between ledger presence,
-    # positive native acquisition facts and an intentional retired detail table.
+    # 使用独立样例区分覆盖表收录、明确的原生获取事实和有意退出的详情表。
     cow = next(
         (animal for animal in animals["animals"] if animal["id"] == "White Cow"), None
     )

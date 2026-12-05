@@ -1,4 +1,4 @@
-/* Affected monster activation plus new relation panels, actual artifacts only. */
+/* 在实际产物中核对受影响的怪物激活及新增的关联面板。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

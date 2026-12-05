@@ -1,4 +1,4 @@
-"""Targeted renderer contract check; no product build or browser claim."""
+"""定点检查渲染器契约，结果限于该契约。"""
 
 import json
 import re

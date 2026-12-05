@@ -5,7 +5,7 @@ const omittedProduceTypes = new Set([
   "category:0",
 ]);
 
-/** These categories stay searchable in the complete result set. */
+/** 这些类别在完整结果中仍可搜索。 */
 export function isPlanningProduceType(id: string): boolean {
   return !omittedProduceTypes.has(id);
 }

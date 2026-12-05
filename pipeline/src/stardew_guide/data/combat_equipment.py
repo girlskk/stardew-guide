@@ -1,11 +1,9 @@
-"""Native equipment and referenced-item facts for the combat handbook.
+"""战斗手册使用的原生装备与引用物品事实。
 
-Layer: evidence adaptation. ``prepare`` accepts explicit captured assets,
-ownership and author rules. ``build`` reads only the current declared package.
-No game, save, DOM, environment or user preference is consulted by this module.
-Captured and adapted equipment preserve native numeric weapon units. Armor
-capacity and ordinary Defense are distinct.
-Effect text never supplies a numeric value.
+在证据适配层，``prepare`` 接收显式采集的资产、归属与作者规则。
+``build`` 只读当前声明的包。该模块无需游戏、存档、DOM、环境或用户偏好。
+采集和适配后的装备均保留原生武器数值单位。护甲容量与普通防御分开表达，
+效果文案仅用于展示。
 """
 
 from __future__ import annotations
@@ -129,7 +127,7 @@ def _effect(
 
 
 def _number(value):
-    """Display only; equipment values and computations keep native precision."""
+    """仅用于展示，装备值和计算保留原生精度。"""
     rounded = Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
     if rounded == 0:
         rounded = abs(rounded)
@@ -142,7 +140,7 @@ def _asset_ref(profile, asset, pointer):
 
 
 def registry_item_id(value, native_ids):
-    """Apply the game's native ID type priority, never a display-name lookup."""
+    """按游戏原生 ID 类型优先顺序定位物品，显示名只用于展示。"""
     value = str(value)
     if re.fullmatch(r"\([A-Za-z]+\).+", value):
         return value if value in native_ids else None
@@ -157,10 +155,10 @@ def registry_item_id(value, native_ids):
 
 
 def basic_melee_mechanism(item_id, weapon_type, native_name):
-    """Return native baseline special behavior from ID-located native facts.
+    """从已由 ID 定位的原生事实取得基础近战的默认特殊行为。
 
-    Native Type0 loads as3. Name.Contains("Scythe") is an actual entry
-    condition, not a display-name identity or an inferred equipment category.
+    原生 Type 0 加载为 3。Name.Contains("Scythe") 是实际进入条件，
+    实体身份和装备类别仍各自使用明确的原生信息。
     """
     runtime_type = 3 if weapon_type == 0 else weapon_type
     source = "combat.equipment.game:StardewValley.Tools.MeleeWeapon"
@@ -241,7 +239,7 @@ def basic_melee_mechanism(item_id, weapon_type, native_name):
 
 
 def fill_basic_melee_mechanisms(data, *, vanilla_data=None):
-    """Fill only absent native melee mechanisms, preserving dedicated rules."""
+    """只补齐缺失的原生近战机制，保留专用规则。"""
     data = copy.deepcopy(data)
     items = {row["id"]: row for row in data["items"]}
     original = {row["id"]: row for row in (vanilla_data or {}).get("equipment", [])}
@@ -267,12 +265,11 @@ def fill_basic_melee_mechanisms(data, *, vanilla_data=None):
 
 
 def project_special_actions(data, *, vanilla_data=None):
-    """Expose the captured native special rule as one explicit current field.
+    """以当前明确字段提供已采集的原生特殊规则。
 
-    This package captured the baseline in ``mechanismText``. Equality below
-    asserts that evidence still represents the audited native rule; native
-    type/ID decide the rule. An unexpected dedicated mechanism fails instead
-    of being silently removed or interpreted from its prose.
+    此来源包把初始规则采集到 ``mechanismText``。下方等值检查确认证据仍对应
+    已审查的原生规则，实际选用归原生类型和 ID 决定。遇到意外的专用机制时明确失败，
+    以免丢失规则或从文案误推。
     """
     data = copy.deepcopy(data)
     items = {row["id"]: row for row in data["items"]}
@@ -315,7 +312,7 @@ def project_special_actions(data, *, vanilla_data=None):
 
 
 def project_equipment_overviews(data):
-    """Declare compact display metadata; full effects remain unchanged."""
+    """声明精简展示元数据，同时保留完整效果。"""
     data = copy.deepcopy(data)
     unique_summaries = {
         "(W)DN.SnS_ArtificerShield:projectiles": "主手或副手持有：远程弹药伤害×175%（取整）",
@@ -339,8 +336,8 @@ def project_equipment_overviews(data):
         "(O)Rafseazz.RSVCP_Glove_of_the_Assassin:WithinPlayerThreshold_Prefix": "佩戴时：对应怪物的警戒阈值整除2，最低2",
         "(O)Rafseazz.RSVCP_Glove_of_the_Assassin:Ghost_Prefix": "幽灵在画面右侧或下侧之外时停止原行为并朝向玩家；不含左侧或上侧",
     }
-    # These same equipment effects are consumed by forged-result details.
-    # Native compound effect IDs own the player text; raw evidence is retained.
+    # 锻造结果详情共用这些装备效果。
+    # 玩家文案由原生复合效果 ID 对应，原始证据继续保留。
     result_effect_texts = {
         "(O)Rafseazz.RSVCP_Glove_of_the_Assassin:WithinPlayerThreshold_Prefix": {
             "text": "佩戴时，使用此类警戒范围判断的怪物，其警戒阈值除以2并向下取整，最低为2；不代表所有怪物的视野一律减少50%。"
@@ -427,7 +424,7 @@ def project_equipment_overviews(data):
                 destination["usageSummary"] = (
                     slot_names[row["slot"]] + "；穿戴或手持时生效"
                 )
-        # These are current capture status descriptions, not actual effects.
+        # 这些说明描述当前采集状态，装备效果另由原生记录提供。
         destination["effectSummary"] = (
             "纯外观，无额外属性"
             if not destination["effects"] and row["categoryId"] in ("clothing", "hats")
@@ -479,10 +476,9 @@ def project_equipment_overviews(data):
 def acquisition_condition_text(
     query, *, npc_names=None, mail_titles=None, item_names=None
 ):
-    """Describe captured conditions only; never evaluate a player's progress.
+    """描述采集到的条件，独立于玩家进度。
 
-    Unresolved native references retain their original raw facts, while the
-    normal player surface says which kind of requirement still needs details.
+    无法解析的原生引用保留原始事实。普通玩家界面会说明哪类要求仍需更多细节。
     """
     if not query or query in ("true", "null"):
         return ""
@@ -523,8 +519,8 @@ def acquisition_condition_text(
         ):
             labels.append("需符合相应扩展内容或剧情配置（具体要求待补充）")
             continue
-        # Captured annotations are prose, not a comma-separated GSQ. Never
-        # turn a coordinate or a sentence fragment into a separate condition.
+        # 采集到的注解是说明文字，与逗号分隔的 GSQ 不同。
+        # 坐标和句子片段不能拆成独立条件。
         if re.search(r"[\u4e00-\u9fff]", chunk):
             labels.append(
                 "另有获取条件（具体要求待补充）"
@@ -747,7 +743,7 @@ def acquisition_condition_text(
 def project_player_acquisitions(
     data, shops, *, npc_names=None, mail_titles=None, authored_offers=None
 ):
-    """Add display and numeric purchase facts from explicit source rows."""
+    """从明确的来源行补充显示字段和数值购买事实。"""
     data = copy.deepcopy(data)
     items = {row["id"]: row for row in data["items"]}
     item_names = {identity: row["name"] for identity, row in items.items()}
@@ -926,7 +922,7 @@ def project_player_acquisitions(
 
 
 def player_acquisition_facts(root, entries, profile, data):
-    """Resolve only declared same-version shop and language assets for display."""
+    """只解析已声明且版本一致的商店与语言资产，以供展示。"""
     index = {entry["id"]: entry for entry in entries}
     prefix = (
         "combat.equipment.vanilla:"
@@ -965,9 +961,8 @@ def player_acquisition_facts(root, entries, profile, data):
                     npc_names["MadDog.HashtagBearFam." + name] = locale[
                         name + "DisplayName"
                     ]
-    # Authored conditional offers are current rule consumers even when the
-    # captured runtime branch did not include them. Locate their exact native
-    # shop/offer pair in their declared source; never restore older products.
+    # 即使采集到的运行时分支未包含某项作者定义的条件报价，它仍属于现役规则。
+    # 在已声明的来源中精确定位原生商店和报价组合，无需恢复旧商品。
     native_pairs = {
         (shop_id, str(offer.get("Id") or "item:" + str(offer.get("ItemId"))))
         for shop_id, shop in shops.items()
@@ -1029,7 +1024,7 @@ def player_acquisition_facts(root, entries, profile, data):
 
 
 def project_placement_effects(root, entries, profile, data):
-    """Describe the current animal-care devices and two cursed mannequins."""
+    """描述现役动物照料设备及两个被诅咒的人体模型。"""
     index = {entry["id"]: entry for entry in entries}
     source = "combat.equipment.semantic.PlacementDevices"
     text = (source_path(root, index[source])).read_text("utf8")
@@ -1128,7 +1123,7 @@ def project_placement_effects(root, entries, profile, data):
 
 
 def project_shop_names(data, names):
-    """Attach declared native-shop display names without changing offer IDs."""
+    """关联已声明的原生商店展示名，保留报价 ID。"""
     data = copy.deepcopy(data)
     for rows in (data["items"], data["equipment"]):
         for row in rows:
@@ -1157,12 +1152,11 @@ def project_shop_names(data, names):
 
 
 def project_recipe_unlocks(data, skills):
-    """Describe native no-auto-unlock recipes through their explicit grants.
+    """根据明确的配方发放规则，描述原生非自动解锁配方。
 
-    CraftingRecipes' literal ``null`` is a native automatic-learning sentinel,
-    not a player requirement or evidence that a recipe is available initially.
-    Skill recipe-output references already identify the actual recipe and item;
-    only that native pair joins the two fact sets. Display names remain labels.
+    CraftingRecipes 中的 ``null`` 是原生自动学习的哨兵值，
+    无需视作玩家条件，也不能作为初始可用的证据。技能的配方产出引用已指明实际配方
+    和物品，仅按这组原生身份关联两类事实。显示名只用作标签。
     """
     data = copy.deepcopy(data)
     grants = {}
@@ -1218,13 +1212,12 @@ def project_recipe_unlocks(data, skills):
 
 
 def project_held_effects(data):
-    """Separate a native item's held Buff from an equipment-slot identity.
+    """将原生物品持有时的 Buff 与装备栏位身份分别表达。
 
-    The retained capture records SpaceCore's complete effect extensions. Its
-    ``held-or-tool-attachment`` records describe detection by ActiveItem or
-    Tool.attachments, not a Trinket slot. Preserve those native facts on the
-    base item; neither display names nor the presence of a Buff grant a slot.
-    ``prepare`` and the declared-capture adapter share this projection.
+    已保留的采集记录包含 SpaceCore 的完整效果扩展。其 ``held-or-tool-attachment``
+    记录所指的检测位置为 ActiveItem 或 Tool.attachments。将这些原生事实保留在
+    基础物品上，显示名和 Buff 均不改变栏位。
+    ``prepare`` 与已声明的采集适配器共用此投影。
     """
     data = copy.deepcopy(data)
     items = {item["id"]: item for item in data["items"]}
@@ -1280,12 +1273,10 @@ def project_held_effects(data):
 
 
 def _shop_names(root, entries, profile):
-    """Resolve player shop labels from declared shop/owner and locale identities.
+    """根据已声明的商店、归属和语言资源身份解析商店标签。
 
-    Named owners use their native NPC IDs; anonymous shops have explicit
-    native-shop labels. No item/display-name lookup or parsing an ID into a
-    supposed character is used. Unnamed author vendors keep a meaningful
-    source-backed shop role without inventing a translated personal name.
+    具名店主使用原生 NPC ID，匿名商店使用明确的原生商店标签。
+    物品名、显示名或 ID 字词均不用于定位人物。未命名商贩采用有来源支持的商店角色。
     """
     index = {row["id"]: row for row in entries}
     cached = {}
@@ -1326,8 +1317,8 @@ def _shop_names(root, entries, profile):
                 list(dict.fromkeys([shop_source + "#" + shop_id + "/Owners", *refs])),
             )
 
-    # Native NPC IDs and the Chinese names used by the captured game. Author
-    # locales below provide explicit names and source references for Mod NPCs.
+    # 原生 NPC ID 及采集环境使用的中文名。
+    # 下方的作者语言资源为 Mod NPC 提供明确的名称和来源引用。
     npc_names = {
         "Abigail": "阿比盖尔",
         "Alex": "亚历克斯",
@@ -1566,8 +1557,8 @@ def _shop_names(root, entries, profile):
             name, refs = label(source_id, key)
             put(shop_id, name + suffix, refs)
 
-        # These anonymous authored vendors have no captured Chinese personal
-        # name. Their native shop definitions/dialogue identify their role.
+        # 已采集资料没有这些匿名商贩的中文人名。
+        # 以其原生商店定义和对话确定身份描述。
         for shop_id in shops:
             request = shop_context_request(shop_id)
             if request is None:
@@ -1580,10 +1571,10 @@ def _shop_names(root, entries, profile):
 
 
 def acquisition_facts(*, profile, items, shops, tailoring, furniture_ids, categories):
-    """Explicit supplementary shop/real-tailoring facts from native inputs.
+    """从原生输入补充明确的商店及实际裁缝事实。
 
-    Tailoring ingredient candidates are OR choices within each required slot;
-    they never become AND content dependencies. Recipe conditions stay facts.
+    每个裁缝材料槽位内的候选物品是“或”的关系，各内容包无须同时启用。
+    配方条件仍作为独立事实保留。
     """
     index = {item["id"]: item for item in items}
     registry_ids = set(index) | {"(F)" + key for key in furniture_ids}
@@ -1769,7 +1760,7 @@ def acquisition_facts(*, profile, items, shops, tailoring, furniture_ids, catego
 
 
 def apply_acquisition_facts(data, additions):
-    """Merge current supplementary facts once, with explicit unknown status."""
+    """只合并一次现役补充事实，显式保留未知状态。"""
     data = copy.deepcopy(data)
     for rows in (data["items"], data["equipment"]):
         for row in rows:
@@ -1811,12 +1802,11 @@ def prepare(
     coverage=None,
     acquisition_sources=None,
 ):
-    """Adapt explicit sources into equipment records without mutating any input.
+    """将显式来源适配为装备记录，同时保留原始输入。
 
-    ``identities`` is keyed by qualified native ID and owns pack/dependencies,
-    source refs and author conditions. It is not inferred from a display name.
-    ``wearable_rules`` references a real Buff ID and an explicit native item ID.
-    Current-snapshot applicability never removes author-proven event branches.
+    ``identities`` 由 qualified 原生 ID 索引，记录内容包及依赖、来源引用和作者条件。
+    ``wearable_rules`` 引用实际的 Buff ID 和明确的原生物品 ID。
+    即使采集时未满足适用条件，也保留作者资料证实的事件分支。
     """
     _need(profile in ("vanilla", "modded"), "Current combat equipment profile required")
     strings = assets["Strings"]
@@ -1850,7 +1840,7 @@ def prepare(
             item_id = "(" + qualifier + ")" + key
             identity = identities.get(item_id)
             if identity is None:
-                continue  # Explicitly outside the supported source catalogue.
+                continue  # 明确排除在受支持的来源图鉴之外。
             _need(identity["pack"] in PACKS, "Unsupported combat item owner " + item_id)
             if isinstance(native, str):
                 parts = native.split("/")
@@ -2173,8 +2163,8 @@ def prepare(
         )
         row = by_id.get(item_id)
         if row is None:
-            # SpaceCore explicitly supports an ordinary object as extra equipment.
-            # It remains its real native item type and does not become a new slot.
+            # SpaceCore 明确支持用普通物品作为附加装备。
+            # 该物品仍使用实际原生类型，装备栏位无需扩展。
             item = items[item_id]
             common = {
                 key: copy.deepcopy(item[key])
@@ -2551,7 +2541,7 @@ def _validate_records(data, *, captured=False):
 
 
 def validate(data):
-    """Validate only the current adapted product equipment contract."""
+    """只验证当前适配后的产品装备合同。"""
     _validate_records(data)
     validate_item_held_effects(data["items"])
     for row in data["equipment"]:
@@ -2618,7 +2608,7 @@ def validate(data):
 
 
 def project_content_ownership(data, owners, source_id):
-    """Reproject captured item-owner roles; source authors and rules stay facts."""
+    """重新投影采集到的物品归属角色，同时保留来源作者与规则事实。"""
     result = copy.deepcopy(data)
     original = {row["id"]: row for row in data["items"]}
     current = {row["id"]: row for row in result["items"]}
@@ -2642,9 +2632,8 @@ def project_content_ownership(data, owners, source_id):
                 related = [row["id"], *acquisition["itemIds"]]
                 if not any(item_id in changed for item_id in related):
                     continue
-                # The captured adapter records a union of source-owner and
-                # related-item owner roles. Preserve the source's own pack and
-                # all unchanged related requirements when replacing that role.
+                # 采集适配器记录来源归属与关联物品归属的并集。
+                # 替换相应归属时保留来源本身的内容包，以及所有未变化的关联要求。
                 before = {original[item_id]["pack"] for item_id in related}
                 after = {current[item_id]["pack"] for item_id in related}
                 dependencies = set(acquisition["requires"]) - before
@@ -2658,7 +2647,7 @@ def project_content_ownership(data, owners, source_id):
 
 
 def content_ownership_source(package_root, manifest):
-    """Read the one explicitly declared sibling native ownership source."""
+    """读取唯一明确声明的同目录原生归属来源。"""
     from .content_ownership import declared_owners
 
     declaration = manifest.get("contentOwnershipSource")
@@ -2682,7 +2671,7 @@ def content_ownership_source(package_root, manifest):
 
 
 def build(package_root, profile):
-    """Read only the current immutable evidence package; never collect on build."""
+    """构建只读取当前不可变的证据包，采集由维护工具负责。"""
     root = Path(package_root).resolve()
     manifest = json.loads((root / "catalogues/equipment.json").read_text("utf8"))
     _need(

@@ -1,4 +1,4 @@
-"""Independent identity, atomic operation and closure checks for combat facts."""
+"""独立检查战斗事实的标识、原子操作和依赖闭包。"""
 
 import json
 import sys

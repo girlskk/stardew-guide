@@ -1,8 +1,8 @@
-"""Native-ID fishing-location access from finite same-version source evidence.
+"""从范围明确且同版本的证据提供按原生 ID 索引的钓鱼地点通行方式。
 
-The combat adapter's public location projection owns shared reviewed entrances.
-Static map connections supplement that scope without claiming a gate is open.
-No generated combat page, display-name matching or player save is consulted.
+战斗适配器的公共地点投影提供已审查的共用入口。静态地图连接补充该范围，
+实际是否开放仍需对应条件。本适配器无需读取生成的战斗页或玩家存档，
+显示名仅供展示。
 """
 
 import json
@@ -385,8 +385,8 @@ def build(source_root, profile, *, locations, site_names):
             key=lambda value: (value not in site_names, value),
         )
         if parent_ids:
-            # Distinct maps can share a translated display name (e.g. cabins).
-            # Keep the evidence for every native map; display each label once.
+            # 不同地图可以使用相同译名，例如联机小屋。
+            # 保留每张原生地图的证据，每个显示标签只展示一次。
             parent_labels = list(dict.fromkeys(names[parent] for parent in parent_ids))
             result[identity] = dict(
                 locationId=identity,

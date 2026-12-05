@@ -1,4 +1,4 @@
-// One table and the existing shared controls; facts and preferences stay explicit.
+// 一张表格复用现有公共控件，显式接收事实和偏好。
 (() => {
   "use strict";
   const node = (tag, text) => {

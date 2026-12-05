@@ -1,8 +1,8 @@
-"""Project mobile forage facts; shared Python owners calculate sale/restoration.
+"""投影手机采集物事实，售价和恢复值由共用 Python 领域计算。
 
-Explicit native occurrences identify members; object categories alone do not.
-Prices are gold per spawned/collected item at four native qualities 0/1/2/4.
-Buff durations are real milliseconds. Empty uses remain a partial inventory.
+图鉴成员依照明确的原生出现规则识别，物品类别是独立事实。
+售价为四档原生品质 0/1/2/4 下每件生成或采集物品的金币数。
+增益时长以实际毫秒计，用途清单允许为空或不完整。
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ def project(
             )
             for quality in QUALITIES
         ]
-        # Native Object.getPriceAfterMultipliers excludes spawned fruit from
-        # Tiller, while spawned vegetables/flowers retain their normal rule.
+        # 原生 Object.getPriceAfterMultipliers 不会给生成的水果应用农耕人加成，
+        # 生成的蔬菜和花卉仍适用正常规则。
         category = 0 if obj.get("Category") == -79 else obj.get("Category")
         prices = {
             key: [
@@ -96,7 +96,7 @@ def project(
                 )
         description = localize(obj.get("Description") or "", True)
         if qid == "(O)FlashShifter.StardewValleyExpandedCP_Golden_Ocean_Flower":
-            # SVE i18n default: object.golden-ocean-flower.description.
+            # SVE 默认 i18n 文本来源为 object.golden-ocean-flower.description。
             description = "送给别人时，会给对方留下难忘的印象。"
         result.append(
             dict(

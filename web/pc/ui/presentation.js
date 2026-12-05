@@ -1,4 +1,4 @@
-/* Presentation only. Explicit hosts and semantic callbacks own every operation. */
+/* 仅负责展示，所有操作交给显式容器和语义回调。 */
 (() => {
   "use strict";
   let nextTable = 0;

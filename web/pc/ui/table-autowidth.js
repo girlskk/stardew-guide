@@ -1,4 +1,4 @@
-// Shared content-based sizing for every report, including rebuilt tables/dialogs.
+// 所有报告共用基于内容的尺寸计算，包含重建的表格和弹框。
 (() => {
   "use strict";
   const canvas = document.createElement("canvas");
@@ -23,7 +23,7 @@
     "DETAILS",
     "SUMMARY",
   ]);
-  // These checks need no layout and run before accessing a hidden table's rows.
+  // 这些检查无需布局计算，在读取隐藏表格的行之前完成。
   function structurallyVisible(el) {
     if (el.isConnected === false) {
       return false;
@@ -72,7 +72,7 @@
     ) {
       return false;
     }
-    // Standalone reports also support CSS-hidden ancestors, without a frame host.
+    // 独立报告没有框架宿主时，也能处理由 CSS 隐藏的祖先元素。
     for (let node = el; node; node = node.parentElement) {
       const style = styleOf(node, styles);
       if (
@@ -149,8 +149,8 @@
           line = 0;
           continue;
         }
-        // CSS can turn a normally inline element into a block, or the reverse.
-        // In particular, inline price + <small> duration must add their widths.
+        // CSS 可以在行内显示和块级显示之间切换。
+        // 售价和 <small> 时长同时为行内元素时，两者的宽度应相加。
         const cs = styleOf(child, styles);
         const block =
           !flex &&
@@ -168,7 +168,7 @@
         }
       }
     }
-    // Explicit presentation insets also contribute to intrinsic content width.
+    // 显式设置的展示内缩量也计入内容固有宽度。
     const inset =
       el.getAttribute?.("data-table-measure-inset") != null
         ? (parseFloat(style?.paddingLeft) || 0) +
@@ -310,8 +310,8 @@
       if (previous.available === available) {
         return null;
       }
-      // Container-only changes reuse intrinsic widths and existing physical cells.
-      // This also avoids accumulating the scale from the previous viewport size.
+      // 仅容器尺寸变化时，复用内容固有宽度和现有物理单元格。
+      // 这样可避免将上一个视口尺寸的缩放比例叠加到本次计算。
       previous.available = available;
       return {
         ...previous,
@@ -347,9 +347,8 @@
       anchors.length === previous.anchors.length &&
       anchors.every((cell, i) => cell === previous.anchors[i]);
     const seen = sameColumns ? previous.seen : new WeakSet();
-    // Filtering never makes a measured column narrower. New rows/content may
-    // widen it; font, visibility, semantic or presentation-context changes start
-    // a fresh measurement.
+    // 筛选不会缩小已经测量的列。新行或内容可以使列变宽。
+    // 字体、可见性、语义或展示上下文改变时重新测量。
     const sizes = Array.from({ length: count }, (_, i) =>
       shown[i]
         ? (fixedWidths[i] ?? (sameColumns ? (previous.natural[i] ?? 64) : 64))
@@ -373,22 +372,22 @@
           index += span;
           continue;
         }
-        // A declared semantic width is the complete CSS-pixel column budget.
-        // Its contents never turn an action/affordance column into a prose column.
+        // 声明的语义宽度就是整列的 CSS 像素预算。
+        // 操作列或交互提示列保持固定宽度，无需按正文方式扩展。
         if (span === 1 && fixedWidths[index] !== null) {
           sizes[index] = fixedWidths[index];
           seen.add(cell);
           index += span;
           continue;
         }
-        // Allow long names and descriptions to wrap; short money/time columns take
-        // only the width required by their longest value or header.
+        // 长名称和说明允许换行。简短的金额列或时长列
+        // 使用该列最长数值或表头需要的宽度。
         const overhead = 26;
         let desired = Math.min(
           360,
           Math.ceil(measure(cell, styles, measurements, seen) + overhead),
         );
-        // Explicit indivisible content keeps its full width beyond the prose cap.
+        // 明确不可分割的内容保留完整宽度，允许超过正文宽度上限。
         for (const summary of cell.querySelectorAll(
           "[data-table-measure-nowrap]",
         )) {
@@ -400,8 +399,8 @@
           const inset =
             (parseFloat(style?.paddingLeft) || 0) +
             (parseFloat(style?.paddingRight) || 0);
-          // The nowrap inline-block has intrinsic width independent of the column.
-          // Its rendered width also captures tabular digits and font spacing.
+          // 不换行的行内块有独立于列宽的固有宽度。
+          // 实测宽度也包含等宽数字和字体间距的影响。
           const rendered = summary.getBoundingClientRect?.().width || 0;
           desired = Math.max(
             desired,
@@ -434,11 +433,11 @@
         }
       }
     }
-    // Expand every natural column width by the same ratio when there is spare
-    // room. clientWidth excludes the vertical scrollbar; remove container padding.
-    // Always start from content measurements, never the previously scaled widths.
-    // Size in current physical order, so settings changes cannot separate a width from
-    // its column. Do not create/reorder colgroups owned by existing controllers.
+    // 有剩余空间时，以相同比例扩展各列的自然宽度。
+    // clientWidth 已排除垂直滚动条，计算时还要扣除容器内边距。
+    // 每次从内容实测宽度开始计算，避免复用缩放后的宽度。
+    // 按当前物理顺序调整，让设置变化后的宽度仍对应其列。
+    // 现有控制器继续负责创建和重排列组。
     const detachedRows = sameColumns ? previous.detachedRows : new WeakMap();
     rows.forEach((row) => {
       rowTables.set(row, table);
@@ -513,8 +512,8 @@
         setStyle(col, "width", sizes[i] + "px");
       }
     });
-    // Fixed-layout tables with a complete colgroup need one write per column,
-    // not three style writes for every cell. CSS neutralizes legacy cell widths.
+    // 有完整 colgroup 的固定布局表格只需为每列写入一次宽度。
+    // CSS 会消除单元格旧宽度的影响，省去逐单元格的三次样式写入。
     if (!columnsOwnWidth) {
       for (const cells of rows) {
         let index = 0;
@@ -574,8 +573,8 @@
     if (widths.size > 20000) {
       widths.clear();
     }
-    // Finish class changes for the whole batch before any computed style/geometry
-    // reads. Then finish every table's reads before writing any column widths.
+    // 先完成同批所有类名更新，再读取计算样式和几何尺寸。
+    // 所有表格都读取完毕后，再集中写入列宽。
     for (const { table } of tables) {
       if (!table.classList.contains("auto-width-table")) {
         table.classList.add("auto-width-table");
@@ -621,8 +620,8 @@
       schedule();
     }
   }
-  // Explicit public calls retain forced recalculation, including minimal DOM
-  // environments without MutationObserver. Visibility notifications are cheaper.
+  // 显式调用公开接口时仍强制重新计算，也支持没有 MutationObserver
+  // 的简化 DOM 环境。可见性通知的处理开销更小。
   function refresh() {
     if (disposed) {
       return;
@@ -674,8 +673,8 @@
       ...(record.addedNodes || []),
       ...(record.removedNodes || []),
     ]);
-    // Capture departures even when the same batch also inserts an unknown row.
-    // The later measurement keeps seen entries for old rows outside the DOM.
+    // 同批有未见过的行插入时，也记录被移除的行。
+    // 后续测量会保留已离开 DOM 的旧行已有的记录。
     for (const row of record.removedNodes || []) {
       if (
         row.nodeType === 1 &&
@@ -700,21 +699,21 @@
     ) {
       return false;
     }
-    // A changed first/header row can change physical column identities.
+    // 首行或表头行变化时，物理列的标识可能变化。
     if (previous.anchors.some((cell) => cell.closest("table") !== table)) {
       return false;
     }
     let unchanged = true;
     for (const row of rows) {
       if (row.closest("table") !== table) {
-        // Snapshot only rows that really leave the DOM, never ordinary sorting.
-        // Weak keys do not retain rows or obsolete comparison tables.
+        // 仅对确实离开 DOM 的行创建快照，普通排序跳过。
+        // 使用弱引用键，避免延长结果行或废弃比较表格的生命周期。
         if (!previous.detachedRows.has(row)) {
           previous.detachedRows.set(row, row.outerHTML);
         }
       } else if (previous.detachedRows.has(row)) {
-        // The body observer cannot see edits after a detached subtree is released.
-        // Compare markup without style/geometry reads before reusing its widths.
+        // 脱离 DOM 的子树在解除监听后的编辑无法被表体观察器捕获。
+        // 复用宽度前先比较标记，无需读取样式及几何尺寸。
         if (previous.detachedRows.get(row) !== row.outerHTML) {
           forgetMeasuredTree(row, previous.seen);
           unchanged = false;
@@ -741,8 +740,8 @@
       if (table) {
         const previous = cache.get(table);
         if (!connectedTable) {
-          // A mutation before the removal notification is delivered can still be
-          // reported for a detached row. Defer measurement until it returns.
+          // 移除通知送达前发生的变更，仍有可能在行脱离后报告。
+          // 推迟到该行重新挂载时测量。
           for (let node = target; previous && node; node = node.parentElement) {
             previous.seen.delete(node);
           }
@@ -752,8 +751,8 @@
           if (target === table) {
             checks.add(table);
           }
-          // Previously measured rows/content already contribute to stable widths.
-          // Only a reveal that has never been measured needs another content pass.
+          // 已经测量的行和内容已计入稳定列宽。
+          // 仅首次显示且尚未测量的内容需要再扫描一次。
           else if (["COL", "TH", "TD"].includes(target.tagName)) {
             invalidate(table);
           } else if (target.hidden || previous?.seen.has(target)) {
@@ -764,8 +763,8 @@
         } else if (unchangedRows(record, table, previous)) {
           continue;
         } else {
-          // Sorting changes only the direction glyph in the header. Preserve the
-          // measurement unless the real label (including cost/unit text) changed.
+          // 排序只改变表头的方向图标。只要实际标签未改变，
+          // 包括其中的成本和单位文字，就复用已有测量。
           const header = target.closest("th");
           if (
             record.type !== "attributes" &&
@@ -774,8 +773,8 @@
           ) {
             continue;
           }
-          // A changed child can be inside an already measured but currently hidden
-          // row or fragment. It must be measured when that ancestor is revealed.
+          // 变化的子节点可能位于已测量但当前隐藏的行或片段内。
+          // 等该祖先元素显示时再测量。
           for (
             let node = target;
             previous && node && node !== table;
@@ -799,8 +798,8 @@
       schedule();
     }
   }
-  // Observe content/visibility only; sizing writes style/class and does not
-  // trigger this observer, avoiding feedback loops and repeated column drift.
+  // 仅观察内容和可见性。列宽调整写入的样式及类名不会触发此观察器，
+  // 从而避免循环回调及列宽反复偏移。
   const observer =
     typeof MutationObserver === "function"
       ? new MutationObserver(changed)

@@ -1,4 +1,4 @@
-"""Independent per-harvest expectations, without compute or source adapters."""
+"""独立核对每次收获的预期，计算和来源适配器均无需参与。"""
 
 import subprocess
 import sys
@@ -187,7 +187,7 @@ assert (
         self.assertEqual(bush_dates(""), list(range(1, 29)))
         self.assertEqual(bush_dates("DAY_OF_MONTH even"), list(range(2, 29, 2)))
         self.assertEqual(bush_dates("DAY_OF_MONTH 28 3 3"), [28, 3, 3])
-        # Captured raspberry includes a second, beyond-month harvest window.
+        # 采集到的树莓规则包含第二个跨月收获时段。
         raspberry = "DAY_OF_MONTH 22 23 24 25 26 27 28 50 51 52 53 54 55 56"
         self.assertEqual(bush_dates(raspberry), [22, 23, 24, 25, 26, 27, 28])
         self.assertEqual(bush_dates("DAY_OF_MONTH 29 56"), [])

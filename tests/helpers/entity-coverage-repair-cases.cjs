@@ -1,4 +1,4 @@
-// Focused same-candidate regression using native source identities.
+// 使用原生来源身份在同一候选产物上执行定点回归。
 "use strict";
 const {
   readNativeAsset,
@@ -89,8 +89,8 @@ module.exports = function coverageRepairCases(context) {
       100,
     );
     assert.equal(expected.length, 181);
-    // The CR Early patch is a fallback definition. It does not supersede the
-    // declared current native ownership for these four effective AM objects.
+    // CR Early 补丁提供回退定义。这四个实际生效的 AM 对象
+    // 仍采用已声明的当前原生所属关系。
     for (const id of [
       "Cornucopia_Salt",
       "Cornucopia_WheatNoodles",

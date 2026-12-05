@@ -1,4 +1,4 @@
-// Pure per-quality smoked-fish income from captured prices and explicit conditions.
+// 按已采集的价格和明确条件计算各品质熏鱼的纯收益模型。
 function project(
   records,
   qualities,

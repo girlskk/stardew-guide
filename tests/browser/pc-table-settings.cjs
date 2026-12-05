@@ -1,4 +1,4 @@
-// Desktop table settings on the generated handbook.
+// 在生成的手册上核对桌面表格设置。
 "use strict";
 
 const fs = require("node:fs");

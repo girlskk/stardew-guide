@@ -1,4 +1,4 @@
-/* Bounded affected-entry benchmark against actual before/after artifacts. */
+/* 使用前后两次实际产物，对受影响的入口开展限定范围的基准测量。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

@@ -1,9 +1,10 @@
-/* Actual-candidate Windows Chrome checks. No source overlays or user profiles.
- * Required: --candidate --build-root --output --temp --playwright --chrome.
- * Inputs are the same-batch index and six independent HTML reports. This is
- * functional verification; it does not collect or claim performance samples.
- * Optional repeated --case or comma-separated declared IDs runs independent
- * handbook cases only, with isolated contexts and explicit prerequisites.
+/*
+ * 在 Windows Chrome 中检查实际候选产物，使用交付源码与独立上下文。
+ * 必填参数：--candidate --build-root --output --temp --playwright --chrome。
+ * 输入是同一批次的 index 和六份独立 HTML 报告。
+ * 本检查用于功能验证，性能样本另行采集。
+ * 可重复传入 --case 或使用逗号分隔的已声明 ID，仅运行选定的独立手册用例。
+ * 每个用例都有隔离的上下文及明确的前置条件。
  */
 "use strict";
 const { listenHttp } = require("../helpers/listen-http.cjs");
@@ -386,9 +387,9 @@ async function bootstrapRejection(browser, url, protocol) {
   const expectedErrors = [];
   const expectedConsoleErrors = [];
   let failedDocument = true;
-  // A deliberate host-attribute fault leaves actual packaged scripts and HTML
-  // unchanged. Only errors from this single deliberately rejected srcdoc are
-  // negative evidence; the restored document and top shell still require zero.
+  // 故意使宿主属性出错，实际打包的脚本和 HTML 保持不变。
+  // 只有这个被故意拒绝的 srcdoc 中的错误可作反向证据，
+  // 恢复后的文档及顶层外壳依然要求零错误。
   page.on("pageerror", (error) => {
     if (failedDocument && error.stack?.includes("about:srcdoc")) {
       expectedErrors.push(error.message);
@@ -456,7 +457,7 @@ async function bootstrapRejection(browser, url, protocol) {
           0,
           "A failed startup cannot display an all-content page",
         );
-        // Send from the real registered child window rather than the top window.
+        // 由实际注册的子窗口发送消息，以匹配真实来源。
         const failed = await page
           .locator("#app-content iframe")
           .elementHandle();
@@ -704,8 +705,8 @@ async function field(frame, row, selector, attribute = "data-value") {
     row + " " + selector,
   );
 }
-// Chrome may restore the document without a usable Playwright child Frame map.
-// Use its live owner DOM and the same visible pagination controls, never models.
+// Chrome 可能恢复文档，但 Playwright 的子 Frame 映射不可用。
+// 通过所属页面的实时 DOM 和同样可见的分页控件操作。
 async function restoredField(
   page,
   tableId,
@@ -820,8 +821,8 @@ async function smokingState(frame, id, quality = 0) {
   near(result.gain, result.net - result.raw);
   return result;
 }
-// Establish the visible compare view and find a native record through the real
-// pager. Sorting and condition changes may return the table to its first page.
+// 先显示对比视图，再通过实际分页查找原生记录。
+// 排序和条件变更可能使表格返回第一页。
 async function processingRecipe(frame, plantingId, itemId, machineId) {
   const section = frame.locator("#priority-spring");
   const compare = section.locator('[data-processing-view="compare"]');
@@ -2493,10 +2494,10 @@ async function handbook(browser, url, protocol, awayUrl, caseId = null) {
           false,
         );
         frame = await route(page, "#/crops/aging/spring");
-        // Native soy -> nut milk -> nut cheese -> smoked cheese identity. One coal
-        // serves a batch consuming two soybeans; neither displayed text nor the
-        // application calculation supplies this independent 1/2-unit expectation.
-        // Preserve the native serialized decimal spelling (1.0) in this ID.
+        // 原生身份依次为大豆、坚果奶、坚果奶酪和熏制奶酪。
+        // 一份煤可供消耗两份大豆的批次使用，因此独立预期为每份消耗 1/2 单位，
+        // 无需读取显示文字或调用应用计算。
+        // 此 ID 保留原生序列化中的小数写法 1.0。
         const agingRouteId =
           '["Cornucopia_Soybeans","Cornucopia_Soybeans",[' +
           '["12","Cornucopia_SoyMilk","Cornucopia_NutMilk",' +
@@ -2899,9 +2900,9 @@ async function handbook(browser, url, protocol, awayUrl, caseId = null) {
             );
           }
           await page.goBack({ waitUntil: "commit" });
-          // BFCache retains live srcdoc documents. Playwright intentionally disables
-          // it by default and can lose its iframe Frame map after restoration. Read
-          // the actual restored DOM through its owner while exercising the header UI.
+          // BFCache 会保留实时 srcdoc 文档。Playwright 默认有意禁用该缓存，
+          // 恢复后也可能丢失 iframe 的 Frame 映射。
+          // 操作页眉界面时，通过所属页面读取实际恢复的 DOM。
           const restored = async (kind) => {
             await page.waitForFunction(
               (kind) => {

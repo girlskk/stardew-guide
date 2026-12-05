@@ -1,4 +1,4 @@
-// Cooking evidence projection. The domain model receives effective facts only.
+// 料理证据投影。领域模型只接收有效事实。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

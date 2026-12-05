@@ -1,8 +1,8 @@
-"""Explicit crop page inputs prepared before rendering and packaging.
+"""为渲染和打包预先准备明确的作物页面输入。
 
-Layer: page model. Inputs are complete same-scenario rules, acquisition entries,
-unlock rows, methods and content metadata. Output contains no HTML. Dependencies:
-the existing pure season-transition builder and standard Python containers.
+本模块属于页面模型层。输入包含完整的同场景规则、获取条目、
+解锁记录、种植方式和内容元数据。输出为结构化数据。
+依赖现有的纯换季构建函数和 Python 标准容器。
 """
 
 import re
@@ -12,7 +12,7 @@ from stardew_guide.domain.crops.season_transition import build_transition_data
 
 
 def native_item_metadata(native_id, objects, localize):
-    """Project one current extracted object with an explicit source-owned localizer."""
+    """以明确的来源方本地化函数投影一条当前已提取的物品记录。"""
     if not isinstance(native_id, str) or not native_id or native_id.startswith("("):
         raise ValueError("Native crop object ID required")
     if not callable(localize):
@@ -80,8 +80,7 @@ def validate_inputs(value):
     validate_views(value["views"])
 
 
-# Rendering contracts only: IDs, types and units never come from translated
-# headings or the formatted cell text. Calculation remains in domain modules.
+# 此处只负责渲染合同。ID、类型和单位来自结构化数据，计算保留在领域模块中。
 COLUMN_SCHEMAS = {
     "seasonal": [
         ("name", "text", None, 220),
@@ -167,7 +166,7 @@ def column_options(role, machines=()):
 
 
 def _method_wire(methods):
-    """Serialize canonical plans/routes, leaving condition results to the model."""
+    """序列化规范方案和路线，条件结果由模型提供。"""
     value = {
         key: item
         for key, item in methods.items()

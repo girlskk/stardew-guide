@@ -1,4 +1,4 @@
-// Independent browser-test reading of the current facet cell contract.
+// 供浏览器测试独立读取当前 facet 单元格契约。
 "use strict";
 const assert = require("node:assert/strict");
 const primitive = (value) =>

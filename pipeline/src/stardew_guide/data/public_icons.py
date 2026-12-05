@@ -1,7 +1,7 @@
-"""Public native images selected by stable identity and explicit image variant.
+"""根据稳定身份与显式图像变体选取公开原生图像。
 
-Layer: data adaptation. Input: an explicit catalogue path and native identity.
-Output: evidenced image records; no profile, date, platform or install lookup.
+数据适配层接收显式图鉴路径与原生身份，输出有证据支持的图像记录。
+读取独立于环境配置、日期、平台和游戏安装。
 """
 
 from __future__ import annotations
@@ -104,14 +104,14 @@ def validate_catalogue(catalogue):
 
 
 def read_catalogue(path):
-    """Read only the explicit public catalogue, without hidden source selection."""
+    """只读取明确指定的公开图鉴。"""
     return validate_catalogue(
         json.loads(Path(path).read_text("utf-8-sig"), object_pairs_hook=_unique_object)
     )
 
 
 def image(catalogue, entity_id, *, variant_id=None):
-    """Choose a declared image variant; defaults belong to the public record."""
+    """选择已声明的图像变体，默认值由公开记录定义。"""
     entry = catalogue["entities"].get(entity_id)
     if entry is None:
         raise ValueError("Unknown public image identity: " + str(entity_id))
@@ -161,7 +161,7 @@ def ui_images(catalogue, group):
 
 
 def cooking_icons(catalogue):
-    """The cooking view consumes the same originals as every other caller."""
+    """料理视图与其他调用方共用原始图像。"""
     return {
         "items": collection(catalogue, "cooking"),
         "variants": {

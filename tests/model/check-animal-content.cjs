@@ -1,4 +1,4 @@
-// Independent current-content projection contracts, with no browser or game I/O.
+// 独立核对现役内容投影合同，检查不需要浏览器或游戏读写。
 "use strict";
 const assert = require("node:assert/strict");
 const Model = require("../../web/pc/features/animals/content-model.js");

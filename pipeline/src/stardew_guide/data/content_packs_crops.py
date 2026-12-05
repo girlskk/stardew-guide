@@ -1,4 +1,4 @@
-"""Content visibility metadata; never emulate a different installed Mod set."""
+"""内容可见性元数据，适用范围为实际安装的 Mod 组合。"""
 
 import re
 import sys
@@ -30,7 +30,7 @@ PACK_IDS = {
 
 @lru_cache(None)
 def _rule_owners():
-    """Attribute added recipes, not edits to a pre-existing vanilla recipe."""
+    """将新增配方归于对应来源，已有原版配方的编辑继续沿用原归属。"""
     owners = {}
     vanilla = {
         str(mid).removeprefix("(BC)"): {
@@ -101,7 +101,7 @@ def rule_packs(machine_id, rule_id):
 
 
 def rule_pack(machine_id, rule_id):
-    """Convenience scalar for a singly owned added rule; use rule_packs for sets."""
+    """取得只由一个来源拥有的新增规则的归属。多个归属使用 rule_packs。"""
     packs = rule_packs(machine_id, rule_id)
     return packs[0] if len(packs) == 1 else None
 
@@ -148,7 +148,7 @@ def route_packs(route):
 
 
 def metadata(data):
-    """Prepare explicit content metadata before rendering, without reading HTML."""
+    """渲染前准备明确的内容元数据，无需读取 HTML。"""
     for plant in data["plants"]:
         require_kind_id(plant)
     plants = {
@@ -173,8 +173,8 @@ def metadata(data):
     }
     return {
         "plants": plants,
-        # This support-mod placeholder has no crop, item, route or machine
-        # consumer. Keep its source evidence, not unused visibility metadata.
+        # 没有作物、物品、路线或设备消费此支持 Mod 的占位记录。
+        # 保留来源证据即可，无需保留无人使用的可见性元数据。
         "items": {
             iid: item_pack(iid)
             for iid in data["objects"]

@@ -93,7 +93,7 @@ export interface CatalogueCountsOutput {
   readonly rows: readonly (readonly number[])[];
 }
 
-/** Keep source evidence in canonical JSON while comparing every consumer field. */
+/** 比较每个消费字段，来源证据仍保存在标准 JSON 中。 */
 function consumerFacts(
   canonical: { profiles: Record<string, unknown> },
   catalogue: boolean,
@@ -136,8 +136,8 @@ function consumerFacts(
 }
 
 /**
- * Build navigation totals with the same current selectors and default list
- * queries as the opened modules. The browser receives only these integer rows.
+ * 使用各模块打开后采用的同一组现役选择器和默认列表查询生成导航总数。
+ * 浏览器只接收这些整数行。
  */
 export function buildCatalogueCounts(root: string): CatalogueCountsOutput {
   const directory = path.join(root, ".build/mobile/inputs/current/data");

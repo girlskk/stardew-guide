@@ -1,4 +1,4 @@
-/* Read back the built seed catalogue and its single shared native detail route. */
+/* 读回构建后的种子图鉴及其共享的唯一原生详情路由。 */
 "use strict";
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
@@ -900,7 +900,7 @@ async function main() {
         await seedView(page)
           .getByLabel(`取消置顶${savedModSeed.seed.name}`, { exact: true })
           .waitFor();
-        // Complete all currently loaded identity domains before checking pins.
+        // 先操作所有当前已加载的身份领域，再核对置顶。
         await home(page);
         await visible(
           page.getByLabel("打开采集品图鉴", { exact: true }),

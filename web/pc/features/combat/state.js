@@ -1,4 +1,4 @@
-/* Current combat preferences only. Hidden legal choices survive projection. */
+/* 仅处理当前战斗偏好，投影隐藏的合法选择仍会保留。 */
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

@@ -1,4 +1,4 @@
-/* Content-based widths expand proportionally to fill spare container space. */
+/* 按同一比例扩展基于内容测得的各列宽度，填满容器的剩余空间。 */
 html body table.auto-width-table th,
 html body table.auto-width-table td {
   white-space: normal !important;
@@ -6,7 +6,7 @@ html body table.auto-width-table td {
   box-sizing: border-box;
 }
 
-/* Complete colgroups own fixed-layout sizing; no per-row width styles needed. */
+/* 完整的 colgroup 控制固定布局下的列宽，统一省去逐行设置宽度。 */
 html body table.auto-width-columns th,
 html body table.auto-width-columns td {
   width: auto !important;

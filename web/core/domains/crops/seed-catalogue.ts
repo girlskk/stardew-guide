@@ -124,11 +124,11 @@ export function seedCostReference(seed: CropSeed): SeedCostReference | null {
 }
 
 export interface SeedListItem {
-  /** The same complete current-content relationships used by seed detail. */
+  /** 与种子详情共用完整的当前内容关联。 */
   readonly detail: SeedDetail;
-  /** Known fixed gold range or named material costs by native identity. */
+  /** 已知的固定金币价格范围，或按原生标识记录的材料成本。 */
   readonly cost: SeedCostReference | null;
-  /** Current profession and planting settings across all visible rules, in game days. */
+  /** 按当前职业和种植设置计算所有可见规则所需的游戏天数。 */
   readonly growthDays: readonly [number, number];
 }
 
@@ -138,7 +138,7 @@ export interface SeedListResult {
   readonly total: number;
 }
 
-/** Query the projected crop facts without owning another seed detail model. */
+/** 查询已投影的作物事实，复用现有种子详情模型。 */
 export function querySeeds(
   profile: MobileCropProfile,
   query: SeedQuery,

@@ -1,4 +1,4 @@
-// Pure current-content projection. Competition remains the complete source data.
+// 按当前内容选择做纯投影。竞争计算始终使用完整的来源数据。
 (function (root, factory) {
   "use strict";
   const api = factory(

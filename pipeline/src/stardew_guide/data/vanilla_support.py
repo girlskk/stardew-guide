@@ -1,4 +1,4 @@
-"""Vanilla acquisition cases that aren't ordinary shop purchases."""
+"""原版中普通商店购买以外的获取情形。"""
 
 from stardew_guide.data.guide_context import asset
 

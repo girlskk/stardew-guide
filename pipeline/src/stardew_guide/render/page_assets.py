@@ -1,8 +1,7 @@
-"""Explicit resource fragments for the current four embedded report layouts.
+"""为现役四种嵌入报告布局生成显式资源片段。
 
-Rendering layer only: declared resource IDs, an injected reader and prepared
-inert inputs produce markup for named template slots. This module never reads a
-completed page, infers resource ownership from content, or calculates rules.
+本模块属于渲染层。通过声明的资源 ID、注入的读取器和已准备的静态输入，
+为命名模板插槽生成标记。此处根据声明取得资源归属，独立于成品页面检查和规则计算。
 """
 
 import json
@@ -99,12 +98,12 @@ EMBEDDED_RESOURCES = {
 
 
 def report_handbook_link(href):
-    """Declare the index of the same delivery to a standalone report."""
+    """为独立报告声明同批交付的 index 入口。"""
     return f'<meta name="guide-handbook" content="{escape(href)}">' if href else ""
 
 
 def tags(paths, source):
-    """Render a finite ordered resource declaration without inspecting markup."""
+    """按顺序渲染有限的资源声明，无须检查页面标记。"""
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate declared resource")
     result = []
@@ -117,7 +116,7 @@ def tags(paths, source):
 
 
 def json_script(identifier, data, *, method=False, compact=False, assembly=None):
-    """Serialize explicit current data; JSON attributes retain their layout order."""
+    """序列化明确的当前数据，JSON 属性保持布局指定的顺序。"""
     payload = json.dumps(
         data, ensure_ascii=False, separators=(",", ":") if compact else None
     ).replace("<", "\\u003c")
@@ -132,7 +131,7 @@ def json_script(identifier, data, *, method=False, compact=False, assembly=None)
 
 
 def embedded_assets(kind, source):
-    """Return named fragments for one current layout, with no HTML fallback."""
+    """为现役布局返回具名片段，所需输入均须显式提供。"""
     if kind not in EMBEDDED_RESOURCES:
         raise ValueError("Unknown embedded page kind: " + str(kind))
     resources = EMBEDDED_RESOURCES[kind]
@@ -143,7 +142,7 @@ def embedded_assets(kind, source):
 
 
 def crop_content(meta, source, inputs=(), *, assembly=None):
-    """Render explicit input blocks and content metadata at their final slot."""
+    """在最终插槽中渲染显式输入块和内容元数据。"""
     if any(not isinstance(markup, str) for markup in inputs):
         raise ValueError("Crop inputs must be explicitly rendered strings")
     return (

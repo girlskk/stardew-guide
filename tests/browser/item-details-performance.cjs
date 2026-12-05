@@ -1,4 +1,4 @@
-// New shared-item latency reference. Historical local recipe-dialog timings do not apply.
+// 新的共用物品延迟参考。历史局部配方弹窗计时不适用。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

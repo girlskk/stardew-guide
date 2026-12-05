@@ -8,7 +8,7 @@ interface Method {
 }
 
 function alternatives(labels: readonly string[], more = "等"): string {
-  // Different native objects can share one visible label, such as an egg's colors.
+  // 不同原生物品可能共用一个可见名称，例如不同颜色的鸡蛋。
   const names = [...new Set(labels)];
   if (names.length <= 2) {
     return names.join("或");
@@ -16,7 +16,7 @@ function alternatives(labels: readonly string[], more = "等"): string {
   return names.slice(0, 2).join("、") + more;
 }
 
-/** Keep each verified ingredient set with the specific device that accepts it. */
+/** 每套经核实的原料都与可使用它的具体设备对应。 */
 export function artisanProductionSummary(
   branches: readonly ArtisanBranch[],
   names: ReadonlyMap<string, string>,

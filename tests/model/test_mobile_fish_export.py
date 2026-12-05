@@ -1,4 +1,4 @@
-"""Native relation projection regressions for the mobile fish exporter."""
+"""检查手机鱼类导出器的原生关联投影回归。"""
 
 from __future__ import annotations
 

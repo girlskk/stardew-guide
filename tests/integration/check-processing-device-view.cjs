@@ -1,5 +1,5 @@
-// Focused current shared atlas View contract. Real product scripts execute whole.
-// Layout and real shared column settings are accepted separately in Chrome.
+// 定点核对当前共用图鉴视图契约，完整执行真实产物脚本。
+// 布局与实际共用列设置在 Chrome 中另行验收。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -590,8 +590,8 @@ console.log(
     "defaults",
 );
 
-// Crop comparison has actual selected semantic columns, rather than inactive
-// full-catalogue settings which merely toggle invisible headers.
+// 作物对比使用实际选中的语义列。非活动的完整图鉴设置
+// 仅会切换不可见的表头。
 const product = (name) =>
   "<script>" +
   fs.readFileSync(path.resolve(__dirname, "../../web/pc", name), "utf8") +

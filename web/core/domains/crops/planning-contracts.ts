@@ -192,7 +192,7 @@ export interface PlanningRow {
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
-/** Validate this batch before calculation, including native IDs and references. */
+/** 计算前验证同批资料，包括原生 ID 及引用。 */
 export function parsePlantingPlanning(value: unknown): Payload {
   if (
     !record(value) ||

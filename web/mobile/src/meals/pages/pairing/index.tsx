@@ -58,7 +58,7 @@ const load = createDeliveredLoader<MealPlans>(
     : undefined,
 );
 
-// The pairing engine converts each game hour to 42,000 milliseconds.
+// 配餐计算将每个游戏小时换算为 42,000 毫秒。
 const maximumDurationHours = Number.MAX_SAFE_INTEGER / 42_000;
 
 function VariantExclusions({

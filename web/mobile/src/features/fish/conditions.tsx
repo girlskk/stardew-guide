@@ -13,7 +13,7 @@ const fishingModes: Readonly<Record<string, FishingProfession>> = {
   "11": "luremaster",
 };
 
-/** Convert the normalized native selection to the fish domain's price mode. */
+/** 将规范化的原生选择转换为鱼类领域的售价模式。 */
 export function fishConditions(preferences: Preferences): FishConditions {
   const selected = preferences.professions.fishing;
   return {

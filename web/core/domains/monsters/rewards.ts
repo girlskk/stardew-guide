@@ -77,7 +77,7 @@ export interface MonsterRewardDetail {
   readonly locations: readonly RewardLocation[];
 }
 
-/** Project only the shared rolls whose native scope includes the current monster. */
+/** 仅投影原生适用范围包含当前怪物的共用随机判定。 */
 export function selectMonsterRewardDetail(
   data: MobileMonsterRewardsData,
   selectedMods: readonly string[],

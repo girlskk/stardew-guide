@@ -1,4 +1,4 @@
-"""Independent native witnesses for the nine previously partial devices."""
+"""为此前资料不完整的九台设备提供独立原生证据。"""
 
 import json
 import re

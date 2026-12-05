@@ -1,4 +1,4 @@
-/* Native-identity checks for forging query policy and candidate presentation. */
+/* 按原生身份核对锻造查询策略与候选展示。 */
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

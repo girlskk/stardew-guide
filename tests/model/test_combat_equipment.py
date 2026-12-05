@@ -1,4 +1,4 @@
-"""Independent native-ID and completeness regressions for combat equipment."""
+"""独立验证战斗装备的原生 ID 及资料完整性的回归用例。"""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 from stardew_guide.data.combat_equipment import (  # noqa: E402

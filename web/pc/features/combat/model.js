@@ -1,4 +1,4 @@
-/* Combat catalogue projections. Explicit facts and relationships; no DOM/I/O. */
+/* 根据明确的事实和关联生成战斗图鉴，独立于 DOM 和 I/O。 */
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;
@@ -3192,8 +3192,8 @@
         : exclude.length
           ? "地图可用位置，排除" + exclude.length + "组区域配置"
           : "地图内可用位置";
-      // The captured author input uses several native coordinate grammars. Their
-      // parser is not in this evidence cohort, so never guess endpoints or area.
+      // 采集的作者输入采用几种原生坐标语法。本批证据缺少相应解析器，
+      // 因此端点和区域保留为未知。
       const regionDetails = [
         ...include.map((value) => ({
           label: "生成范围",

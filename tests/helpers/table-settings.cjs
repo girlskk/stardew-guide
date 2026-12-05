@@ -1,4 +1,4 @@
-// Current immediate shared table settings. Filters/global/target dialogs remain separate.
+// 当前共用表格设置即时生效。筛选、全局设置和目标弹窗各自独立。
 "use strict";
 const assert = require("node:assert/strict");
 async function press(locator) {
@@ -90,9 +90,9 @@ async function assertColumnSnapshot(table, expected) {
     "Restore default keeps the specified column order and visibility",
   );
 }
-// Independent expectations for the two complete profiles, checked against the
-// accepted handbook and the documented per-domain column choices. A missing
-// column must fail even if the current settings model also omits it.
+// 为两套完整配置独立编写预期，依据已接受的手册和文档列出的各领域列选项。
+// 发现缺列即应失败，
+// 即使当前设置模型也漏掉了该列。
 function defaultColumns(key, modded) {
   const extraMachines = [
     "16",

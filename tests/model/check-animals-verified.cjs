@@ -101,8 +101,8 @@ for (const inputs of readInputs()) {
     assert.ok(ageThenSmoke.length && smokeThenAge.length);
     near(M.routeValue(ageThenSmoke[0], state), 1990);
     near(M.routeValue(smokeThenAge[0], state), 1990);
-    // Actual native fuel routes: cash coal assumption, ordinary auxiliary quality,
-    // profession-adjusted opportunity cost, and per-primary-input batch scaling.
+    // 核对原生燃料路线的现金煤炭假设、普通品质辅料、
+    // 计算职业影响后的机会成本，以及按主投入量分摊的批次耗用。
     const fuelRoute = (input, quality, output, fuel) => {
       const route = D.routes[input][quality].find(
         (value) =>

@@ -1,4 +1,4 @@
-"""Public C# semantics selected by stable native evidence identity."""
+"""依据稳定原生证据身份选择公开 C# 语义。"""
 
 from .public_evidence import evidence_record, evidence_ref, read_evidence_bytes
 

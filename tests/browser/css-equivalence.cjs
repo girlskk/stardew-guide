@@ -1,10 +1,10 @@
-/* Windows Chrome comparison of two real, generated deliveries. No source overlay.
+/*
+ * 在 Windows Chrome 中比较两份真实生成的交付产物，直接使用交付源码。
  * --baseline --candidate --baseline-build --candidate-build --output --temp
- * --playwright --chrome. Build roots contain {profile}/outputs/<report>.html.
- * --scope smoke runs file/vanilla planting + its equipment picker, and
- * acquisition-smoke checks the two acquisition dialogs; standalone-smoke checks
- * the three independent reports. These are harness
- * evidence, never a substitute for the complete CSS acceptance scope.
+ * --playwright --chrome。构建根目录包含 {profile}/outputs/<report>.html。
+ * --scope smoke 覆盖 file/vanilla 种植规划及设备选择器。
+ * acquisition-smoke 核对两个获取途径弹窗，standalone-smoke 核对三个独立报告。
+ * 这些结果供测试工具调试和举证，完整 CSS 验收另按完整范围执行。
  */
 "use strict";
 const fs = require("node:fs");

@@ -1,7 +1,7 @@
-"""Animal input boundary over the shared finite native machine traversal.
+"""动物的输入边界，共用范围明确的原生设备遍历。
 
-The public output remains item -> native quality -> ordered routes. Animal
-production, prices and labels remain owned by their existing domain/adapters.
+公开输出仍按物品、原生品质、有序路线三层组织。
+动物产出、售价与标签继续由现有领域及适配器提供。
 """
 
 import json

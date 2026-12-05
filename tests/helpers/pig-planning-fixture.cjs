@@ -1,4 +1,4 @@
-// Explicit pig planning facts for pure animal tests; no product/evidence I/O.
+// 用于纯动物测试的明确养猪规划事实，不读取产品或来源证据。
 "use strict";
 module.exports = Object.freeze({
   id: "Pig:annual-average-foraging",

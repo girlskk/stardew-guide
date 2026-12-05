@@ -1,4 +1,4 @@
-"""Independent pond rules from hand-written evidence, without captured outputs."""
+"""基于手工证据验证鱼塘规则，独立于已采集产物。"""
 
 import subprocess
 import sys
@@ -165,8 +165,8 @@ assert (
         )
         self.assertFalse(result["rewards"][0]["reachable"])
         self.assertEqual(result["rewards"][1]["salePrice"], 0)
-        # At population 1 the two ineligible rewards consume no remaining chance.
-        # gate=.26, roe=.26*.4, mean=.104*((2+4)/2+.25).
+        # 数量为 1 时，两个不适用奖励不消耗剩余概率。
+        # 触发概率为 .26，鱼籽概率为 .26*.4，均值为 .104*((2+4)/2+.25)。
         for population, probabilities, any_chance, mean in [
             ("1", [0, 0, 0.104], 0.104, 0.338),
             ("2", [0, 0.16, 0.064], 0.224, 0.208),
@@ -367,7 +367,7 @@ assert (
         self.assertEqual(
             evaluate(fish, objects, rules)["byPopulation"]["3"]["roeMean"], 0
         )
-        # Sturgeon rounding includes a final float32 conversion (not 699).
+        # 鲟鱼的舍入还包括最后一次 float32 转换，因此结果与 699 不同。
         objects["698"] = {"Name": "Sturgeon", "Price": 200}
         sturgeon = evaluate({"id": "698", "base": 200}, objects, rules)
         self.assertEqual(
@@ -378,7 +378,7 @@ assert (
             ),
             (500, 700, 6000),
         )
-        # At this magnitude float32 spacing is 2g, distinct from double truncation.
+        # 此数量级的 float32 相邻值间距为 2 金，结果与双精度截断不同。
         fish["base"] = objects["F"]["Price"] = 16777158
         large = evaluate(fish, objects, rules)
         self.assertEqual(

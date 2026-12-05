@@ -1,4 +1,4 @@
-/* Read the built cooking subpackage in the actual iPhone 16 DevTools simulator. */
+/* 在开发者工具的实际 iPhone 16 模拟器中读取构建后的料理分包。 */
 "use strict";
 
 const assert = require("node:assert/strict");

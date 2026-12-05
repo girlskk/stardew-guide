@@ -1,4 +1,4 @@
-"""Run repository formatters and linters on maintained files, never build outputs."""
+"""对人工维护的文件运行仓库格式化和静态检查，范围排除构建产物。"""
 
 import argparse
 import os
@@ -66,7 +66,7 @@ def select_files(requested):
 
 
 def batches(paths):
-    # Stay below the Windows process command-line limit, including quoting.
+    # 连同引号计算在内，保持在 Windows 进程命令行长度限制以内。
     batch = []
     size = 0
     for path in paths:

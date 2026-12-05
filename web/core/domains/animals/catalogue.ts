@@ -82,7 +82,7 @@ export function getAnimalProduct(
 ): AnimalProduct | undefined {
   return profile.products.find((product) => product.id === id);
 }
-/** The overnight deluxe choice must pass both the candidate and animal gates. */
+/** 隔夜生成的豪华产物须同时满足候选产物和动物的友谊值门槛。 */
 export function animalProduceMinimumFriendship(
   animal: Pick<Animal, "deluxeMinimumFriendship">,
   rule: Pick<Animal["produce"][number], "kind" | "minimumFriendship">,

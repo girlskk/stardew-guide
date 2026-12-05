@@ -1,8 +1,8 @@
-"""Independent mobile animal/product facts from the current public sources.
+"""从当前公开来源提供独立手机动物及其产出事实。
 
-The public animal adapter owns eligibility and acquisition. Object values reuse
-the sole sale/consumption evaluators and explicit native event cases. No farm
-save, PC HTML, local installation or reverse-name relation enters this adapter.
+公开动物适配器负责产出条件和获取途径。物品使用同一套售价、食用计算及
+显式原生事件情形，无需读取农场存档、PC HTML 和本机安装，
+也无需按名称反查。
 """
 
 from __future__ import annotations

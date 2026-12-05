@@ -1,7 +1,6 @@
-"""Merge explicit native sprite captures into the maintained public catalogue.
+"""将明确采集的原生精灵图并入现役公开图像目录。
 
-Collectors supply game definitions and content definitions separately. They do
-not persist a second image table for every application environment.
+采集器分别提供游戏定义和内容定义，按身份共用图像表。
 """
 
 from __future__ import annotations
@@ -52,7 +51,7 @@ def _combine(target, addition):
 
 
 def merge_image(catalogue, identity, record, *, source_kind, derived=False):
-    """Merge one native identity; unexplained conflicting captures fail closed."""
+    """合并一个原生身份，遇到缺少说明的采集冲突时拒绝合并。"""
     if source_kind not in {"game", "content"}:
         raise ValueError("Explicit native definition source required")
     entry = copy.deepcopy(record)
@@ -101,7 +100,7 @@ def merge_image(catalogue, identity, record, *, source_kind, derived=False):
 
 
 def merge_groups(catalogue, groups, *, collection_name):
-    """Merge game/content captures; collections reference identities only."""
+    """合并游戏及内容采集，各集合仅引用身份。"""
     members = set(catalogue["collections"].get(collection_name, []))
     for scope in ("game", "content"):
         for identity, record in groups.get(scope, {}).get("items", {}).items():
@@ -130,7 +129,7 @@ def save_catalogue(path, catalogue):
 
 
 def normalize_references(catalogue, source_root):
-    """Resolve captured source citations against actual public declarations."""
+    """依据实际公开声明解析采集结果中的来源引用。"""
     root = Path(source_root) / "data_sources"
     equipment = json.loads((root / "catalogues/equipment.json").read_text("utf-8-sig"))
     authors = {

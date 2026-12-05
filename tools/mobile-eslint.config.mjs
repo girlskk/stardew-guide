@@ -34,8 +34,8 @@ export default defineConfig(
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
   },
   {
-    // Keep the existing mobile and core checks, including shared JavaScript.
-    // CommonJS build scripts and tests legitimately use require().
+    // 保留现有的 mobile 与 core 检查，覆盖共用 JavaScript。
+    // CommonJS 构建脚本及测试可正常使用 require()。
     files: [typescript, "web/{core,mobile}/**/*.{js,mjs,cjs}"],
     extends: tseslint.configs.recommended,
   },

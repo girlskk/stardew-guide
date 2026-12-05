@@ -492,7 +492,7 @@ function profile(value: unknown, expected: ProfileId): MobileFishProfile {
   }
   return result;
 }
-/** Boundary validation returns a new readonly-shaped current-contract value. */
+/** 入口校验返回一个符合当前契约的新只读形状对象。 */
 export function parseMobileFishData(value: unknown): MobileFishData {
   const data = object(value, "data");
   if (Object.keys(data).length !== 1) {

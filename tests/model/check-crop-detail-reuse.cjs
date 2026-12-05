@@ -1,4 +1,4 @@
-// Explicit aging scenario and all crop/processing item-name adapters use real current views.
+// 显式陈酿情形和作物、加工物品名称适配器都使用当前真实视图。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

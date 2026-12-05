@@ -1,4 +1,4 @@
-/* Literal search presentation. Explicit text only; no domain identities or DOM discovery. */
+/* 按字面展示搜索命中，只接收明确的文本，独立于领域标识和 DOM 查找。 */
 (function (root, factory) {
   "use strict";
   const api = factory();
@@ -41,8 +41,8 @@
     if (!needle || !folded.includes(needle)) {
       return [{ text, match: false }];
     }
-    // Match the complete folded string, then map its offsets back to original
-    // code points. Case expansion (e.g. İ) must never split or lose original text.
+    // 先在完整的大小写折叠字符串中匹配，再将偏移映射回原码位。
+    // 大小写展开（如 İ）时须保留完整原文，避免拆分或丢字。
     const offsets = [];
     let offset = 0;
     for (const point of text) {

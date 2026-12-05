@@ -1,9 +1,8 @@
-"""Route selection and processing work from explicit, ordered numeric facts.
+"""根据显式、有序的数值事实选择路线和计算工作量。
 
-Amounts are items, prices are g, work is device days (1600 processing minutes),
-and per-batch waits use the same native device-day basis. Route indices refer to complete input
-arrays, including disabled entries. No display names or personal state enter
-these calculations.
+数量以件计，价格以金币计，工作量以设备天计，每设备天为 1600 加工分钟。
+单批等待时间使用相同的原生设备天单位。路线索引指向完整输入数组，
+包括已停用条目。计算无需使用展示名称或个人状态。
 """
 
 import math
@@ -31,7 +30,7 @@ def _number(value, label, *, positive=False):
 def select_routes(
     yields, routes, raw_sales, *, mode: Literal["best", "raw", "chain"], machines=()
 ) -> list[Selection] | None:
-    """Choose once per yield, preserving original route indices and tie order."""
+    """为各产出分别选择一次，保留原始路线索引及同值次序。"""
     if mode not in ("best", "raw", "chain"):
         raise ValueError("Unknown processing selection mode: " + str(mode))
     if isinstance(machines, (str, bytes)):
@@ -111,7 +110,7 @@ def _accumulate(route, quantity, work):
 
 
 def route_work(route, quantity=1):
-    """Project one route forward; bulk work is zero but its batch time remains."""
+    """正向投影一条路线。批量设备工作量为零，但保留单批耗时。"""
     _number(quantity, "Processing quantity")
     work = {}
     _accumulate(route, quantity, work)
@@ -119,7 +118,7 @@ def route_work(route, quantity=1):
 
 
 def harvest_work(selections, routes):
-    """Project already selected yields without selecting or regrouping work."""
+    """投影已经选中的产出，无需重新选择路线或合并工作量。"""
     if selections is None:
         raise ValueError("Harvest work requires an available selection")
     total, batch_days, work = 0, [], {}
@@ -128,8 +127,7 @@ def harvest_work(selections, routes):
         route = _selected_route(selection, routes)
         total += amount * selection["unitNet"]
         batch_days.append(_batch_days(route))
-        # Accumulate each yield and each step directly. Aggregating quantity-one
-        # routes first changes floating-point association for shared devices.
+        # 逐项累积每次产出和每一步。先汇总单位数量路线会改变共用设备的浮点运算结合顺序。
         _accumulate(route, amount, work)
     return {
         "perHarvest": total,
@@ -140,7 +138,7 @@ def harvest_work(selections, routes):
 
 
 def batch_days(selections, routes):
-    """Return native per-batch device days without rounding, or unavailable None."""
+    """返回未舍入的原生单批设备天数。无法计算时返回 None。"""
     if selections is None:
         return None
     days = []

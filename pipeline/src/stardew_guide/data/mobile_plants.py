@@ -1,7 +1,7 @@
-"""Native woody facts and thin flower/herb catalogues for independent mobile.
+"""为独立手机端提供原生树木类事实及精简的花卉、草药图鉴。
 
-Annual summaries copy same-batch canonical crop facts. Tree/bush native rules,
-object identities and evidence own classification; names never join records.
+一年生植物摘要使用同批权威作物事实。树木与灌木的原生规则、物品身份及证据
+决定分类，名称只用于展示。
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def native_evidence(source_root):
 
 
 def icon_objects(*, source_root, profile, sources, extracted):
-    """Only native objects that have an actual plants-package consumer."""
+    """只包含植物分包实际使用的原生物品。"""
     objects = sources["assets"]["Data/Objects"]
     wanted = {
         qid(k)
@@ -99,8 +99,8 @@ def icon_objects(*, source_root, profile, sources, extracted):
                     else row.get("RandomItemId") or []
                 ):
                     wanted.add(qid(item))
-    # Annual summaries link their true seeds. The same package owns their tiny
-    # native reference sprites; it never borrows the crop subpackage namespace.
+    # 一年生植物的摘要链接到实际种子。其微型原生引用精灵由同一分包维护，
+    # 与作物分包的命名空间相互独立。
     categories = {native: row["Category"] for native, row in objects.items()}
     for seed, crop in extracted.get("crops", {}).items():
         if seed in {"495", "496", "497", "498"}:
@@ -159,7 +159,7 @@ def _acquisition(seed, acquisition, refs):
 
 
 def production_quality(field, row):
-    """Return the native quality choices and their player-facing explanation."""
+    """返回原生品质选项以及面向玩家的说明。"""
     if field == "Fruit":
         return 15, "随树龄提高：普通／银星／金星／铱星。"
     if row.get("ItemId") == "PREVIOUS_OUTPUT_ID":
@@ -190,7 +190,7 @@ def production_quality(field, row):
 
 
 def production_condition(terms, names, dates):
-    """Name the location and discrete dates actually checked by a harvest rule."""
+    """指明收获规则实际检查的地点和各个日期。"""
     labels = []
     season_names = dict(zip(SEASONS, ("春季", "夏季", "秋季", "冬季")))
     for bits in terms:
@@ -282,7 +282,7 @@ def project(
     icons,
     acquisition,
 ):
-    """Schema1 profile from explicit same-batch domains and captured raw facts."""
+    """根据显式同批领域数据和采集事实生成 Schema1 配置。"""
     objects = sources["assets"]["Data/Objects"]
     owners = object_owners(sources)
     localizer = sources["localizer"]
@@ -493,7 +493,7 @@ def project(
             prefix + "furyx639.CustomBush_Data.json#" + seed,
             NATIVE + ":CustomBush.OnDayStarted",
         ]
-        # Cornucopia More Crops data/teabushes.json owns this form of the vanilla seed.
+        # Cornucopia More Crops 的 data/teabushes.json 定义了原版种子的这一形态。
         pack = "MC" if bare == "301" else None
         plant = plant_base(bare, seed, "bush", raw, refs, pack=pack)
         plant["growth"].update(
@@ -886,7 +886,7 @@ def project(
             )
         )
         if item == "(O)Cornucopia_Jasmine":
-            # Cornucopia More Flowers i18n default: Jasmine_description.
+            # Cornucopia More Flowers 默认 i18n 文本来源为 Jasmine_description。
             description = "这种花带有浓郁的甜香。"
         items.append(
             dict(

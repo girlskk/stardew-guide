@@ -1,3 +1,3 @@
-# Preserve source and generated-resource bytes; build checks compare full text.
-# Disable line-ending conversion without disabling normal text diffs.
+# 保留源码及生成资源的原始字节，构建检查会比较完整文本。
+# 禁用行尾转换，保留常规文本差异比较。
 * -text

@@ -1,4 +1,4 @@
-// Actual same-batch artifact. Public projections and real UI, without overlays.
+// 使用同批实际产物，通过公开投影和真实界面操作。
 "use strict";
 
 const fs = require("node:fs");

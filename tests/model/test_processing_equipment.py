@@ -1,4 +1,4 @@
-"""Native equipment facts, alternatives and unavailable/unknown boundaries."""
+"""核对原生设备事实、备选项，以及不可用和未知的边界。"""
 
 import copy
 import json

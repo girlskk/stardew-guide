@@ -7,8 +7,8 @@
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext?.("2d");
   function measure(element) {
-    // Measure each displayed line separately: Chinese name, English name, detail
-    // link and pond products are separate lines, not one concatenated string.
+    // 逐条测量展示行的宽度。中文名、英文名、详情链接和鱼塘产物
+    // 各占一行，分别测量。
     let width = 0;
     let inline = "";
     const font =

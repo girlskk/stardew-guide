@@ -1,4 +1,4 @@
-"""Exercise template layout diagnostics without formatting product HTML."""
+"""检查模板布局诊断，产品 HTML 的排版保持原样。"""
 
 import sys
 import unittest

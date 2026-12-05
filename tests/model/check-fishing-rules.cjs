@@ -1,5 +1,5 @@
 const WORK = require("node:path").resolve(__dirname, "../..");
-// Exercise the real generated profiles through the browser probability model.
+// 通过浏览器概率模型执行实际生成的各场景数据。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -60,7 +60,7 @@ for (const { profile, read } of readInputs()) {
       .filter((e) => e.fish === "151")
       .every((e) => !e.notes.includes("鱿鱼节")),
   );
-  // Isolate date gates from the explicitly unmodeled inherited location.
+  // 将日期限制与明确未建模的继承地点分别验证。
   const nightSquid = night.entries.filter((e) => e.fish === "151");
   assert(
     nightSquid.every((e) =>

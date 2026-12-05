@@ -1,4 +1,4 @@
-"""Collect the declared vanilla farm animal assets."""
+"""采集已声明的原版农场动物资源。"""
 
 from unpack_assets import main
 

@@ -73,7 +73,7 @@ export function regrowLabel(crop: Crop): string {
     : "部分可复收";
 }
 
-/** Reading summaries only; filtering and price choice stay in the crop core. */
+/** 仅生成阅读摘要，筛选及售价选择由作物核心负责。 */
 export function growthSummaryText(summary: GrowthSummary): string {
   if (!summary.days) {
     return "种植资料未明确";

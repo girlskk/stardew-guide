@@ -1,8 +1,8 @@
-"""Pure public purchase classification from explicit acquisition evidence.
+"""根据明确的获取证据执行纯公开购买分类。
 
-The required boolean is the current plant.seedPurchaseAvailable value, produced
-from verified gold shop routes for crops, fruit trees and bushes alike. It does
-not describe a reader's progress, a quoted cost or planting-location policy.
+必填布尔值来自现役 plant.seedPurchaseAvailable。
+作物、果树与灌木均根据经核实的金币购买渠道生成此值。
+该事实独立于读者进度、参考报价及种植地点规则。
 """
 
 

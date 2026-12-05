@@ -1,4 +1,4 @@
-/* Cooking owns its PC presentation; data and rules live in the injected model. */
+/* 料理模块负责 PC 展示，数据与规则由注入的模型提供。 */
 :root {
   --guide-filter-height: 38px;
   --guide-filter-color: #24392d;
@@ -483,7 +483,7 @@ a {
   margin: 10px 0;
 }
 
-/* Required inputs stay outside the optional filter toolbar on every viewport. */
+/* 在所有窗口宽度下，必填输入都放在可选筛选工具栏之外。 */
 .cooking-required-query {
   padding: 12px 15px;
   margin: 0 0 12px;
@@ -670,7 +670,7 @@ a {
   }
 }
 
-/* Search text is local presentation; only explicit option confirmation selects an ID. */
+/* 搜索词为局部展示状态，明确确认选项后才选择对应 ID。 */
 .cooking-search-control {
   display: flex;
   align-items: center;

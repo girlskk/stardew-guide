@@ -1,4 +1,4 @@
-// Actual packaged fish/animal control groups. Only public UI changes state.
+// 检查实际打包的鱼类和动物控件组，仅通过公开界面变更状态。
 "use strict";
 
 const fs = require("node:fs");

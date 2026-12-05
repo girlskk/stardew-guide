@@ -1,4 +1,4 @@
-"""Structural and JavaScript checks run before replacing the published handbook."""
+"""在替换已发布的手册前运行结构与 JavaScript 检查。"""
 
 import hashlib
 import json
@@ -26,7 +26,7 @@ def _model(page, identifier):
 
 
 def validate_handbook_profiles(profiles, shell):
-    """Bind the published manifest and exact page sources to complete profiles."""
+    """将发布清单及精确的页面源码绑定到完整环境配置。"""
     return _validate_handbook_profiles(profiles, shell, _model(shell, "app-payload"))
 
 
@@ -94,8 +94,8 @@ def validate(profiles, shell, directory, catalogue, *, checked_scripts=None):
                     row_source_hosts += 1
                 elif "src=" not in attrs:
                     scripts[hashlib.sha256(content.encode()).hexdigest()] = content
-    # Renderers fill declared Template slots once. Literal token-shaped text in
-    # data or source is valid content; do not reinterpret it as a missing slot.
+    # 渲染器只填充一次已声明的 Template 占位符。
+    # 数据或源码中的同形文字属于有效内容，应原样保留。
     payload = _model(shell, "app-payload")
     _validate_handbook_profiles(profiles, shell, payload)
     assert _model(shell, "app-catalogue-data") == catalogue, (

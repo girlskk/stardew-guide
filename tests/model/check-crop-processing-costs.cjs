@@ -1,10 +1,10 @@
-// Independent amounts and competing routes, including input/output batch units.
+// 独立核对数量和竞争路线，包括投入与产出的批次单位。
 const assert = require("node:assert/strict");
 const Costs = require("../../web/core/domains/crops/processing-costs.mjs");
 const close = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const base = { coalUnits: 0.4, coalReferencePrice: 15 };
-// Two coal across five starting inputs, 1000g final output: 200g output/input.
+// 每批使用两个煤炭，投入五份起始物品，最终产出售价 1000g，即每份投入对应 200g。
 close(Costs.net(base, 194, 250), 100);
 close(Costs.auxiliaryCost(base, 6, 250), 100);
 close(Costs.net(base, 194, 0), 200);
@@ -179,8 +179,8 @@ assert.equal(
   }).net,
   null,
 );
-// An explicit normalized zero expense overrides both unknown and material
-// acquisition reference values; the model never guesses from null or a label.
+// 显式归一化的零支出优先于未知值和材料获取参考值。
+// 空值及显示标签保留各自语义，模型只使用显式成本。
 close(
   Costs.seasonal(expensive, {
     kind: "作物",
@@ -274,8 +274,8 @@ assert.throws(
     }),
   /explicit normalized seed expense/,
 );
-// Display categories may be translated, contradictory, or absent. Only the
-// required source classification determines input cost and long-run income.
+// 显示类别可能经过翻译、彼此矛盾或缺失。
+// 投入成本和长期收入按所需来源分类确定。
 for (const label of ["Translated crop", "果树", "作物", undefined]) {
   const crop = {
     kindId: "crop",
@@ -335,7 +335,7 @@ assert.equal(
   null,
   "Valid current metadata keeps an inapplicable method null",
 );
-// Aging its final product does not undo the upstream per-input coal expense.
+// 即使最终产物继续陈酿，上游按每份投入分摊的煤炭费用仍应保留。
 close(Costs.net(base, 394, 250), 300);
 console.log(
   "PASS: crop coal-cost, route choice, units, seasonal/woody and aging expectations.",

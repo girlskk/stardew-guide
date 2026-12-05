@@ -1,4 +1,4 @@
-// Actual artifact: independent entity facts, cross-domain item details and return lifecycle.
+// 用实际产物核对独立实体事实、跨领域物品详情及返回生命周期。
 "use strict";
 
 const { readSourceEntry } = require("../helpers/public-native-assets.cjs");
@@ -680,8 +680,8 @@ async function nameItemReference(button, itemAttribute = "data-item-id") {
     null,
     "A real item name carries explicit preserve state",
   );
-  // Shared animal/fish atlas markers store raw preserve IDs; crop name markers
-  // carry the already qualified item reference supplied by their crop adapter.
+  // 共用的动物／鱼类图鉴标记保存加工品原始 ID，作物名称标记
+  // 携带作物适配器提供的完整物品引用。
   return {
     id: raw.startsWith("(") ? raw : "(O)" + raw,
     quality: Number(quality),
@@ -754,9 +754,9 @@ function nativeAcquisitionBounds(profile, data) {
     if (!native) {
       continue;
     }
-    // This regression class comes directly from ApplyItemFields: a specified
-    // minimum greater than one with no random upper bound is a fixed stack.
-    // It deliberately does not call the producer or the domain bounds function.
+    // 此回归场景直接来自 ApplyItemFields：明确的下限大于一，
+    // 且未设置随机上限时，堆叠数量固定。
+    // 测试独立于生产者和领域边界计算函数。
     if (
       native.MinStack > 1 &&
       native.MaxStack <= 1 &&
@@ -2873,8 +2873,8 @@ async function processingComparisonPresentation(page, i) {
   return samples;
 }
 async function processingRouteColumns(page, i) {
-  // The scoped CLI already creates a fresh context for each identity. The full
-  // suite deliberately edits legal processing preferences in earlier cases.
+  // 定点 CLI 已为每个身份创建新的上下文。
+  // 完整测试套件会在先前用例中有意修改合法加工偏好。
   if (selection.cases?.length === 1) {
     return processingRouteColumnScenario(page, i);
   }
@@ -4036,8 +4036,8 @@ async function equipmentAndProcessingCleanup(page, i) {
       ),
     operation.results.map((result) => result.id),
   );
-  // Generic forge/enchant details list facility names; entry prerequisites stay
-  // with facility guidance. Preserve this existing display contract here.
+  // 通用锻造与附魔详情列出设施名称，进入前置条件归属设施指引。
+  // 这里维持已有的展示契约。
   for (const part of [
     operation.description,
     operation.conditionText,
@@ -4223,9 +4223,9 @@ async function equipmentAndProcessingCleanup(page, i) {
     cookingUseRemovalRetained: true,
   };
 }
-// The scoped processing fixtures follow all existing functional scenarios; only
-// the cooking-only visual capture follows them. Each declares its own view,
-// device scope and legal input qualities.
+// 定点加工样例排在所有既有功能场景之后，接下来
+// 只有料理专用的视觉截图。每个样例分别声明自己的视图、
+// 设备范围和合法投入品质。
 function currentItemScope(result) {
   const retired = [
     "animal-product-processing",

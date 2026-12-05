@@ -26,7 +26,7 @@ export function normalizeTrinketQuery(value: unknown): TrinketQuery {
         : "all",
   };
 }
-/** The independent entry fixes entity kind while sharing the native equipment query. */
+/** 独立入口固定实体类型，并共用原生装备查询。 */
 export function queryTrinkets(
   profile: MobileEquipmentProfile,
   query: TrinketQuery,

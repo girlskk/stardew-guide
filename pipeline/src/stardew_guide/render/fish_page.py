@@ -1,8 +1,8 @@
-"""Compose fish views from explicit same-scenario data and declared resources.
+"""根据显式同场景资料及已声明资源组装鱼类视图。
 
-Layer: rendering. Inputs contain final prices, habitats, pond/site models and
-source context; the reader supplies declared templates/styles/scripts. This
-module performs no I/O, game calculations or parsing of previously rendered HTML.
+本模块属于渲染层。输入包括最终售价、栖息地、鱼塘和钓点模型及来源上下文，
+读取器提供已声明的模板、样式和脚本。渲染直接消费输入，独立于 I/O、
+游戏计算和此前已渲染 HTML 的解析。
 """
 
 import json
@@ -45,7 +45,7 @@ FISH_CONTROLLERS = (
 
 
 def _template(source, name, values=None, *, standalone=False, modded=False):
-    """Two explicit layout flags apply to templates, never to completed pages."""
+    """两个显式布局标记只在模板阶段处理。"""
     markup = source(TEMPLATES + name)
     for flag, enabled in (("standalone", standalone), ("modded", modded)):
         opening, closing = "<!--if:" + flag + "-->", "<!--endif:" + flag + "-->"
@@ -65,7 +65,7 @@ def _template(source, name, values=None, *, standalone=False, modded=False):
 
 
 def fragments(source):
-    """Complete inert section/dialog views for explicit render and test consumers."""
+    """为明确的渲染和测试调用方提供完整、尚未激活的区块和弹框视图。"""
     return {
         "ponds": source(TEMPLATES + "fish-ponds.html"),
         "pondDialog": source(TEMPLATES + "fish-pond-dialog.html"),
@@ -99,7 +99,7 @@ def render_page(
     global_controls,
     assembly=None,
 ):
-    """Return a complete page with explicitly owned resources and player rules."""
+    """返回完整页面，明确各项资源及玩家规则的归属。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown fish render profile")
     parts = fragments(source)

@@ -8,7 +8,7 @@ export interface ForageSource {
   readonly seasons: readonly ForageSeason[];
   readonly special: boolean;
   readonly conditions: readonly string[];
-  /** Collection rule only; fixed quality does not forbid other object qualities. */
+  /** 仅描述采集规则。规则指定的品质不限制物品本身的其他品质。 */
   readonly quality: "forage" | "fixed" | "unknown";
   readonly contentPacks: readonly string[];
   readonly sourceRefs: readonly string[];
@@ -25,19 +25,19 @@ export interface ForageBuff {
   readonly attributes: Readonly<Record<string, number>>;
   readonly duration: {
     readonly kind: "none" | "timed" | "day";
-    /** Real milliseconds, null for no timed expiry. */
+    /** 单位为实际毫秒，null 表示无定时到期。 */
     readonly milliseconds: number | null;
   };
 }
 export interface Forage {
-  /** Unqualified native object ID; shared pins use (O) + id. */
+  /** 不带类型前缀的原生物品 ID。共用置顶键为 (O) + id。 */
   readonly id: string;
   readonly name: string;
   readonly en: string;
   readonly contentPack: string;
   readonly icon: string | null;
   readonly base: number;
-  /** Python-owned sale values per quality and explicit profession/event. */
+  /** 由 Python 按品质和显式职业、事件条件计算售价。 */
   readonly prices: {
     readonly none: ForageQualityValues;
     readonly tiller: ForageQualityValues;

@@ -407,7 +407,7 @@ for index, a in aging_order:
         "coalReferencePrice": objects_by_id["382"]["price"],
     }
 
-# Short markdown source for the readable offline summary.
+# 供离线摘要展示的简短 Markdown 源文。
 summary += (
     "\n## 环境说明\n\n"
     + ENV_LABEL
@@ -596,8 +596,8 @@ if structured_only:
 )
 (OUT / "星露谷Mod收益分析.md").write_text(summary, encoding="utf8")
 
-# Both layouts consume these exact row records. Disabled planting rows are
-# projected by stable ID before rendering; no embedded HTML is parsed or cut.
+# 两种布局使用相同的行记录。渲染前按稳定 ID 处理已停用的种植行，
+# 无需解析或剪切嵌入的 HTML。
 honey_tables = table_variants(
     table,
     [
@@ -621,8 +621,8 @@ honey_tables = table_variants(
     identity="view:planting:honey:table",
     **column_options("honey"),
 )
-# Aging has source identities rather than planting rows; retain its complete
-# established route coverage in both layouts, including source-only records.
+# 陈酿使用来源身份，无对应种植行。两种布局都应保留完整的现有路线，
+# 包括仅有来源的记录。
 aging_tables = table_variants(
     table,
     [
@@ -761,8 +761,8 @@ processing_catalogue = {
 }
 
 
-# The two views select their body and registry before composition. No completed
-# standalone page is parsed, cut, or substituted to produce an embedded page.
+# 两种视图在组装之前分别选定正文和注册表。
+# 嵌入页面直接组装，无需解析、裁剪或替换已完成的独立页面。
 def processing_page(*, embedded):
     assembly = processing_assemblies[embedded]
     reader = assembly.source
@@ -789,8 +789,8 @@ processing_embedded = processing_page(embedded=True)
 priority_page = processing_standalone["html"]
 processing_base = processing_embedded["html"]
 (OUT / "星露谷四季加工优先级.html").write_text(priority_page, encoding="utf8")
-# Both reports consume the same prepared records. Embedded routes use explicit
-# references and rendered row bodies; no consumer parses columns back into data.
+# 两种报告共用已经准备好的记录。嵌入路线使用显式引用和已渲染的行内容，
+# 各消费者直接读取数据，无需从表格列还原。
 (W / "rendered-crop-view.json").write_text(
     json.dumps(
         {

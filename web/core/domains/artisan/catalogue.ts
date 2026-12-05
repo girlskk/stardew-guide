@@ -68,7 +68,7 @@ export function artisanWhenMatches(
     (key) => when[key] === active[key],
   );
 }
-/** Choose explicit Python-owned unit prices; never repeats sale arithmetic. */
+/** 选用 Python 明确提供的单价，售价计算统一由 Python 负责。 */
 export function selectArtisanPrice(
   variant: ArtisanVariant,
   conditions: ArtisanConditions,
@@ -104,7 +104,7 @@ export interface ArtisanByproductSource {
   readonly output: ArtisanCase["byproducts"][number];
 }
 
-/** Side products share a production run with a different main item. */
+/** 副产物与另一件主产物出自同一批生产。 */
 function byproductSources(branches: readonly ArtisanBranch[]) {
   const results = new Map<string, Map<string, ArtisanByproductSource>>();
   for (const branch of branches) {
@@ -368,7 +368,7 @@ function four<T>(values: readonly T[]): readonly [T, T, T, T] {
   }
   return [values[0] as T, values[1] as T, values[2] as T, values[3] as T];
 }
-/** A matrix is scoped to the chosen native input and input grade, with every matching condition case retained. */
+/** 加工矩阵限定所选原生原料及其品质，并保留所有匹配的条件组合。 */
 export function artisanMatrix(
   cases: readonly ArtisanCase[],
   variants: ReadonlyMap<string, ArtisanVariant>,
@@ -464,7 +464,7 @@ export function artisanInputOptions(
   }
   return [...map.values()];
 }
-/** Wild honey is the native Bee House baseline; all other recorded inputs remain selectable. */
+/** 野蜂蜜是蜂房的原生基准产物，其他已记录的原料仍可选择。 */
 export function defaultArtisanInput(
   itemId: string,
   branches: readonly ArtisanBranch[],

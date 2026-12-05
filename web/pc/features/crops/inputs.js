@@ -1,4 +1,4 @@
-// DOM transport boundary: read declared inputs once, then resolve pure facts.
+// DOM 输入边界仅首次读取声明的输入，之后解析为纯事实。
 (() => {
   "use strict";
   const read = (id) => {

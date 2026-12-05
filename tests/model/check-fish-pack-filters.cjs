@@ -1,5 +1,5 @@
-// Independent component contract: current complete modules, explicit small data.
-// This does not substitute source into candidate or browser acceptance.
+// 独立组件合同使用当前完整模块和显式小型数据。
+// 候选产物和浏览器验收各自使用实际构建结果。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -583,8 +583,8 @@ assert.deepEqual(
   "Global Mod selection still projects reward details",
 );
 globalDetails.context.GuidePage.dispose();
-// Actual dialog-chrome moves the owned close control out of its old form.
-// Exercise both independent and embedded startup contexts with the real gate.
+// 实际的 dialog-chrome 会把所属的关闭控件移出原表单。
+// 分别通过真实启动门控验证独立页和嵌入页。
 {
   for (const embedded of [false, true]) {
     const framed = fixture(new Map(), {
@@ -752,7 +752,7 @@ searchPage.dispose();
   page.dispose();
 }
 
-// Current single choices keep native IDs separate from temporary matching text.
+// 单选项分别保存当前原生 ID 和临时匹配文本。
 {
   const scoped = fixture(new Map(), { mixedDetails: true });
   const page = scoped.context.GuidePage;
@@ -863,7 +863,7 @@ assert(unavailable);
 assert(unavailable.textContent.includes("所选内容未包含此产出"));
 assert.equal($(materialPartial, "pond-material-body").rows.length, 0);
 materialPartial.context.GuidePage.dispose();
-// The same actual owners page complete sorted application results, with no DOM-derived collection.
+// 同一组真实所有者对排序后的全部应用结果分页，直接使用结果集合。
 {
   const scoped = fixture(new Map(), { replicas: 85 });
   const P = scoped.context.GuideFishPage;

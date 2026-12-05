@@ -17,8 +17,8 @@
       throw new Error("Fish application inputs have not been configured");
     }
     data = application.catalogue();
-    // Parser-installed table controllers need a complete state after the facts
-    // are bound. Saved choices still belong to lifecycle.init, before activation.
+    // 在 HTML 解析期间注册的表格控制器需要在事实绑定后获得完整状态。
+    // 已保存的选择仍由 lifecycle.init 在页面激活前读取。
     preferences = S.defaults(data);
     storage = window.FishStorage.create({
       storage: {

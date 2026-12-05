@@ -1,6 +1,6 @@
 const Input = require("../../web/pc/contracts/effective-input.js");
 const FishContent = require("../../web/pc/features/fish/content-model.js");
-// Offline ownership/closure checks against freshly built, verified datasets.
+// 对刚构建并已验证的资料进行离线归属与引用闭合检查。
 const assert = require("node:assert/strict");
 require("./check-fish-content.cjs");
 require("./check-animal-content.cjs");

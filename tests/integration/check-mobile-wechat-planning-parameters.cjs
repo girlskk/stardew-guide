@@ -1,4 +1,4 @@
-/* Exercise shared planning rules against the data carried by the WeChat build. */
+/* 使用微信构建携带的数据验证共用规划规则。 */
 "use strict";
 
 const assert = require("node:assert/strict");

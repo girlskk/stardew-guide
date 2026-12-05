@@ -1,7 +1,7 @@
-"""Capture native annual-crop and seed icons for the explicit mobile dataset.
+"""为明确的手机数据集采集原生年度作物和种子图标。
 
-This maintenance command reads matched captured/installed content packs and
-native textures. Normal builds consume the resulting evidence, never a game.
+该维护命令读取匹配的已采集或已安装内容包与原生纹理。
+常规构建仅使用生成的证据。
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ WORK = Path(__file__).resolve().parents[2]
 
 
 def crop_objects(crops, extensions):
-    """Include all native harvest alternatives, not just the primary fruit."""
+    """纳入所有原生备选收获物及主收获物。"""
     ids = set(crops)
     for seed, crop in crops.items():
         ids.add(str(crop["HarvestItemId"]).removeprefix("(O)"))
@@ -64,7 +64,7 @@ def main():
         )
         for item in crop_objects(current_crops, current_extensions)
     }
-    # Declared Load patches are used only when the final CP export is absent.
+    # 仅在缺少最终 CP 导出时使用已声明的 Load 补丁。
     loads = {}
     for manifest_path in (source / "mods").rglob("manifest.json"):
         manifest = read_json(manifest_path)

@@ -1,9 +1,9 @@
-"""Compare explicitly selected runtime exports against one generated model.
+"""将明确选择的运行时导出与一个生成模型进行比较。
 
-Input: Data_Objects/Data_Machines exports and a current .build model directory.
-Output: comparison JSON beneath .build/maintenance.
-Dependencies: stdlib and the explicit crop processing_routes public interface.
-This comparison does not establish the export's version or runtime scenario.
+输入为 Data_Objects/Data_Machines 导出和 .build 内的现役模型目录。
+比较 JSON 输出到 .build/maintenance。
+依赖标准库及作物 processing_routes 的显式公开接口。
+比较范围不包括对导出版本或运行时场景的确认。
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def model_inputs(parser, args):
 
 
 def comparison_inputs(objects, machines, machine_ids):
-    """Prepare ordered raw machine rules without modifying either export."""
+    """准备按序排列的原始设备规则，保留两份导出原样。"""
     prepared_objects, native_machines, rules = deepcopy(objects), deepcopy(machines), []
     for mid, machine in native_machines.items():
         for rule in machine.get("OutputRules") or []:
@@ -147,7 +147,7 @@ def signature(step):
 
 
 def machine_options(analysis):
-    """Preserve every current rule branch, including its native conditions."""
+    """保留当前规则的所有分支及其原生条件。"""
     result = {}
     for step in analysis["options"]:
         result.setdefault(step["machine"], []).append(signature(step))
@@ -155,7 +155,7 @@ def machine_options(analysis):
 
 
 def classify_difference(before, after, price_rules):
-    """Explain exact captured event-price changes without suppressing them."""
+    """如实解释所采集的确切事件价格变化。"""
     unknown = dict(kind="unexplained-current-input-difference")
     if not before or not after or len(before) != len(after):
         return unknown

@@ -1,7 +1,7 @@
-"""Public equipment acquisition paths verified against the captured game assets.
+"""根据采集的游戏资产核实公开设备获取方式。
 
-This describes a reproducible way to learn/build each used machine.  It does not
-infer a reader's recipes, friendship, quest progress, or equipment inventory.
+提供各个在用设备的可复现学习和建造途径。读者的配方、好感度、
+任务进度和已有设备通过明确条件表示。
 """
 
 from __future__ import annotations
@@ -426,7 +426,7 @@ def _dehydrator_alternative(data, recipes, *, include_materials):
 
 
 def _native_equipment_sources():
-    """Native members and assets come from the shared public evidence index."""
+    """原生成员及资产来自共用的公开证据索引。"""
 
     def captured(identity):
         key = (
@@ -459,7 +459,7 @@ def _native_equipment_sources():
 
 
 def _native_recipe_acquisitions(machines, recipes, data, *, include_materials):
-    """Explicit native teaching paths, independent of legacy l2/null tokens."""
+    """依据明确的原生学习方式。旧 l2 或 null 标记不提供来源。"""
     captured, method, _ = _native_equipment_sources()
     values = {}
 
@@ -663,7 +663,7 @@ def _native_recipe_acquisitions(machines, recipes, data, *, include_materials):
 
 
 def wood_chipper_quote(offer, shop, big_craftables):
-    """The explicit native BC211 salePrice fallback; unknown queries stay unknown."""
+    """BC211 的明确原生 salePrice 回退。未知查询仍为未知。"""
     from stardew_guide.data.guide_context import read_semantic_text, semantic_source_ref
     from stardew_guide.domain.crops.shop_prices import offer_price
 
@@ -704,7 +704,7 @@ def wood_chipper_quote(offer, shop, big_craftables):
 
 
 def _native_reward_acquisitions(machines):
-    """Adapt finite same-version native methods/assets, never a player's save."""
+    """适配范围明确的同版本原生方法和资产，无需读取玩家存档。"""
     from stardew_guide.data.guide_context import read_semantic_text, semantic_source_ref
 
     captured, method, semantics = _native_equipment_sources()
@@ -1015,7 +1015,7 @@ def _native_reward_acquisitions(machines):
 
 
 def build(data, *, machine_ids=None, include_materials=True):
-    """Return machine-ID acquisition descriptions for the actual enabled routes."""
+    """为实际启用的路线返回按设备 ID 索引的获取说明。"""
     _require((data.get("profile") == "vanilla") == IS_VANILLA, "data/profile mismatch")
     machines = (
         {
@@ -1032,9 +1032,8 @@ def build(data, *, machine_ids=None, include_materials=True):
         all(isinstance(mid, str) and mid for mid in machines),
         "explicit machine identities",
     )
-    # Construction materials can themselves be production equipment outside the
-    # sale-route directory (e.g. a Worm Bin for a Deluxe Worm Bin). Resolve the
-    # current native entity by ID, retaining established current display names.
+    # 制作材料本身可能是销售路线目录之外的生产设备，例如高级蚯蚓箱需要蚯蚓箱。
+    # 按 ID 关联当前的原生实体，并保留已经采用的当前展示名称。
     craftables = asset("Data/BigCraftables")
     strings = asset("Strings/BigCraftables.zh-CN")
     material_machines = {}

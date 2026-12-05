@@ -1,4 +1,4 @@
-"""Public C# evidence has strict identity, provenance and path boundaries."""
+"""公共 C# 证据须满足严格的标识、来源和路径边界。"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORK / "pipeline/src"))

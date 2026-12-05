@@ -3,8 +3,9 @@ import { defineConfig } from "@tarojs/cli";
 import type { Plugin } from "vite";
 import planningData from "../planning-data.json";
 
-/** PC embeds the shared rules in an ordinary script, while Vite imports the
- * same rules through their CommonJS export. */
+/**
+ * PC 将共用规则嵌入普通脚本，Vite 通过 CommonJS 导出导入同一规则。
+ */
 function sharedRuleModules(): Plugin {
   return {
     name: "stardew-shared-rules",
@@ -21,7 +22,7 @@ function sharedRuleModules(): Plugin {
   };
 }
 
-/** Preserve Taro's runtime chunks while keeping each domain's facts in its package. */
+/** 保留 Taro 运行时分块，各领域事实仍放在各自的分包中。 */
 function domainSubpackages(): Plugin {
   return {
     name: "stardew-domain-subpackages",
@@ -34,7 +35,7 @@ function domainSubpackages(): Plugin {
         const taroChunks = output.manualChunks;
         output.manualChunks = (id, api) => {
           const file = id.replace(/\\/g, "/");
-          // WeChat loads common.wxss from app.wxss. A data loader's WXSS has no page entry.
+          // 微信从 app.wxss 加载 common.wxss。数据加载模块的 WXSS 没有页面入口。
           if (
             file
               .split("?")[0]
@@ -185,8 +186,8 @@ export default defineConfig<"vite">({
     ],
   },
   cache: { enable: false },
-  // Keep native Chinese text as UTF-8 in WeChat packages instead of expanding
-  // every code point into an ASCII escape. This changes packing, not values.
+  // 微信分包中的中文直接以 UTF-8 保存，避免将各码位展开成 ASCII 转义。
+  // 这一选项只影响打包形式，数据值保持原样。
   ...(process.env.TARO_ENV === "weapp"
     ? { terser: { config: { output: { ascii_only: false } } } }
     : {}),

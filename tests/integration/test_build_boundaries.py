@@ -1,7 +1,7 @@
-"""Exercise declared inputs and publication failures without running a build.
+"""检查显式输入和交付失败，独立于实际构建。
 
-Fixtures live only in .build/tests/workspace-maintenance/boundary-tests. These
-checks do not claim scene generation, determinism, or browser acceptance.
+夹具只放在 .build/tests/workspace-maintenance/boundary-tests。
+检查范围限于输入和交付边界。
 """
 
 import importlib
@@ -831,7 +831,7 @@ class BuildBoundaries(unittest.TestCase):
                 self.handle.close()
 
             def write(self, value):
-                # A successful length return is insufficient evidence of bytes.
+                # 成功返回写入长度并不能证明实际字节正确。
                 return self.handle.write(bytes(len(value)))
 
             def flush(self):
@@ -862,7 +862,7 @@ class BuildBoundaries(unittest.TestCase):
 
         def replace(source, target):
             source.replace(target)
-            # Simulate a filesystem operation reporting success with bad bytes.
+            # 模拟文件系统操作返回成功但写入字节错误。
             target.write_bytes(bytes(len(outputs[first])))
 
         with self.assertRaises(delivery.PublicationError) as caught:

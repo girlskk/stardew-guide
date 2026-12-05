@@ -32,7 +32,7 @@ export interface MonsterSpawn extends Scoped, Evidenced {
   readonly method: string;
   readonly entry: string;
   readonly entryOverride: (Scoped & { readonly text: string }) | null;
-  /** Probability on [0, 1] for the expressly evidenced spawn scenario. */
+  /** 明确有证据支持的生成条件下的概率，范围为 [0, 1]。 */
   readonly probability: number | null;
   readonly probabilityNote: string;
 }
@@ -69,7 +69,7 @@ export interface MonsterCommonDropIndex extends MonsterDropIdentity {
 
 export interface MonsterDropRoll extends MonsterDropIdentity {
   readonly link: MonsterItemLink | null;
-  /** A local rule's probability, never a sum across independent rolls. */
+  /** 单条局部规则的概率。各项独立判定的概率分别记录。 */
   readonly probability: number | null;
   readonly probabilityKind:
     "independent-roll" | "conditional-rule" | "configured-loot-entry";

@@ -1,8 +1,8 @@
-"""Current native object creator evidence shared by all generation adapters.
+"""各生成适配器共用的现役原生物品作者证据。
 
-Layer: evidence adaptation. Reads only declared captured JSON patches and their
-own manifest UniqueID; passes native definitions to the pure ownership resolver.
-No generated catalogue, ID-prefix heuristic or installed Mod scan is used.
+证据适配层只读取声明的 JSON 补丁采集及其清单 UniqueID，
+再将原生定义交给纯归属解析器。
+生成图鉴、ID 前缀和本机已安装 Mod 不参与判断。
 """
 
 from functools import lru_cache
@@ -41,8 +41,7 @@ def _evidence(source_root):
                 ("/manifest.json", "/config.json")
             ):
                 continue
-            # This is evidence selection, not ownership inference. The actual
-            # native Target and complete Entries are validated below.
+            # 此处选择证据，实际归属使用明确记录。下方会验证原生 Target 及完整 Entries。
             path = package / relative
             text = path.read_text("utf-8-sig")
             if "Objects" not in text:

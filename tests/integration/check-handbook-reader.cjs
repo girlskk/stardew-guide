@@ -1,4 +1,4 @@
-// Independent malformed fixtures and the complete production browser reader.
+// 独立构造无效样例，使用完整的生产浏览器读取器。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

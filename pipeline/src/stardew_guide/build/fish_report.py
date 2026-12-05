@@ -1,9 +1,9 @@
-"""Build an explicit fish scenario from captured evidence, without publishing index.
+"""根据已采集的证据构建明确的鱼类场景。
 
-Layer: build orchestration (maintained independent report entry). Input:
-verified sources, profile and existing render assets. Output: a fish-only work
-batch and its reports under the PC temporary build root. Direct dependencies:
-build preparation, the five fish data stages and fish_report_render.py.
+所属层为构建编排，提供在维护的独立报告入口。输入包括已验证的来源、
+环境配置和已有渲染资源。产物为 PC 临时构建目录下的鱼类专用批次与报告，
+依赖构建准备、五个鱼类数据阶段及 fish_report_render.py。
+该入口不发布 index。
 """
 
 from __future__ import annotations

@@ -545,7 +545,7 @@ test("weapon reference rating is bounded, monotonic and independent of price, na
     })?.score,
     53,
   );
-  // Equal damage distributions have the same damage score even when only one is critical.
+  // 伤害分布相同则伤害得分一致，即使只有其中一个为暴击。
   const flatDamage = {
     ...base.stats,
     minDamage: 60,

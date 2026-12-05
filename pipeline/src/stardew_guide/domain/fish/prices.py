@@ -1,9 +1,9 @@
-"""Pure fish sale matrices from an explicit nonnegative base price in g.
+"""从明确的非负金币基础价计算纯鱼类销售矩阵。
 
-Profession indices are none/fisher/angler and quality indices are
-normal/silver/gold/iridium. Smoked matrices first index no artisan/artisan.
-The adapter supplies Rivera eligibility; this module does not inspect owners,
-items, environments or user preferences. Float32 stages follow game arithmetic.
+职业索引依次为无钓鱼职业、渔夫和垂钓者，品质索引依次为普通、银星、金星和铱星。
+熏鱼矩阵的第一级索引区分无工匠和有工匠。
+Rivera 适用性由适配器提供，计算无需读取归属、物品、环境或用户偏好。
+float32 各阶段遵循原生游戏运算。
 """
 
 import math
@@ -32,7 +32,7 @@ def _f32(value):
 
 
 def raw_prices(base: int) -> list[list[int]]:
-    """Return the 3 profession by 4 quality raw-fish sale prices in g."""
+    """返回鲜鱼的 3 档职业 × 4 档品质售价，单位为金币。"""
     _validate_base(base)
     return [
         [math.floor(math.floor(base * quality) * profession) for quality in _QUALITIES]
@@ -60,13 +60,12 @@ def _smoked_prices(base: int, *, secret: bool) -> list[list[list[int]]]:
 
 
 def processing_prices(base: int, *, rivera: bool) -> ProcessingPrices:
-    """Return ordinary smoked and explicit Rivera sale matrices in key order.
+    """按键顺序返回普通熏鱼和明确的 Rivera 售价矩阵。
 
-    Rivera raw prices multiply the untruncated profession amount before converting
-    to int. Smoked prices multiply the doubled base before quality truncation, and
-    the secret's 1.5 multiplier follows the ordinary float32 profession calculation.
-    Non-Rivera values reuse the ordinary matrices within this result; separate calls
-    never share mutable containers.
+    Rivera 鲜鱼售价在强制转换为 int 前，先对未截断的职业售价应用倍数。
+    熏鱼售价在按品质截断前先对已翻倍的基础售价乘倍率，
+    秘密效果的 1.5 倍在普通 float32 职业计算之后应用。
+    不适用 Rivera 的值在本次结果内复用普通矩阵。不同调用各自使用独立的可变容器。
     """
     _validate_base(base)
     if type(rivera) is not bool:

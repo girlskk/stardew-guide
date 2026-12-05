@@ -1,7 +1,7 @@
 import { Text } from "@tarojs/components";
 import styles from "./source-badge.module.scss";
 
-/** Stable palette keyed by the content pack IDs supplied by each domain. */
+/** 根据各领域提供的内容包 ID 选用固定配色。 */
 const sourceColors = new Map([
   ["SVE", "#a42f42"],
   ["RSV", "#653b70"],

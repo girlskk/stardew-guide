@@ -1,9 +1,9 @@
-"""Compare all actual pond capacities against the independent game occupancy loop."""
+"""按独立实现的游戏占用循环，核对所有实际鱼塘容量。"""
 
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORK / "tests/helpers"))
@@ -13,7 +13,7 @@ inputs = scenario_inputs(__doc__)
 
 
 def game_capacity(rule, last_unlocked, previous=0):
-    """Independent translation of FishPond.UpdateMaximumOccupancy."""
+    """独立实现 FishPond.UpdateMaximumOccupancy 的逻辑。"""
     if rule.get("MaxPopulation", -1) > 0:
         return rule["MaxPopulation"]
     gates = {int(key) for key in (rule.get("PopulationGates") or {})}
@@ -30,7 +30,7 @@ def game_expansion(rule):
     initial = current = game_capacity(rule, 0)
     steps = []
     while current < 10 and rule.get("MaxPopulation", -1) <= 0:
-        # ResolveNeeds unlocks maxOccupants + 1, then updates occupancy.
+        # ResolveNeeds 将上限解锁到 maxOccupants + 1，然后更新当前数量。
         threshold = current + 1
         after = game_capacity(rule, threshold, current)
         assert after > current

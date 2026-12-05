@@ -1,4 +1,4 @@
-"""Lossless current pooling, explicit ownership and malformed reference cases."""
+"""检查现役无损资源池、显式归属及错误引用。"""
 
 import sys
 import unittest

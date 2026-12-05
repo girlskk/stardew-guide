@@ -241,7 +241,7 @@
   }
 }
 
-/* All report tables share cell geometry; semantic widths, units and number alignment stay with each owner. */
+/* 所有报告表格共用单元格尺寸规则，语义宽度、单位和数字对齐由各自模块负责。 */
 .scroll > table {
   border-collapse: separate;
   border-spacing: 0;
@@ -264,7 +264,7 @@
   background: #d3e5c8;
 }
 
-/* Use the same header and primary-detail typography in every semantic table. */
+/* 所有语义表格采用相同的表头和主要详情文字样式。 */
 :root .scroll > table .sort-button,
 :root .scroll > table thead th button[data-key] {
   font-size: inherit !important;

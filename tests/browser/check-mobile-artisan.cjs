@@ -3,7 +3,7 @@ const {
   selectCatalogueSource,
 } = require("../helpers/mobile-catalogue-controls.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Actual built H5 artisan journeys; source modules are never overlaid. */
+/* 操作构建后的 H5 工匠页面，直接加载交付源码和数据。 */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { loadCatalogueRows } = require("../helpers/mobile-list-controls.cjs");
 function assertNoStoredQueries(value) {
@@ -2020,7 +2020,7 @@ async function main() {
       }
       assertNoStoredQueries(after);
       assert.equal(await inputFor(page, "搜索工匠物品").inputValue(), "");
-      // Other domain pins survive the cold artisan route before loading their catalogues.
+      // 冷启动进入工匠页时，其他领域的置顶在加载各自图鉴之前仍然有效。
       for (const id of pins) {
         assert(after.pinnedIds.includes(id));
       }

@@ -1,4 +1,4 @@
-// Query/identity/projection regression checks on explicit current-contract facts.
+// 以明确的当前契约事实回归查询、身份和投影。
 "use strict";
 const assert = require("node:assert/strict");
 const {
@@ -14,8 +14,8 @@ const Application = require("../../web/pc/features/combat/application.js");
 const Storage = require("../../web/pc/features/combat/storage.js");
 const Model = require("../../web/pc/features/combat/model.js");
 const Definitions = require("../../web/pc/features/combat/definitions.js");
-// Native Banana Pudding recipe purchase: retain learning facts/private sources,
-// but neither an explicit recipe kind nor its native flag is a finished item.
+// 购买原生香蕉布丁配方时，保留学习事实和私有来源。
+// 显式配方类别及原生标志均归属配方，不能据此认定成品。
 for (const profile of ["vanilla", "modded"]) {
   for (const kind of ["recipe-shop", "shop"]) {
     const sample = catalogue();
@@ -974,7 +974,7 @@ assert.equal(
   "Acquisition relations preserve repeated roll paths",
 );
 assert.equal(materialSources.drops[0].spawns.length, 1);
-// Overview/detail contract: native relations, bounded previews and complete search.
+// 概览与详情契约覆盖原生关系、限定范围的预览及完整搜索。
 {
   const sample = catalogue();
   const common = (id, name, extra = {}) => ({
@@ -1300,7 +1300,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   all.dispose();
   base.dispose();
 }
-// Melee exposes only extra effects; legal scoped apparel filters retain unavailable choices.
+// 近战武器仅呈现附加效果；服饰筛选中合法的范围选项即使暂不可用也要保留。
 {
   const sample = catalogue();
   sample.equipment[0].stats.speed = -2;
@@ -1520,7 +1520,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   all.dispose();
   hidden.dispose();
 }
-// Every supported equipment category uses its own current property/effect directory.
+// 所有支持的装备分类各用自身现役的属性与效果目录。
 {
   const sample = catalogue();
   const equipmentTemplate = sample.equipment[0];
@@ -1666,7 +1666,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Apparel slot and categorical filters intersect without using translated status text.
+// 服饰槽位与分类筛选取交集，按原生身份匹配。
 {
   const sample = catalogue();
   const shirt = sample.equipment.find((row) => row.categoryId === "clothing");
@@ -1864,7 +1864,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   all.dispose();
   partial.dispose();
 }
-// Item drop details group exact native monster/location relationships, never their Cartesian product.
+// 物品掉落详情按确切的原生怪物与地点关系分组。
 {
   const sample = catalogue();
   const [first, second] = sample.locations;
@@ -1962,7 +1962,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert.equal(scopeSummary, "矿井和骷髅洞穴怪物掉落");
   assert(!scopeSummary.includes(scopes.monsters[1].name));
 }
-// Explicit probability facts and shared player reward cases drive every public query.
+// 所有公开查询都使用显式概率事实及共用的玩家奖励组合。
 {
   const sample = catalogue();
   const monsterId = sample.monsters[1].id;
@@ -2383,7 +2383,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   all.dispose();
 }
-// A regional candidate pool never makes every item apply to every native monster.
+// 区域候选池中的每件物品只适用于其对应的原生怪物。
 {
   const sample = catalogue();
   const [green, golem] = sample.monsters;
@@ -2601,7 +2601,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   all.dispose();
   partial.dispose();
 }
-// A public monster detail scope uses the actual native pair without changing probability pools.
+// 公开怪物详情范围使用实际的原生配对，并保持概率池不变。
 {
   const sample = catalogue();
   const monsterId = sample.monsters[0].id;
@@ -2652,7 +2652,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert.deepEqual(empty.spawnRows, []);
   assert.match(empty.spawnStatusText, /未收录/);
 }
-// Combined location and reward filters require the same real native pair, not two independent memberships.
+// 地点与奖励组合筛选须命中同一个真实原生配对。
 {
   const sample = catalogue();
   const monsterId = sample.monsters[1].id;
@@ -2710,7 +2710,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Temporary equipment comparison owns native identity and never mutates saved filters.
+// 临时装备对比保存自己的原生身份，并保留已保存筛选。
 {
   const sample = catalogue();
   const template = sample.equipment[0];
@@ -2902,7 +2902,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert.throws(() => application.endComparisons(), /disposed/);
   projected.dispose();
 }
-// Every legal category uses the same 2–4 comparison contract, including footwear and other non-weapon tables.
+// 所有合法分类都采用同一个 2–4 项对比契约，包含鞋类及其他非武器表格。
 {
   const sample = catalogue();
   const equipmentTemplate = sample.equipment[0];
@@ -3014,7 +3014,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   }
   application.dispose();
 }
-// Skill progression follows native prerequisite IDs, keeping full text in search and every legal branch.
+// 技能进阶遵循原生前置条件 ID，搜索保留全文，包含所有合法分支。
 {
   const sample = catalogue();
   const skill = sample.skills[0];
@@ -3208,7 +3208,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     "经验获取方式",
   );
 }
-// Related goals, native pair scopes and selected-entity overviews share one query contract.
+// 关联目标、原生配对范围和选中实体概览共享一个查询契约。
 {
   const sample = catalogue();
   const [a, b] = sample.monsters;
@@ -3535,7 +3535,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Native weapon class, current choices and raw typed comparison differences.
+// 核对原生武器类别、当前选项及原始类型化的对比差异。
 {
   const sample = catalogue();
   const base = sample.equipment[0];
@@ -3760,7 +3760,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Literal free search promotes native child previews after sorting, while explicit selections stay first.
+// 排序后，字面搜索提升匹配的原生子项预览，显式选择仍置顶。
 {
   const sample = catalogue();
   const actor = sample.monsters[1];
@@ -3903,7 +3903,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Monster details use one pair/reward query, and reward presentation keeps native cases and variants intact.
+// 怪物详情使用一个配对与奖励查询，奖励展示完整保留原生规则用例和变体。
 {
   const sample = catalogue();
   const actor = sample.monsters[1];
@@ -4176,7 +4176,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     "Display grouping does not remove or reorder native cases",
   );
 }
-// A hidden-field match is shown only when no currently visible semantic text already explains it.
+// 仅当当前可见的语义文本均未说明命中原因时，才显示隐藏字段命中。
 {
   const sample = catalogue();
   const application = Application.create({
@@ -4244,7 +4244,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   application.dispose();
 }
-// Current skill unlock references are typed, validated and projected through visible native dependencies.
+// 当前技能解锁引用有明确类型并经过验证，经可见的原生依赖投影。
 {
   const sample = catalogue();
   const skill = sample.skills[0];
@@ -4334,7 +4334,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert(!Object.hasOwn(overview.entries[0], "descriptionSummary"));
   assert.equal(root.description, "😀".repeat(20));
 }
-// Catalogue rows are native pairs; empty, regional and unlocated scopes never widen to an entity range.
+// 图鉴行以原生配对为单位，空范围、区域范围及未定位范围都维持各自边界。
 {
   const sample = catalogue();
   const [a, b] = sample.monsters;
@@ -4684,7 +4684,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert.throws(() => Model.validate(invalid), /entry and spawn/);
   application.dispose();
 }
-// Counts are native item unions; dynamic query/token groups are not item kinds.
+// 数量按原生物品并集统计，动态查询组和词元组只用于查询。
 function expectedRewardSummary(rows) {
   const key = (row) =>
     JSON.stringify([
@@ -5074,7 +5074,7 @@ function checkKnownPairSummaries(facts, profile) {
     ),
   );
 }
-// Current monster selection, full player information and held native facts.
+// 核对当前怪物选择、完整的玩家资料及保留的原生事实。
 {
   const sample = catalogue();
   const base = sample.monsters[0];
@@ -6323,7 +6323,7 @@ function checkKnownPairSummaries(facts, profile) {
   application.dispose();
   closedApp.dispose();
 }
-// Optional actual-data probes read the explicitly supplied same-batch build, never hidden old products.
+// 可选的实际数据探针读取明确提供的同批构建。
 {
   const path = require("node:path");
   const fs = require("node:fs");
@@ -6424,7 +6424,7 @@ function checkKnownPairSummaries(facts, profile) {
     }
   }
 }
-// Forging target choices and preference legality share one intrinsic native category scope.
+// 锻造目标选项与偏好合法性共用同一个固有原生分类范围。
 {
   const sample = catalogue();
   const template = sample.operations[0];
@@ -6611,7 +6611,7 @@ function checkKnownPairSummaries(facts, profile) {
   application.dispose();
   partial.dispose();
 }
-// Related facets retain the entity's whole scope, every rule case and all results/branches.
+// 关联 facet 保留实体的完整范围、每个规则用例及所有结果和分支。
 {
   const Detail = require("../../web/pc/features/items/model.js");
   const sample = catalogue();
@@ -6837,7 +6837,7 @@ function checkKnownPairSummaries(facts, profile) {
     /disposed/,
   );
 }
-// Item facets are read-only native-ID projections, independent of table state.
+// 物品 facet 是只读的原生 ID 投影，独立于表格状态。
 {
   const Detail = require("../../web/pc/features/items/model.js");
   const reference = {

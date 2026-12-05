@@ -35,7 +35,7 @@ const qualities = [
   { label: "铱星品质", short: "铱星", mark: "iridium" },
 ] as const;
 
-/** Render already evaluated quality values; no prices or food rules live here. */
+/** 渲染已计算的品质结果，售价与食物规则由领域负责。 */
 export function QualityTable({
   icon,
   prices,

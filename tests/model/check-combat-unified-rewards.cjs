@@ -1,4 +1,4 @@
-// Shared reward cases are formed from native actor/branch/location facts before probability arithmetic.
+// 先由原生执行者、分支和地点事实形成共用奖励情形，再计算概率。
 "use strict";
 const total = (summary) =>
   summary.all.itemCount + summary.all.queryCount + summary.all.specialRuleCount;
@@ -265,7 +265,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
       ),
     ]),
   ];
-  // The native getSpecialItem method selects one slot, even when two slots return the same item.
+  // 原生 getSpecialItem 方法只选择一个槽位，即使两个槽位返回同一物品。
   for (const value of data.drops[0].rolls) {
     value.probabilityKind = "conditional-rule";
   }
@@ -743,7 +743,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
   });
   partial.dispose();
 }
-// Optional current producer artifacts independently verify real native IDs, without parsing display text for scope.
+// 可选读取当前产物，独立核对真实原生 ID。范围由结构化值提供。
 for (const filename of process.argv.slice(2)) {
   const data = M.validate(JSON.parse(fs.readFileSync(filename, "utf8")));
   const mine = "StardewValley.Locations.MineShaft:getMineArea:";

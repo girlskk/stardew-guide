@@ -17,7 +17,7 @@ function amountRange(range: readonly [number, number]): string {
     : `${money(range[0])}–${money(range[1])}`;
 }
 
-/** Both seed entry points use the same structured cost reference. */
+/** 两个种子入口共用同一个结构化成本引用。 */
 export function seedCostSummary(
   seed: CropSeed,
   reference: SeedCostReference | null,
@@ -79,7 +79,7 @@ function harvestLabel(id: string): string {
   return "其他收获方式";
 }
 
-/** Seed-page reading projection: native relationships stay in the core. */
+/** 生成种子页面的阅读数据，原生关联仍由核心维护。 */
 export function seedPresentation(
   detail: SeedDetail,
   professions: ProfessionSelections,

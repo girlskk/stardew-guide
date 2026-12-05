@@ -1,7 +1,7 @@
-"""Project known ingredient sources from explicit same-scenario facts.
+"""根据明确的同场景事实投影已知原料来源。
 
-Layer: page model. This module reads no files, environment, DOM or save state.
-Names and descriptions remain configured text; native IDs join every record.
+本模块属于页面模型层。名称和描述沿用配置文本，所有记录通过原生 ID 关联。
+无需读取文件、环境、DOM 或存档状态。
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def qid(value):
 
 
 def ingredient_ids(cooking):
-    """The exact native input union of the public cooking ingredient contract."""
+    """公开料理原料契约中所有原生输入 ID 的精确并集。"""
     ids = set()
     items = {item["id"]: item for item in cooking["items"]}
     for recipe in cooking["recipes"]:
@@ -80,12 +80,11 @@ def ingredient_ids(cooking):
 def build(
     cooking, *, crops, fish, animals, sources, processing_routes, machine_input_states
 ):
-    """Return native ingredient ID -> complete known source-display facts.
+    """按原料原生 ID 提供完整的已知来源展示事实。
 
-    `crops` is the public crop page model; `fish` is fish-prices records;
-    `animals` is animal-data; processing_routes is results.routes. All are
-    supplied by the same scenario composer, never recovered from other pages.
-    Empty arrays mean no source has been recorded in these supported inputs.
+    `crops` 为公开作物页面模型，`fish` 为 fish-prices 记录，
+    `animals` 为 animal-data，processing_routes 为 results.routes。
+    各项均由同一场景组装器直接提供。空数组表示这些受支持的输入未记录来源。
     """
     ids = ingredient_ids(cooking)
     result = {item: [] for item in ids}
@@ -402,8 +401,7 @@ def build(
                 [slot.get("candidateItemIds", []) for slot in path],
             )
 
-    # Existing cooking facts keep all their conditions; no availability test is
-    # made against the collector's season, letters, profession or unlocks.
+    # 已有料理事实保留全部条件。可用性独立于采集者所在季节、信件、职业或解锁进度。
     for recipe in cooking["recipes"]:
         item = recipe["outputItemId"]
         unlocks = [
@@ -444,7 +442,7 @@ def build(
             )
     for fact in cooking["acquisition"]:
         if fact["kind"] in ("shop", "recipe-shop"):
-            continue  # Native offers below retain their exact entry owners.
+            continue  # 下方的原生报价保留实际条目归属。
         details = [
             detail(
                 "ingredients", "投入原料", ingredients_text(fact.get("ingredients", []))
@@ -651,7 +649,7 @@ def build(
                 animal_id=native,
                 product_item_id=qid(product["id"]),
             )
-    # Recipes for raw ingredients remain separate from edible cooking items.
+    # 原料制作配方与可食用料理条目分别呈现。
     remaining = set(ids) - {item["id"] for item in cooking["items"]}
     for shop_id, shop, row, item, price, query in shop_offers(
         raw.get("Data/Shops", {}), objects, set(ids), tags
@@ -1148,15 +1146,14 @@ def build(
                 return False
         return bool(states)
 
-    # Existing public route steps include building conversions (e.g. the mill)
-    # absent from the object-machine asset. No identity/path text is parsed.
+    # 现有公开路线步骤涵盖设备资产遗漏的建筑加工，例如磨坊。
+    # 这些步骤直接提供结构化身份和路径。
     for native, routes in processing_routes.items():
         for route in routes:
             steps = route["steps"]
             item = qid(steps[-1]["output"])
-            # A canonical single-machine source owns its complete native range
-            # and progress conditions. A route's arithmetic mean is not another
-            # acquisition identity or a reason to append an unverified mirror.
+            # 正式的单设备来源保存完整原生范围及进度条件。
+            # 路线均值仅用于计算，不产生额外的获取身份或重复记录。
             covered_single = (
                 len(steps) == 1 and route["conditionStatus"] == "conditional"
             )

@@ -1,4 +1,4 @@
-// Domain application: canonical facts/state -> ordered crop records, without DOM or I/O.
+// 领域应用将规范化的事实与状态转换为已排序的作物记录，独立于 DOM 和 I/O。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

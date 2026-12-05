@@ -1,4 +1,4 @@
-// Explicit small query fixtures run complete product modules without source rewriting.
+// 精简显式查询样例直接运行完整产品模块。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -775,9 +775,9 @@ function hostFixture({
       window.fixtureNodes.searchParent =
         window.fixtureNodes.search.parentElement;
     </script>`;
-  // Observe the actual complete scripts through a local JSON facade; the host
-  // JSON and product source remain unchanged. This fixture starts at the same
-  // current projected method carrier which the page runtime owns.
+  // 借助本地 JSON 门面观察实际完整脚本，宿主 JSON
+  // 与产物源码保持原样。样例使用页面运行时拥有的
+  // 同一个当前投影方法载体。
   const audit = methodAudit
     ? `<script>
       (() => {
@@ -1055,7 +1055,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
     "Disposed pages do not save settings",
   );
 }
-// Woody and year-round reuse the current device selection.
+// 木本与全年规划复用当前设备选择。
 {
   const shared = hostFixture({
     methodInput: choiceMethods,
@@ -1150,7 +1150,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
   );
   assert.equal(shared.storage.get(key), disk);
 }
-// One planting mode applies across planning views.
+// 同一个种植模式应用于各规划视图。
 {
   const modes = hostFixture({
     methodInput: choiceMethods,

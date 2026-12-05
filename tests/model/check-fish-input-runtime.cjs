@@ -1,5 +1,5 @@
 "use strict";
-// Real runtime construction precedes lifecycle.init and parser table attachment.
+// 先构造真实运行时，再执行 lifecycle.init 并接入解析器的表格。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");

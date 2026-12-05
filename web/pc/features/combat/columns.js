@@ -1,4 +1,4 @@
-/* PC table DOM adapter. Shared controls own sorting, settings and sizing. */
+/* PC 表格 DOM 适配器。排序、设置和尺寸由共用控件负责。 */
 (() => {
   "use strict";
   const node = (tag, text) => {

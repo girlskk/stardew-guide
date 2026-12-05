@@ -1,9 +1,8 @@
-"""Collect the six explicit native module icons without changing game assets.
+"""采集六个明确的原生模块图标，仅读取游戏资源。
 
-Maintenance layer only. Inputs are the installed game's vanilla textures plus
-the declared public native assets. Captures merge by native identity into the
-public image catalogue; ordinary builds only read that evidence. No game or
-save is started.
+仅供维护。输入为已安装游戏的原版纹理及公开声明的原生资源。
+采集结果按原生身份并入公开图像目录，常规构建只读该证据。
+无需启动游戏或加载存档。
 """
 
 from __future__ import annotations
@@ -34,7 +33,7 @@ def capture(
     game_version: str,
     weapons_path: Path,
 ) -> dict:
-    """Resolve native identities first, then use their explicit texture fields."""
+    """先确定原生身份，再读取其明确的纹理字段。"""
     if objects_path.resolve() != asset_path(ASSETS_ROOT, "Data/Objects"):
         raise ValueError("Objects input must be the declared public game assets")
     if animals_path.resolve() != asset_path(ASSETS_ROOT, "Data/FarmAnimals"):

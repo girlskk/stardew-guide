@@ -1,4 +1,4 @@
-/* Cooking table presentation. Rules, raw values and semantic definitions are injected. */
+/* 料理表格展示，所用规则、原始值和语义列定义均通过注入获得。 */
 (() => {
   "use strict";
   const node = (tag, text) => {
@@ -337,7 +337,7 @@
       ) {
         body.replaceChildren(...shown);
       }
-      // Only this page owns row DOM; the application keeps the complete result.
+      // 此页独占结果行的 DOM，完整结果保留在应用中。
       for (const [id, item] of rows) {
         if (!currentIds.has(id)) {
           item.row.remove();
@@ -381,8 +381,8 @@
         queryKey: getQueryKey(),
         sort: getPreferences().sort,
       });
-      // An empty result explicitly invalidates prior members even when its view
-      // has just been hidden. Release old records without fitting an inactive table.
+      // 空结果会让此前的结果失效，即使视图刚被隐藏也一样。
+      // 释放旧记录，等表格激活后再做宽度适配。
       if (!values.length) {
         rows.clear();
         if (body.rows.length) {

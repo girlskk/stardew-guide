@@ -1,4 +1,4 @@
-"""Independent native characteristics, water scenarios and concise device facts."""
+"""独立检查原生特性、用水场景及精简的设备事实。"""
 
 import json
 import os
@@ -59,8 +59,7 @@ class DetailDomainFields(unittest.TestCase):
         crops = json.loads(
             (WORK / "data_sources/assets/game/Data_Crops.json").read_bytes()
         )
-        # Fixed native phase-rule examples; no browser calculation is used as
-        # the expected value for the producer or vice versa.
+        # 固定样例来自原生阶段规则，浏览器与生产器各自对照独立预期值。
         expected = {
             "273": [[8, 7, 6, 5], [7, 6, 5, 4], [6, 5, 4, 3], [5, 4, 3, 2]],
             "831": [[10, 9, 7, 6], [9, 8, 6, 5], [7, 6, 5, 4], [6, 5, 4, 3]],

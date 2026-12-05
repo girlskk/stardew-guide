@@ -1,4 +1,4 @@
-// One indexed help area per domain; calculations and source-detail dialogs stay local.
+// 每个领域有一处带索引的帮助区，计算和来源详情弹框仍由领域负责。
 (() => {
   "use strict";
   let controller = null;

@@ -1,4 +1,4 @@
-// Shared handbook readers and small actual-data fixtures; no test suite side effects.
+// 共用的手册读取器和小型真实数据样例，加载时无测试套件副作用。
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
@@ -86,8 +86,8 @@ function plantingFixture(
   allowed = allowedSeeds,
   { projectViewMemberships = false } = {},
 ) {
-  // Row identity is explicit. Labels and formatted cells never supply an ID;
-  // structural rows without an entity ID remain untouched.
+  // 行身份以显式 ID 为准，显示标签及格式化单元格均只用于展示。
+  // 无实体 ID 的结构行保持原状。
   html = html.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row) => {
     const seed = row.match(/^<tr\b[^>]*\bdata-plant-id="([^"]+)"/)?.[1];
     return seed && !allowed.has(seed) ? "" : row;

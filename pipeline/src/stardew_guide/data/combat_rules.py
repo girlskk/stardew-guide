@@ -1,7 +1,7 @@
-"""Adapt the captured combat rule package into the current catalogue contract.
+"""将采集到的战斗规则包适配至现役图鉴合同。
 
-Only explicit captured files are read here. No game installation, player save,
-DOM, translated name identity or implicit current progression is consulted.
+只读取明确采集的文件。该适配过程独立于游戏安装、个人存档、DOM 和当前进度，
+身份也不取自名称译文。
 """
 
 from __future__ import annotations
@@ -194,7 +194,7 @@ def _location(identity, raw, pack, source):
 
 
 def _equipment_display_resource(package, identity):
-    """Read one already-declared display dictionary by its stable evidence ID."""
+    """按稳定证据 ID 读取一个已声明的展示字典。"""
     root = Path(package).resolve()
     manifest = json.loads((root / "catalogues/equipment.json").read_text("utf8"))
     if (
@@ -227,7 +227,7 @@ def _location_name_locale(package, profile):
 
 
 def _resolve_location_name(text, locale, source):
-    """Resolve the native display token, never the location's entity identity."""
+    """解析原生的展示标记，实体身份另由地点 ID 确定。"""
     match = re.fullmatch(r"\[LocalizedText ([^:\[\]]+):([^\[\]]+)\]", text)
     if not match:
         if "[LocalizedText" in text:
@@ -302,7 +302,7 @@ PLAYER_INFORMATION_PACKAGE = "world-access"
 
 
 def player_information_evidence_files(package):
-    """Select native world access and skill evidence from the public source."""
+    """从公开来源选取原生世界通行与技能证据。"""
     from .public_evidence import collection, evidence_files
 
     source_root = Path(package).resolve().parent
@@ -339,7 +339,7 @@ def player_information_evidence_files(package):
 
 
 def _player_information_evidence(package, identities):
-    """Read only the declared evidence consumed by one finite projection."""
+    """只读取某个范围明确的投影实际使用的已声明证据。"""
     root = Path(package).resolve()
     manifest, _ = player_information_evidence_files(root)
     entries = {entry["id"]: entry for entry in manifest["entries"]}
@@ -350,10 +350,10 @@ def _player_information_evidence(package, identities):
 
 
 def location_entry_fields(package, profile):
-    """Public native-map entry facts, independent of combat's location scope.
+    """提供公共的原生地图进入事实，独立于战斗地点范围。
 
-    The finite projection is shared by combat and fishing-site adapters. It
-    does not read skill facts, a generated report or the collector's progress.
+    战斗和钓点适配器共用此投影。所需输入限于地图证据，独立于技能事实、
+    生成报告和采集者进度。
     """
     if profile not in ("vanilla", "modded"):
         raise ValueError("Explicit native location-entry profile required")
@@ -362,8 +362,7 @@ def location_entry_fields(package, profile):
     )
     maps = json.loads(evidence["combat.player.maps"])["maps"]
     patches = json.loads(evidence["combat.player.patches"])["patches"]
-    # Guard the native facts used by the prose; translated labels never locate
-    # an entity, condition, event or numeric rule.
+    # 核对文案依据的原生事实。实体、条件、事件和数值规则均使用原生身份定位。
     if (
         "Custom_Ridgeside_RidgeForest"
         not in " ".join(patches["RSV:ridge-forest-road"]["change"]["AddWarps"])
@@ -569,7 +568,7 @@ def location_entry_fields(package, profile):
 
 
 def skill_experience_details(package):
-    """Adapt the one currently evidenced detailed custom-skill XP catalogue."""
+    """适配唯一有现役详细证据的自定义技能经验值图鉴。"""
     from .public_assets import asset_reference, read_asset
     from .public_evidence import evidence_ref, read_evidence_json
 
@@ -921,7 +920,7 @@ def skill_experience_details(package):
 
 
 def player_information_fields(package, profile):
-    """Current native entry and skill display projections, without save state."""
+    """投影现役原生进入条件和技能文案，无需读取存档。"""
     locations = location_entry_fields(package, profile)
     if profile == "vanilla":
         return dict(locations=locations, skills={})
@@ -988,9 +987,8 @@ def player_information_fields(package, profile):
             ],
         ),
     ):
-        # Unlock events/configuration belong only to unlockText. These five
-        # skills have no additional skill-wide applicability restriction;
-        # branch and effect conditions remain on their own native records.
+        # 解锁事件和配置只属于 unlockText。
+        # 这五项技能没有额外的整项适用条件，分支和效果条件保留在对应原生记录上。
         skills[identity] = dict(
             unlockText=unlock,
             conditionText="",
@@ -1033,9 +1031,8 @@ def player_information_fields(package, profile):
         "skills"
     ]
     for skill in captured:
-        # These thirty display conditions were generated solely from native
-        # level/parentId in the capture tool. Both remain explicit facts; the
-        # four profession columns express them without duplicating a sentence.
+        # 采集工具只用原生 level 和 parentId 生成这三十条显示条件。
+        # 两项原生事实仍显式保留，由四个职业列呈现同一说明即可。
         skills[skill["id"]]["branchConditionTextById"] = {
             branch["id"]: "" for branch in skill["branches"]
         }
@@ -1055,11 +1052,10 @@ def player_information_fields(package, profile):
 
 
 def _skill_player_text(package, skills):
-    """Render public skill wording from explicit native rules and author text.
+    """根据明确的原生规则和作者文本生成公开技能文案。
 
-    The capture keeps the author's unfilled research template for provenance.
-    This adapter owns its parameters and emits the recipe only once; it never
-    edits the captured facts or infers grants from already-formatted text.
+    采集保留作者尚未填充的研究模板供追溯。适配器负责提供模板参数且只输出一次配方。
+    原有证据保持不变，发放规则直接取自明确字段。
     """
     locale = _read(package, "authors", "sns-i18n-zh")
     player_fields = player_information_fields(package, "modded")["skills"]
@@ -1101,8 +1097,8 @@ def _skill_player_text(package, skills):
                 ]
                 if len(bow) != 1 or bow[0]["outputItemId"] != "(O)0":
                     raise ValueError("Captured native bow recipe placeholder required")
-                # The recipe asset's object-zero placeholder is not evidence
-                # for the custom weapon produced by an uncaptured override.
+                # 配方资产的零号物品占位符不足以证明自定义武器产出。
+                # 该产出须由覆盖规则证实。
                 bow[0]["outputItemId"] = None
             for level in skill["levels"]:
                 number = level["level"]
@@ -1147,11 +1143,11 @@ def _skill_player_text(package, skills):
                     )
                 )
         if skill["id"] == "DestyNova.SwordAndSorcery.Bardics":
-            # The public handbook cannot depend on the evidence collector's horse.
+            # 公共手册的规则不能依赖证据采集者的马匹。
             skill["description"] = skill["description"].replace("{{HorseName}}", "坐骑")
         elif skill["id"] == "DestyNova.SwordAndSorcery.Paladin":
-            # DoLevelPerk adds five health, including profession levels; the
-            # authored chapter's ten-point statement conflicts with that rule.
+            # DoLevelPerk 每次增加五点生命值，包括职业等级。
+            # 作者章节中增加十点的说法与该规则冲突。
             skill["description"] = (
                 skill["description"]
                 .replace("{{Config}}", "模组设置")
@@ -1213,7 +1209,7 @@ def _skill_player_text(package, skills):
 
 
 def _skill_unlock_refs(skills, item_facts, operations):
-    """Associate only evidenced native targets with the existing item detail."""
+    """只将当前证据证实的原生目标关联到现有的物品详情。"""
     items = {item["id"]: item for item in item_facts}
     operation = next(
         (row for row in operations if row["id"] == SHIELD_SIGIL_OPERATION), None
@@ -1278,7 +1274,7 @@ def _skill_unlock_refs(skills, item_facts, operations):
 
 
 def _vanilla_locations(monsters, locations, spawns):
-    """Native generation branches are regions, not encounter probabilities."""
+    """原生生成分支描述区域，遭遇概率由对应概率规则提供。"""
     source = "combat.rules.semantic.MineShaft.Combat"
     regions = (
         (
@@ -1883,10 +1879,10 @@ def _extra_drops(monsters, drops, modded):
 
 
 def _constructor_drops(monsters, drops):
-    """Constructor/state additions are distinct from virtual extra-drop calls.
+    """分别处理构造函数或状态额外掉落以及虚方法返回的额外掉落。
 
-    They are not inherited onto SpaceCore entities which reparse another data
-    record, nor onto FTM replacement Loot or later makeTigerSlime resets.
+    会重新解析另一条数据记录的 SpaceCore 实体不会继承这些追加掉落。
+    FTM 的替换 Loot 以及后续 makeTigerSlime 重置也有自己的规则。
     """
 
     def add(identity, targets, entries, text, native_type):
@@ -2102,8 +2098,7 @@ def _kill_and_mine_drops(monsters, locations, spawns, drops):
     )
 
     def mine_scope(minimum, maximum, scope_rule_id):
-        # These intervals come from the native code branches below. The
-        # existing location facts use the same internal MineShaft numbering.
+        # 这些区间取自下方原生代码分支。现有地点事实使用相同的 MineShaft 内部编号。
         identities = [
             identity
             for identity in mine_locations
@@ -2441,7 +2436,7 @@ def _ftm_spawn_sources(package):
 
 
 def ftm_spawn_area_inputs(package):
-    """Return native area conditions and timing keyed by authored spawn rule ID."""
+    """按作者定义的生成规则 ID 返回原生区域条件及时间。"""
     excluded = {
         "UniqueAreaID",
         "MapName",
@@ -2459,8 +2454,8 @@ def ftm_spawn_area_inputs(package):
 
 
 def _ftm_facts(package, monsters, locations, spawns, drops, item_facts):
-    # FTM explicitly resolves its native Name input. This index represents that
-    # framework contract, not a lookup of UI translations or labels.
+    # FTM 按框架约定解析原生 Name 字段，因此此索引使用该原生值。
+    # 界面译文和标签仅用于展示。
     native_objects = {}
     for item in item_facts:
         if item.get("nativeType") in ("Object", "Objects", "O") or item[
@@ -2591,8 +2586,7 @@ def _ftm_facts(package, monsters, locations, spawns, drops, item_facts):
                 choice["variantText"] = "；".join(notes)
                 choices.append(choice)
                 if "Loot" in settings:
-                    # This record owns the complete ordered replacement loot
-                    # list; duplicates are separate actual item entries.
+                    # 此记录保存完整且有序的替换掉落表，重复项也是独立的实际条目。
                     loot = settings["Loot"]
                     loot_ids = [loot_id(value) for value in loot]
                     drop_id = record_id + ":Loot"
@@ -2812,8 +2806,7 @@ def _spacecore_facts(package, monsters, locations, spawns, drops):
                                 command=command,
                             )
                         )
-    # The boss is created by code on entering floor 31; its empty CP entry
-    # action array is not evidence of no boss.
+    # 进入第 31 层时代码会生成首领，不能根据空的 CP 入口动作数组判定首领不存在。
     boss_location = "EastScarp_DuskspireLair"
     locations[boss_location] = _row(
         boss_location,
@@ -3012,7 +3005,7 @@ def _result(identity, text, item=None, quantity=None, effects=None, condition=""
 def _enchantment_result(
     identity, name, effects, *, targets, target_text, text="", condition="", refs
 ):
-    """One native outcome owns its label and complete display effects."""
+    """每种原生结果有自己的标签和完整展示效果。"""
     value = _result(identity, text, effects=effects, condition=condition)
     value.update(
         name=name,
@@ -3029,7 +3022,7 @@ def _enchantment_result(
 
 
 def _leveled_enchantment_name(template):
-    """Format a native label family without inventing a selected level."""
+    """格式化一组原生标签，只有存在明确等级时才显示该等级。"""
     if "{0}" not in template:
         return template
     if not template.startswith(("+{0} ", "-{0} ")):
@@ -3038,7 +3031,7 @@ def _leveled_enchantment_name(template):
 
 
 def trinket_appearance_evidence_files(package):
-    """Declare the finite same-version texture and its actual rendering rules."""
+    """声明有限且版本一致的纹理及其实际渲染规则。"""
     from .public_evidence import collection, evidence_files
 
     source_root = Path(package).resolve().parent
@@ -3091,11 +3084,11 @@ def trinket_appearance_evidence_files(package):
 
 
 def trinket_reforge_appearance(package):
-    """Project real native frog pixels, including a sampled native tint cycle.
+    """投影真实的原生青蛙像素，包括对原生着色循环的采样。
 
-    The GIF is a resting, unfed pose, with the game's six colors and 1500ms
-    linear interpolation sampled every 100ms. It does not simulate movement.
-    Ordinary builds read only this explicit evidence, never the game install.
+    GIF 使用未进食的静止姿势，采用游戏的六种颜色，按 1500 毫秒线性插值，
+    每 100 毫秒取样一次。此投影只涵盖静止姿势。
+    普通构建只读这份明确证据，与游戏安装无关。
     """
     import struct
 
@@ -3164,8 +3157,8 @@ def trinket_reforge_appearance(package):
                     tuple(channel * color // 255 for channel, color in zip(pixel, tint))
                     for pixel in sprite.getdata()
                 ]
-                # Reserve palette zero solely for transparency. No quantization
-                # of the native sprite colors is needed at this 16px resolution.
+                # 调色板索引 0 专用于透明色。
+                # 16 像素分辨率下可以原样保留精灵颜色。
                 palette, lookup, indices = [(0, 0, 0)], {}, []
                 for red, green, blue, alpha in pixels:
                     if not alpha:
@@ -3221,12 +3214,11 @@ def trinket_reforge_appearance(package):
 
 
 def trinket_reforge_facts(package, profile, item_facts):
-    """Adapt native reroll support and complete random outcomes, without a save.
+    """适配原生重铸支持及完整随机结果，无需读取存档。
 
-    Only rerolled parameters live here. Complete equipment effects retain their
-    existing owner and are reached by itemId. The current explicit unavailable
-    equipment marker is the same capture fact consumed by equipment.prepare;
-    its wording is never parsed to classify an item.
+    这里只保留可重铸参数。完整装备效果仍由现有记录提供，通过 itemId 定位。
+    标记当前不可用装备的原始采集事实也由 equipment.prepare 使用，
+    装备分类使用显式事实。
     """
     if profile not in ("vanilla", "modded"):
         raise ValueError("Current native trinket profile required")
@@ -3561,8 +3553,8 @@ def trinket_reforge_facts(package, profile, item_facts):
                 for seconds in range(5, 11)
             ]
 
-        # Presentation is explicit per native effect, never reconstructed from
-        # translated resultText or the first three random branches.
+        # 按原生效果显式定义展示内容。
+        # 译后的 resultText 与前三条随机分支仅供各自展示。
         if native == "FrogEgg":
             target.update(
                 summaryText="8种颜色变体，颜色概率不同。",
@@ -4151,8 +4143,7 @@ def _shield_operation(item_facts):
                 effectStatus=None,
             )
         )
-        # Complete target stats/effects are projected by the application from
-        # this itemId and the one authoritative equipment fact, never copied.
+        # 应用根据此 itemId 和唯一权威装备事实投影目标的完整属性与效果。
         results.append(
             _result(
                 result_id,
@@ -4375,11 +4366,10 @@ def _arsenal_operation():
 
 
 def operation_facts(package, profile, item_facts):
-    """Adapt the one native operation catalogue and its player display fields.
+    """适配唯一的原生操作图鉴及其玩家展示字段。
 
-    Qualified item IDs and explicit native rules own every identity. Item names
-    are read only after that lookup, including material choices and exclusions.
-    This is the same producer used by composition, not a historical projection.
+    每项身份都采用 qualified 物品 ID 和显式原生规则。材料选择和排除项
+    也按该方式定位，名字只在定位记录后读取。组装使用同一现役生产器。
     """
     if profile not in ("vanilla", "modded"):
         raise ValueError("Current native operation profile required")
@@ -4486,7 +4476,7 @@ def operation_facts(package, profile, item_facts):
 
 
 def build(package_root, profile, itemFacts):
-    """Return new normalized rule facts from the one declared source package."""
+    """从唯一声明的来源包返回新的归一化规则事实。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown combat profile")
     package = Path(package_root)
@@ -4511,9 +4501,8 @@ def build(package_root, profile, itemFacts):
             monsters[identity]["sourceRefs"].append(
                 "combat.rules.vanilla.Data.Monsters.zh-CN"
             )
-        # These native variants have untranslated base-name strings in the
-        # captured Chinese asset; keep their actual identity and variant label.
-        # Chinese names: zh.stardewvalleywiki.com/铱石魔 and /松露蟹.
+        # 采集到的中文资产尚未翻译这些原生变体的基础名称，保留真实身份及变体标签。
+        # 中文名参见 zh.stardewvalleywiki.com/铱石魔 和 /松露蟹。
         if identity in ("Iridium Golem", "Truffle Crab"):
             monsters[identity]["name"] = {
                 "Iridium Golem": "铱石魔",

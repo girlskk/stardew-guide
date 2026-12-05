@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  // The owning shell supplies inert context before assigning this document.
-  // This entry runs before every embedded domain controller, never in reports.
+  // 外壳在挂载此文档前提供无副作用的上下文。
+  // 此入口仅用于嵌入页面，在各领域控制器之前运行。
   const kind = document.documentElement.dataset.appKind;
   window.GuidePageStartup.configure({ kind, embedded: true });
   try {
@@ -22,9 +22,9 @@
     );
     window.GUIDE_CONTENT_PACKS = context.contentPacks;
   } catch (error) {
-    // A thrown inline script does not stop the HTML parser. Mark this failed
-    // document by refusing the existing public projection read: no later domain
-    // controller may turn missing context into its normal all-content default.
+    // 内联脚本抛错后，HTML 解析器仍会继续。
+    // 拒绝现有公开投影读取请求，将本文档保持在失败状态，
+    // 避免随后运行的领域控制器因上下文缺失而采用默认的全部内容。
     Object.defineProperty(window, "GUIDE_CONTENT_PACKS", {
       configurable: false,
       get() {

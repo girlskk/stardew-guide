@@ -1,5 +1,5 @@
 const WORK = require("node:path").resolve(__dirname, "../..");
-// Deterministic DOM-contract checks. These do not launch a browser or time layout.
+// 确定性 DOM 契约检查，无需启动浏览器或测量布局耗时。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
@@ -352,8 +352,8 @@ function semanticFixture() {
   };
 }
 
-// Columns consume physical slots even when hidden, but hidden slots consume no
-// width. Row filtering remains a separate preserving-cache contract below.
+// 各列即使隐藏也占一个物理槽位，但隐藏槽位不占宽度。
+// 行筛选在下方作为独立的缓存保留契约。
 {
   const f = semanticFixture();
   f.t.cells[1].hidden = true;
@@ -457,7 +457,7 @@ function semanticFixture() {
   );
 }
 
-// Explicit semantic CSS-pixel widths stay exact across content and cache changes.
+// 明确的语义 CSS 像素宽度在内容及缓存改变后仍保持精确。
 {
   {
     const f = semanticFixture();
@@ -641,8 +641,8 @@ function semanticFixture() {
   }
 }
 
-// Match processing-comparison's real replaceChildren filtering: rows leave the
-// observed body and the same cached nodes return later. No native layout needed.
+// 模拟加工对比的真实 replaceChildren 筛选：行离开受观察的表体，
+// 随后相同的缓存节点返回。无需原生布局。
 function detachedFixture(count = 100) {
   const f = fixture({ fonts: true });
   const t = f.table("detached", f.main, ["Crop", "Price"]);
@@ -707,8 +707,8 @@ function detachedFixture(count = 100) {
       );
     }
   }
-  // A genuine visible change can refresh the table while other rows are out.
-  // Their prior measurements must survive that cache refresh too.
+  // 其他行移出期间，真实的可见变更仍可刷新表格。
+  // 这些行在此缓存刷新后也必须保留先前的测量。
   f.replace([f.rows[0]]);
   f.rows[0].cells[1].childNodes[0].textContent = "1234567890";
   f.mutate([
@@ -729,7 +729,7 @@ function detachedFixture(count = 100) {
     [f.document.body],
     "only document.body is observed; no retained per-row observer targets",
   );
-  // Replacing an entire matrix must leave no observed old table/row targets.
+  // 整体替换矩阵后，不能继续观察旧表格及旧行。
   f.t.box.parentElement.childNodes = f.t.box.parentElement.childNodes.filter(
     (node) => node !== f.t.box,
   );
@@ -753,7 +753,7 @@ function detachedFixture(count = 100) {
   const row = f.rows[1];
   const initial = f.width(0);
   f.replace([f.rows[0]]);
-  // No MutationObserver notification: this edit happens after removal delivery.
+  // 此编辑发生在移除通知送达之后，因而没有 MutationObserver 通知。
   row.cells[0].childNodes[0].textContent =
     "A genuinely changed detached crop name";
   f.log.length = 0;
@@ -775,8 +775,8 @@ function detachedFixture(count = 100) {
     f.log.includes("rows:detached"),
     "off-DOM markup changes with identical text also invalidate",
   );
-  // A changed hidden descendant must not retain a stale seen marker after its
-  // restored row is measured with that descendant still hidden.
+  // 恢复的行测量时，已经改变的后代若仍隐藏，
+  // 须清除该后代过时的已见标记。
   f.replace([f.rows[0]]);
   strong.hidden = true;
   strong.childNodes[0].textContent = "123456789012345678901234567890";
@@ -788,8 +788,8 @@ function detachedFixture(count = 100) {
   f.flush();
   assert(f.log.includes("rows:detached"));
   assert(f.width(1) > beforeReveal);
-  // Same-batch removal + edit is still reported by a real body observer. The
-  // snapshot is taken after that edit, so the separate mutation must invalidate.
+  // 真实表体观察器仍会报告同批的移除与编辑。
+  // 快照是在编辑之后获取的，因此单独的变更通知仍须使缓存失效。
   const removal = f.replace([f.rows[0]], false);
   row.cells[0].childNodes[0].textContent = "Changed before removal delivery";
   f.log.length = 0;
@@ -870,8 +870,8 @@ function detachedFixture(count = 100) {
   }
   f.replace([replacement]);
   const before = f.width(0);
-  // The mixed removal/insertion required a measurement for the brand-new row,
-  // but must still remember the departed row's pre-detach content.
+  // 同时移除与插入行时需要测量新行，
+  // 也必须记住移出的行在脱离前的内容。
   old.cells[0].childNodes[0].textContent =
     "Changed old row after a mixed replacement";
   f.log.length = 0;
@@ -945,7 +945,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Hidden containers are rejected before any row collection or geometry read.
+// 在收集行或读取几何位置之前排除隐藏容器。
 {
   const f = fixture({ ready: false });
   const first = f.table("unready");
@@ -996,7 +996,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// All layout/style reads precede width writes, and unchanged styles are not set.
+// 先完成所有布局和样式读取，再写宽度。值未改变时无需写样式。
 {
   const f = fixture();
   const a = f.table("a");
@@ -1060,7 +1060,7 @@ function detachedFixture(count = 100) {
     0,
     "unrelated text changes must not rescan tables",
   );
-  // Whole-table hiding preserves its cache and does not create refresh loops.
+  // 整个表格隐藏时保留缓存，避免循环刷新。
   b.box.hidden = true;
   f.mutate([{ type: "attributes", target: b.box, attributeName: "hidden" }]);
   f.flush();
@@ -1076,7 +1076,7 @@ function detachedFixture(count = 100) {
     !f.log.includes("rows:b"),
     "an unchanged revealed table must reuse intrinsic widths",
   );
-  // Actual changes while hidden invalidate the cache for the next reveal.
+  // 隐藏期间发生实际变更时，使缓存失效，等下次显示再测量。
   b.box.hidden = true;
   f.log.length = 0;
   b.cells[0].childNodes[0].textContent = "changed while hidden";
@@ -1092,9 +1092,9 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Lifecycle checks reuse natural widths; resize scales them without cell reads.
-// Sorting/filtering are presentation changes. Only unseen or changed content
-// can widen the measured columns, including changes made while a row is hidden.
+// 生命周期检查复用自然宽度，调整尺寸时直接缩放，无需读取单元格。
+// 排序和筛选属于展示变更。只有未测量或发生变化的内容
+// 可以增大实测列宽，包括在行隐藏期间发生的变化。
 {
   const f = fixture();
   const t = f.table("stable");
@@ -1163,8 +1163,8 @@ function detachedFixture(count = 100) {
     !f.log.length,
     "moving existing rows during sort must not measure or discover tables",
   );
-  // The changed hidden row is skipped by this pass, but must not be considered
-  // already measured when revealed later.
+  // 本轮跳过已改变的隐藏行，但该行再次显示时
+  // 仍须重新测量。
   secondCells[1].childNodes[0].textContent =
     "an updated hidden value longer than either initial value";
   f.mutate([{ type: "characterData", target: secondCells[1].childNodes[0] }]);
@@ -1242,7 +1242,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Lifecycle checks reuse natural widths; resize scales them without cell reads.
+// 生命周期检查复用自然宽度，调整尺寸时直接缩放，无需读取单元格。
 {
   const f = fixture();
   const t = f.table("cached");
@@ -1293,7 +1293,7 @@ function detachedFixture(count = 100) {
     "a picker without a table must not enqueue width work",
   );
   assert(!f.log.includes("discover"));
-  // Public APIs still force a fresh read for callers without mutation delivery.
+  // 公开 API 仍为未接收到变更通知的调用方强制重新读取。
   t.cells[0].childNodes[0].textContent =
     "manually changed text considerably longer than before";
   f.window.fitReportTable(t.table);
@@ -1301,7 +1301,7 @@ function detachedFixture(count = 100) {
   assert(f.log.includes("rows:cached"));
 }
 
-// Font completion invalidates visible and later-revealed table measurements.
+// 字体加载完成后，使当前可见及未来显示的表格测量失效。
 {
   const f = fixture({ fonts: true });
   const a = f.table("font-a");
@@ -1335,7 +1335,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Explicit presentation markers work independently of domain class names.
+// 显式展示标记独立于领域类名工作。
 {
   const f = fixture();
   const t = f.table("markers", f.main, ["", "", "", "", "", ""]);
@@ -1413,7 +1413,7 @@ function detachedFixture(count = 100) {
   }
 }
 
-// Keep explicitly indivisible content beyond the normal prose width cap.
+// 显式标记为不可拆分的内容可超出常规文本宽度上限。
 {
   const f = fixture();
   const t = f.table("summary", f.main, [""]);
@@ -1467,7 +1467,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Physical column order and colspan remain meaningful after sizing.
+// 调整尺寸后，物理列顺序及 colspan 仍有语义。
 {
   const f = fixture();
   const t = f.table("order");
@@ -1506,7 +1506,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Standalone and minimal-DOM environments retain synchronous no-RAF support.
+// 独立报告及最小 DOM 环境保留无 RAF 的同步支持。
 {
   const f = fixture({ raf: false, managed: false, ready: false });
   const t = f.table("standalone");
@@ -1538,7 +1538,7 @@ function detachedFixture(count = 100) {
   );
 }
 
-// Standalone pages retain startup sizing; all managed kinds await app-ready.
+// 独立页面保留启动尺寸计算，各种托管页面等待 app-ready。
 {
   for (const kind of [
     "planting",
@@ -1572,8 +1572,8 @@ function detachedFixture(count = 100) {
   }
 }
 
-// Only details that reveal tables dispatch lifecycle callbacks. Priorities,
-// disposal, and stale dynamic-table pruning remain intact.
+// 只有会显示表格的详情才触发生命周期回调。
+// 优先级、释放和过期动态表格清理仍有效。
 {
   const events = {};
   const window = {};
@@ -1616,8 +1616,8 @@ function detachedFixture(count = 100) {
   assert.deepEqual(order, ["controls"]);
 }
 
-// Fish keeps its standalone fallback but defers to the common controller when
-// the bundle's early visibility helper is present. Use a tiny actual DOM here.
+// 鱼类页面保留独立回退。若打包的早期可见性辅助逻辑存在，
+// 则交由共用控制器处理。此处使用精简的实际 DOM。
 {
   const { environment } = require("../helpers/dom-environment.cjs");
   const visibility = fs.readFileSync(
@@ -1696,9 +1696,9 @@ function detachedFixture(count = 100) {
         "</script>",
     )
     .join("");
-  // Run the actual state owner and atomic settings operation. The application
-  // receives explicit empty facts because this contract concerns static column
-  // geometry, not fish result generation; no new settings behavior is stubbed.
+  // 运行实际状态所有者及原子设置操作。应用接收显式空事实，
+  // 因为本契约检查静态列的几何布局。
+  // 鱼类结果生成另行核对，本检查不替换新增的设置行为。
   function fishFixture(managed) {
     return (
       '<html data-app-kind="fish" data-guide-profile="vanilla"><head><script>' +
@@ -1793,10 +1793,10 @@ function detachedFixture(count = 100) {
     );
   }
 
-  // Parsing installs the owners and controllers first. The shared startup
-  // then activates the fish page in DOMContentLoaded. Without the common
-  // width controller, that activation must perform the real fish fallback;
-  // with it, only the already-installed shared controller supplies widths.
+  // 解析阶段先注册各所有者与控制器，随后共用启动程序
+  // 在 DOMContentLoaded 中激活鱼类页面。
+  // 缺少共用宽度控制器时，该激活必须执行真实的鱼类回退。
+  // 存在时，仅由已注册的共用控制器给出宽度。
   const standalone = environment(fishFixture(false));
   assert.equal(
     standalone.context.window.beforeCommon,

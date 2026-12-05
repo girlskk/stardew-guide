@@ -31,9 +31,9 @@
     }
     const marker = row.querySelector(".priority-record");
     if (marker) {
-      // A route selection highlights the same crop across its processing options.
-      // Recommendation badges and prices change, while the source crop key does
-      // not. Cache only this identity, not profession/event-dependent values.
+      // 选择路线时突出显示同一作物的各项加工选项。
+      // 推荐标记和售价可变，来源作物的键保持稳定。
+      // 缓存仅存储作物标识，按职业和事件决定的值实时读取。
       const crop = window.processingReportData.readRecord(marker).cropKey;
       routeCropKeys.set(row, crop);
       return crop;

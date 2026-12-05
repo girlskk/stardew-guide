@@ -1,4 +1,4 @@
-// Actual cooking search-choice controls. Native IDs select options; text stays a draft.
+// 操作实际料理搜索选项控件。按原生 ID 选中选项，文本作为草稿。
 "use strict";
 const assert = require("node:assert/strict");
 

@@ -39,8 +39,8 @@ function validateEntry(e) {
     );
   }
 }
-// FishingRod.startMinigame: finite uniform rolls, including float32
-// arithmetic at the 0.33/0.66 thresholds. Indices are normal/silver/gold/iridium.
+// FishingRod.startMinigame 进行有限范围内的均匀随机抽取。
+// 0.33 和 0.66 门槛处使用 float32 算术，下标对应普通、银星、金星和铱星。
 function qualityDistribution(s) {
   const weights = [0, 0, 0, 0];
   const level = Math.max(0, Math.floor(Number(s.level) || 0));
@@ -80,9 +80,9 @@ function fishValue(f, s, qualities = qualityDistribution(s)) {
   });
   return result;
 }
-// GameData SpawnFishData.GetChance and GameLocation.CheckGenericFishRequirements
-// apply the same DailyLuck flag at two separate rolls. Ignored fish-data rules
-// only make the location roll. Luck is added after the fish-data 0.9 cap.
+// GameData 的 SpawnFishData.GetChance 和 GameLocation.CheckGenericFishRequirements
+// 在两次独立抽取中使用同一个 DailyLuck 标记。忽略鱼类数据的规则只进行地点抽取。
+// 运气在鱼类数据的 0.9 概率上限截断后加入。
 function catchProbability(e, s) {
   const f = Math.fround;
   const luck = Number.isFinite(s.dailyLuck) ? f(s.dailyLuck) : 0;
@@ -107,8 +107,8 @@ function catchProbability(e, s) {
   }
   return clamp(locationChance) * clamp(dataChance);
 }
-// Each precedence group is uniformly shuffled. Average the failure product
-// over every possible predecessor-subset size using nonnegative coefficients.
+// 每组优先级内均匀洗牌。以非负系数对各种前置子集大小的
+// 失败概率乘积求平均值。
 function distribution(entries) {
   const result = new Map();
   const groups = new Map();
@@ -195,9 +195,8 @@ function evaluate(site, s, fishMap) {
     }
     eligible.push({ entry: e, fish: f, p: catchProbability(e, s) });
   }
-  // A RandomItemId rule is one test with mutually exclusive outputs, not an
-  // independent chance for every member. ruleKey identifies an ordered asset
-  // row; identical public Id values in separate rows remain separate tests.
+  // 一条 RandomItemId 规则只判定一次，且各产出互斥。
+  // ruleKey 标识一条有序资源记录，不同记录中的相同公开 Id 仍分别判定。
   const rules = new Map();
   for (const v of eligible) {
     const e = v.entry;
@@ -308,8 +307,8 @@ function evaluateRange(site, s, fishMap) {
       rows.get(r.fish.id).p += (r.p * minutes) / (b - a);
     }
   }
-  // Never silently discard unmodelled hours and present the remainder as a
-  // full-range mean. Weights use real elapsed minutes, not HHMM subtraction.
+  // 存在未建模时段时，剩余时段的均值无法代表全时段。
+  // 权重按实际经过的分钟数计算，HHMM 仅为时间表示格式。
   const complete = modeledMinutes === b - a;
   return {
     site,

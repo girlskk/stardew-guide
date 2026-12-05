@@ -1,4 +1,4 @@
-"""Capture the finite installed FTM forage members used by mobile adaptation."""
+"""采集手机适配实际使用的已安装 FTM 采集物成员。"""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 import type { MobilePlantsData, MobilePlantsProfile } from "./contracts";
-/** Project known AND dependencies and OR production candidates without replaying patches. */
+/** 按已知的依赖交集和产出候选并集投影，补丁无须重放。 */
 export function selectPlantsProfile(
   data: MobilePlantsData,
   selectedMods: readonly string[],

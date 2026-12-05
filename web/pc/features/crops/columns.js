@@ -12,7 +12,7 @@
   }
 })(typeof window === "undefined" ? globalThis : window, (Columns) => {
   "use strict";
-  // Inputs are explicit semantic records, not DOM cells or translated headers.
+  // 输入为明确的语义记录，DOM 单元格和表头译文仅用于显示。
   const columnDefaults = {
     seasonal: {
       order: [

@@ -1,5 +1,5 @@
-// Actual candidate only. Diagnostic UI latency/long tasks; never a p95 or an
-// old five-sample budget baseline. Public UI/state and same-batch raw facts.
+// 仅使用实际候选产物诊断界面延迟和长任务，范围不含 p95 或旧五样本预算基线。
+// 通过公开界面、状态及同批原始事实核对。
 "use strict";
 
 const fs = require("node:fs");

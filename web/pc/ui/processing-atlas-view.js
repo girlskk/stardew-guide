@@ -1,6 +1,6 @@
-// Common matrix/route atlas presentation for real animal and fish consumers.
-// The application supplies complete computed records. Only the current view's
-// current 40-row page is mounted; query coverage stays in the domain application.
+// 动物和鱼类共用加工矩阵与路线图鉴的展示。
+// 领域应用提供完整的计算结果，当前视图只挂载当前页的 40 行，
+// 查询覆盖仍由领域应用负责。
 (() => {
   "use strict";
   const S = window.GuideProcessingAtlasState;
@@ -14,7 +14,7 @@
   };
   const money = (value) => (value == null ? "—" : F.formatNumber(value, "g"));
   const qualityNames = { 0: "普通", 1: "银星", 2: "金星", 4: "铱星" };
-  // Presentation only; keep the native product quality and identity unchanged.
+  // 仅负责展示，产物的原生品质和标识保持原样。
   const productLabel = (product) =>
     product.label + "（" + qualityNames[product.quality] + "）";
   const productMeta = (product) =>
@@ -22,7 +22,7 @@
     F.formatNumber(product.count) +
     " 份" +
     (product.role === "coproduct" ? "；副产物" : "");
-  // One route/finished-product renderer, consumed by all three processing owners.
+  // 三个加工领域共用一个路线和成品渲染器。
   function createDetail({
     id,
     page,

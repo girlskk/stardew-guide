@@ -53,7 +53,7 @@ const susanItemEvents = require("../fixtures/cooking-item-events.cjs");
   );
 }
 const Fixtures = require("../helpers/effective-domain-inputs.cjs");
-// Public application behavior shared by desktop and touch presentation.
+// 核对桌面及触屏呈现共用的公开应用行为。
 ("use strict");
 const assert = require("node:assert/strict");
 const Application = require("../../web/pc/features/cooking/application.js");
@@ -536,8 +536,8 @@ assert.equal(
   "The zero optimization baseline does not delete negative catalogue facts",
 );
 noGainApp.dispose();
-// Instrument only explicit application dependencies; every calculation still
-// executes the complete real model. No diagnostic API enters the product.
+// 只为显式应用依赖添加计数，每次计算仍执行完整真实模型。
+// 诊断接口限于测试。
 {
   const fs = require("node:fs");
   const path = require("node:path");
@@ -835,8 +835,8 @@ noGainApp.dispose();
     "Caching and counted dependencies do not mutate canonical inputs",
   );
 }
-// Reset membership is explicit: shared query fields keep their real owner,
-// while hidden purposes, other control groups and table settings are preserved.
+// 显式声明重置项，共用查询字段仍由实际所有者维护，
+// 隐藏用途、其他控件组和表格设置均保留。
 {
   const initial = State.defaults(data);
   const selected = State.patch(data, initial, {
@@ -912,7 +912,7 @@ noGainApp.dispose();
   }
   assert.equal(JSON.stringify(selected), saved, "Every scoped reset is pure");
 }
-// Entity facts survive empty table filters, hidden columns, sorting and comparison.
+// 列表无结果、列隐藏、排序和对比都应保留实体事实。
 {
   const Detail = require("../../web/pc/features/items/model.js");
   const reference = { id: a.id, variantId: gold.id };
@@ -1116,7 +1116,7 @@ console.log(
     "and lifecycle.",
 );
 
-// Common properties are shown once; true duration differences retain quality scope.
+// 共同属性展示一次，实际时长差异明确标出适用品质。
 {
   const sample = structuredClone(data);
   const food = sample.items.find((value) => value.id === a.id);
@@ -1160,7 +1160,7 @@ console.log(
   assert.equal(JSON.stringify(sample), before);
   application.dispose();
 }
-// Unified source records group native shops and retain independent offer conditions.
+// 统一来源记录按原生商店分组，并保留各报价的独立条件。
 {
   const sample = structuredClone(data);
   const shop = (shopId, offerId, condition, price = null, random = true) => ({
@@ -1273,7 +1273,7 @@ console.log(
   );
   fixedApp.dispose();
 }
-// Equivalent native processing rules share a row; output quality differences remain explicit.
+// 等价的原生加工规则共用一行，仍须明确展示产出品质差异。
 {
   const sample = structuredClone(data);
   const production = (identity, outputQualityId, inputQualityIds) => ({
@@ -1339,7 +1339,7 @@ console.log(
   );
   application.dispose();
 }
-// Current flavored output keeps only its native input, without mirrored all-flavor sources.
+// 当前风味产出只关联其原生投入，其他风味沿用各自的来源。
 {
   const Contract = require("../../web/pc/contracts/cooking.js");
   const Model = require("../../web/pc/features/cooking/model.js");
@@ -1597,8 +1597,8 @@ console.log(
   application.dispose();
 }
 
-// Scenario shortcuts replace the complete selected-goal vector while retaining
-// the user's independent query, availability and table presentation settings.
+// 场景快捷操作替换完整的已选目标向量，并保留用户独立配置的
+// 查询、可用性和表格呈现设置。
 {
   const expected = [
     ["fishing", "钓鱼", { FishingLevel: 5 }],
@@ -1728,7 +1728,7 @@ console.log(
   "PASS: cooking native-ID scenario goal presets, replacement, independent settings and immutable definitions.",
 );
 
-// Explicit native event facts are consumed by the same application and caches.
+// 同一应用及其缓存读取显式原生事件事实。
 {
   const copy = (value) => JSON.parse(JSON.stringify(value));
   const facts = copy(data);
@@ -2003,7 +2003,7 @@ console.log(
     );
   }
 }
-// A recipe purchase pays for learning, without claiming a serving or quality.
+// 购买配方支付的是学习费用，份量和品质只用于实物。
 {
   const sample = structuredClone(data);
   const source = {
@@ -2096,7 +2096,7 @@ console.log(
     "Learning retains its canonical purchase evidence",
   );
 }
-// Edible ingredient qualities are detail facts and never expand the main menu.
+// 可食用原料的品质归入详情，主清单保持原有记录范围。
 {
   const sample = structuredClone(data);
   const raw = item("(O)native:edible", "原生可食用原料", []);
@@ -2172,7 +2172,7 @@ console.log(
     "conditions, cache invalidation, content-pack applicability, " +
     "recipe-learning costs and independent all-quality edible detail facts.",
 );
-// Independent domain pricing ownership and unresolved native-instance prices.
+// 核对各领域独立的定价归属，以及尚未确定的原生实例价格。
 {
   const sample = structuredClone(data);
   const raw = item("(O)native:fish", "原生鱼", []);
@@ -2262,7 +2262,7 @@ console.log(
   }
   app.dispose();
 }
-// Partial content projects ordered machine cases and learning references together.
+// 部分内容投影同时生成有序设备情形和学习引用。
 {
   const sample = structuredClone(data);
   sample.sources.push({ id: "CR", label: "额外内容" });
@@ -2318,7 +2318,7 @@ console.log(
   );
 }
 
-// Facet5 material cells use native requirement kinds, never a one-candidate or translated-label shortcut.
+// Facet5 材料单元格按原生需求类型显示，单一候选和翻译标签都无法确定类型。
 {
   const directApp = Application.create({ input: Fixtures.cooking(data) });
   const exact = directApp
@@ -2431,7 +2431,7 @@ console.log(
   assert(!cost.links.some((token) => token.kind === "item"));
   tradeApp.dispose();
 }
-// Existing event facts become intrinsic item facts without reading current toggles.
+// 现有事件事实转为物品自身事实，无需读取当前事件开关。
 {
   const sample = structuredClone(data);
   const native = [
@@ -2573,7 +2573,7 @@ console.log(
   "PASS: lightweight cooking descriptions, native classification and " +
     "shared book/cracker facts independent of toggles and pricing.",
 );
-// Machine acquisition IDs keep their actual native namespace at every link site.
+// 设备获取 ID 在各处链接中保持真实原生命名空间。
 {
   const Contract = require("../../web/pc/contracts/cooking.js");
   for (const machineId of ["(BC)24", "(BC)19", "(BC)117", "Mill"]) {
@@ -2700,8 +2700,8 @@ console.log(
 console.log(
   "PASS: native Mill primary/source relation is valid under the strict public facet contract.",
 );
-// Explicit scene metadata supplies a role, not a claim of inventory eligibility
-// or an inferred spawn route. Ordinary resources keep their own native ID.
+// 显式场景元数据只说明角色，入库资格和生成途径各自需要证据。
+// 普通资源继续使用自身的原生 ID。
 {
   const sceneData = structuredClone(data);
   const scene = {
@@ -3194,8 +3194,8 @@ console.log(
   "PASS: nonfood machine flavors show one selected native price family, " +
     "without edible recovery fields or an artificial event requirement.",
 );
-// Native slot ownership and machine display grouping retain raw evidence while
-// keeping one current material reference and one unresolved device region.
+// 原生槽位归属和设备显示分组保留原始证据，同时留有一项当前材料引用
+// 和一处尚未确定的设备区域。
 {
   const Contract = require("../../web/pc/contracts/cooking.js");
   for (const mutate of [
@@ -3315,9 +3315,9 @@ console.log(
     "semantic ready/pending machine grouping and sprayed-item price-only " +
     "presentation.",
 );
-// Development-source regression for the C1 actual-bundle failure. The same
-// native generic variant is shared with animal and fish owners; its display
-// label follows the common quality/flavor convention, never the item title.
+// 用开发源码复现 C1 实际资料包的失败。动物和鱼类的所有者共用
+// 同一原生通用变体。它的显示标签遵循共用品质和风味约定，
+// 标签遵循共用品质和风味约定，物品标题单独用于展示。
 {
   const sample = structuredClone(data);
   const id = "(O)107";

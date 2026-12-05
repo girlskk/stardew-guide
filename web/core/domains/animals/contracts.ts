@@ -23,7 +23,7 @@ export interface AnimalProductQuery {
   readonly contentPack: string;
 }
 export interface Animal {
-  /** Native Data/FarmAnimals key. Spaces belong to the asset identity. */
+  /** 原生 Data/FarmAnimals 键。空格是资源标识的一部分。 */
   readonly id: string;
   readonly name: string;
   readonly en: string | null;
@@ -34,7 +34,7 @@ export interface Animal {
   readonly housing: { readonly id: string; readonly label: string };
   readonly acquisition: { readonly summary: string; readonly detail: string };
   readonly purchasePriceG: number | null;
-  /** Native base sale value, before friendship or other player adjustments. */
+  /** 原生基础售价，尚未计入友谊值及其他玩家条件。 */
   readonly saleBaseG: number | null;
   readonly matureDays: number;
   readonly produceDays: number;
@@ -50,7 +50,7 @@ export interface Animal {
   readonly fasterProduceProfession: string | null;
   readonly qualityProfession: string | null;
   readonly produce: readonly {
-    /** Native animal, produce field, rule and product form this identity. */
+    /** 原生动物、产物字段、规则与产物共同构成此标识。 */
     readonly id: string;
     readonly productId: string;
     readonly kind: "ordinary" | "deluxe";
@@ -74,7 +74,7 @@ export interface AnimalProductValue {
   readonly name: string;
   readonly description: string;
   readonly base: number;
-  /** Python-owned gold per item for native qualities 0, 1, 2 and 4. */
+  /** 由 Python 计算原生品质 0、1、2 和 4 的单份售价，单位为金币。 */
   readonly prices: Readonly<Record<AnimalPriceMode, AnimalValues>>;
   readonly artifactPrices: Readonly<Record<AnimalPriceMode, AnimalValues>>;
   readonly restoration: {
@@ -97,7 +97,7 @@ export interface AnimalProduct extends AnimalProductValue {
     readonly requires: readonly string[];
     readonly dependencyAlternatives: readonly (readonly string[])[];
   }[];
-  /** When present, cases cover every legal state of their declared events. */
+  /** 提供条件组合时，须覆盖所声明事件的全部合法状态。 */
   readonly eventCases: readonly (AnimalProductValue & {
     readonly id: string;
     readonly when: Readonly<Partial<ArtisanEvents>>;

@@ -1,5 +1,6 @@
-"""Build fishing guide from the installed, included content packs and game assets.
-Do not use Data/Fish's legacy season column: GameLocation does not check it.
+"""根据已安装并纳入场景的内容包与游戏资产构建钓鱼手册。
+
+GameLocation 不检查 Data/Fish 的旧季节列，故不读取该列。
 """
 
 import collections
@@ -117,7 +118,7 @@ profile_source = (
 )
 for location_code, v in meta.items():
     for index, x in enumerate(v.get("fish", []) or []):
-        # Id is not unique in the game data (e.g. the three Beach squid rules).
+        # 游戏数据中的 Id 可以重复，例如 Beach 的三条鱿鱼规则。
         x["_rulekey"] = location_code + "#" + str(index)
         spawns[location_code].append((x, {}, profile_source))
 for iid, v in vanilla_asset("Data/Fish").items():
@@ -129,7 +130,7 @@ for c in patches:
     if target == "data/fish":
         for iid, v in c.get("Entries", {}).items():
             if iid in fish and v:
-                # Rivera changes fish size only, not habitat; avoid duplicate scenario rows.
+                # Rivera 只改变鱼的体型。保留一组鱼类栖息地场景行即可。
                 if "Rafseazz.RSVCP_" in iid and any(
                     v.split("/")[5:8] == a.split("/")[5:8] for a, _, _ in variants[iid]
                 ):
@@ -149,7 +150,7 @@ for location_code, v in meta.items():
         and location_code not in LOC
     ):
         LOC[location_code] = tr(v["displayname"])
-# Retain Chinese names for vanilla locations even if a mod changes their metadata.
+# 即使 Mod 修改了地点元数据，仍保留原版地点的中文名。
 LOC.update(
     {
         "EastScarp_PirateShip": "海洋深处·海盗船",
@@ -323,7 +324,7 @@ def add(iid, location_code, x, when, src, inherited):
             notes.append("仅魔法鱼饵")
         if weather == "rainy" and "winter" in s:
             notes.append("冬季雨天需雨水图腾或可下雨的特殊地点")
-        # Exact rectangles remain visible for obscure legendary fish spots.
+        # 冷门传说鱼的钓点仍显示精确矩形范围。
         for key, label in [("playerposition", "站位"), ("bobberposition", "落钩范围")]:
             if x.get(key):
                 r = x[key]
@@ -367,8 +368,8 @@ excluded = {
 }
 if not IS_VANILLA:
     excluded.add("Backwoods")
-# Backwoods retains a vanilla fish table, but the installed SVE Backwoods.tbin
-# has no Water tiles. It must not be advertised as an accessible fishing spot.
+# Backwoods 保留了原版鱼类表，但已安装的 SVE Backwoods.tbin 没有 Water 图块。
+# 因此应将该地点排除在可用钓点之外。
 for location_code, ss in spawns.items():
     if location_code in excluded:
         continue
@@ -379,7 +380,7 @@ for location_code, ss in spawns.items():
             if str(iid).startswith("LOCATION_FISH "):
                 continue
             add(fid(iid), location_code, x, when, src, False)
-# Crab pots: Data/Fish trap habitat types determine water type, not its season field.
+# 蟹笼的水域类型取自 Data/Fish 的捕捞栖息地类型，与季节字段无关。
 for iid, defs in variants.items():
     if iid not in fish:
         continue
@@ -438,7 +439,7 @@ for iid, defs in variants.items():
                     facts,
                 )
             )
-# MineShaft.getFish uses explicit special fish, bypassing the generic spawn list.
+# MineShaft.getFish 直接选用指定的特殊鱼类，跳过通用生成列表。
 for iid, floor in [("158", 20), ("161", 60), ("162", 100)]:
     location_code = f"Mine{floor}"
     rule = {"_rulekey": location_code + "#special:" + iid}
@@ -469,7 +470,7 @@ for iid, floor in [("158", 20), ("161", 60), ("162", 100)]:
             facts,
         )
     )
-# LOCATION_FISH inheritance is listed with the original area's constraints.
+# 显示 LOCATION_FISH 继承规则时保留原区域的约束。
 for location_code, ss in spawns.items():
     if location_code in excluded:
         continue
@@ -484,8 +485,8 @@ for location_code, ss in spawns.items():
             iid = fid(y.get("itemid"))
             if iid not in fish:
                 continue
-            # LOCATION_FISH uses the parent location at the same coordinates. Keep the
-            # source-area restriction as a note instead of pretending it is a child area.
+            # LOCATION_FISH 在父地点使用相同坐标。
+            # 把来源区域的约束保留为说明，避免与子区域混淆。
             z = dict(y)
             z["condition"] = ", ".join(
                 filter(None, [y.get("condition"), x.get("condition")])
@@ -494,8 +495,8 @@ for location_code, ss in spawns.items():
             z.pop("fishareaid", None)
             if x.get("fishareaid"):
                 z["fishareaid"] = x["fishareaid"]
-            # Spatially restricted inherited records need map geometry to validate;
-            # retain direct locations and avoid claiming an unverified farm fishing spot.
+            # 带空间限制的继承记录需要地图几何信息来核实。
+            # 保留直接地点，农场钓点需核实后才能列入。
             if (
                 y.get("fishareaid")
                 or y.get("playerposition")
@@ -506,7 +507,7 @@ for location_code, ss in spawns.items():
             add(iid, location_code, z, {**ywhen, **when}, src + " → " + ysrc, True)
             for h, _ in out[iid][start:]:
                 h["notes"] += "；继承" + LOC.get(parent, parent) + "鱼表"
-# Vanilla localized place fallback; don't leak localization tokens into the report.
+# 回退到原版地点的本地化名称，避免本地化标记出现在报告里。
 fallback = {
     "Mountain": "山区湖泊",
     "Beach": "海滩",
@@ -516,7 +517,7 @@ fallback = {
 for iid, hs in out.items():
     unique = {}
     for h, facts in hs:
-        # Preserve model identities even when multiple independent rules look alike.
+        # 即使多条独立规则外观相似，也要保留各自的模型身份。
         definition = (
             h["definition"]
             if facts["capture"]["method"] == "rod"
@@ -535,7 +536,7 @@ for iid, hs in out.items():
     for facts, (habitat, capture) in unique.items():
         habitat["contentPack"] = location_pack(habitat["locationId"])
         habitat["capture"] = capture
-        # Current source facts, not translated location/time prose, identify a row.
+        # 行身份使用现役来源事实，地点和时间译文仅用于展示。
         habitat["habitatId"] = json.dumps(
             ["fish-habitat", iid, habitat["locationAreaId"], facts],
             ensure_ascii=False,

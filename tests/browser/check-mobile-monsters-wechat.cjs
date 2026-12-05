@@ -1,4 +1,4 @@
-/* Read the delivered monster catalogue in the iPhone 16 DevTools simulator. */
+/* 在开发者工具的 iPhone 16 模拟器中读取交付的怪物图鉴。 */
 "use strict";
 
 const assert = require("node:assert/strict");

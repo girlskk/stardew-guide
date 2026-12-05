@@ -1,4 +1,4 @@
-"""Independent shop reference arithmetic and candidate-selection contracts."""
+"""独立的商店参考计算和候选选择契约。"""
 
 import subprocess
 import sys

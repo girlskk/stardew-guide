@@ -368,7 +368,7 @@ export function queryRecovery(
     });
   }
   return rows.sort((a, b) => {
-    // A full restore has no numeric magnitude. Keep it after the numeric comparison.
+    // 完全恢复没有固定数值，排在可数值比较的结果之后。
     const av = a[q.sort];
     const bv = b[q.sort];
     return (

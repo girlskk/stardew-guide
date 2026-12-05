@@ -1,7 +1,6 @@
-"""Native PowerShell5.1 cleanup contracts in isolated disposable workspaces.
+"""在隔离的临时工作区检验原生 PowerShell 5.1 清理契约。
 
-The complete current maintenance script is copied byte for byte. No real cache
-target, historical denied file or product is offered to that script.
+逐字节复制现行维护脚本。脚本只接收测试夹具，真实缓存、历史拒绝路径和产物均不在目标中。
 """
 
 import ctypes
@@ -54,10 +53,10 @@ def _plain_ancestors(path):
 
 
 def _release_interrupted_junctions(root=FIXTURE_ROOT):
-    """Release only this suite's proven interrupted junctions, never targets.
+    """仅释放经验证属于本测试套件中断遗留的目录联接，保留联接指向的目标。
 
-    Ordinary fixture files remain for the schema3 maintenance tool. Validate
-    every candidate before removing any link, so an unknown case stops all.
+    普通夹具文件继续交由 schema 3 维护工具处理。移除任何联接前检查全部候选，
+    遇到无法确认的情况则全部停止。
     """
     root = Path(os.path.abspath(root))
     if not root.is_relative_to(FIXTURE_ROOT):
@@ -216,7 +215,7 @@ class CleanupExecutionContracts(unittest.TestCase):
         self.good = self.write(".build/good.bin", b"keep-until-apply")
 
     def cleanup_case(self):
-        # Junctions are removed as individual links, never recursively followed.
+        # 目录联接作为单独的链接删除，禁止沿链接递归处理目标。
         for link in reversed(self.links):
             absolute = Path(os.path.abspath(link))
             if not absolute.is_relative_to(
@@ -662,7 +661,7 @@ $taskErrors = $null
                     ]
                     self.save(planned)
                 elif change == "target-kind":
-                    # A planned missing cache target becomes an empty directory.
+                    # 计划中缺失的缓存目标在执行前变成了空目录。
                     value = self.manifest([prefix + "/new"])
                     self.save(value)
                     self.success("Plan")

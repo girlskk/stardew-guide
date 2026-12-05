@@ -1,5 +1,5 @@
 "use strict";
-// Independent no-DOM examples for all crop applications and both processing views.
+// 独立核对所有作物应用及两种加工视图，样例无需 DOM。
 const assert = require("node:assert/strict");
 const C = require("../../web/pc/contracts/global-conditions.js");
 const Crop = require("../../web/pc/features/crops/application.js");
@@ -259,8 +259,8 @@ const defaults = CS.defaults(catalogue);
 const conditions = C.defaults();
 const query = (role, preferences = defaults, season = "spring") =>
   app.query({ role, season, preferences, conditions });
-// Missing ordinary crop scenarios are invalid current facts. Woody plants keep
-// their explicit non-applicability rather than sharing a missing-row fallback.
+// 普通作物缺少场景属于现役事实无效。
+// 木本植物则有明确的不适用情形，各自保留独立语义。
 {
   const effective = Fixtures.crops(inputs);
   const make = (facts) =>
@@ -480,7 +480,7 @@ assert.equal(query("transition", defaults, "all").rows.length, 1);
 assert.deepEqual(Crop.spans(["winter", "spring"]).sequences, [
   ["winter", "spring"],
 ]);
-// Honey names come from explicit native-item facts, independently of the flower label.
+// 花蜜名称取自显式原生物品事实，独立于花卉标签。
 const honey = query("honey");
 assert.equal(honey.rows[0].name, "相同译名");
 assert.equal(honey.rows[0]["honey-name"], "独立成品蜜");
@@ -660,8 +660,8 @@ assert.equal(
   0,
   "A removed device column does not remain a searchable table value",
 );
-// Structured dates produce only display changes. The old complete production
-// sort value and every yield, price and native record identity remain intact.
+// 结构化日期仅改变展示，完整生产周期的既有排序值保持一致，
+// 各项产量、价格和原生记录身份也应保持一致。
 
 const expanded = JSON.parse(JSON.stringify(inputs));
 const newDevices = [
@@ -817,8 +817,8 @@ assert.equal(bushRow.yield, 1);
 assert.equal(bushRow.gross, 560);
 assert.equal(JSON.stringify(bushes), bushBefore);
 bushApp.dispose();
-// The three planning views share one selected-way state and keep their own
-// seasonal, mature-plant and stable-growing return units.
+// 三个规划视图共用一份已选路线状态，
+// 各自保留季节、成熟植株和稳定生长期的收益单位。
 {
   const selectedPreferences = (ids) =>
     CS.patch(catalogue, defaults, {
@@ -1294,7 +1294,7 @@ assert.equal(
   0,
 );
 assert.equal(JSON.stringify(pInputs), pBefore);
-// Conditional routes remain inspectable, while automatic choices only use unconditional facts.
+// 带条件的路线可查看，自动选择只使用无条件事实。
 {
   const sample = copy(pInputs);
   const requirement = {
@@ -1374,7 +1374,7 @@ assert.equal(JSON.stringify(pInputs), pBefore);
   );
   instance.dispose();
 }
-// Identical visible crop names cannot supply the native content source.
+// 即使作物显示名称相同，也需按原生身份确定内容来源。
 {
   const sample = copy(pInputs);
   sample.catalogue.profile = "modded";
@@ -1434,7 +1434,7 @@ assert.equal(JSON.stringify(pInputs), pBefore);
   assert.equal(JSON.stringify(sample), unchanged);
   instance.dispose();
 }
-// Device scope comes from explicit section/content data; usage comes from every filtered matrix row.
+// 设备范围由显式分区和内容数据决定，用量从筛选后的每一行计算。
 assert.equal(
   Object.hasOwn(pApp, "referenceRecords"),
   false,
@@ -1582,8 +1582,8 @@ assert.equal(
   "A hidden content selection stays legal outside current action scope",
 );
 partialApp.dispose();
-// Distinct hand-calculated gross/cost values prevent the sale criterion from
-// silently becoming net return again, while a high-price loss stays unmarked.
+// 分别手算不同的总收入和成本，验证按售价选择仍依据总收入，
+// 并且售价高但亏损的记录仍无标记。
 const grossInputs = copy(pInputs);
 grossInputs.registry = [
   record("gross:loss", "keg", {
@@ -1689,8 +1689,8 @@ assert.deepEqual(
   "Equal integer text still sorts by distinct original sale values",
 );
 roundedApp.dispose();
-// Real pure collaborators are injected only into this consumer. Counters do
-// not replace rules, transform source text or add product diagnostics.
+// 仅向此消费者注入实际的纯规则协作者。
+// 计数只记录调用，计算使用原规则，产品无需诊断接口。
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -2091,8 +2091,8 @@ assert.equal(
 );
 cachedProcess.dispose();
 cachedProcess.dispose();
-// Susan is a price condition in the same native records; selecting SVE is an
-// applicability prerequisite, and toggling it must invalidate numeric caches.
+// 苏珊奖励是同一原生记录的价格条件，选择 SVE 后才适用。
+// 切换该条件须使数值缓存失效。
 {
   const eventInputs = copy(inputs);
   eventInputs.catalogue.profile = "modded";
@@ -2260,7 +2260,7 @@ cachedProcess.dispose();
   }
   assert.equal(JSON.stringify(processInputs), processOriginal);
 }
-// Complete crop details use native references, not visible rows or display names.
+// 完整作物详情使用原生引用，独立于当前可见行和显示名称。
 {
   const data = copy(inputs);
   data.content = { items: { 340: "V", Aextra: "AM" } };
@@ -2748,7 +2748,7 @@ console.log(
     "recommendation, input immutability, independent memoization, Susan " +
     "event recomputation and SVE applicability",
 );
-// Native seed metadata reuses complete plant facts, without making rule aliases items.
+// 原生种子元数据复用完整植物事实，规则别名仍只用于规则。
 {
   const sample = copy(inputs);
   const earlyId = "explicit-early-rule:A";
@@ -2999,8 +2999,8 @@ console.log(
   );
   light.dispose();
 }
-// One native item can be both seed and harvest. Its two roles must retain one
-// complete planting fact, while other planting IDs and explicit rules stay apart.
+// 同一原生物品可同时作种子和收获物，两种角色需共用一份完整种植事实。
+// 其他种植 ID 及显式规则仍按各自身份维护。
 {
   const sample = copy(inputs);
   sample.content = {

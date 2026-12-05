@@ -1,4 +1,4 @@
-// Pure outdoor planning: explicit new planting or mature cross-season regrowth estimates.
+// 纯室外种植规划，分别接收新种植和成熟后跨季再生的试算条件。
 const SEASONS = Object.freeze(["spring", "summer", "fall", "winter"]);
 function evaluate(growth, seasons, { season, startDay, mode }) {
   if (!["new-each-season", "continuous-regrowth"].includes(mode)) {

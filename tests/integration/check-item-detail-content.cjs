@@ -1,4 +1,4 @@
-// Required content is checked separately from the ability to open a detail.
+// 必需内容与详情能否打开应分别核对。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

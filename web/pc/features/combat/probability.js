@@ -1,4 +1,4 @@
-/* Combat probability rules. Explicit numeric facts only; no I/O or display parsing. */
+/* 战斗概率规则仅接收显式数值事实，独立于 I/O 和展示文本。 */
 (function (root, factory) {
   "use strict";
   const api = factory();

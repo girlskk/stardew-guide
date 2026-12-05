@@ -1,8 +1,7 @@
-"""Native-source mobile animal projection checks; requires current artisan data.
+"""按原生来源检查手机动物投影，需要同源的现役工匠资料。
 
-The public animal adapter runs in an isolated profile process. Each test then
-calls the producer with explicit source records, adapter facts, icons and the
-same-source artisan catalogue. No existing animals export is used as an oracle.
+公开动物适配器在隔离的场景进程中运行。各测试将来源记录、适配器事实、
+图标及同源工匠图鉴显式传给生产者。校验依据独立于现有动物导出。
 """
 
 import json
@@ -341,9 +340,8 @@ build()
                 sum(row["en"] is None for row in result["products"]),
                 0 if profile == "vanilla" else 6,
             )
-        # The same real input/output relation may be supplied by alternative
-        # machine owners. Keep those branch requirements as OR alternatives,
-        # rather than requiring the union of all owners at once.
+        # 同一实际输入与产出关系可能来自不同设备归属。
+        # 各分支保留为“或”的备选要求，无须同时启用所有归属。
         artisan = deepcopy(self.artisan["modded"])
         mayonnaise = next(
             branch

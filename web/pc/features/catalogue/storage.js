@@ -1,4 +1,4 @@
-// Injected I/O owns one current key; unavailable storage keeps session choices.
+// 通过注入的 I/O 读写当前键，存储不可用时保留会话选择。
 (function (root, factory) {
   "use strict";
   const api = factory();

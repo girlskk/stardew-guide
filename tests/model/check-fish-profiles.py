@@ -1,10 +1,10 @@
-"""Check actual captured fish rules and environment isolation without rebuilding."""
+"""核对实际采集的鱼类规则与环境隔离，无须重新构建。"""
 
 import struct
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WORK / "pipeline/src"))
@@ -20,8 +20,8 @@ owner_counts = {}
 for row in catalogue:
     owner_counts[row["contentPack"]] = owner_counts.get(row["contentPack"], 0) + 1
 assert read("all-fish-audit.json")["counts"] == owner_counts
-# Read the shared native object asset independently of either price adapter.
-# The application chooses an explicit projection from the one public index.
+# 直接读取共用原生物品资产，独立于两个价格适配器。
+# 应用从同一公开索引选择明确的投影。
 from stardew_guide.data.public_assets import read_asset, read_manifest  # noqa: E402
 
 source_root = WORK / "data_sources/assets"
@@ -52,14 +52,14 @@ for iid, source in source_fish.items():
 
 
 def binary32(value):
-    """Round one independent oracle stage to the game's single precision."""
+    """将独立校验计算中的一个步骤舍入到游戏使用的单精度。"""
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def expected_price_matrices(base, rivera_eligible):
-    # Integer quarter-units make both raw-price truncation boundaries explicit.
-    # The Rivera raw reward precedes final truncation: 65 * 1.5 * 2 = 195,
-    # whereas doubling the already truncated raw quote would incorrectly be 194.
+    # 用四分之一单位的整数明确标出基础价的两个截断边界。
+    # Rivera 的基础奖励在最终截断前应用，65 * 1.5 * 2 = 195。
+    # 先截断基础报价再翻倍会误得 194。
     qualities = (4, 5, 6, 8)
     professions = (4, 5, 6)
     quality_prices = [base * quality // 4 for quality in qualities]
@@ -79,8 +79,8 @@ def expected_price_matrices(base, rivera_eligible):
     for artisan in (False, True):
         ordinary_professions = []
         rewarded_professions = []
-        # This is the binary32 representation of the game factor 7/5. Each
-        # following multiplication is rounded before the final integer quote.
+        # 这是游戏系数 7/5 的 binary32 表示。
+        # 以下每次乘法均在最终转换为整数报价前分别舍入。
         artisan_factor = binary32(7 / 5) if artisan else 1
         for profession in professions:
             factor = binary32(artisan_factor * profession / 4)
@@ -116,9 +116,9 @@ def assert_price_matrix(actual, expected, identity):
         assert type(actual) is int and actual == expected, (identity, actual, expected)
 
 
-# Hand-calculated complete quotes for a current 65g RSV fish. Odd quality and
-# profession products distinguish the two reward multipliers and every rounding
-# boundary; these literals do not come from a production price function.
+# 手算当前 RSV 基础价 65 金的鱼的完整报价。
+# 选用能区分两种奖励乘数及各舍入边界的品质与职业乘积。
+# 这些预期值独立于生产价格函数。
 frog_65 = {
     "prices": [[65, 81, 97, 130], [81, 101, 121, 162], [97, 121, 145, 195]],
     "riveraPrices": [[130, 162, 194, 260], [162, 202, 242, 325], [195, 243, 291, 390]],
@@ -177,7 +177,7 @@ issue_codes = {
     "missing-time",
     "weather-unmodeled",
 }
-# Crab pots use a trap type. Only East Scarp tide pools have a named area.
+# 蟹笼使用捕捞类型，只有东斯卡普的潮汐池有命名区域。
 trap_areas = {
     "freshwater": None,
     "ocean": None,

@@ -1,7 +1,7 @@
-"""Finite source-versus-catalogue acceptance for current combat equipment.
+"""当前战斗装备的来源与图鉴之间的限定范围验收。
 
-This check accepts the explicit same-batch candidate or formal evidence root.
-It does not collect game data or build the product.
+可接收显式指定的同批候选证据根目录或正式证据根目录。
+检查直接读取已有资料，无须采集游戏资料或构建产品。
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 from stardew_guide.data.combat_equipment import BUFF_FIELDS, STAT_FIELDS, build  # noqa: E402
@@ -139,8 +139,8 @@ def check(package):
         row = current["(O)MadDog.HashtagBearFam_" + key]
         assert any(effect.get("conditions") for effect in row["effects"])
     assert items["(O)MadDog.HashtagBearFam_BearFamilyKeyChain"]["requires"] == ["SNS"]
-    # Check every currently materialized wearable's complete numeric fields,
-    # including noncombat stats and negatives, against the real runtime Buff.
+    # 用真实运行时 Buff 核对所有当前实例化的可穿戴装备完整数值字段，
+    # 包括非战斗属性和负值。
     wearables = read_asset(
         package / "assets", "spacechase0.SpaceCore/WearableData", content=True
     )

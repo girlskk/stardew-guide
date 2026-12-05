@@ -1,7 +1,7 @@
-"""Finite capture of all native category -26 artisan object sprites.
+"""采集原生分类 -26 下所有工匠物品的精灵图。
 
-Only current ID-selected objects, matched native XNB assets and declared final
-content-pack textures are read. No prices or game rules are collected here.
+读取当前按 ID 选出的物品、匹配的原生 XNB 资源及已声明的内容包最终纹理。
+本命令的采集范围仅限图像。
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ const seasons: readonly { id: SeasonId; label: string }[] = [
   { id: "winter", label: "冬" },
 ];
 
-/** A shared display for explicit season IDs; absence is not an all-season claim. */
+/** 共用季节展示接收明确的季节 ID。缺少记录时适用季节仍属未知。 */
 export function SeasonTags({
   seasons: selected,
   label = "季节标签",

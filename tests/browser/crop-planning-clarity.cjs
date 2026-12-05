@@ -1,5 +1,5 @@
-// Actual packaged handbook acceptance: native processing ways and independent control groups.
-// Browser interaction is public UI; expected planting numbers use explicit raw facts only.
+// 验收实际打包手册中的原生加工途径和独立控件组。
+// 浏览器通过公开界面交互，预期种植数值只依据明确的原始事实。
 "use strict";
 
 const fs = require("node:fs");
@@ -433,7 +433,7 @@ function expectedCell(
     harvests,
   };
 }
-// The crop renderer updates prices only on the displayed page.
+// 作物渲染器仅更新当前显示页的价格。
 async function readCropPages(frame, table, read, argument) {
   const id = await table.getAttribute("id");
   const pager = frame.locator(`[data-guide-table-pagination="${id}"]`);

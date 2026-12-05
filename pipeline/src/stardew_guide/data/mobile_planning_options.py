@@ -1,4 +1,4 @@
-"""Project the shared processing choices from the same delivered native routes."""
+"""根据同批交付的原生路线投影共用加工选项。"""
 
 
 def processing_ways(planting, processing):

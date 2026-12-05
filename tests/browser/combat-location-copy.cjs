@@ -1,4 +1,4 @@
-/* Location copy acceptance against the actual same-batch handbook; no source overlay. */
+/* 使用同批实际手册验收地点复制功能。 */
 "use strict";
 
 const fs = require("node:fs");

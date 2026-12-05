@@ -116,7 +116,7 @@ export function plantingDates(
         total + (grows ? (offset === 0 ? 29 - q.day : 28) : 0),
       0,
     );
-  // Once a crop dies, a later growing season only contributes to the period's day count.
+  // 作物枯死后，后续生长季只计入规划时段的天数。
   const firstUnsuitable = growingSeasons.indexOf(false);
   const dates: number[] = [];
   if (firstUnsuitable === 0) {
@@ -208,7 +208,7 @@ function calendarFields(
   ];
 }
 
-/** Offer filters only for content actually represented among annual crops in this scope. */
+/** 只为此范围内一年生作物实际涉及的内容提供筛选项。 */
 function planningMembers(payload: Payload, mods: readonly string[]) {
   const active = payload.profiles[mods.length ? "modded" : "vanilla"];
   const alternateRules = mods.length
@@ -323,14 +323,14 @@ function annualProfit(
 }
 
 function woodyRules(rules: readonly WoodyProduction[], place: Place) {
-  // The recorded fruit trees and shrubs in season-free locations keep their
-  // harvest dates and drop order. Only the seasonal gate is skipped.
+  // 已记录的果树和灌木在无季节限制的地点保持收获日期和掉落顺序，
+  // 仅跳过季节条件。
   return place === "outdoor"
     ? rules
     : rules.map((rule) => ({ ...rule, seasons: [...seasons] }));
 }
 
-/** Collect a mature plant whenever it produces, trying rules in native order. */
+/** 植株成熟并产出时采收，按原生顺序尝试规则。 */
 function woodyYear(
   rules: readonly WoodyProduction[],
   plan: readonly PlanItem[],
@@ -497,7 +497,7 @@ export function plantingRows(
         (c.bear ? a.values["bear:" + mode] : undefined) ??
         required(a.values[mode], "陈酿职业价格");
       const v = { ...val, ...(c.susan ? val.eventValues?.susan : {}) };
-      // Source gain/day is for the whole upstream batch; each final item occupies a cask.
+      // 前序环节的每日增值按整批计，每份最终产物都独占一个木桶。
       const gainPerCaskDay = v.extraPerCaskDay / a.caskCount;
       const caskGain = gainPerCaskDay * a.days;
       add(

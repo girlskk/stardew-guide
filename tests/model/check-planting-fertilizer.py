@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
@@ -29,7 +29,7 @@ facts = method_rules.evaluate(
 )
 assert "plants" not in methods
 
-# Phase-by-phase game rules, including the first-stage floor and three-pass cap.
+# 逐阶段游戏规则，包括首阶段天数下限和最多三轮的上限。
 assert speed_phases([1, 1, 1, 1], 0.1) == [1, 0, 1, 1]
 assert speed_phases([1, 1, 1, 1], 0.33) == [1, 0, 0, 1]
 assert speed_phases([1, 20], 0.33) == [1, 17]
@@ -44,8 +44,8 @@ for seed, days in expected.items():
     assert [
         methods["growth"][seed][f["id"]]["days"] for f in methods["fertilizers"]
     ] == days, seed
-# Independent expectations from the phase arrays captured in HoeDirt/Crop.
-# Agriculturist adds 0.1f to each fertilizer speed before the phase loop.
+# 根据 HoeDirt 和 Crop 中采集的阶段数组编写独立预期值。
+# 农业学家在进入阶段循环前，为各种肥料的加速值加上 0.1f。
 expected_agriculturist = {
     "472": [3, 3, 2, 2],
     "499": [25, 22, 18, 15],

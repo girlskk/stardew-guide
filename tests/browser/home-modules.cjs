@@ -1,5 +1,5 @@
-// Actual generated single-file handbook in desktop Windows Chrome.
-// Normal cases use unmodified product bytes; explicit protocol faults are identified.
+// 在桌面版 Windows Chrome 中使用实际生成的单文件手册。
+// 正常用例直接使用产物字节，显式注入的协议故障分别标注。
 "use strict";
 
 const fs = require("node:fs");
@@ -721,7 +721,7 @@ async function conditions(page) {
   assert.equal(current.assumptions.coalPrice, 37);
   assert(current.revision > before.revision);
   await back(page);
-  // Explicit current-runtime updates exercise the same event owner used by the settings UI.
+  // 显式更新当前运行时，经过与设置界面相同的事件所有者。
   await page.evaluate(() => {
     const R = window.GuideConditionRuntime;
     const C = window.GuideConditions;

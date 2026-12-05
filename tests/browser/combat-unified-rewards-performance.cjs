@@ -1,4 +1,4 @@
-/* Actual artifact: affected reward/source and location detail interactions only. */
+/* 仅核对实际产物中受影响的奖励、来源及地点详情操作。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

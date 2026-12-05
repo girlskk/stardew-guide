@@ -1,4 +1,4 @@
-// Same-candidate regressions for the current entity contracts; native facts own expectations.
+// 在同一候选产物上回归当前实体契约，预期以原生事实为准。
 "use strict";
 const Cell = require("./item-detail-cell-oracle.cjs");
 module.exports = function entityContractRepairCases(context) {

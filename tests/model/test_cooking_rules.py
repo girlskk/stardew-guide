@@ -1,4 +1,4 @@
-"""Independent cooking examples from the recorded game and Mod contracts."""
+"""基于已记录的游戏与 Mod 契约构造独立料理样例。"""
 
 import sys
 import unittest
@@ -195,8 +195,8 @@ class CookingRulesTests(unittest.TestCase):
             )
 
     def test_native_apply_item_fields_stack_branches(self):
-        # Independent expected examples follow the recorded native branches,
-        # including MaxStack=-1 as a sentinel and preserved query stacks.
+        # 独立预期样例遵循已记录的原生分支，包括作为哨兵值的 MaxStack=-1，
+        # 以及应原样保留的查询堆叠数量。
         cases = [
             (-1, -1, 7, False, (7, 7)),
             (-1, -1, None, False, (None, None)),

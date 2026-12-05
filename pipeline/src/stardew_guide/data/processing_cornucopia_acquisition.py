@@ -1,4 +1,4 @@
-"""Captured nonstandard Cornucopia crop sources used by processing details."""
+"""加工详情所用的非标准 Cornucopia 作物来源采集。"""
 
 from functools import lru_cache
 

@@ -1,8 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
 
-// Read rendered rows through the public pager. Some views keep off-page rows
-// hidden in the table. Return to page one before subsequent cache checks.
+// 通过公开分页读取已渲染行。部分视图把非当前页的行隐藏在表中。
+// 在后续缓存检查前返回第一页。
 async function readPages(frame, table, read) {
   const id = await table.getAttribute("id");
   assert(id, "A paged table has a stable DOM id");

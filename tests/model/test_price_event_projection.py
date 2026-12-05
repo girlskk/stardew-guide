@@ -1,4 +1,4 @@
-"""Explicit price payload boundary, independent of captured/native adapter output."""
+"""显式售价载荷边界检查，独立于采集和原生适配器输出。"""
 
 import sys
 import unittest

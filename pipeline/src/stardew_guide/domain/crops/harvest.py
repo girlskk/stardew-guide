@@ -1,8 +1,8 @@
-"""Crop harvest facts and bush dates from explicit current source records.
+"""根据明确的现役来源记录计算作物收获事实和灌木日期。
 
-Quantities are expected items per harvest; growth and regrow are game days.
-The ordered output retains unpriced seed bonuses separately from sale yields.
-Calendar harvest counts, acquisition, prices, names and provenance are callers.
+数量是每次收获的期望件数，生长与再生周期以游戏天计。
+有序产出将未计价的额外种子与可销售产量分别记录。
+日历收获次数、获取、价格、名称和来源由调用方负责。
 """
 
 import math
@@ -20,13 +20,13 @@ class HarvestFacts(TypedDict):
 
 
 def farming_experience(base_price, *, harvest_method, junimo=False):
-    """XP per successful ordinary crop harvest, native 1.6.15 Crop.harvest.
+    """按原生 1.6.15 Crop.harvest 计算普通作物每次成功收获的经验值。
 
-    The caller excludes forage/wild crops and unverified Mod overrides. The
-    native method reads the ordinary Object.Price after harvest transformation,
-    converts 16*ln(0.018*price+1) to float32, then Math.Round uses ties-to-even.
-    Quality, sale professions and stack counts do not change this one XP award.
-    Natural grab/scythe methods both reach that award; Junimos skip player XP.
+    调用方排除采集和野生作物及未核实的 Mod 覆盖。
+    原生方法读取收获转换后普通物品的 Object.Price，
+    将 16*ln(0.018*price+1) 转为 float32，再按 Math.Round 就近取整，
+    结果处于两个整数正中时取偶数。品质、售价职业和堆叠数量与这次经验奖励无关。
+    原生手动摘取和镰刀收获均可获得奖励，祝尼魔收获不发放玩家经验值。
     """
     _integer(base_price, "ordinary object price")
     _require(base_price >= 0, "a nonnegative ordinary object price")
@@ -41,7 +41,7 @@ def farming_experience(base_price, *, harvest_method, junimo=False):
 
 
 def bush_dates(condition):
-    """Return explicit day-of-month facts; never assume an unknown query is daily."""
+    """返回明确的月内日期事实，未知查询仍保留未知。"""
     if condition is None or condition == "":
         return list(range(1, 29))
     if not isinstance(condition, str):
@@ -179,11 +179,11 @@ def _early_override(seed, crop, phases, overrides):
 def evaluate(
     seed, crop, extension, *, object_categories, farming_level, early
 ) -> HarvestFacts:
-    """Return item/growth/regrow/yields/bonusSeeds without reading any source.
+    """返回 item、growth、regrow、yields 及 bonusSeeds，无需读取来源文件。
 
-    seed is the unqualified base planting ID. Crop/extension retain the current
-    game's raw field names; extension may be None. object_categories maps
-    normalized stable object IDs to categories. farming_level and early are required.
+    seed 为无限定符的基础种植 ID。作物和扩展记录保留当前游戏的原始字段名，
+    extension 可为 None。object_categories 将归一化的稳定物品 ID 映射至类别。
+    farming_level 和 early 均为必填。
     """
     _require(
         isinstance(seed, str)
@@ -242,8 +242,8 @@ def evaluate(
             yields == {"Cornucopia_BeanSprouts": 2.0} and bonus_seeds == 0,
             "the captured early-harvest result",
         )
-        # The verified alternative is an integral two-item plan in the current
-        # output contract, unlike ordinary expected yields serialized as float.
+        # 根据当前输出合同，已核实的替代方案使用两件物品的整数计划。
+        # 常规期望产量用浮点数序列化。
         yields = {"Cornucopia_BeanSprouts": 2}
         growth, regrow = phases[0], -1
     else:

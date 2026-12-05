@@ -1,4 +1,4 @@
-// Desktop table controls and direct filters on the generated handbook.
+// 在生成的手册上核对桌面表格控件及直接筛选。
 "use strict";
 
 const fs = require("node:fs");

@@ -1,4 +1,4 @@
-"""Pure farming-profession scenarios from explicit records and event conditions."""
+"""根据明确的记录和事件条件生成纯耕种职业场景。"""
 
 import copy
 
@@ -75,8 +75,7 @@ def scenarios(data, bear=False, *, events=None):
             assert routes, (aging["item"], aging["routeId"])
             route = routes[0]
             last = route["steps"][-1]
-            # Aging changes only the final product's quality. Earlier coproducts
-            # have already been sold, so they are retained at their initial price.
+            # 陈酿只改变成品品质。较早产出的副产物已卖出，故保留其最初的售价。
             initial_final = (
                 sell(
                     variant, last["output"], last["price"], mode, last.get("quality", 0)

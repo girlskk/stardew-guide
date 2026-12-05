@@ -1,5 +1,5 @@
-// Real generated documents and real MessageEvent.source, including WebKit.
-// No product source overlays. Explicit fault messages test the existing protocol.
+// 使用实际生成的文档与真实的 MessageEvent.source，覆盖 WebKit。
+// 直接使用产物源码，通过明确的故障消息测试现有协议。
 "use strict";
 
 const fs = require("node:fs");
@@ -139,8 +139,8 @@ fs.mkdirSync(path.dirname(args.output), {
 });
 const save = () =>
   fs.writeFileSync(args.output, JSON.stringify(report, null, 2) + "\n");
-// A repaired module does not invalidate an already accepted, byte-identical
-// document. Reuse is explicit and preserves the original sampling identity.
+// 修复模块后，字节一致且已通过验收的文档仍有效。
+// 复用需明确声明，并保留原采样身份。
 const prior = args["reuse-passed"]
   ? JSON.parse(fs.readFileSync(args["reuse-passed"], "utf8"))
   : null;
@@ -453,7 +453,7 @@ async function runCase(
     );
     entry.cachedStartup = await startupReady(returned.frame, kind, true);
     entry.cachedReturnAndCurrentConditions = true;
-    // Parent-origin error, wrong protocol and wrong page kind must not fail a healthy frame.
+    // 父窗口发出的错误、错误的协议及错误的页面类型都不应使健康子页失败。
     let count = await receiptCount(page);
     await page.evaluate((kind) => {
       window.postMessage(
@@ -491,7 +491,7 @@ async function runCase(
       assert(await readyVisible(page));
     }
     entry.rejectedInvalidMessages = 3;
-    // A genuine explicit failure stays failed despite a late ready from that same child.
+    // 同一子页发出真实的显式失败后，即使随后收到 ready 也要保持失败状态。
     await returned.frame.evaluate((kind) => {
       parent.postMessage(
         {

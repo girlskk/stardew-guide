@@ -1,4 +1,4 @@
-/* Compare field identities, raw values and units across chosen equipment records. */
+/* 按字段标识、原始值和单位比较所选装备记录。 */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) {
@@ -41,9 +41,8 @@
       if (id === "slot") {
         return record.slot ?? null;
       }
-      // Some captured effects carry probability/duration only in authored text.
-      // Compare that fact for presentation without parsing it or using
-      // it as identity.
+      // 部分已采集的效果仅在源文本中提供概率或持续时间。
+      // 展示层按该文本事实比较，保留原文，标识仍使用原生 ID。
       if (id === "effects") {
         return [
           ordered(

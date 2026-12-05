@@ -1,4 +1,4 @@
-"""Native ordered machine admission/output cases, independent small examples."""
+"""用独立小样例验证设备按原生顺序接收原料和生成产物的规则。"""
 
 import sys
 import unittest

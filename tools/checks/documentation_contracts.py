@@ -1,7 +1,6 @@
-"""Read-only checks for explicit documentation commands, evidence and facts.
+"""只读核对显式绑定的文档命令、证据和事实。
 
-Never executes Markdown commands or selected product checks. Fact extraction
-reads source without executing it. Bindings live beside the claims.
+检查仅使用静态源码事实，无需执行 Markdown 命令或所选产品检查。绑定紧邻其对应的表述。
 """
 
 from __future__ import annotations
@@ -272,7 +271,7 @@ def command_checks(root, path, text, fail):
                 if tokens[1:] in (["--version"], ["-v"], ["--help"], ["-h"]):
                     continue
                 if "-m" in tokens or "-c" in tokens:
-                    continue  # System module or code example; never execute it.
+                    continue  # 系统模块和代码示例仅供静态检查。
                 position = 1
                 while position < len(tokens) and tokens[position].startswith("-"):
                     option = tokens[position]
@@ -337,7 +336,7 @@ def command_checks(root, path, text, fail):
 
 
 def js_assignments(source, name):
-    """Tokenize literal declarations so comments and strings cannot impersonate code."""
+    """按词法标记读取字面声明，防止将注释和字符串解释为代码。"""
     token_pattern = r"""/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[A-Za-z_$][\w$]*|\d+|[^\s]"""
     tokens = [
         match.group()
@@ -442,7 +441,7 @@ def source_checks(root, path, text, fail):
 
 
 def scope_checks(root, fail):
-    """Inspect the maintenance registry only; never run selected checks."""
+    """只查看维护检查注册表，执行检查由其他入口负责。"""
     source = root / "tools/checks/run_checks.py"
     if not source.is_file():
         return 0

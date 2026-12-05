@@ -440,7 +440,7 @@ const loadedActions = new Set<Action["type"]>([
   "animalsLoaded",
 ]);
 
-/** Only authoritative data and changed Mod selections can invalidate queries. */
+/** 只有权威数据变更或 Mod 选择变化才使查询结果失效。 */
 function reducer(state: State, action: Action): State {
   let next = transition(state, action);
   if (next === state) {
@@ -611,7 +611,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
     monsterPinIds: null,
   }));
 
-  // Hydrate once. A storage failure does not prevent an in-memory session.
+  // 只恢复一次已保存的状态。存储失败时仍可在内存中使用当前会话。
   useEffect(() => {
     try {
       const stored: unknown = Taro.getStorageSync(storageKey);

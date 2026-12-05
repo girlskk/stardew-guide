@@ -1,8 +1,8 @@
-"""Compose crop reports from prepared rows, explicit inputs and resource slots.
+"""根据已准备的行、显式输入及资源插槽组装作物报告。
 
-Layer: rendering. Inputs are same-scenario rendered sections, crop page records,
-source metadata and an injected resource reader. This module performs no I/O,
-domain calculations, or inspection of a previously completed report.
+本模块属于渲染层。输入包括同场景已渲染的区块、作物页面记录、
+来源元数据及注入的资源读取器。渲染直接消费这些输入，独立于 I/O、
+领域计算及旧报告的内容检查。
 """
 
 from html import escape
@@ -59,7 +59,7 @@ def render_page(
     source,
     assembly=None,
 ):
-    """Render one complete layout without reparsing or editing its final HTML."""
+    """按明确布局渲染完整页面，无须重新解析或修改成品 HTML。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown crop render profile")
     validate_inputs(crop_inputs)

@@ -1,8 +1,7 @@
-"""Compare completed Chrome operation measurements with the recorded budget.
+"""以记录的预算比较已完成的 Chrome 操作测量。
 
-Maintenance layer: complete run records or retained group summaries in, a
-comparison record out. No product imports, file fingerprints, source overlays,
-browser launch or baseline rewriting.
+维护层读取完整执行记录或保留的分组摘要，输出比较记录。
+比较直接读取已采集数据，不导入产品、计算文件指纹、覆盖源码、启动浏览器或改写基线。
 """
 
 import argparse
@@ -41,7 +40,7 @@ def operation_ids(value):
 
 
 def interaction_scope(measurement, requested, *, candidate):
-    "Validate exact fixed scope before comparing a projection; never rewrite a measurement."
+    "比较投影前核对固定范围是否完全匹配，保留原始测量。"
     method = measurement["methodology"]
     selected = method.get("selection", {})
     all_ids = [identity for identity, _ in INTERACTION_OPERATIONS]
@@ -176,7 +175,7 @@ def interaction_scope(measurement, requested, *, candidate):
 
 
 def navigation_scope(measurement, requested, *, candidate):
-    """Prove an exact navigation projection with the original full preparation sequence."""
+    """使用原有完整准备顺序，核对导航投影的范围是否精确匹配。"""
     method = measurement["methodology"]
     normalized = deepcopy(method)
     normalized.pop("selectedMeasureGroups", None)
@@ -283,8 +282,7 @@ def navigation_scope(measurement, requested, *, candidate):
                 and measured_keys <= allowed
                 and selected == source_canonical
             )
-            # The reference is validated in its complete actually measured scope;
-            # only the final comparison projects it to the explicit requested IDs.
+            # 先按基准实际测量的完整范围核对，最后比较时再投影到明确请求的 ID。
             valid = valid and (
                 measured_keys == requested_keys
                 if candidate
@@ -430,8 +428,7 @@ def main():
         load(args.candidate),
         load(args.policy),
     )
-    # These formulas are the existing investigation thresholds, not a new
-    # acceptance standard chosen after looking at this candidate's timings.
+    # 使用既有的调查阈值公式，候选产物的耗时不影响验收标准。
     assert (
         policy["medianLimit"] == "baseline median + max(50 ms, 25% of baseline median)"
     )

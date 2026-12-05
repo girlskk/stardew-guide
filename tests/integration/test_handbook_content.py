@@ -1,4 +1,4 @@
-"""Verify that content normalization cannot hide business or page changes."""
+"""验证内容规范化保留业务或页面变化。"""
 
 import base64
 import copy
@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "helpers"))
 from cooking_payload import decode_cooking_payload  # noqa: E402
@@ -125,7 +125,7 @@ class CookingTransportComparisonTests(unittest.TestCase):
                 self.value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
             ),
         )
-        # No gzip-container metadata becomes domain facts or comparison input.
+        # gzip 容器元数据不参与领域事实和比较输入。
         second = self.host(self.body(cooking_wrapper(self.value, mtime=10)))
         self.assertEqual(normalize_page(self.host()), normalize_page(second))
 

@@ -1,8 +1,7 @@
-"""Project mobile equipment facts from the current public combat adapter.
+"""从现役公开战斗适配器投影手机装备事实。
 
-Identities keep their native qualifiers. Prices are gold per item; probabilities
-and raw native stats are never inferred from formatted text or screenshots.
-Acquisitions and effects keep their independent content dependencies.
+身份保留原生类型限定符。价格为每件折合金币，
+概率和原生属性均来自明确事实。获取方式与装备效果保留各自的内容依赖。
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ EQUIPMENT_NATIVE = "equipment.native"
 
 
 def trinket_english(source_root, profile):
-    """Exact native tokens plus declared author default translations by ID."""
+    """按 ID 读取精确的原生标记及已声明的作者默认翻译。"""
     source = Path(source_root) / "data_sources"
     localization = read_evidence_json(source_root, "trinket.localization")
     if (
@@ -103,7 +102,7 @@ def trinket_english(source_root, profile):
 
 
 def trinket_source_evidence(source_root):
-    "Validate declared acquisition and equipment-use evidence for the mobile projection."
+    "验证手机投影声明的获取方式和装备使用证据。"
     root = Path(source_root) / "data_sources"
     manifest = json.loads((root / "catalogues/combat-rules.json").read_text("utf8"))
     entries = {row["id"]: source_path(root, row) for row in manifest["entries"]}
@@ -246,7 +245,7 @@ def trinket_source_evidence(source_root):
 
 
 def natural_trinket_acquisitions(*, facts, definitions, drops, sources):
-    """Describe the three player-facing routes and keep their native identities."""
+    """描述三条面向玩家的路线，并保留其原生身份。"""
     rule = next(
         row for row in drops if row["id"] == "Trinket:TrySpawnTrinket:monsterDrop"
     )
@@ -318,7 +317,7 @@ def natural_trinket_acquisitions(*, facts, definitions, drops, sources):
 
 
 def trinket_usage(qid, slot, effects, sources):
-    """Player-facing behavior, independently sourced from the reroll table."""
+    """面向玩家展示装备行为，来源独立于重铸表。"""
     native = sources["usageRefs"]
     frog = "StardewValley.Companions.HungryFrogCompanion::"
     frog_refs = [
@@ -446,11 +445,11 @@ def trinket_usage(qid, slot, effects, sources):
 
 
 def native_definitions(package_root, profile, equipment):
-    """Read declared native icon/price inputs for exact qualified equipment IDs.
+    """为精确的 qualified 装备 ID 读取已声明的原生图标和价格输入。
 
-    Runtime weapons/objects/boots/trinkets already have captured final tables.
-    Scoped clothing tables use the same declared author Entries as combat's
-    producer. This finite ID lookup is not a Content Patcher interpreter.
+    运行时武器、物品、鞋和饰品已有最终采集表。
+    限定范围的服饰表使用与战斗生产器相同的已声明作者 Entries。
+    此查询仅依据明确的 ID，CP 补丁解释由来源端负责。
     """
     root = Path(package_root)
     from .public_assets import source_path
@@ -537,7 +536,7 @@ def kind(row):
 
 
 def operation_acquisitions(operations, native_items, equipment_ids):
-    """Reuse complete proved operations; only actual equipment outputs appear."""
+    """复用已证实的完整操作，仅展示实际装备产出。"""
     output = {}
     for operation in operations:
         for result in operation["results"]:
@@ -618,7 +617,7 @@ def operation_acquisitions(operations, native_items, equipment_ids):
 
 
 def equipment_material_notes(acquisition, native_items):
-    """Restore known recipe inputs from their source identities."""
+    """按来源身份还原已知配方材料。"""
     if acquisition["kind"] == "crafting":
         materials = [
             f"{native_items[row['itemId']]['name']} ×{row['count']}"
@@ -657,11 +656,10 @@ def equipment_material_notes(acquisition, native_items):
 
 
 def acquisition_details(source_root, profile):
-    """Validate one native offer/event pair before giving its player description.
+    """为玩家描述某组原生报价与事件前，先验证该组合。
 
-    This display adaptation does not change the PC acquisition contract or
-    infer an event from a weapon's translated name. The original shop, event
-    and friendship facts remain the exact source inputs.
+    此展示适配保留 PC 获取合同。原始商店、事件及好感度事实作为明确输入，
+    武器译名只用于展示。
     """
     package = Path(source_root) / "data_sources/assets"
     manifest = read_source_json(package / "manifest.json")
@@ -750,11 +748,10 @@ def acquisition_details(source_root, profile):
 
 
 def combat_acquisitions(*, drops, monsters, locations, slayer_rewards, equipment_ids):
-    """Project proved drops and slayer rewards with independent dependencies.
+    """投影已证实的掉落和杀怪奖励，保留各自的独立依赖。
 
-    A source identity combines native equipment, native drop rule and its
-    explicit scope. Repeated weighted slots in the same candidate pool form
-    one channel; no total drop probability is inferred from those weights.
+    来源身份由原生装备、原生掉落规则及明确范围组成。
+    同一候选池中的重复权重槽合并为一条渠道，总掉落概率仍需独立证据。
     """
     output, seen = {}, set()
     monsters = {row["id"]: row for row in monsters}
@@ -763,7 +760,7 @@ def combat_acquisitions(*, drops, monsters, locations, slayer_rewards, equipment
         for roll in rule["rolls"]:
             qid = roll.get("itemId")
             if qid not in equipment_ids or qid.startswith("(TR)"):
-                continue  # Natural trinkets already have their proved channels.
+                continue  # 自然产出的饰品已有经证实的获取渠道。
             player = roll["player"]
             groups = {}
             if rule["player"]["scope"] == "common":
@@ -865,7 +862,7 @@ def combat_acquisitions(*, drops, monsters, locations, slayer_rewards, equipment
 
 
 def author_keychain_acquisitions(source_root):
-    """Connect the two current keychains to their exact author reward actions."""
+    """将现役两款钥匙扣关联到作者定义的精确奖励动作。"""
     package = Path(source_root) / "data_sources/assets"
     manifest = read_source_json(package / "manifest.json")["files"]
 
@@ -980,10 +977,10 @@ def author_keychain_acquisitions(source_root):
 
 
 def native_reward_acquisitions(source_root, profile):
-    """Finite native reward channels proved by already-declared full members.
+    """依据已声明的完整成员核实有限的原生奖励渠道。
 
-    The equipment IDs and pool rules are explicit; the source checks protect
-    this version-specific adaptation without interpreting arbitrary C#.
+    装备 ID 和随机池规则均显式提供。来源检查保护此特定版本的适配，
+    无需解释任意 C#。
     """
     mine = read_semantic_text(source_root, "game.mine-shaft")
     replacement = mine.split("public Item GetReplacementChestItem(int floor)", 1)[

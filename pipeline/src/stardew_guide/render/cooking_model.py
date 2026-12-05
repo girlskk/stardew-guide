@@ -1,7 +1,7 @@
-"""Build the cooking catalogue from explicit source and semantic facts.
+"""根据显式来源与语义事实构建料理图鉴。
 
-Layer: page model/adaptation. Native object and recipe IDs remain authoritative;
-localization, source attribution and display summaries never drive rules.
+本模块属于页面模型与适配层。原生物品和配方 ID 是权威标识。
+本地化、来源归属和展示摘要用于显示，规则独立计算。
 """
 
 from __future__ import annotations
@@ -117,10 +117,10 @@ def owner_pack(mod_id):
 
 
 def scene_object_metadata(sources, native_id, obj):
-    """Project scene roles from ID-addressed native rules, never display text.
+    """通过 ID 定位原生规则并投影场景角色。
 
-    Native Object.Is* deliberately tests Name/Category. That property is a
-    rule input, not a lookup key. A role alone does not prove a spawn route.
+    原生 Object.Is* 明确检测 Name 或 Category，这些属性用作规则输入。
+    角色本身不足以证明某条生成途径。
     """
     kind, rule_id, refs = None, None, []
     appearance = dict(
@@ -160,8 +160,8 @@ def scene_object_metadata(sources, native_id, obj):
         kind, rule_id = "unverified-litter", "native-type:Litter:unverified"
         refs.append(source_ref(sources, "Data/Objects", native_id))
     if native_id == "Cornucopia_SeaSaltRock" and kind == "unverified-litter":
-        # Both installed native definitions agree on this ID's minable role;
-        # extra drops remain separate rules and are not claimed exhaustive.
+        # 已安装的两套原生定义均确认此 ID 可开采。
+        # 额外掉落按独立规则处理，所列规则仅涵盖已证实部分。
         definitions = []
         for source in sources["mods"]:
             if source["modId"] not in {
@@ -254,7 +254,7 @@ def scene_object_metadata(sources, native_id, obj):
 def detail_event_variants(
     sources, objects, records, machine_input_states, machine_variants
 ):
-    """Materialize local-only cases through existing numeric domain rules."""
+    """通过现有领域数值规则生成仅适用于局部试算的情形。"""
     rules = detail_from_sources(
         profile=sources["profile"],
         objects=objects,
@@ -385,7 +385,7 @@ def detail_event_variants(
 
 
 def build_catalogue(sources, profile=None, *, animals, machine_input_states):
-    """Return one current cooking payload without writing output."""
+    """返回当前的一份料理载荷，写入由调用方负责。"""
     profile = profile or sources["profile"]
     raw = sources["assets"]
     event_rules = {
@@ -496,8 +496,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
         "sns_potion_item",
     }
     medicine_ids = {item for item, values in tags.items() if values & medicine_tags}
-    # These IDs are declared by the installed pack's native source rules,
-    # including untagged SVE objects. Never infer them from display names.
+    # 这些 ID 由已安装内容包的原生来源规则声明，包括没有标签的 SVE 物品。
+    # 显示名仅用于展示。
     for source in mods:
         if source["modId"].casefold() != "maddog.hashtagbearfam":
             continue
@@ -519,9 +519,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
         or obj.get("Category") == -7
         or (obj.get("IsDrink") and obj.get("Edibility", -300) > -300)
     }
-    # These already catalogued templates obtain their actual quality, preserve
-    # and price from the shared native machine adapter. A template's inedible
-    # base definition does not remove the real flavored product from details.
+    # 这些已收录的模板实际可得的品质、加工口味和价格由共用原生设备适配器提供。
+    # 即使基础模板不可食用，真实带口味的产出也应保留在详情中。
     machine_detail_targets = {
         "(O)Cornucopia_Candles",
         "(O)Cornucopia_DriedFlower",
@@ -579,9 +578,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
             action.update(label=label, condition=None, sourceRefs=action_refs)
 
     quality_rules = {row["id"]: row for row in raw["rules/quality-sources"]["rules"]}
-    # Animal models own obtainable product membership and the four native
-    # product qualities. Consumption and profession prices use the same pure
-    # object rules as other cooking facts, without a second price table.
+    # 动物模型提供可获得的产出及四种原生品质。
+    # 食用和职业售价与其他料理事实共用纯物品规则。
     milk_sources = {}
     for animal in animals["animals"]:
         for field in ("ProduceItemIds", "DeluxeProduceItemIds"):
@@ -735,8 +733,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
     unlock_index = {}
 
     def add_unlock(recipe_id, kind, label, condition, source_refs):
-        # Game asset names are case-insensitive; recipe dictionary keys are
-        # case-sensitive. Normalize only the asset identity, never entity IDs.
+        # 游戏资产名不区分大小写，配方字典键区分。
+        # 只归一化资产身份，实体 ID 保持原样。
         origin_asset = condition.get("asset") or condition.get("target")
         origin = (
             origin_asset.casefold() if origin_asset else None,
@@ -1088,8 +1086,7 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
                     if aid not in unlock_record["acquisitionIds"]:
                         unlock_record["acquisitionIds"].append(aid)
                     unlock_record["conditionLabel"] = supply
-    # Merged mail, triggers and only the event assets with actual teaching
-    # consumers are independent of the currently selected player's progress.
+    # 合并的信件、触发器和具有教学用途的事件资产独立于当前玩家的选择与进度。
     for native_target, definition in raw.items():
         if (
             native_target != "Data/mail"
@@ -1179,7 +1176,7 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
                     else None,
                 }
                 add_unlock(native, kind, label, condition, [ref(native_target, key)])
-    # Retain scoped learning actions, mail, events and their native CP conditions.
+    # 保留与学习有关的动作、信件、事件及其原生 CP 条件。
     for source in mods:
         for index, change in enumerate(changes(source["data"])):
             native_target = str(change.get("Target", "")).replace("\\", "/")
@@ -1227,8 +1224,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
                             + str(key)
                         ],
                     )
-    # Authored patches of one native teaching source are alternatives. Wait
-    # until every branch is known so source order cannot turn OR into AND.
+    # 同一原生教学来源的作者补丁是备选分支。
+    # 收集全部分支后再组合，避免来源顺序把“或”误作“且”。
     for record in unlocks:
         patch_label = learning_patch_condition_label(
             record["condition"].get("contentPatches", [])
@@ -1238,8 +1235,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
         )
     for recipe in recipes:
         recipe["unlockIds"] = unlock_by_recipe.get(recipe["id"], [])
-    # Crafting recipes use their native boolean output type; big-craftable IDs
-    # overlap object IDs and must never be mistaken for consumable outputs.
+    # 制作配方使用原生布尔型产出类型。
+    # 大型可制作物品的 ID 与普通可食用物品 ID 重叠，必须按类型区分。
     for native, value in raw.get("Data/CraftingRecipes", {}).items():
         parts = value.split("/")
         if len(parts) < 4 or parts[3].lower() != "false":
@@ -1537,8 +1534,7 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
             )
             if case.get("locationRuleId"):
                 condition["locationRuleId"] = case["locationRuleId"]
-            # Residual world/random requirements stay separate from known input
-            # state facts; the shared adapter supplies their player wording.
+            # 剩余世界条件和随机要求与已知输入状态分开，共用适配器提供面向玩家的说明。
             conditions = [
                 machine_case_label(
                     case,
@@ -1682,8 +1678,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
             }
         )
         if item_id in detail_ids and obj.get("Edibility", -300) <= -300:
-            # Drop an unproved template state, but retain real unflavored
-            # outputs such as the native chicken/ostrich pickled-egg rules.
+            # 去除未经证实的模板状态，同时保留真实的无口味产出，
+            # 例如由原生鸡蛋与鸵鸟蛋制作的腌蛋。
             qualities = (
                 sorted(
                     {
@@ -1951,8 +1947,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
                         **facts,
                     )
                 )
-    # The same native reference owns one set of consumption facts. Machines
-    # and shops supply actual legal quality/preserve states, not guessed stars.
+    # 同一个原生引用只有一份食用事实。
+    # 实际可得的品质和加工口味取自设备及商店的规则。
     all_items = {item["id"]: item for item in [*item_records, *detail_records]}
     native_types = {
         "348": "wine",
@@ -2318,8 +2314,8 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
         for variant in item["variants"]:
             variant_icon = icons["variants"].get(variant["id"])
             if variant.get("flavorType") in {"wine", "juice"} and variant_icon is None:
-                # Native quality changes the star/price, not the preserved
-                # ingredient's captured color; reuse that same-flavor sprite.
+                # 原生品质影响星级和售价，加工原料的已采集颜色维持原值。
+                # 继续复用同一口味的精灵图。
                 variant_icon = icons["variants"].get(
                     identity(
                         item["id"],
@@ -2463,8 +2459,7 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
             sources, owner_pack=owner_pack, expand=expand
         ),
     )
-    # Display text follows the same native use facts as the detail. Authored
-    # descriptions/HUD messages may state an obsolete number of grants.
+    # 显示文本与详情共用原生使用规则。作者的描述或 HUD 提示可能记录了已过时的发放数量。
     description_refs = {}
     recipe_books = {
         "(O)MadDog.HashtagBearFam_" + native: kind
@@ -2584,7 +2579,7 @@ def build_catalogue(sources, profile=None, *, animals, machine_input_states):
 
 
 def build(source_root, profile, *, animals, crops, fish, ponds):
-    """Public build boundary used by the existing scenario orchestrator."""
+    """现有场景编排器使用的公开构建入口。"""
     sources = load(source_root, profile)
     return build_catalogue(
         sources,

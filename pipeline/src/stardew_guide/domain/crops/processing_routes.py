@@ -1,9 +1,8 @@
-"""Pure crop machine routes from explicit objects, ordered rules and conditions.
+"""用明确的物品、原生有序规则与条件计算纯作物加工路线。
 
-Prices are g, quantities are items, times are game minutes or device days.
-Source references index the original machine/mill rule inputs; translated paths
-and source labels belong to the stage adapter and never control rule selection.
-This is the crop route algorithm, not the animal engine or a generic interpreter.
+价格以金币计，数量以件计，时间以游戏分钟或设备天计。
+来源引用指向原始的设备与磨坊规则输入。路径译文与来源标签由阶段适配器提供，
+不参与规则选择。此算法用于作物，动物加工有独立的执行方式。
 """
 
 import json
@@ -75,7 +74,7 @@ def _norm(value):
 
 
 def truncate(value) -> int:
-    """Apply the crop route/aging price truncation, including its epsilon."""
+    """应用作物路线与陈酿的价格截断规则，包括 epsilon。"""
     return math.floor(value + 1e-8)
 
 
@@ -85,7 +84,7 @@ def _quality(value):
 
 
 def sale_price(objects, item, price, *, artisan=True, tiller=False, quality=0) -> int:
-    """Price one route object without changing the machine's input base."""
+    """为路线中的一个物品定价，保留设备的输入基础价。"""
     _quality(quality)
     if type(artisan) is not bool or type(tiller) is not bool:
         raise TypeError("Crop route professions must be bool")
@@ -142,7 +141,7 @@ def _condition_status(requirements):
 
 
 def _exclude(contexts, conjunction):
-    """Ordered, disjoint cases for NOT(all requirements of one admission)."""
+    """生成有序且互斥的情形，表示某个匹配规则的要求并未全部满足。"""
     alternatives, prefix = [], []
     for requirement in conjunction:
         opposite = dict(requirement, expected=not requirement["expected"])
@@ -252,10 +251,10 @@ def _admission(objects, trigger, item, preserve=None, quality=0):
 def step_options(
     objects, rules, mill_rules, item, price, *, machine_ids, preserve=None, quality=0
 ):
-    """Return conditional ordered candidates and explicit unresolved admission.
+    """返回有序的条件候选以及明确标注的未判定匹配情形。
 
-    A later rule is only available when every earlier applicable case failed.
-    Unsupported guards preserve that ordering but never create numeric facts.
+    只有前面所有适用情形均未匹配时，才可用后续规则。
+    不支持的限制仍保留其规则顺序，数值保持未知。
     """
     _quality(quality)
     options, unresolved, machine_contexts = [], {}, {}
@@ -323,8 +322,7 @@ def step_options(
             for output_index, output in enumerate(rule.get("OutputItem", [])):
                 if not output_contexts:
                     break
-                # The native random seed workflow belongs to seed acquisition,
-                # not this fixed-product sale-route catalogue.
+                # 原生随机种子流程归种子获取方式管理。此销售路线目录只收录固定产出。
                 if (machine, rule["Id"], output.get("OutputMethod")) == (
                     "25",
                     "Default",
@@ -511,7 +509,7 @@ def step_options(
 
 
 def routes(objects, rules, mill_rules, item, *, machine_ids):
-    """Enumerate ordered crop routes up to four steps without revisiting outputs."""
+    """枚举最多四步的有序作物路线，每种产出只访问一次。"""
     if isinstance(machine_ids, (str, bytes)):
         raise TypeError("Crop routes require explicit native machine IDs")
     machine_ids = tuple(machine_ids)

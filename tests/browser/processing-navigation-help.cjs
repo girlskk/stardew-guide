@@ -1,4 +1,4 @@
-// Actual generated handbook in desktop Windows Chrome.
+// 在桌面版 Windows Chrome 中使用实际生成的手册。
 "use strict";
 
 const fs = require("node:fs");
@@ -200,8 +200,8 @@ async function screenshot(page, identity, name) {
   });
 }
 async function additionalEquipment(frame) {
-  // Independent expectations from the captured native crafting records. These
-  // do not derive an expected recipe or learning condition from the product.
+  // 根据采集的原生制作记录独立编写预期。
+  // 预期配方和学习条件可脱离产品独立验证。
   const expected = {
     10: {
       recipeId: "Bee House",
@@ -551,7 +551,7 @@ async function defaultAndMenu(page, identity) {
     .locator("#app-tabs button")
     .allTextContents();
   assert.deepEqual(desktopLabels, labels);
-  // Verify each actual sidebar action against its declared route.
+  // 按声明的路由逐项核对侧栏实际操作。
   for (const view of views) {
     await select(page, view);
     const hash = await page.evaluate(() => location.hash);

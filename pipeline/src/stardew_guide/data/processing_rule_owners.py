@@ -1,10 +1,9 @@
-"""Explicit native processing-rule providers and BigCraftable creators.
+"""提供明确的原生加工规则提供者及大型可制作物品的创建者。
 
-Rule providers use the current scoped cooking patches. Machine creation also
-reads the declared base capture's BigCraftable definitions, since the cooking
-package contains only its cooking-related patch subset. Existing native rules
-and machines remain vanilla; edits never claim their creation. IDs, not names
-or namespaces, join the effective records to manifest-backed definitions.
+规则提供者取自当前限定范围的料理补丁。设备创建还读取已声明基础采集
+中的大型可制作物品定义，因为料理包只含料理相关的补丁子集。
+对已有原生规则及设备的编辑不改变其原版创建归属。
+通过 ID 将生效记录与清单声明的定义关联。
 """
 
 import re
@@ -16,7 +15,7 @@ from .source_json import read_source_json
 
 
 def rule_owners(sources):
-    """Return added (bare machine ID, rule ID) -> content-provider sets."""
+    """返回新增的裸设备 ID 与规则 ID 组合到内容提供者集合的映射。"""
     owners = {}
     native_rules = {
         key.removeprefix("(BC)"): {
@@ -138,10 +137,10 @@ def _base_machine_definitions(source_root):
 
 
 def machine_owners(sources):
-    """Return effective bare BigCraftable ID -> declared creator, or OTHER.
+    """将生效的裸 BigCraftable ID 关联到声明的创建者，或返回 OTHER。
 
-    Native Name/SpriteIndex fields prove a whole definition; their values do
-    not infer identity or ownership. Ambiguous creation claims are rejected.
+    原生 Name 和 SpriteIndex 字段证明完整定义，字段值不参与身份或归属推断。
+    创建归属存在歧义时直接报错。
     """
     current = sources["assets"].get("Data/BigCraftables", {})
     vanilla = sources["vanilla"].get("Data/BigCraftables", {})

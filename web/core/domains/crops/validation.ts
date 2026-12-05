@@ -300,7 +300,7 @@ function planting(value: unknown, path: string): CropPlanting {
     sourceRefs: sourceRefs(data.sourceRefs, `${path}.sourceRefs`),
   };
 }
-/** Shared annual-crop projection boundary, also consumed by thin plant item summaries. */
+/** 共用的一年生作物投影入口，轻量植物物品摘要也从这里读取。 */
 export function parseCropGrowth(value: unknown, path = "growth"): CropGrowth {
   const data = object(value, path);
   const axes = object(data.axes, path + ".axes");
@@ -552,7 +552,7 @@ function profile(
   return result;
 }
 
-/** External payloads fail explicitly; malformed facts never become empty results. */
+/** 外部载荷有误时明确报错。空结果只表示有效查询无匹配项。 */
 export function parseMobileCropData(value: unknown): MobileCropData {
   const data = object(value, "data");
   if (Object.keys(data).length !== 2) {

@@ -1,4 +1,4 @@
-/* Cooking page controller: injected state/storage/model, one shared lifecycle. */
+/* 料理页面控制器注入状态、存储和模型，共用同一个生命周期。 */
 (() => {
   "use strict";
   window.GuidePageEntry = Object.freeze({
@@ -12,13 +12,13 @@
       if (!isCurrent()) {
         return null;
       }
-      // The public active-page input remains complete JSON for actual DOM consumers.
+      // 公开的当前页面输入保留完整 JSON，供实际的 DOM 消费者读取。
       dataNode.textContent = text;
       const State = window.CookingState;
       const Model = window.GuideCookingModel;
       const release = [];
       const views = ["catalogue", "ingredients", "pairing", "info"];
-      // Read the current bootstrap context now. A rejected context must not become all content.
+      // 此处读取当前启动上下文。上下文校验失败时须保持失败状态。
       const input = window.GuideCookingContentModel.resolve(
         data,
         window.GuideEffectiveInput.create({

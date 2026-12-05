@@ -1,4 +1,4 @@
-// Pure processing application: same registry and normalized state for every presentation.
+// 纯加工应用，所有展示共用同一注册表和规范化状态。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;
@@ -335,8 +335,8 @@
           );
         }
       }
-      // Each section retains only its latest value at each explicit dependency
-      // boundary. Layout and the other table's sort do not invalidate these facts.
+      // 在每个显式依赖边界，各部分只保留最新值。
+      // 布局变化及其他表格重新排序时，现有事实仍有效。
       function memo(section, kind, key, calculate) {
         const previous = section.get(kind);
         if (previous?.key === key) {

@@ -1,4 +1,4 @@
-// Pure listener contracts with event fixtures; no sockets, browser or sampling.
+// 使用事件样例检查纯监听器契约，无需套接字、浏览器或采样。
 "use strict";
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");

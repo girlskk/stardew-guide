@@ -1,4 +1,4 @@
-"""Scoped cooking text adaptation from declared game/Mod language resources."""
+"""从已声明的游戏和 Mod 语言资源适配料理文案。"""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ SCENE_NAMES = {
 
 
 def object_display_text(item_id, text, *, description=False):
-    """Display a known source's missing localization without inventing a name."""
+    """为已知来源补充缺失的本地化展示，名称须有证据支持。"""
     scene_text = {
         "(O)590": ("古物点", "使用锄头挖掘的场景古物点，产物由地点挖掘规则决定。"),
         "(O)SeedSpot": (
@@ -126,8 +126,8 @@ def object_display_text(item_id, text, *, description=False):
         and item_id in SCENE_NAMES
         and not re.search("[\u4e00-\u9fff]", text)
     ):
-        # Some native scene-only objects have an English debug display name.
-        # This is an ID-addressed display adapter, never an identity lookup.
+        # 部分仅在场景中出现的原生物品使用英文调试名。
+        # 此适配器按 ID 读取展示文案，物品身份已经明确。
         return SCENE_NAMES[item_id]
     if (
         item_id == "(O)MadDog.HashtagBearFam_EasyPerfectionRecipeBook"
@@ -141,8 +141,8 @@ def object_display_text(item_id, text, *, description=False):
             else "配方书（中文名称待补充）"
         )
     if item_id == "(O)SpecificBait" and description and "{0}" in text:
-        # Native SpecificBait_Description formats its fish-name argument. The
-        # unflavored entity has no fish ID; describe that explicit generic scope.
+        # 原生 SpecificBait_Description 会格式化鱼名实参。
+        # 无口味实体没有鱼类 ID，应描述其明确的通用适用范围。
         return text.replace("{0}", "指定鱼类")
     if item_id in FACTORY_NAMES:
         if description and re.search(r"\{\d+\}", text):
@@ -155,7 +155,7 @@ def object_display_text(item_id, text, *, description=False):
 
 
 def generic_factory_names(objects, localizer):
-    """Three native generic objects through the profile's authoritative locale."""
+    """根据该环境配置认定的权威语言资源处理三种原生通用物品。"""
     return {
         identity[3:]: object_display_text(
             identity,
@@ -169,7 +169,7 @@ def generic_factory_names(objects, localizer):
 
 
 class Localizer:
-    """Resolve names by their native asset/key, never by reverse name lookup."""
+    """按原生资产和键解析名称。"""
 
     def __init__(
         self, strings, translations=None, asset_refs=None, translation_refs=None
@@ -239,11 +239,10 @@ class Localizer:
 
 
 def shop_display_name(shop_id, shop, localizer, npc_names):
-    """Display one native shop through declared language/NPC identities.
+    """通过已声明的语言资源和 NPC 身份显示原生商店。
 
-    Some native shops deliberately have Any/AnyOrNone owners; these are not
-    character IDs. A missing title uses a generic product label, with the real
-    shop ID retained in acquisition facts for inspection, never a guessed name.
+    有些原生商店将归属设为 Any 或 AnyOrNone，这两个值没有对应人物 ID。
+    缺少名称时显示通用商品标签，并保留获取事实中的原生商店 ID 供查阅。
     """
     context = shop_context_request(shop_id)
     if context:
@@ -298,8 +297,8 @@ def shop_display_name(shop_id, shop, localizer, npc_names):
         "RSVFestPika": ("Gus", "Pika"),
         "RSVJioShop": ("Jio",),
     }
-    # Registered native shops carry their real place/event context. These
-    # are explicit source identities, never a parser of the shop ID words.
+    # 已登记的原生商店带有实际的地点和事件场景。
+    # 此处显式指定来源身份，无需拆解商店 ID 的字词。
     desert_npcs = {
         name: npc
         for name, npc in (
@@ -388,8 +387,7 @@ def shop_display_name(shop_id, shop, localizer, npc_names):
         return "／".join(
             dict.fromkeys(npc_names[native] for native in owners)
         ) + "商店", []
-    # The relationship to a native NPC is explicit here; parsing IDs or
-    # translating their words would invent a title that the sources lack.
+    # 此处显式声明与原生 NPC 的关系。拆解或直译 ID 会产生来源中并不存在的称号。
     festival_owners = {
         "Festival_DanceOfTheMoonlightJellies_Pierre": "Pierre",
         "Festival_EggFestival_Pierre": "Pierre",

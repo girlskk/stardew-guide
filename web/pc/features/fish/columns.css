@@ -1,4 +1,4 @@
-/* Semantic columns override legacy positional widths/alignment after settings changes. */
+/* 设置变化后，按语义列定义覆盖原先按位置设置的宽度和对齐方式。 */
 html[data-app-kind="fish"] table.fish-flex-table {
   min-width: 0 !important;
   max-width: none;

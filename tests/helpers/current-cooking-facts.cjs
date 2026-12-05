@@ -1,5 +1,5 @@
 "use strict";
-// Fixture construction for the current item facts.
+// 构造当前物品事实的测试样例。
 function build(data) {
   const existing = new Map(data.itemFacts.items.map((item) => [item.id, item]));
   const items = data.ingredientItems.map((item) =>

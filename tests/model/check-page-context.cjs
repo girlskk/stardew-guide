@@ -1,4 +1,4 @@
-// Pure current context contract and the shared startup/context entry in an explicit host.
+// 在显式宿主中核对当前纯上下文合同和共用的启动及上下文入口。
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

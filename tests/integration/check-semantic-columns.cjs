@@ -74,8 +74,8 @@ assert.throws(
   () => C.normalizeOrder([{ id: "x" }, { id: "x" }], []),
   /Invalid semantic/,
 );
-// Static native-ID defaults annotate presentation without changing the source
-// directory, current legal choices, fixed identity or newly introduced IDs.
+// 静态原生 ID 默认值用于标注展示。来源目录、当前合法选项、
+// 固定身份及新增 ID 均保持原样。
 const nativeDefs = Object.freeze(
   [
     ...defs,

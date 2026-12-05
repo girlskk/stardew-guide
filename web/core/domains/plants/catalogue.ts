@@ -67,7 +67,7 @@ export function isPlantViewKind(value: unknown): value is PlantViewKind {
     typeof value === "string" && plantViewKinds.some((kind) => kind === value)
   );
 }
-/** Native O identity or a canonical native tree-type/rule composite, never a display name. */
+/** 采用原生 O 类型标识，或由原生树木类型和规则构成的规范复合标识。 */
 export function isPlantIdentity(value: unknown): value is string {
   if (typeof value !== "string") {
     return false;
@@ -138,9 +138,9 @@ export interface PlantListEntry {
   } | null;
   readonly seasons: readonly PlantSeason[];
   readonly special: boolean;
-  /** Normal-quality prices used by the existing list sort. */
+  /** 现有列表排序使用的普通品质售价。 */
   readonly priceRange: readonly [number, number] | null;
-  /** Current-condition prices for the qualities supported by the list facts. */
+  /** 列表事实支持的各品质在当前条件下的售价。 */
   readonly qualityPriceRange: readonly [number, number] | null;
   readonly priceKind: "item" | "produce";
   readonly growth:

@@ -1,4 +1,4 @@
-"""Native definition projections keep identities, order and independent values."""
+"""原生定义投影保留标识、顺序和各自独立的值。"""
 
 import sys
 import unittest

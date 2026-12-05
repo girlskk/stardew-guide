@@ -1,4 +1,4 @@
-"""Finite real native sprites for the independent plants package consumers."""
+"""采集独立植物包消费的指定原生精灵图。"""
 
 from __future__ import annotations
 

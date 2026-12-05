@@ -1,4 +1,4 @@
-// Actual full seasonal records; stable identities and every visible source cell.
+// 核对实际完整的分季记录、稳定身份和每个可见来源单元格。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -103,8 +103,8 @@ function tablePlans(sectionHTML, role) {
           return [id, plain(cell[2])];
         }),
       );
-      // Harvests, seed expenditure and profit depend on the queried season and
-      // planting mode. Only game facts are invariant across seasonal projections.
+      // 收获、种子支出与利润取决于查询季节及种植模式。
+      // 各季投影之间，只有游戏事实保持不变。
       return [
         seed,
         invariantIds.map((id) => {

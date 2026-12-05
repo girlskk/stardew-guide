@@ -1,6 +1,6 @@
 import type { MobileCropData, MobileCropProfile } from "./contracts";
 
-/** Apply the shared selection to recorded facts, never simulate Mod patch order. */
+/** 将共享选择应用到已采集的事实，Mod 补丁应用顺序无需模拟。 */
 export function selectCropProfile(
   data: MobileCropData,
   selectedMods: readonly string[],
@@ -17,9 +17,8 @@ export function selectCropProfile(
   const alternatives = data.cropAlternatives
     .filter(({ withoutPack }) => !allowed.has(withoutPack))
     .map(({ crop }) => crop);
-  // SVE replaces the full Joja seed list. When disabled, restore only the
-  // original Joja offers by native seed ID; other stores still use their
-  // captured active content dependencies.
+  // SVE 会替换 Joja 的全部种子列表。禁用 SVE 时，按种子原生 ID 恢复
+  // Joja 的原有报价。其他商店仍使用采集记录中的现役内容依赖。
   const originalJojaOffers = allowed.has("SVE")
     ? new Map()
     : new Map(

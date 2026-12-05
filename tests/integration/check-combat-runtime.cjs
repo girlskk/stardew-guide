@@ -1,4 +1,4 @@
-// Current public entry/lifecycle, unchanged source and explicit facts. No layout claims.
+// 用原样源码和明确事实核对当前公开入口与生命周期。
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

@@ -1,4 +1,4 @@
-/* One document startup owner; domain entries only prepare their public page. */
+/* 文档启动由一个模块负责，领域入口各自只准备公开页面。 */
 (() => {
   "use strict";
   const kinds = [
@@ -35,7 +35,7 @@
   function report(error) {
     window.console.error("Guide page startup failed", error);
   }
-  // Keep postMessage out of return position: WebKit must retain this sender.
+  // 单独调用 postMessage，确保 WebKit 保留发送方的 this。
   function send(type) {
     window.parent.postMessage(
       { type, protocolVersion: 1, kind: configuration.kind },
@@ -55,8 +55,8 @@
       ].every((name) => typeof value[name] === "function")
     );
   }
-  // Parser-installed controllers and prepare hooks can publish before failing.
-  // Only take the current document API created after this startup owner loaded.
+  // 解析期间注册的控制器和准备钩子可能在报错前发布接口。
+  // 仅获取当前启动模块加载之后创建的当前文档 API。
   function newPublicPage() {
     const candidate = window.GuidePage;
     return candidate !== initialPublicPage && validPage(candidate)
@@ -302,7 +302,7 @@
       fail(error);
     }
   }
-  // Independent reports also need parser-error coverage before configuration.
+  // 独立报告也须先能捕获解析错误，再应用配置。
   const failed = (event) =>
     fail(
       event.error ||

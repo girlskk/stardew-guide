@@ -1,4 +1,4 @@
-"""Render searchable source metadata from the scenario being bundled."""
+"""按打包所用场景渲染可搜索的来源元数据。"""
 
 import re
 from html import escape
@@ -144,7 +144,7 @@ HELP_OVERVIEWS = {
 
 
 def overview_markup(kind):
-    """Render declared reading priorities; these do not calculate or filter facts."""
+    """渲染已声明的阅读优先级，事实计算和筛选由领域负责。"""
     if kind not in HELP_OVERVIEWS:
         raise ValueError("Unknown help overview: " + str(kind))
     title, description, items = HELP_OVERVIEWS[kind]
@@ -171,7 +171,7 @@ def overview_markup(kind):
 
 
 def _processing_topics(source, *, ordinary_device):
-    """Compose declared topic templates without inspecting rendered HTML."""
+    """直接组装已声明的专题模板，无须检查已渲染 HTML。"""
     return {
         topic + "_help": Template(
             source(TEMPLATES + "processing-help-" + topic + ".html")
@@ -181,7 +181,7 @@ def _processing_topics(source, *, ordinary_device):
 
 
 def crop_help(source, profile, *, assembly=None):
-    """Render the full crop explanation from its single-source topic fragments."""
+    """根据单一来源的主题片段渲染完整作物说明。"""
     content = Template(source(TEMPLATES + "guide-help-crops.html")).substitute(
         _processing_topics(source, ordinary_device="机器")
     )
@@ -189,7 +189,7 @@ def crop_help(source, profile, *, assembly=None):
 
 
 def processing_help(source, profile, *, assembly=None):
-    """Compose crop, animal and fish processing topics from their actual owners."""
+    """向作物、动物和鱼类模块获取并组装各自维护的加工专题。"""
     topics = _processing_topics(source, ordinary_device="设备")
     content = "".join(topics[topic + "_help"] for topic in PROCESSING_TOPICS)
     content += source(TEMPLATES + "guide-help-animal-products.html")
@@ -202,7 +202,7 @@ def processing_help(source, profile, *, assembly=None):
 
 
 def domain_help(source, domain, profile, *, assembly=None):
-    """Fill the declared reusable processing fragment in each domain's help."""
+    """在各领域的帮助中填入已声明的共用加工片段。"""
     if domain == "crops":
         return crop_help(source, profile, assembly=assembly)
     fragments = {
@@ -221,7 +221,7 @@ def domain_help(source, domain, profile, *, assembly=None):
 
 
 def profile_help(template, profile, *, assembly=None, identity=None):
-    """Render explicit presentation-only profile blocks before page assembly."""
+    """在页面装配前渲染显式的场景展示区块。"""
     if profile not in ("vanilla", "modded"):
         raise ValueError("Unknown help profile: " + str(profile))
 
@@ -242,7 +242,7 @@ def profile_help(template, profile, *, assembly=None, identity=None):
 
 
 def render_help(domain, profile, source, *, hidden=True, assembly=None):
-    """Compose player rules from explicit current templates and profile."""
+    """根据显式的现行模板和场景组装玩家规则说明。"""
     if domain not in ("crops", "fish", "animals"):
         raise ValueError("Unknown help domain: " + str(domain))
     kind = "planting" if domain == "crops" else domain

@@ -1,4 +1,4 @@
-"""Typed seed acquisition methods follow explicit native producer branches."""
+"""带类型的种子获取方式沿用明确的原生生产分支。"""
 
 import sys
 import unittest

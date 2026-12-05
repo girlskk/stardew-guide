@@ -1,4 +1,4 @@
-// Independent raw-source reader for common pages and explicit environment inputs.
+// 读取共用页面的原始来源及明确提供的环境输入。
 const fs = require("node:fs");
 const SCENARIOS = ["vanilla", "modded"];
 const KINDS = [

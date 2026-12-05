@@ -1,4 +1,4 @@
-/* Same-batch Chrome checks against the actual handbook and captured native facts. */
+/* 在 Chrome 中基于同批实际手册和已采集的原生事实执行检查。 */
 "use strict";
 
 const Item = require("../helpers/item-detail-browser.cjs");
@@ -1054,7 +1054,7 @@ async function armorCraftingCase(page, identity) {
     }
     await close(frame);
   }
-  // A legal current choice persists without introducing an old preference migration.
+  // 当前合法选择可持久化，无需迁移旧偏好。
   frame = await route(page, "equipment", armor.length ? "armor" : "rings");
   const category = armor.length ? "armor" : "rings";
   const target = table(frame, "equipment", category);

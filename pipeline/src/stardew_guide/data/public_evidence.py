@@ -1,9 +1,8 @@
-"""Public source evidence selected by native/stable identities.
+"""按原生或稳定身份选择公开来源证据。
 
-Layer: source adaptation. The explicit source root and evidence ID select a
-record; date, environment, UI and active profile never select another capture.
-The index owns provenance and paths. Native IL is stored once by full member
-signature and finite evidence documents declare the members they use.
+来源适配层按明确的证据根目录与证据 ID 选择记录，使用单一现役采集。
+索引记录来源与路径。原生 IL 按完整成员签名只保存一份，
+范围明确的证据文档声明各自引用的成员。
 """
 
 from __future__ import annotations
@@ -104,11 +103,10 @@ def _bytes_file(path):
 
 
 def clear_evidence_cache():
-    """End a read context before importing new facts in the same process.
+    """在同一进程导入新事实前，结束本次读取上下文。
 
-    Ordinary builds keep their explicit source immutable. A new process or an
-    explicit reset opens the new repository state; no date-based invalidation
-    or environment lookup chooses another source.
+    普通构建使用的显式来源在执行期间保持不变。启动新进程或明确重置后，
+    才使用新的仓库状态。来源选择与日期及环境无关。
     """
     _cached_index.cache_clear()
     _json_file.cache_clear()

@@ -1,4 +1,4 @@
-/* Actual H5 cooking journeys at the approved iPhone 16 dimensions. */
+/* 在获准的 iPhone 16 尺寸下操作实际 H5 料理页面。 */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");

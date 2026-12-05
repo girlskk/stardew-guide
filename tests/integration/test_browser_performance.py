@@ -1,4 +1,4 @@
-"""Synthetic comparison contracts; no Chrome or measured timings."""
+"""使用合成数据检查比较契约，无须运行 Chrome 或采集实际耗时。"""
 
 import json
 import subprocess
@@ -234,7 +234,7 @@ class BrowserPerformanceComparison(unittest.TestCase):
             measurement["counts"]["checksFailed"] = 0
 
     def interaction_fixture(self):
-        """Handwritten actual-scope-shaped data, without pretending to measure a browser."""
+        """手工构造符合实际验收范围结构的样例数据，仅用于比较契约。"""
         operations = [
             ("planting-filter-restore", "planting"),
             ("processing-filter-restore", "processing"),
@@ -479,7 +479,7 @@ class BrowserPerformanceComparison(unittest.TestCase):
                 )
 
     def navigation_fixture(self, include_animals=False):
-        """The 48-group retained baseline and an explicit 8-group retry, all synthetic."""
+        """以合成数据表示保留的 48 组基准及明确的 8 组重试。"""
         kinds = ["planting", "processing", "fish", "animals"]
         method = {
             "selectedProtocols": ["file", "http"],
@@ -764,7 +764,7 @@ class BrowserPerformanceComparison(unittest.TestCase):
     def test_navigation_exact_groups_preserve_intact_baseline_and_budget(self):
         self.navigation_fixture()
         original = deepcopy(self.before)
-        self.navigation_groups.reverse()  # CLI order cannot change execution order.
+        self.navigation_groups.reverse()  # 命令行参数的排列不影响执行顺序。
         result = self.compare(True)
         self.assertEqual(result["counts"], {"groups": 8, "samples": 40, "exceeded": 0})
         projection = result["navigationProjection"]

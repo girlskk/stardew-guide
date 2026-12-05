@@ -9,12 +9,12 @@ export interface CaptureFact {
 export interface CaptureLocation {
   readonly id: string;
   readonly name: string;
-  /** Preserve alternatives and exact site references within this native area. */
+  /** 在此原生区域内保留备选情形和确切的钓点引用。 */
   readonly habitats: readonly Habitat[];
 }
 export interface CapturePresentation {
   readonly common: readonly CaptureFact[];
-  /** All capture alternatives share one card only when their native area agrees. */
+  /** 仅原生区域一致时，所有捕获备选情形才共用一张卡片。 */
   readonly locations: readonly CaptureLocation[];
 }
 
@@ -27,7 +27,7 @@ const labels: Readonly<Record<CaptureField, string>> = {
 };
 const seasonOrder = ["spring", "summer", "fall", "winter"] as const;
 
-/** Equality uses current source facts; unknown values never establish a common condition. */
+/** 按当前来源事实判断相等，共同条件必须有已知值支持。 */
 function conditionKey(habitat: Habitat, field: CaptureField): string | null {
   switch (field) {
     case "season":
@@ -86,7 +86,7 @@ export function captureLocations(
   return [...locations].map(([id, location]) => ({ id, ...location }));
 }
 
-/** Group identical player-visible facts without dropping native capture rules. */
+/** 合并玩家看到的相同事实，同时保留原生捕获规则。 */
 export function captureRuleGroups(
   habitats: readonly Habitat[],
 ): readonly (readonly [Habitat, ...Habitat[]])[] {
@@ -109,7 +109,7 @@ export function captureRuleGroups(
   return [...groups.values()];
 }
 
-/** A conservative width estimate for abbreviated mobile labels. */
+/** 为手机端缩写标签做保守的宽度估算。 */
 export function displayUnits(value: string): number {
   let width = 0;
   for (const character of value) {
@@ -118,7 +118,7 @@ export function displayUnits(value: string): number {
   return width;
 }
 
-/** Mobile reading projection only: all game rules and original records stay intact. */
+/** 仅为手机端阅读投影数据，游戏规则和原始记录完整保留。 */
 export function presentCapture(
   habitats: readonly Habitat[],
 ): CapturePresentation {

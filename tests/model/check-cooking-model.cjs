@@ -1,5 +1,5 @@
 const Fixtures = require("../helpers/effective-domain-inputs.cjs");
-// Independent rule examples and explicit product expectations; no DOM or storage in Model.
+// 用独立规则样例和显式产品预期核对模型，模型无需 DOM 或存储。
 ("use strict");
 const assert = require("node:assert/strict");
 const M = require("../../web/pc/features/cooking/model.js");
@@ -983,8 +983,8 @@ assert(
 assert(
   M.query(data, { buffMode: "none" }).some((row) => row.item.id === warp.id),
 );
-// Effect replacement identities come from the already evaluated active buffs,
-// independently from the display type, item name, duration and recovery actions.
+// 从已计算的生效增益取得效果替换身份，
+// 身份独立于显示类型、物品名、时长和恢复操作。
 for (const [entry, expected] of [
   [food, [{ id: "food", label: "食物增益" }]],
   [drink, [{ id: "drink", label: "饮品增益" }]],
@@ -1489,7 +1489,7 @@ assert.deepEqual(
   M.evaluateSequence(renamed, [step("food"), step("drink")]).attributes,
   { Attack: 5, Speed: 3 },
 );
-// Every simultaneous positive target is a match; weights only order the full set.
+// 同时满足全部正向目标即为匹配，权重只用于给完整结果排序。
 const optimization = copy(data);
 optimization.recipes = [];
 optimization.unlocks = [];
@@ -1668,8 +1668,8 @@ assert.equal(
     .rows[0].weightedScore,
   13,
 );
-// Independent exhaustive food/drink oracle: native variants, all positive targets,
-// every member contributes positively; neither score nor dominance restricts membership.
+// 独立穷举食品和饮料样例，覆盖原生变体及所有正向目标。
+// 每个成员都需有正向贡献，分数和支配关系只用于后续比较。
 for (const selected of [
   ["Attack"],
   ["Speed"],
@@ -1860,8 +1860,8 @@ assert.equal(
   1,
   "Disjoint commuting orders do not duplicate the same final source ownership",
 );
-// A separate exhaustive oracle applies native Buff replacement itself, including
-// all source permutations. Equivalent final Buff ownership is counted only once.
+// 单独的穷举预期逻辑自行应用原生 Buff 替换机制，
+// 覆盖全部来源排列。最终 Buff 归属等效的情形只计一次。
 const overlap = copy(optimization);
 overlap.items = [
   item("(O)mix", [b("food", { Attack: 3 }), b("independent", { Speed: 2 })]),
@@ -2314,8 +2314,8 @@ for (const first of Medication.regeneration) {
   }
 }
 
-// Name ordering is a presentation of final native Buff ownership. The source
-// sequence and its identity remain the executable consumption contract.
+// 名称排序用于展示最终的原生 Buff 归属。
+// 食用时仍按原来源顺序及其身份执行。
 {
   const fields = [
     "id",
@@ -2579,7 +2579,7 @@ for (const first of Medication.regeneration) {
     );
   }
 }
-// Positive ingredient lookup promotes matching native slots only in the overview.
+// 原料搜索命中只在总览中将符合条件的原生槽位提前。
 {
   const preview = copy(data);
   const slot = (
@@ -2724,7 +2724,7 @@ for (const first of Medication.regeneration) {
     assert.equal(displayed.ingredients, row.ingredients);
   }
 }
-// Human-readable match excerpts precede the complete literal search index.
+// 便于阅读的命中摘录排在完整的字面搜索索引之前。
 {
   const snippets = copy(data);
   for (const id of [food.id, drink.id]) {
@@ -2780,8 +2780,8 @@ for (const first of Medication.regeneration) {
   }
   assert.equal(JSON.stringify(snippets), before);
 }
-// Minimum time is measured in normal-flow game hours, independently from the
-// ordinary-duration display and after actual variant ownership is resolved.
+// 先确定实际变体归属，再以时间正常流逝时的游戏小时计量最短时长。
+// 普通持续时间的展示单独计算。
 {
   assert.equal(S.durationMillisecondsPerHour, 42000);
   const facts = (items) => {
@@ -3048,7 +3048,7 @@ console.log(
     "complete weighted matching and final effective target duration in " +
     "normal-flow game hours.",
 );
-// Validation indexes belong to one invocation, even for an already valid object.
+// 即使对象已经有效，每次调用也创建自己的校验索引。
 {
   for (const [mutate, expected] of [
     [
@@ -3087,7 +3087,7 @@ console.log(
     assert.throws(() => Contract.validate(sample), expected);
   }
 }
-// Missing an instance price cannot turn a usable effect into a zero-price fact.
+// 实例缺少售价时，仍可使用其效果，售价应维持未知。
 {
   const sample = copy(data);
   const target = sample.items[0];

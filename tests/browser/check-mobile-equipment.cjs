@@ -4,7 +4,7 @@ const {
   selectCatalogueChoice,
 } = require("../helpers/mobile-catalogue-controls.cjs");
 const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
-/* Actual built-H5 equipment journeys: qualified identity, native facts and lifecycle. */
+/* 操作实际构建的 H5 装备页面，核对限定身份、原生事实和生命周期。 */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { sortTo, sortControl } = require("../helpers/mobile-list-controls.cjs");
 const {
@@ -59,9 +59,9 @@ const report = {
   expectedFailures: [],
   status: "running",
 };
-// Explicitly resume only after reviewing the failed run and establishing which
-// earlier assertions the fix cannot affect. Retained rows name their real run
-// and artifact; they are never represented as freshly executed browser checks.
+// 只有审查失败记录并确认修复不会影响哪些先前断言后，才显式续跑。
+// 保留的记录注明实际执行批次及所用产物，
+// 以区分此前通过的项目与本次浏览器检查。
 const retained = new Map();
 if (args["--resume"]) {
   const previous = JSON.parse(fs.readFileSync(args["--resume"], "utf8"));
@@ -1272,8 +1272,8 @@ async function main() {
             page.getByLabel(`打开${category}图鉴`, { exact: true }),
           ).click();
           await visible(page.getByLabel(label, { exact: true })).waitFor();
-          // Other domains retain their current search contract. Select their
-          // real labeled control, then verify its native identity in storage.
+          // 其他领域继续遵守各自当前的搜索契约。选择实际带标签的
+          // 控件，再核对存储中的原生身份。
           await inputFor(page, label).fill(item.name);
           const candidate = visible(
             page.getByRole("listitem").filter({
@@ -1324,7 +1324,7 @@ async function main() {
             `Cold equipment writer changed ${field}`,
           );
         }
-        // Already loaded domains retain their pins while artisan remains unloaded.
+        // 工匠数据尚未加载时，已加载的领域仍保留各自的置顶。
         for (const [category, label] of [
           ["作物", "搜索作物"],
           ["采集品", "搜索采集品"],

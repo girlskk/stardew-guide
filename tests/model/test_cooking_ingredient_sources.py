@@ -1,7 +1,7 @@
-"""Independent source examples: identities, rule facts and full dependencies.
+"""独立来源样例，覆盖标识、规则事实及完整依赖。
 
-Fixtures state native inputs and hand-written expected facts. They do not read a
-generated report, a save, current season or source-builder output as an oracle.
+夹具提供原生输入和手工编写的预期事实。
+校验依据独立于生成报告、存档、当前季节和来源生成工具的输出。
 """
 
 import json
@@ -30,8 +30,8 @@ class Language:
 
 
 def fixture():
-    # Two same-name object IDs and two same-name animal IDs are deliberately
-    # different entities. Labels cannot merge or join these records.
+    # 两个同名物品 ID 和两个同名动物 ID 分别代表不同实体。
+    # 显示标签不能用于合并或关联这些记录。
     labels = {
         "176": "同名蛋",
         "180": "同名蛋",
@@ -463,8 +463,7 @@ class IngredientSourceTests(unittest.TestCase):
                 "covered; keep the original source range and condition bytes"
             ),
         )
-        # A distinct input scope must never disappear merely because the rule
-        # and displayed output happen to share their names.
+        # 即使规则和显示产出的名称相同，也必须保留独立的输入适用范围。
         inputs["processing_routes"] = {"176": [trace]}
         changed = build(cooking, **inputs)
         self.assertGreater(len(changed["(O)246"]), len(authoritative["(O)246"]))
@@ -692,8 +691,8 @@ class IngredientSourceTests(unittest.TestCase):
             ),
             before,
         )
-        # The supported sources describe winter, a progress flag and an ES
-        # habitat in summer together; none is removed by a personal context.
+        # 支持的来源同时描述冬季、进度标记和夏季的东斯卡普栖息地。
+        # 个人条件不能删去其中任何一种情形。
         self.assertEqual(
             len([row for row in result["(O)246"] if row["kind"] == "shop"]), 2
         )

@@ -1,4 +1,4 @@
-"""Assemble canonical planting methods for explicit profession scenarios."""
+"""为明确的职业情形组装规范种植方式。"""
 
 from stardew_guide.domain.crops import professions as profession_rules
 from stardew_guide.render.tables import format_device_days

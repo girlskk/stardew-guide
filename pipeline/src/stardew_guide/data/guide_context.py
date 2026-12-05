@@ -1,7 +1,7 @@
-"""Versioned input boundary shared by every handbook generator.
+"""所有手册生成器共用的版本化输入边界。
 
-Profiles are explicit projections of the same public source definitions.
-No implicit save reads, no content-pack emulation, no historical report fallback.
+各环境配置是对同一套公开来源定义的显式投影。
+输入取自已声明来源，独立于存档、内容包仿真和历史报告。
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ PACK_LABELS = {
 
 
 def read_semantic_bytes(evidence_id):
-    """Read the current semantic package using the configured source boundary."""
+    """通过配置的来源边界读取现役语义包。"""
     return _read_semantic_bytes(SOURCE_W, evidence_id)
 
 
@@ -65,7 +65,7 @@ def semantic_source_ref(evidence_id, symbol=""):
 
 
 def read_json(path):
-    """Read source JSON/JSONC, without evaluating game or patch instructions."""
+    """读取来源 JSON 或 JSONC，游戏和补丁指令只作为数据。"""
     path = Path(path)
     raw = path.read_text("utf-8-sig")
     try:
@@ -132,10 +132,9 @@ def _price_events():
 
 
 def price_events():
-    """Current price-only facts for route and fish-processing calculations.
+    """为路线与鱼类加工计算提供现役的价格事件事实。
 
-    Cooking consumes the complete item-event adapter directly. Recovery and
-    player-scope facts do not belong to these price-only payloads.
+    料理直接使用完整物品事件适配器。恢复与玩家范围事实由完整载荷提供。
     """
     return {
         identifier: copy.deepcopy(
@@ -149,13 +148,12 @@ def price_events():
 
 
 def asset(name, default=_MISSING):
-    """Return a fresh dict/list for a named game asset such as Data/Objects."""
+    """为指定的游戏资产返回新的字典或列表，例如 Data/Objects。"""
     kind = "game" if IS_VANILLA or name.startswith("Strings/") else "content"
     if default is not _MISSING and kind not in manifest()["assets"].get(name, {}):
         return copy.deepcopy(default)
     value = copy.deepcopy(_load(name, PROFILE))
-    # Captured progress is normalized to explicit base facts; the event is an
-    # independent runtime condition consumed by domain calculations.
+    # 将采集进度归一化为显式基础事实。事件作为独立的运行时条件参与领域计算。
     if name == "Data/Objects" and not IS_VANILLA:
         value = object_prices(value, price_events(), {"susan": False})
     return value
@@ -206,8 +204,7 @@ def object_packs():
 
 
 def source_pack(item_id, vanilla_ids=()):
-    # O identities use the same explicit creator evidence as the cooking
-    # adapter. The remaining branch handles non-object domain IDs only.
+    # O 类实体与料理适配器共用显式作者归属证据。剩余分支只处理非物品领域 ID。
     if str(item_id) in object_packs():
         return object_packs()[str(item_id)]
     if item_id in vanilla_ids or str(item_id).isdigit():

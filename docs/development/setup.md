@@ -32,6 +32,10 @@ npm --version
 
 `node --version` 应显示 `v26.x`。如果 PowerShell 的执行策略阻止 `npm.ps1` 启动，可在 Windows 命令提示符运行 `npm --version` 确认安装。
 
+## VS Code 的 Python 导入解析
+
+在 VS Code 中打开仓库根目录。构建和导出脚本在运行时加入本仓库的 Python 包路径。Pylance 通过[工作区设置](../../.vscode/settings.json)在编辑时从 `pipeline/src` 解析 `stardew_guide`。该设置只增加导入搜索路径，编辑器沿用所选的诊断级别。
+
 ## 代码书写工具
 
 从仓库根执行。沿用上面的 Node.js 和根 npm 安装，格式检查另用 Python 3.12 和 PowerShell 7 的 `pwsh`。安装分析器的命令需要提供 `Save-PSResource` 的 Microsoft.PowerShell.PSResourceGet 和可用的 PSGallery。

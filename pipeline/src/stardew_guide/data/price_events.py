@@ -1,8 +1,8 @@
-"""Adapt explicit native object price/consumption patches into current event facts.
+"""将明确的原生物品价格与食用补丁适配为现役事件事实。
 
-Inputs are already read source assets and (source reference, CP document)
-pairs. The adapter performs no I/O and never replays arbitrary CP patches.
-Prices are nonnegative integer g/item before quality and professions.
+输入为已读取的资产与来源引用、CP 文档对。
+适配器无需读写资源，也无需重放任意 CP 补丁。
+价格为应用品质和职业前，每件物品的非负整数金币数。
 """
 
 from itertools import product
@@ -113,10 +113,9 @@ def from_sources(
 
 
 def detail_from_sources(*, profile, objects, vanilla_objects, mods, base_source_ref):
-    """Two explicit SVE event families, isolated from table/global pricing.
+    """提供两组明确的 SVE 事件，独立于表格与全局定价。
 
-    The only include paths, predicates and fields accepted here are the native
-    Morgan/Marnie evidence. This is not a Content Patcher replay engine.
+    适用的包含路径、条件和字段仅限 Morgan 和 Marnie 的原生证据。
     """
     if profile == "vanilla":
         return {"events": [], "items": []}

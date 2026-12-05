@@ -9,7 +9,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-// Override the shared sheet height regardless of stylesheet loading order.
+// 覆盖共用面板的高度，保持独立于样式表加载顺序。
 .compact.compact {
   height: 50%;
   max-height: 680px;

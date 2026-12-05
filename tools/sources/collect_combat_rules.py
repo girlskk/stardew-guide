@@ -1,7 +1,7 @@
-"""Capture the declared combat rule evidence; maintenance only.
+"""采集已声明的战斗规则证据，供维护使用。
 
-The game, author configuration and selected decompiled semantic input are
-explicit arguments. Product builds consume the resulting package exclusively.
+游戏、作者配置及选定的反编译语义输入通过参数明确提供。
+产品构建只消费生成的证据包。
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ def write_json(path, value):
 
 
 def plain_markup(value):
-    # These are display-only author documents. Native references remain visible.
+    # 这些作者文档仅用于展示，原生引用继续显示。
     text = re.sub(r"\[(?:itemtooltip|item)=(.*?)\]", r"\1", value)
     text = re.sub(r"\[(?:image|link|anchor|font|color|offset|scale)[^\]]*\]", "", text)
     text = re.sub(r"\[/?[a-zA-Z][^\]]*\]", "", text)
@@ -121,7 +121,7 @@ def plain_markup(value):
 
 
 def method_excerpt(text, names):
-    """Keep exact complete members, using the decompiler's brace indentation."""
+    """按反编译器的大括号缩进截取原样的完整成员。"""
     lines = text.splitlines()
     selected = []
     for index, line in enumerate(lines):
@@ -141,7 +141,7 @@ def method_excerpt(text, names):
 
 
 def assembly_version(path):
-    """Read metadata with Cecil; never load or execute a mod assembly."""
+    """通过 Cecil 读取元数据，无需加载或执行 Mod 程序集。"""
     sys.path.insert(0, str(WORK / ".build/dependencies/pylibs"))
     import pythonnet
 
@@ -165,7 +165,7 @@ def assembly_version(path):
 
 
 def capture_monster_behaviors(game, package, staging, tool):
-    """Supplement current native members without recapturing unrelated assets."""
+    """补齐当前原生成员，无需重新采集无关资源。"""
     if assembly_version(game / "Stardew Valley.dll") != "1.6.15.24356":
         raise ValueError("Monster evidence requires the declared game assembly version")
     manifest_path = package / "rules-manifest.json"
@@ -296,7 +296,7 @@ def capture_monster_behaviors(game, package, staging, tool):
 
 
 def capture_placement_devices(game, package, staging, tool):
-    """Keep only native members used by the two already-recorded devices."""
+    """只保留已记录的两种设备用到的原生成员。"""
     from stardew_guide.data.semantic_evidence import read_semantic_text
 
     if assembly_version(game / "Stardew Valley.dll") != "1.6.15.24356":
@@ -382,7 +382,7 @@ def capture_placement_devices(game, package, staging, tool):
 
 
 def capture_mannequin_placement(game, package, staging, tool):
-    """Retain the five mannequin members and exact overnight swap consumer."""
+    """保留五个人体模型成员及夜间更换所用的确切消费方。"""
     if assembly_version(game / "Stardew Valley.dll") != "1.6.15.24356":
         raise ValueError(
             "Mannequin evidence requires the declared game assembly version"
@@ -547,8 +547,8 @@ def capture(game, exports, semantic, package, staging, weapon_semantic):
             "combat_rules runtime facts",
             game_version + " with declared content manifests",
         )
-    # Existing registered game semantics remain a real evidence consumer. Only
-    # the members newly consumed by combat are included in this package.
+    # 已登记的游戏语义仍有实际证据用途。
+    # 此包只加入战斗领域新使用的成员。
     existing = {
         "MineShaft": [
             "getMonsterForThisLevel",
@@ -782,7 +782,7 @@ def capture(game, exports, semantic, package, staging, weapon_semantic):
         if not directory.is_dir():
             continue
         for path in sorted(directory.glob("*.cs")):
-            # ModSnS is captured below as the consumed declaration/method excerpts.
+            # 下方采集 ModSnS 实际使用的声明和方法片段。
             if (
                 path.name == "SwordAndSorcerySMAPI.ModSnS.decompiled.cs"
                 or not path.stat().st_size

@@ -1,8 +1,8 @@
-"""Collect explicitly requested cooking evidence; normal builds never collect.
+"""采集明确请求的料理证据，供常规构建读取。
 
-Inputs: an installed game, Content Patcher exports and a new package directory.
-Output: versioned raw assets, scoped patch/i18n evidence and a schema1 manifest.
-No previous package is modified and no file hashes or backups are generated.
+输入为已安装的游戏、Content Patcher 导出及新的包目录。
+输出为带版本的原始资源、限定范围的补丁及 i18n 证据，以及 schema1 清单。
+保留先前证据包，无需生成文件哈希或备份。
 """
 
 from __future__ import annotations
@@ -121,8 +121,7 @@ def main():
             "modded",
             "Merged Content Patcher asset exported by the user",
         )
-    # Raw scoped sources are read by the recipe-learning and conditional-source
-    # adapter. They are not replayed as an installed-mod emulator.
+    # 配方学习和条件来源适配器读取这些限定范围的原始来源，无需模拟已安装 Mod 的运行。
     mods = args.game_root / "Mods"
     targets = re.compile(
         r"CookingRecipes|CookingRecipeOverrides|ObjectExtensionData|"

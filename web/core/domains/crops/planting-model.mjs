@@ -1,4 +1,4 @@
-// Pure planting calendar and income model. All data and player conditions are explicit.
+// 纯种植日历和收益模型，数据和玩家条件均显式传入。
 import * as Costs from "./processing-costs.mjs";
 import { evaluate as seasonalCalendar } from "./season-calendar.mjs";
 function professionMethods(

@@ -1,5 +1,5 @@
-// Current actual artifacts: selected planning ways and settings-only columns.
-// Expected crop profit is reconstructed from native plan/route/calendar facts.
+// 在当前的实际产物中核对已选规划途径和仅由设置控制的列。
+// 预期作物利润由原生计划、途径及日历事实独立推算。
 "use strict";
 
 const fs = require("node:fs");
@@ -359,8 +359,8 @@ function expectedValue(data, seed, prefs) {
     "Spring candidate requires native spring applicability",
   );
   const nights = 28 - prefs.planning.startDay;
-  // This table always represents spring. Winter carries into spring for an
-  // already mature regrowing plant; four-season evaluations start in spring.
+  // 此表始终表示春季。已成熟且可再生的植株能从冬季延续至春季。
+  // 四季评估从春季开始。
   const continued =
     prefs.planning.plantingMode === "continuous-regrowth" &&
     growth.regrow > 0 &&

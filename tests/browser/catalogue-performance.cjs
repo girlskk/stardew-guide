@@ -1,4 +1,4 @@
-/* First reference for the real catalogue entry; never substitutes a facet/API timer. */
+/* 首次记录实际图鉴入口的基准，用实际入口计时。 */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");

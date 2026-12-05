@@ -1,4 +1,4 @@
-"""Prepare explicit processing records and render their seasonal table views."""
+"""准备明确的加工记录并渲染各季节表格视图。"""
 
 import html
 import math
@@ -31,7 +31,7 @@ def _step_time(step):
 
 
 def condition_label(route, sources):
-    """Display explicit native requirements using the existing scoped formatter."""
+    """复用现有场景格式化器展示明确的原生要求。"""
     if route is None or route["conditionStatus"] == "unconditional":
         return ""
     if route["conditionStatus"] == "unsupported":
@@ -65,7 +65,7 @@ def condition_label(route, sources):
 
 
 def _section(templates, *, season, season_label, choices, table, assembly=None):
-    """Render declared controls and a supplied table without reading its HTML."""
+    """渲染声明的控件和给定的表格，无须读取表格 HTML。"""
     options = "".join(
         templates["device-option"].substitute(
             device=html.escape(device, quote=True), name=html.escape(name)

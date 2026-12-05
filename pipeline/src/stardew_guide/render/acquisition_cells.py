@@ -1,28 +1,28 @@
-"""Render verified acquisition actions without data access.
+"""根据已核实的事实渲染获取方式操作。
 
-Inputs are a stable planting ID and the presentation registry entry assembled by
-the source adapter.  Full source procedures stay in the shared detail dialog.
+输入为稳定的种植 ID 和来源适配器组装的展示注册表条目。
+完整的获取步骤留在共用详情弹框中。
 """
 
 from html import escape
 
 
 class _AcquisitionMarkup(str):
-    """HTML text with its separately supplied acquisition sort text."""
+    """带有独立获取方式排序文本的 HTML。"""
 
 
 def notes(entry):
-    """Return exact, nonempty inline notes once, in their declared order."""
+    """按声明顺序返回非空的内联说明，逐字保留并对完全相同的说明去重。"""
     return list(dict.fromkeys(note for note in entry["inlineNotes"] if note))
 
 
 def text(entry):
-    """Plain text for the corresponding Markdown cell and explicit sort value."""
+    """为对应的 Markdown 单元格和明确的排序值提供纯文本。"""
     return " ".join([entry["summary"], *notes(entry)])
 
 
 def cell(seed, entry):
-    """Keep one source action; complete notes belong to its shared dialog."""
+    """保留一个获取方式操作，完整说明由共用弹框展示。"""
     button = (
         '<button type="button" class="plant-acquisition-link" data-seed="'
         + escape(seed, quote=True)
@@ -34,7 +34,6 @@ def cell(seed, entry):
     markup = _AcquisitionMarkup(
         '<div class="plant-acquisition-cell">' + button + "</div>"
     )
-    # Search and sorting continue to consume explicit source notes even though
-    # the table itself shows only the action that opens their complete details.
+    # 表格只展示打开完整详情的操作，搜索与排序仍读取显式来源说明。
     markup.sort_text = "  ".join([entry["summary"], *lines]).strip()
     return markup

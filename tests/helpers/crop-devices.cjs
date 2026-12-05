@@ -1,4 +1,4 @@
-// Actual native-ID crop device choices through the current public control.
+// 通过当前公开控件，按实际原生 ID 选择作物设备。
 "use strict";
 const assert = require("node:assert/strict");
 const { press } = require("./table-settings.cjs");

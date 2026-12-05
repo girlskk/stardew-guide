@@ -1,4 +1,4 @@
-// Season controls delegate changes to the owning route or domain.
+// 季节控件将更改交给对应路由或领域。
 (() => {
   "use strict";
   const seasons = [

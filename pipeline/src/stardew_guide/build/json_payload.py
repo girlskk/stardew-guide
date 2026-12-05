@@ -1,4 +1,4 @@
-"""Lossless JSON transport with an explicit caller-owned format identity."""
+"""用调用方显式指定的格式标识无损传输 JSON。"""
 
 import base64
 import gzip
@@ -6,11 +6,10 @@ import json
 
 
 def encode_json_payload(data: dict, *, format: str) -> str:
-    """Pack one current JSON object, preserving its complete logical values.
+    """将一个现役 JSON 对象打包，保留完整逻辑值。
 
-    ``bytes`` measures the script-safe inner JSON text as UTF-8, not the
-    compressed stream or Base64 representation.  This adapter never selects
-    fields, interprets IDs, or calculates domain values.
+    ``bytes`` 为可安全嵌入脚本的内部 JSON 文本的 UTF-8 字节数。
+    字段选择、ID 解释和领域值计算由各自消费者负责。
     """
     if not isinstance(data, dict):
         raise TypeError("JSON payload must be an object")

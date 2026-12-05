@@ -1,4 +1,4 @@
-/* Literal presentation invariants, safe DOM output and the real single-choice consumer. */
+/* 核对字面展示不变量、安全 DOM 输出及实际单选消费方。 */
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

@@ -1,19 +1,18 @@
-"""Seed expense for existing stock, separate from acquisition reference values.
+"""计算当前库存的种植支出，与获取参考估值分开。
 
-Inputs are the native planting identity, explicit gold-purchase eligibility and
-verified reference value in gold per seed. No acquisition assets are read here.
+输入为原生种植身份、明确的金币购买资格及已验证的每颗种子参考金币价值。
+此处不读获取方式资产。
 """
 
 import math
 
 
 def effective_seed_cost(reference_cost, *, planting_id, gold_purchase_available):
-    """Price planting cash inputs for owned stock and ordinary purchased seeds.
+    """计算已有种子和常规购买种子的实际金币支出。
 
-    A purchase route whose reference quote is unknown remains unknown; neither
-    a missing value nor a material valuation establishes free replenishment.
-    Native seed 499 uses existing ancient fruit in a Seed Maker: its planting
-    cash expense is zero even when a limited shop also offers seeds.
+    参考报价未知的购买渠道保留未知。缺失值和材料估值都无法证明免费补种。
+    原生种子 499 使用已有上古水果经种子生产器取得。
+    即使商店有有限库存，采用该路线的种植金币支出仍为零。
     """
     if not isinstance(planting_id, str) or not planting_id.strip():
         raise ValueError("Planting identity must be an explicit nonempty string")

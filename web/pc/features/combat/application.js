@@ -1,4 +1,4 @@
-/* One application owns effective facts, relations and result caches. */
+/* 由统一的应用维护有效事实、关联和结果缓存。 */
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

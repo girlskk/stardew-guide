@@ -1,4 +1,4 @@
-// Public offline helper contracts; independent fixtures, no actual index required.
+// 用独立样例检查公开离线辅助工具契约，无需实际 index。
 "use strict";
 const assert = require("node:assert/strict");
 const { createEnvironment } = require("../helpers/dom-environment.cjs");
@@ -262,7 +262,7 @@ assert.equal(
   "<tr><td>remove</td></tr>",
   "Labels never substitute for stable row identities",
 );
-// Current cooking transport is decoded independently, only for its own host.
+// 独立解码当前料理传输，仅限其自身宿主。
 const { gzipSync } = require("node:zlib");
 const CookingPayload = require("../helpers/read-cooking-data.cjs");
 const cookingFacts = {

@@ -1,7 +1,7 @@
-"""Read declared JSON/JSONC evidence without evaluating patch instructions.
+"""读取明确声明的 JSON 或 JSONC 证据，补丁指令在这里仅作为数据。
 
-The two current source adapters share this reader. It preserves the existing
-UTF-8/UTF-16, comments/trailing commas and Newtonsoft numeric-key semantics.
+两个现役来源适配器共用读取器，保留现有的 UTF-8 与 UTF-16、
+注释、尾随逗号及 Newtonsoft 数字键语义。
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def read_source_json(path):
         clean = re.sub(
             r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])', lambda m: m[1] or "", clean
         )
-        # Newtonsoft accepts numeric field indices in captured CP patches.
+        # Newtonsoft 接受已采集 CP 补丁中的数字字段索引。
         clean = re.sub(
             r'("(?:\\.|[^"\\])*")|(?<=[{,])(\s*)(-?\d+)(\s*:)',
             lambda m: m[1] if m[1] is not None else m[2] + '"' + m[3] + '"' + m[4],

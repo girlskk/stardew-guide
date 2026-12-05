@@ -1,7 +1,6 @@
-"""Verified ordinary-game special seed sources for processing route hints.
+"""为加工路线提示提供已核实的普通游戏特殊种子来源。
 
-These are practical acquisition routes, not an exhaustive list of sources. No
-seed prices or profitability calculations are changed by this presentation data.
+这里只收录实用的获取路线，覆盖范围有限。这些展示数据独立于价格与收益计算。
 """
 
 import hashlib

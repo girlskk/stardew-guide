@@ -1,5 +1,5 @@
 "use strict";
-// Explicit current input construction for small independent domain fixtures.
+// 为精简且独立的领域样例构造明确的当前输入。
 const Input = require("../../web/pc/contracts/effective-input.js");
 const Crops = require("../../web/pc/features/crops/content-model.js");
 const Animals = require("../../web/pc/features/animals/content-model.js");

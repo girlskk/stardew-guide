@@ -1,4 +1,4 @@
-"""Project selected-device facts with current names, times and content sources."""
+"""根据当前名称、耗时与内容来源投影所选设备的事实。"""
 
 from stardew_guide.data.content_packs_crops import route_packs
 from stardew_guide.domain.crops.returns import require_kind_id
@@ -81,9 +81,8 @@ def enrich_selected(methods, data, facts):
                 )
             methods["selectionRoutes"][iid] = routes
         methods["selectionPlans"][p["seed"]] = plan
-    # The chooser owns complete ordered processing ways, rather than physical
-    # devices that silently enable every combination containing those devices.
-    # Include all real routes, including ways used only by woody plants.
+    # 选择器提供完整且有序的加工路线。仅选设备会一并启用所有包含该设备的组合。
+    # 列出所有实际路线，包括仅用于树木类植物的路线。
     singles = {}
     chains = {}
     for candidates in data["routes"].values():

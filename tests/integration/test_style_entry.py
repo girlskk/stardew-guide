@@ -1,4 +1,4 @@
-"""Regression checks for scope, write opt-in and failure propagation."""
+"""检查范围、显式写入授权和失败传递的回归用例。"""
 
 import sys
 import unittest

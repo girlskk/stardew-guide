@@ -1,4 +1,4 @@
-// Lightweight domain descriptions and native enumeration, without I/O or UI state.
+// 生成轻量领域描述并枚举原生记录，独立于 I/O 和界面状态。
 (function (root, factory) {
   "use strict";
   const api = factory(

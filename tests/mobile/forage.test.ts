@@ -69,7 +69,7 @@ const forage = (id: string, contentPack = "V"): Forage => ({
   contentPack,
   icon: null,
   base: 20,
-  // Independent explicit values prove that TS selects, rather than recalculates.
+  // 独立的显式值用于验证 TS 直接选择已有值，无需重新计算。
   prices: {
     none: [20, 25, 30, 40],
     tiller: [22, 27, 33, 44],

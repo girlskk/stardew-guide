@@ -1,4 +1,4 @@
-// Apply declared semantic widths to currently projected crop columns.
+// 将声明的语义宽度应用到当前投影的作物列。
 (() => {
   const catalogue = window.GuideEffectiveInput.validate(window.GuideCropInput)
     .facts.catalogue;

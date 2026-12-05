@@ -74,7 +74,7 @@ function captureSummary(fish: Fish) {
   };
 }
 
-/** Only explicit capture gates describe the required level, never a profession. */
+/** 所需等级取自明确的捕获门槛，职业是独立条件。 */
 function minimumLevel(ordinary: readonly Habitat[], fish: Fish): string {
   if (!fish.habitats.length) {
     return "未收录";

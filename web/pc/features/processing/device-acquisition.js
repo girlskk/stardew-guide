@@ -1,5 +1,4 @@
-// Shared acquisition details: the handbook describes ways to obtain equipment,
-// not whether an unknown reader already owns it.
+// 共用设备获取详情，列出手册所覆盖的获取途径，不推断读者的持有状况。
 (() => {
   const data = window.processingReportData.deviceAcquisition;
   const dialog = document.createElement("dialog");

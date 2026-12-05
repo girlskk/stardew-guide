@@ -1,4 +1,4 @@
-// Independent calendar/expense examples and optional complete published data checks.
+// 独立季历和成本样例，以及可选的完整发布数据检查。
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { readHandbook } = require("../helpers/read-handbook.cjs");

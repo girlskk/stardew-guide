@@ -1,4 +1,4 @@
-// Animal atlas projection over the existing animal rule owner. No second prices.
+// 使用现有动物规则生成加工图鉴，售价也由原规则计算。
 (function (root, factory) {
   "use strict";
   const node = typeof module === "object" && module.exports;

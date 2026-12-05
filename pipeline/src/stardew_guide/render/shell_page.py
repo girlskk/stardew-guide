@@ -1,10 +1,9 @@
-"""Render the current handbook shell from explicit, complete fragments.
+"""根据明确且完整的片段渲染现行手册外壳。
 
-Layer: rendering. Inputs are the current manifest, the two ordered page-host
-groups, global controls, the ordered styles and the composed controller source.
-This module has no I/O and neither builds page models nor reads rendered HTML.
-Template values are substituted once, so literal template-like text in page
-sources, JSON, JavaScript or CSS cannot become a second replacement program.
+本模块属于渲染层。输入包括现行清单、两组有序页面容器、全局控件、
+有序样式及已组装的控制器源码。本模块直接消费输入，独立于 I/O、
+页面模型构建和已渲染 HTML 的读取。模板值只替换一次。
+页面源码、JSON、JavaScript 或 CSS 中形似模板的原文在替换后保留字面值。
 """
 
 import json
@@ -23,7 +22,7 @@ MODULES = (
 
 
 def module_entries(module_icons):
-    """Explicit module IDs and native icon data produce shell-only controls."""
+    """根据显式模块 ID 和原生图标数据生成仅供外壳使用的控件。"""
     if set(module_icons) != {
         identity for identity, _, _ in MODULES if identity != "catalogue"
     }:
@@ -97,7 +96,7 @@ def render_shell(
     scripts,
     module_icons,
 ):
-    """Fill the declared slots once; caller owns resource reading and order."""
+    """对声明的插槽仅填充一次，资源读取和顺序由调用方负责。"""
     navigation, cards = module_entries(module_icons)
     return Template(template).substitute(
         module_navigation=navigation,

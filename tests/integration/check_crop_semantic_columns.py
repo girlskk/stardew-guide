@@ -1,10 +1,10 @@
-"""Check semantic crop columns against actual same-batch HTML and raw models."""
+"""以同批实际 HTML 和原始模型核对作物语义列。"""
 
 import json
 import sys
 from pathlib import Path
 
-# Disable bytecode writes before importing local modules in standalone checks.
+# 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "helpers"))
 from crop_semantics import verify_page  # noqa: E402
