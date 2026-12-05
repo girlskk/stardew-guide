@@ -1,4 +1,5 @@
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 /* Runs the generated H5 product, with real UI actions and no source overlays. */
 const {
   loadCatalogueRows,
@@ -65,10 +66,7 @@ const scope = browserScope();
 const summaryPath =
   args["--output"] ||
   path.join(root, ".build/mobile/h5/validation", scope.filename);
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const report = {
   runId: randomUUID(),
   startedAt: new Date().toISOString(),

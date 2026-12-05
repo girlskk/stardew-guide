@@ -1,6 +1,7 @@
 /* Verify the shipped H5 monster journeys on the iPhone 16 viewport. */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 
 const {
   loadCatalogueRows,
@@ -25,6 +26,7 @@ for (let index = 2; index < process.argv.length; index += 2) {
   options[key] = process.argv[index + 1];
 }
 const { chromium, devices } = require(options["--playwright"] || "playwright");
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const root = path.resolve(__dirname, "../..");
 const product = path.join(root, ".build/mobile/h5/current");
 const facts = require(
@@ -209,9 +211,7 @@ async function main() {
   const port = await listenHttp(server, { startPort: 20150 });
   const base = `http://127.0.0.1:${port}/`;
   const browser = await chromium.launch({
-    executablePath:
-      options["--chrome"] ||
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: chrome,
     headless: true,
   });
   report.chrome = browser.version();

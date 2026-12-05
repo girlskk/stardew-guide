@@ -9,16 +9,16 @@
 先[安装维护工具](setup.md#代码书写工具)。按[全项目书写规范](../standards/code-style.md)检查新增和修改的源码。根 npm 命令调用[统一入口](../../tools/checks/check_style.py)，路径从仓库根指定，允许一次传入多个文件或目录。
 
 ```powershell
-npm.cmd run style:check
-npm.cmd run style:check -- tools/checks/check_style.py web/mobile/src/index.html
-npm.cmd run style:check -- --verbose web/pc
-npm.cmd run style:format -- tools/checks/check_style.py
+npm run style:check
+npm run style:check -- tools/checks/check_style.py web/mobile/src/index.html
+npm run style:check -- --verbose web/pc
+npm run style:format -- tools/checks/check_style.py
 ```
 
 - `style:check` 默认只读审计全部已接入源码。指定路径时检查整个所选文件，包含未提交和新增文件。输出按工具分组，长列表默认截取首尾，`--verbose` 展开全部诊断。工具缺失、路径无可检查文件或任一检查失败均返回非零。超过 120 字符仅提示，另看实际显示宽度。
 - `style:format` 必须显式给出范围。它直接写回所选可格式化文件，随后检查，检查失败仍保留已写入的修改。Ruff 只排版，不自动修复导入或规则。Prettier 排版脚本、样式和 JSON。PowerShell 入口用 Invoke-Formatter 并保留 UTF-8 BOM 状态和统一行尾。清理工具和 HTML 模板只检查，手工调整时遵守各自合同。
 - 自动发现覆盖根脚本与 JSON 配置，以及 `pipeline/`、`web/`、`tools/`、`tests/` 的 Python、JS、TS、JSX、TSX、声明、CSS、SCSS、JSON、PowerShell、HTML。排除正式和导出的根 HTML、锁文件、依赖、缓存、来源和产物。目录和扩展名见统一入口。Markdown、TOML、嵌入字符串、代码示例及特殊空白人工复核，新增类型同步更新检查范围。
-- ESLint 全仓配置复用[手机与核心规则](../../tools/mobile-eslint.config.mjs)，另查控制体括号和独立变量声明。选择 TS 系列文件还会运行整个[手机 TypeScript 工程](../../web/mobile/tsconfig.json)的类型检查，工程之外的文件不能据此宣称已类型检查。原 `mobile:check` 仍按自己的适用范围运行。Stylelint 核对 CSS 与 SCSS，微信 `page` 选择器只在手机 SCSS 放行。
+- ESLint 全仓配置复用[手机与核心规则](../../tools/mobile-eslint.config.mjs)，另查控制体括号和独立变量声明。选择 TS 系列文件还会使用与 `mobile:typecheck` 相同的 TypeScript 7 编译器检查整个[手机 TypeScript 工程](../../web/mobile/tsconfig.json)，类型检查结果只覆盖该工程。`mobile:check` 的范围见[手机开发](mobile.md#选择检查)。Stylelint 核对 CSS 与 SCSS，微信 `page` 选择器只在手机 SCSS 放行。
 - 模板检查识别同一行挤放的结构标签，分开处理 PC 原样片段、Python 占位符语法与手机入口插值边界。新增原样片段时同步核对检查工具的消费方式分类。变量绑定、转义、空白呈现、生成后 DOM 和编译样式仍按实际产物验证。
 - 定点通过只对所选范围有效。修复本次引入的问题，区分已有诊断并如实报告。全量未通过时不得宣称全仓合规。涉及产品输入时按下文执行对应构建与功能检查，最后运行文档审计。
 
@@ -59,10 +59,16 @@ py -3.12 -B -X utf8 tools/checks/run_checks.py --mode quick
 
 py -3.12 -B -X utf8 tools/checks/accept_pc.py --mode domain --domain shell --only actual-payload
 
-$browser = '--chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-$browser += '--playwright', 'node_modules/playwright'
+$environmentProbe = py -3.12 -B -X utf8 tools/checks/check_environment.py --browser
+if ($LASTEXITCODE -ne 0) {
+    throw ($environmentProbe | Out-String)
+}
+$chrome = ($environmentProbe | ConvertFrom-Json).checks | Where-Object name -eq 'chrome'
+$browser = '--chrome', $chrome.executable, '--playwright', 'node_modules/playwright'
 py -3.12 -B -X utf8 tools/checks/accept_pc.py --mode delivery @browser
 ```
+
+上面的交付命令从环境预检取得本机 Chrome 路径，再显式传给 PC 验收。自定义安装可在预检阶段设置 `STARDEW_GUIDE_CHROME`。
 
 `quick` 直接检查源码，使用现成的统一检查入口。临时验收入口为本批构建候选，以同批手册、模型和报告运行所选检查，且在检查与文档审计通过后清理该批目录。失败时保留工作产物和检查结果，按输出批次路径继续诊断。验收精简结论写入 `.build/pc/validation/pc-temporary-acceptance.json`。
 

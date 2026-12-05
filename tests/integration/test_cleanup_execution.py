@@ -14,18 +14,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build.cleanup import retire_mobile_inputs
+from stardew_guide.build import cleanup
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT
 SCRIPT = WORK / "tools/cleanup_workspace.ps1"
-NATIVE = (
-    Path(os.environ.get("SystemRoot", r"C:\Windows"))
-    / "System32/WindowsPowerShell/v1.0/powershell.exe"
-)
 FIXTURE_ROOT = WORK / ".build/tests/workspace-maintenance/cleanup-tests"
 FIXTURE_JUNCTIONS = {
     ".build/direct-link": "outside-cache",
@@ -133,15 +130,48 @@ def _release_interrupted_junctions(root=FIXTURE_ROOT):
     return len(pending)
 
 
+class NativeCleanupHostResolution(unittest.TestCase):
+    def test_system_root_on_another_drive(self):
+        with patch.dict(os.environ, {"SystemRoot": r"R:\Windows Test"}):
+            self.assertEqual(
+                cleanup.native_powershell(),
+                PureWindowsPath(
+                    r"R:\Windows Test\System32\WindowsPowerShell\v1.0\powershell.exe"
+                ),
+            )
+
+    def test_missing_or_relative_system_root_stops_before_launch(self):
+        for root in (None, "", "Windows", r"\Windows", "C:Windows"):
+            with (
+                self.subTest(root=root),
+                patch.dict(os.environ),
+                patch.object(cleanup.subprocess, "run") as launch,
+            ):
+                if root is None:
+                    os.environ.pop("SystemRoot", None)
+                else:
+                    os.environ["SystemRoot"] = root
+                outcome = {}
+                with self.assertRaisesRegex(
+                    RuntimeError, "SystemRoot must be an absolute Windows directory"
+                ):
+                    cleanup._run_cleanup(
+                        WORK, FIXTURE_ROOT / "unused.json", "test", "Plan", outcome
+                    )
+                self.assertEqual(outcome, {"phase": "launch-rejected", "mode": "Plan"})
+                launch.assert_not_called()
+
+
 @unittest.skipUnless(
     os.name == "nt", "Requires the supported Windows native PowerShell5.1 host"
 )
 class CleanupExecutionContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.native = cleanup.native_powershell()
         result = subprocess.run(
             [
-                str(NATIVE),
+                str(cls.native),
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
@@ -242,7 +272,7 @@ class CleanupExecutionContracts(unittest.TestCase):
     ):
         return subprocess.run(
             [
-                str(NATIVE),
+                str(self.native),
                 "-NoProfile",
                 "-NonInteractive",
                 "-ExecutionPolicy",
@@ -301,7 +331,7 @@ $taskErrors = $null
 }} | ConvertTo-Json -Compress
 """
         result = subprocess.run(
-            [str(NATIVE), "-NoProfile", "-NonInteractive", "-Command", command],
+            [str(self.native), "-NoProfile", "-NonInteractive", "-Command", command],
             capture_output=True,
             text=True,
             encoding="utf8",
@@ -559,10 +589,10 @@ $taskErrors = $null
         execution = sample.parents[1]
         destination = current.parents[1]
         with self.assertRaisesRegex(ValueError, "owned export and current inputs"):
-            retire_mobile_inputs(self.base, execution.parent, destination)
+            cleanup.retire_mobile_inputs(self.base, execution.parent, destination)
         with self.assertRaisesRegex(ValueError, "owned export and current inputs"):
-            retire_mobile_inputs(self.base, execution, destination.parent)
-        result = retire_mobile_inputs(self.base, execution, destination)
+            cleanup.retire_mobile_inputs(self.base, execution, destination.parent)
+        result = cleanup.retire_mobile_inputs(self.base, execution, destination)
         self.assertEqual(
             (result["status"], result["files"], result["bytes"]), ("complete", 1, 2)
         )
@@ -1298,7 +1328,7 @@ $taskErrors = $null
         )
         self.links.append(link)
         result = subprocess.run(
-            [str(NATIVE), "-NoProfile", "-NonInteractive", "-Command", command],
+            [str(self.native), "-NoProfile", "-NonInteractive", "-Command", command],
             capture_output=True,
             text=True,
             encoding="utf8",

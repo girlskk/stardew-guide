@@ -17,21 +17,21 @@
 
 ## 快速开始
 
-以下命令在仓库根目录的 PowerShell 中执行。准备 Node.js 24（含 npm）、Python 3.12 和 `py` 启动器。首次构建还需配齐游戏与 Mod 来源，并在来源根下准备 `.build/dependencies/pylibs/`。具体位置与安装命令见[来源准备](docs/development/setup.md#来源准备)。
+以下命令在仓库根目录的 PowerShell 中执行。准备 Node.js 26 LTS（含 npm）、Python 3.12 和 `py` 启动器。首次构建还需配齐游戏与 Mod 来源，并在来源根下准备 `.build/dependencies/pylibs/`。具体步骤见[构建依赖](docs/development/setup.md#安装普通构建依赖)和[来源准备](docs/development/setup.md#来源准备)。
 
 首次安装或依赖声明变更后：
 
 ```powershell
 py -3.12 -m pip install -r requirements-build.txt
-npm.cmd ci
+npm ci
 ```
 
 ### 手机 H5
 
 ```powershell
-npm.cmd run mobile:data
-npm.cmd run mobile:build:h5
-npm.cmd run mobile:preview
+npm run mobile:data
+npm run mobile:build:h5
+npm run mobile:preview
 ```
 
 打开 <http://127.0.0.1:4173/>。预览只监听本机，按 `Ctrl+C` 停止；当前使用构建后静态预览，修改页面后重新构建并刷新，修改来源或导出逻辑时先重新生成数据。
@@ -43,10 +43,10 @@ npm.cmd run mobile:preview
 完成依赖安装和 `mobile:data` 后执行下列命令。构建默认读取源项目配置中的 AppID。
 
 ```powershell
-npm.cmd run mobile:build:weapp
+npm run mobile:build:weapp
 ```
 
-在微信开发者工具导入 `.build/mobile/weapp/current/`。临时预览运行 `npm.cmd run mobile:build:weapp:tmp`，导入终端打印的批次目录。AppID 设置和验收步骤见[手机开发指南](docs/development/mobile.md#构建微信小程序)。
+在微信开发者工具导入 `.build/mobile/weapp/current/`。临时预览运行 `npm run mobile:build:weapp:tmp`，导入终端打印的批次目录。AppID 设置和验收步骤见[手机开发指南](docs/development/mobile.md#构建微信小程序)。
 
 ### PC 构建
 

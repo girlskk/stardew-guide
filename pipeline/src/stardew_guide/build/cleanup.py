@@ -5,7 +5,7 @@ import os
 import stat
 import subprocess
 import tempfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from uuid import uuid4
 
 from stardew_guide.build.inputs import (
@@ -14,7 +14,6 @@ from stardew_guide.build.inputs import (
     REPORT_FILES,
 )
 
-NATIVE_POWERSHELL = "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
 MAINTENANCE_ROOT = Path(".build/maintenance")
 RENDERED_INTERMEDIATES = (
     "rendered-crop-view.json",
@@ -23,12 +22,20 @@ RENDERED_INTERMEDIATES = (
 )
 
 
+def native_powershell():
+    """Locate the native Windows PowerShell host under the installed system root."""
+    system_root = PureWindowsPath(os.environ.get("SystemRoot", ""))
+    if not system_root.is_absolute():
+        raise OSError("SystemRoot must be an absolute Windows directory")
+    return system_root / "System32/WindowsPowerShell/v1.0/powershell.exe"
+
+
 def _run_cleanup(workspace, manifest, batch, mode, outcome):
     outcome["phase"] = mode.lower()
     try:
         result = subprocess.run(
             [
-                NATIVE_POWERSHELL,
+                str(native_powershell()),
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",

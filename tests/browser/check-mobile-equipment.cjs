@@ -3,6 +3,7 @@ const {
   selectCatalogueSource,
   selectCatalogueChoice,
 } = require("../helpers/mobile-catalogue-controls.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 /* Actual built-H5 equipment journeys: qualified identity, native facts and lifecycle. */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { sortTo, sortControl } = require("../helpers/mobile-list-controls.cjs");
@@ -40,10 +41,7 @@ const product = path.join(root, ".build/mobile/h5/current");
 const output =
   args["--output"] ||
   path.join(root, ".build/mobile/h5/validation/mobile-equipment-browser.json");
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),

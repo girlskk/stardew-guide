@@ -1,6 +1,7 @@
 /* Focused readback of the actual built forage package. No source overlays. */
 "use strict";
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 const {
   loadCatalogueRows,
   revealNextListBatch,
@@ -43,10 +44,7 @@ const product = path.join(root, ".build/mobile/h5/current");
 const output =
   args["--output"] ||
   path.join(root, ".build/mobile/h5/validation/mobile-forage-browser.json");
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),

@@ -9,6 +9,7 @@ const { randomUUID } = require("node:crypto");
 const { gzipSync } = require("node:zlib");
 const { chromium, devices } = require("playwright");
 const { listenHttp } = require("../helpers/listen-http.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 const { selectMods } = require("../helpers/mobile-settings.cjs");
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 
@@ -131,9 +132,7 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({
-      executablePath:
-        process.env.CHROME_PATH ||
-        "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      executablePath: resolveChromeExecutable(),
       headless: true,
     });
     report.chrome = browser.version();

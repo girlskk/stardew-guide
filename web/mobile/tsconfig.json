@@ -12,7 +12,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "types": ["node", "@tarojs/taro"],
-    "baseUrl": ".",
     "paths": { "@mobile-data/*": ["../../.build/mobile/inputs/current/data/*"] }
   },
   "include": ["src", "config", "../core"]

@@ -6,11 +6,11 @@
 
 ## 安装普通构建依赖
 
-准备 Python 3.12、Windows Python 启动器 `py`、Node.js 24 及 npm。精确依赖版本只以根 [requirements-build.txt](../../requirements-build.txt)、[package.json](../../package.json) 和唯一 [package-lock.json](../../package-lock.json) 为准。
+准备 Python 3.12、Windows Python 启动器 `py`、Node.js 26 LTS 及随附的 npm。Node.js 的可用版本范围由根 `package.json` 的 `engines.node` 声明。项目依赖版本见根 [requirements-build.txt](../../requirements-build.txt)、[package.json](../../package.json) 和唯一 [package-lock.json](../../package-lock.json)。
 
 ```powershell
 py -3.12 -m pip install -r requirements-build.txt
-npm.cmd ci
+npm ci
 py -3.12 -B -X utf8 tools/checks/check_environment.py
 ```
 
@@ -18,7 +18,7 @@ PC 的共享 core 构建也需要根 npm 依赖中的 esbuild。不要在手机�
 
 ### PowerShell 找不到 Node 或 npm
 
-若出现“无法将 npm 识别为 cmdlet”或 `CommandNotFoundException`，先安装[官方 Node.js 24 Windows 发行包](https://nodejs.org/en/download/archive/v24)，并确保包含 `node.exe` 和 `npm.cmd` 的安装目录已加入 Windows 用户或系统 PATH。应用内置的 Node 不代表 VS Code 或其他终端也能找到 Node/npm。
+若找不到 `node` 或 `npm`，安装 Node.js 26 LTS 对应系统架构的 Windows 安装包，并确认 Node.js 的安装目录已加入 Windows 用户或系统 PATH。VS Code 终端从其进程环境查找 Node.js 和 npm。 [官方 Node.js 26.14.0 下载](https://nodejs.org/en/download/archive/v26.14.0)
 
 安装或修改 PATH 后，已有终端仍可能使用旧环境。关闭全部 VS Code 窗口后重新打开；也可以在当前 PowerShell 中重新读取持久化 PATH，再检查命令：
 
@@ -27,14 +27,14 @@ $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $env:Path = $machinePath + ';' + $userPath
 node --version
-npm.cmd --version
+npm --version
 ```
 
-Node 应为项目要求的 24 主版本。本文的 PowerShell 命令统一使用 `npm.cmd`。当 `npm` 解析为 `npm.ps1` 并被执行策略阻止时，调用 `npm.cmd` 可直接运行相同的 npm 命令。
+`node --version` 应显示 `v26.x`。如果 PowerShell 的执行策略阻止 `npm.ps1` 启动，可在 Windows 命令提示符运行 `npm --version` 确认安装。
 
 ## 代码书写工具
 
-从仓库根执行。沿用上面的 Node.js 24 和根 npm 安装，格式检查另用 Python 3.12 和 PowerShell 7 的 `pwsh`。安装分析器的命令需要提供 `Save-PSResource` 的 Microsoft.PowerShell.PSResourceGet 和可用的 PSGallery。
+从仓库根执行。沿用上面的 Node.js 和根 npm 安装，格式检查另用 Python 3.12 和 PowerShell 7 的 `pwsh`。安装分析器的命令需要提供 `Save-PSResource` 的 Microsoft.PowerShell.PSResourceGet 和可用的 PSGallery。
 
 ```powershell
 py -3.12 -m pip install --target .build/dependencies/style-python -r requirements-style.txt
@@ -46,10 +46,12 @@ Save-PSResource @analyzer -Repository PSGallery -Path $modulePath -TrustReposito
 
 $styleFiles = 'tools/checks/check_style.py', 'tools/checks/check_powershell.ps1'
 $styleFiles += 'eslint.config.mjs'
-npm.cmd run style:check -- @styleFiles
+npm run style:check -- @styleFiles
 ```
 
 Ruff 版本见[维护依赖](../../requirements-style.txt)，分析器版本与[脚本入口](../../tools/checks/check_powershell.ps1)一致。工具从仓库本地依赖运行。编辑器启用 EditorConfig，并选择与仓库一致的格式化器。工具升级须同步版本、安装说明、配置和适用检查。全量和定点用法见[检查指南](testing.md#源码格式与可读性)。
+
+根依赖通过 `@typescript/native` 安装 TypeScript 7.0.2 的 `tsc`，供手机工程的构建前和独立类型检查使用。ESLint 10.16.0 通过 `typescript-eslint` 8.72.1 解析源码，后者从 `typescript` 加载编译器 API。这个包名指向微软的 `@typescript/typescript6` 6.0.2，锁文件将其实际 API 版本固定为 TypeScript 6.0.3。两套工具都由根 `npm ci` 安装。版本与别名以[依赖声明](../../package.json)和[锁文件](../../package-lock.json)为准。
 
 ## 来源准备
 
@@ -84,7 +86,7 @@ py -3.12 -B -X utf8 tools/checks/check_environment.py --browser --legacy-dom
 | --- | --- | --- |
 | 模式 | --build/--sources/--browser/--legacy-dom 可组合；一个都不选时只 build | 各模式分别登记结果，不把未运行列成通过 |
 | Python包位置 | --pylibs → STARDEW_GUIDE_PYLIBS → 发现模式优先.build/dependencies/pylibs，再当前解释器安装 | 明确配置时元数据与实际模块必须均在该目录，不从别处fallback；发现模式允许解释器安装但元数据与模块必须同一安装根。缺目录/包、错误版本、跨安装不符失败；生产代码尚未统一使用此变量，当前仍优先本地pylibs |
-| Node | --node → STARDEW_GUIDE_NODE → PATH node | 显式/环境位置错误不回退；实际主版本必须 24 |
+| Node | --node → STARDEW_GUIDE_NODE → PATH node | 显式/环境位置错误不回退；实际主版本必须 26 |
 | Playwright | --playwright → STARDEW_GUIDE_PLAYWRIGHT → 项目 node_modules，再 Node 所在目录/上级 node_modules | 名称/版本错误、package.json 缺失、chromium API 不可用失败；不启动浏览器 |
 | basichtml | --basichtml → STARDEW_GUIDE_BASICHTML → 同上 → 已登记 html-qa/basichtml.cjs | 明确 npm 配置错误不 fallback；登记缺失/版本不符或 API 不可用失败；已安装包与仍使用的旧单文件不一致也失败 |
 | Chrome | --chrome → STARDEW_GUIDE_CHROME → PROGRAMFILES/PROGRAMFILES(X86)/LOCALAPPDATA 的 Google/Chrome/Application/chrome.exe | 只通过 Windows 文件元数据读取 Google Chrome 名称/版本，不执行 chrome.exe；不存在、非 Google Chrome 或无版本失败，不承诺其他浏览器 |

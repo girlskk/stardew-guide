@@ -30,11 +30,28 @@ Plan 只枚举并保存类别、路径、文件或目录类型、目录集合、
 
 ~~~powershell
 $cleanupManifest = '.build/maintenance/cleanup-disposition.json'
-$cleanupBatch = (Get-Content -LiteralPath $cleanupManifest -Raw -Encoding UTF8 | ConvertFrom-Json).batch
-& 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe' -NoProfile -ExecutionPolicy Bypass -File 'tools/cleanup_workspace.ps1' -ManifestPath $cleanupManifest -ExpectedBatch $cleanupBatch -Mode Plan
+$cleanupBatch = (
+    Get-Content -LiteralPath $cleanupManifest -Raw -Encoding UTF8 | ConvertFrom-Json
+).batch
+$systemRoot = $env:SystemRoot
+if (
+    [string]::IsNullOrWhiteSpace($systemRoot) -or
+    [IO.Path]::GetPathRoot($systemRoot).Length -lt 3
+) {
+    throw 'SystemRoot must be an absolute Windows directory'
+}
+$nativePowerShell = Join-Path $systemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
+$cleanupArguments = @(
+    '-NoProfile'
+    '-ExecutionPolicy', 'Bypass'
+    '-File', 'tools/cleanup_workspace.ps1'
+    '-ManifestPath', $cleanupManifest
+    '-ExpectedBatch', $cleanupBatch
+)
+& $nativePowerShell @cleanupArguments -Mode Plan
 
 # 完成下述独立预检并停止目标写入后，保持同一清单与batch再执行。
-& 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe' -NoProfile -ExecutionPolicy Bypass -File 'tools/cleanup_workspace.ps1' -ManifestPath $cleanupManifest -ExpectedBatch $cleanupBatch -Mode Apply
+& $nativePowerShell @cleanupArguments -Mode Apply
 ~~~
 
 Plan后核对全部绝对目标与保护集合，停止构建和其他目标写入，再Apply；完成后独立核对精确目标、清单声明的当前保留输入、正式 index、同批完整场景资料包及正式报告。长度快照没有文件锁或内容哈希，同路径同长度变化不属它的内容身份保证；无法保持静止就停止，不能把快照当备份。
@@ -54,7 +71,7 @@ Plan后核对全部绝对目标与保护集合，停止构建和其他目标写�
 | 文件系统执行 | 现役隔离测试真实锁住文件，Remove-Item抛错 | 记录已删除和仍存目标，首错停止，后续目标不得触及，不声称回滚。 |
 
 
-宿主必须使用固定 Windows PowerShell 5.1 绝对路径；不要把 PowerShell 7 的策略测量代替原生宿主。命令中的 Bypass 仅作用于新进程脚本加载，不授予文件权限，不改变系统策略／ACL或执行工具的启动前决定。首次权限或启动前拒绝必须停止，不能为探明审批规则反复试删；具体原因没有返回时保持未知。
+命令和自动清理调用从绝对 `SystemRoot` 定位 `System32/WindowsPowerShell/v1.0/powershell.exe`。`SystemRoot` 缺失或为相对路径时，在启动脚本前结束。命令中的 Bypass 仅作用于新进程脚本加载，不授予文件权限，不改变系统策略／ACL或执行工具的启动前决定。首次权限或启动前拒绝必须停止，不能为探明审批规则反复试删；具体原因没有返回时保持未知。
 
 普通工具始终拒绝 reparse。检查夹具遗留联接只由该测试自身的资源生命周期处理：先核对自身脚本副本、明确清单、精确 case 命名和同 case 目标，登记释放后创建，保留真实目标及哨兵；不能扩展为第二套通用删除入口。普通文件和目录仍全部交给唯一 schema3 工具。
 

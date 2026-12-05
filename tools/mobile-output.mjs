@@ -93,7 +93,6 @@ function cleanReplacedProduct(
   id,
   verify,
 ) {
-  const host = "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe";
   const batch = `${target}-replacement-${id}`;
   const manifest = path.join(
     workspace,
@@ -121,6 +120,18 @@ function cleanReplacedProduct(
     { flag: "wx" },
   );
 
+  const systemRoot = process.env.SystemRoot ?? "";
+  // A Windows path can start with a slash or drive label without being complete.
+  if (path.win32.parse(systemRoot).root.length < 3) {
+    throw new Error(
+      `Could not start ${target} output cleanup for ${retired}: ` +
+        "SystemRoot must be an absolute Windows directory",
+    );
+  }
+  const host = path.win32.join(
+    systemRoot,
+    "System32/WindowsPowerShell/v1.0/powershell.exe",
+  );
   const cleanup = (mode) => {
     const result = spawnSync(
       host,

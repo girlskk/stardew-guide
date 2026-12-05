@@ -87,14 +87,19 @@ function requireBuildData() {
   }
 }
 
-async function prepareMobile() {
-  await writeCatalogueCounts(root);
+function checkTypes(args = []) {
   node([
-    "node_modules/typescript/bin/tsc",
+    "node_modules/@typescript/native/bin/tsc",
     "-p",
     "web/mobile/tsconfig.json",
     "--noEmit",
+    ...args,
   ]);
+}
+
+async function prepareMobile() {
+  await writeCatalogueCounts(root);
+  checkTypes();
 }
 
 async function buildTarget(target, project, temporary = false) {
@@ -438,6 +443,8 @@ if (command === "build") {
   await buildTarget("h5", null);
   await buildTarget("weapp", project);
   await checkMobile();
+} else if (command === "typecheck") {
+  checkTypes(process.argv.slice(3));
 } else if (command === "check") {
   await prepareMobile();
   await checkMobile();
@@ -501,6 +508,6 @@ if (command === "build") {
 } else {
   throw new Error(
     "Usage: node tools/mobile.mjs build h5|weapp [--tmp] / " +
-      "batch / check / preview / versions",
+      "batch / typecheck / check / preview / versions",
   );
 }

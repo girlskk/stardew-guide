@@ -9,6 +9,7 @@ const { randomUUID } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 const { listenHttp } = require("../helpers/listen-http.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 
 const args = Object.fromEntries(
   process.argv
@@ -21,8 +22,7 @@ const index = path.resolve(args["--candidate"] || "index.html");
 const output = path.resolve(
   args["--output"] || ".build/pc/validation/pc-catalogue-startup.json",
 );
-const chrome =
-  args["--chrome"] || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const bytes = fs.readFileSync(index);
 const html = bytes.toString("utf8");
 const manifest = JSON.parse(

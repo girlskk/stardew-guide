@@ -42,6 +42,8 @@
 
 ## 暂存与公共数据融合
 
+料理图标证据补录通过 `tools/sources/add_cooking_evidence.py` 的 `--icons-index` 读取图标索引，按 `sourceTexture` 定位原版 `--game-root` 下的 `Content` 资源。补录 Mod 图标时同时传入 `--runtime-textures`，使用与采集器同样的导出目录和纹理命名。`capturedFrom` 描述原始采集位置，迁移暂存资料后仍从本次明确传入的目录读取纹理。
+
 原生资产、作者内容、语义和图像的归属遵守[公共来源合同](data-pipeline.md#公共来源的归并合同)。料理、战斗等非图像采集工具输出到 `.build/source-capture/` 等明确暂存位置。来源版本升级及待核对的候选差异同样在 `.build/` 暂存。暂存清单记录采集输入和范围，生产者从现役清单读取已接受的内容。
 
 `tools/sources/import_public_assets.py` 接收明确暂存JSON、原生asset ID、`game`或`content`来源、来源ID与版本。字典按原生记录键融合，列表只接受具有原生`Id`的记录并保留原生顺序；同值复用，新增补齐，现有差异默认拒绝，已核实修正须逐一给出`--replace-id`。导入保留未涉及的事实，来源版本不靠采集日期裁决。同值来源共用物理文件；以后产生明确差异时拆开共享路径，消费者仍通过asset ID及来源引用唯一索引，不固定曾经的物理路径。

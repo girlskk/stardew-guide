@@ -33,7 +33,7 @@ class EnvironmentInputs(unittest.TestCase):
                 probe, "python_packages", return_value={"packages": []}
             ) as python,
             patch.object(probe, "node_path", return_value=(Path("node"), "discovery")),
-            patch.object(probe, "node_version", return_value={"version": "v24.19.0"}),
+            patch.object(probe, "node_version", return_value={"version": "v26.14.0"}),
             patch.object(probe, "chrome_probe") as chrome,
         ):
             result = probe.check(probe.arguments([]))
@@ -96,9 +96,33 @@ class EnvironmentInputs(unittest.TestCase):
         self.assertEqual(result["checks"][-2]["error"], "Node missing")
 
     def test_wrong_node_major_is_rejected(self):
-        with patch.object(probe, "run_json", return_value={"version": "v22.19.0"}):
-            with self.assertRaisesRegex(ValueError, "Node 24 required"):
+        with patch.object(probe, "run_json", return_value={"version": "v24.22.2"}):
+            with self.assertRaisesRegex(ValueError, "Node 26 required"):
                 probe.node_version(Path("node"))
+
+    def test_chrome_discovery_uses_windows_installation_roots(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            program_files = root / "Programs"
+            user_data = root / "User applications"
+            relative_executable = Path("Google/Chrome/Application/chrome.exe")
+            system_chrome = program_files / relative_executable
+            user_chrome = user_data / relative_executable
+            with patch.dict(
+                os.environ,
+                {
+                    "PROGRAMFILES": str(program_files),
+                    "PROGRAMFILES(X86)": str(root / "Programs (x86)"),
+                    "LOCALAPPDATA": str(user_data),
+                },
+            ):
+                user_chrome.parent.mkdir(parents=True)
+                user_chrome.touch()
+                self.assertEqual(probe.discover_installed_chrome(), user_chrome)
+
+                system_chrome.parent.mkdir(parents=True)
+                system_chrome.touch()
+                self.assertEqual(probe.discover_installed_chrome(), system_chrome)
 
     def test_missing_python_package_is_not_success(self):
         with patch.object(

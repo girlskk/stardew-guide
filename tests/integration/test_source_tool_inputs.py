@@ -10,6 +10,7 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 import uuid
 from contextlib import contextmanager
@@ -122,6 +123,101 @@ class SourceToolInputs(unittest.TestCase):
                 result = self.run_tool(entry, "--help")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("usage:", result.stdout)
+
+    def test_cooking_evidence_reopens_sprites_from_explicit_texture_roots(self):
+        module = self.capture_module("add_cooking_evidence.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            package = workspace / ".build/source-capture/cooking"
+            game = workspace / "Game installation"
+            runtime = workspace / "Runtime exports"
+            vanilla_texture = game / "Content/Maps/springobjects.xnb"
+            modded_texture = runtime / "Mods_Author_Texture.png"
+            package.mkdir(parents=True)
+            vanilla_texture.parent.mkdir(parents=True)
+            runtime.mkdir()
+            vanilla_texture.write_bytes(b"fixture vanilla XNB")
+            modded_texture.write_bytes(b"fixture runtime PNG")
+            manifest = package / "manifest.json"
+            manifest.write_text('{"entries":[]}', encoding="utf8")
+            semantics = workspace / "icon-semantics.json"
+            semantics.write_text("{}", encoding="utf8")
+            index = workspace / "icon-index.json"
+            historical_path = str(workspace / "previous machine" / "texture.png")
+            index.write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": 1,
+                        "profiles": {
+                            scope: {
+                                "items": {
+                                    "(O)fixture": {
+                                        "sourceTexture": asset,
+                                        "capturedFrom": historical_path,
+                                    }
+                                },
+                                "variants": {},
+                            }
+                            for scope, asset in (
+                                ("vanilla", "Maps/springobjects"),
+                                ("modded", "Mods/Author/Texture"),
+                            )
+                        },
+                    }
+                ),
+                encoding="utf8",
+            )
+            script = str(workspace / "tools/sources/add_cooking_evidence.py")
+            arguments = [
+                script,
+                "--game-root",
+                str(game),
+                "--package",
+                str(package),
+                "--staging",
+                str(workspace / ".build/staging"),
+                "--icons-index",
+                str(index),
+                "--icon-semantics",
+                str(semantics),
+            ]
+            with (
+                patch.object(module, "__file__", script),
+                patch.object(sys, "path", [str(SOURCES), *sys.path]),
+            ):
+                error = io.StringIO()
+                with (
+                    patch.object(sys, "argv", arguments),
+                    contextlib.redirect_stderr(error),
+                    self.assertRaises(SystemExit),
+                ):
+                    module.main()
+                self.assertIn("requires --runtime-textures", error.getvalue())
+                self.assertEqual(json.loads(manifest.read_text("utf8"))["entries"], [])
+                self.assertFalse((package / "textures").exists())
+
+                with (
+                    patch.object(
+                        sys, "argv", [*arguments, "--runtime-textures", str(runtime)]
+                    ),
+                    contextlib.redirect_stdout(io.StringIO()),
+                ):
+                    module.main()
+
+            self.assertEqual(
+                (package / "textures/vanilla/Maps_springobjects.xnb").read_bytes(),
+                vanilla_texture.read_bytes(),
+            )
+            self.assertEqual(
+                (package / "textures/modded/Mods_Author_Texture.png").read_bytes(),
+                modded_texture.read_bytes(),
+            )
+            exported = json.loads((package / "icons/item-icons.json").read_text("utf8"))
+            modded = exported["profiles"]["modded"]["items"]["(O)fixture"]
+            self.assertEqual(modded["capturedFrom"], historical_path)
+            self.assertEqual(
+                modded["sourceRefs"], ["public-data:modded:texture/Mods/Author/Texture"]
+            )
 
     def finite_capture_entries(self):
         return (

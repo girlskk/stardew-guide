@@ -1,6 +1,7 @@
 /* Actual built H5 plant catalogues and native growth settings; no source overlays. */
 "use strict";
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 const {
   loadCatalogueRows,
   openPlantingSettings,
@@ -84,10 +85,7 @@ const output =
       ? ".build/mobile/h5/validation/mobile-plants-continuation-browser.json"
       : ".build/mobile/h5/validation/mobile-plants-browser.json",
   );
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const preferenceKey = "stardew-mobile-preferences-v19";
 const labels = { flower: "花", tree: "树", bush: "灌木" };
 const report = {

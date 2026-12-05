@@ -1,6 +1,7 @@
 /* Actual H5 settings, shared pins and concise list presentation. No source overlay. */
 "use strict";
 const { h5DataPath } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -30,9 +31,7 @@ const output =
     root,
     ".build/mobile/h5/validation/mobile-settings-presentation-browser.json",
   );
-const chrome =
-  options["--chrome"] ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const storageKey = "stardew-mobile-preferences-v19";
 const skills = [
   { id: "farming", native: "0", label: "耕种" },

@@ -3,6 +3,7 @@ const {
   selectCatalogueChoice,
   selectCatalogueSource,
 } = require("../helpers/mobile-catalogue-controls.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 /* Reads the actual independent H5 honey product at iPhone 16 dimensions. */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const {
@@ -45,6 +46,7 @@ for (let i = 2; i < process.argv.length; i += 2) {
   options[process.argv[i]] = process.argv[i + 1];
 }
 const { chromium, devices } = require(options["--playwright"] || "playwright");
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const root = path.resolve(__dirname, "../..");
 const artifact = path.join(root, ".build/mobile/h5/current");
 const report = {
@@ -182,9 +184,7 @@ async function main() {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({
-    executablePath:
-      options["--chrome"] ||
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: chrome,
     headless: true,
   });
   report.chrome = browser.version();

@@ -11,12 +11,14 @@
 | PC 本地手册 | 原版和完整 Mod 共用根 `index.html` 正式入口。12 份独立报告直接从 `.build/pc/current/<环境>/outputs/` 查看和复验。 | [正式构建验收](../.build/pc/current/validation/pc-formal-acceptance.json) · [PC 运行合同](architecture/pc-runtime.md) |
 | PC 线上发布 | 本机最近一份发布记录为 2026-11-06 的 `57b22b1`，包含当次线上读回。后续更新可在当前正式本地入口查看。 | [线上发布验收](review/deployment-2026-11-06.md) |
 | 独立 H5 | 17 类图鉴与十五个规划入口，含怪物、料理及原料反查。图鉴按用途提供首屏筛选、底部面板、结果数及适用的排序。规划结果统一使用计数旁排序和卡片／列表切换，齿轮进入共用规划设置。 | [手机图鉴验收](review/mobile-list-details-2026-11-18.md#12-月-5-日图鉴首屏与次级筛选) · [手机规划验收](review/mobile-planning-2026-11-21.md) |
-| 微信小程序 | 正式产物位于 `.build/mobile/weapp/current/`，包含 53 个页面。主包 844,251 字节，主包及 15 个普通分包满足 2 MiB 预算，11 份 WXSS 通过原生编译。 | [手机产物检查](../.build/mobile/validation/mobile-artifacts.json) |
+| 微信小程序 | 正式产物位于 `.build/mobile/weapp/current/`，包含 53 个页面。主包 844,322 字节，主包及 15 个普通分包满足 2 MiB 预算，11 份 WXSS 通过原生编译。 | [手机产物检查](../.build/mobile/validation/mobile-artifacts.json) |
 | 旧网页手机端 | 旧共同网页的设计与验收记录保留原批次。现役手机交付由独立 Taro 工程负责。 | [历史范围](architecture/mobile-integration.md) |
 
 此前 PC 固定工作目录切换时，正式构建的 684 份工作文件和根 `index.html` 与当时接受产物逐字节一致。Windows Chrome 158.0.8127.108 在 file 和 HTTP 入口通过 8 组独立报告详情检查。该轮临时候选通过 3 项同批产物检查及文档审计，通过后清理该批。
 
-PC 浏览器脚本目录迁移的临时候选通过输入绑定、实际载荷、实际页面和外壳检查。两套场景共 12 个页面的业务数据一致。只对浏览器资源路径标记进行归一化后，12 个页面与外壳内容一致。通过后清理该临时批次。 [临时候选验收](../.build/pc/validation/pc-temporary-acceptance.json)
+PC 浏览器脚本目录迁移的临时候选通过输入绑定、实际载荷、实际页面和外壳检查。两套场景共 12 个页面的业务数据一致。只对浏览器资源路径标记进行归一化后，12 个页面与外壳内容一致。通过后清理该临时批次。同用途回执已由路径适配批次覆盖。
+
+12 月 6 日从仓库 `tools/` 目录启动 PC 临时验收，构建 `accept-e1bb9fa8e1814f2588fa291d1cdb831a` 的原版和完整 Mod 两套候选。输入绑定与功能内容对照均通过，12 个内嵌页面与正式版内容一致。临时批次经原生维护入口清理。 [临时候选验收](../.build/pc/validation/pc-temporary-acceptance.json)
 <!-- docs-latest: ["../.build/pc/current/validation/pc-formal-acceptance.json","../.build/pc/validation/pc-temporary-acceptance.json"] -->
 
 同批正式构建 `72503afb-5906-4d7e-8721-5e28bbda45c5` 完成两套资料包和 12 份独立报告读回，只装配复验保持正式入口与正式回执逐字节一致。Windows Chrome 158.0.8127.108 的首页导航操作在 file 和 HTTP 入口各通过 18 项。该正式批次的独立实体覆盖核验通过，原版 1,595 个实体，完整 Mod 3,757 个实体。浏览器和覆盖回执随该批正式工作目录的 `validation/` 保存。
@@ -39,17 +41,26 @@ PC 浏览器脚本目录迁移的临时候选通过输入绑定、实际载荷�
 双端文件、资源与分包读回可查看[最新手机产物检查](../.build/mobile/validation/mobile-artifacts.json)。
 <!-- docs-latest: ["../.build/mobile/validation/mobile-artifacts.json"] -->
 
-目录迁移的微信正式产物 `c411a287-e74c-48da-8845-634e32073245` 和独立临时构建 `a0672a9c-3791-4c45-9c2a-47662149784a` 均完成了 53 个页面入口、主包和 15 个普通分包的预算检查，11 份 WXSS 通过原生编译。正式项目释放目录后，已验收的同一候选替换 `current/`，上一份正式项目由原生清理退出。此前首次切换 `weapp/current/` 的验收仍按原批次记录，当时迁移前的主包为 844,270 字节。 [微信临时产物验收](../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json) · [正式替换清理](../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json)
-<!-- docs-latest: ["../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json","../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json"] -->
+目录迁移的微信正式产物 `c411a287-e74c-48da-8845-634e32073245` 和独立临时构建 `a0672a9c-3791-4c45-9c2a-47662149784a` 均完成了 53 个页面入口、主包和 15 个普通分包的预算检查，11 份 WXSS 通过原生编译。正式项目释放目录后，已验收的同一候选替换 `current/`，上一份正式项目由原生清理退出。此前首次切换 `weapp/current/` 的验收仍按原批次记录，当时迁移前的主包为 844,270 字节。 当时的正式替换清理回执已由同用途结果覆盖。 [微信临时产物验收](../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json)
+<!-- docs-latest: ["../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json"] -->
 
 ## 手机当前验收入口
 
-H5 固定产物现位于 `.build/mobile/h5/current/`。目录迁移的实际构建 `3533d3cb-d232-4213-9e63-cd3d6f000547` 在独立临时目录通过 19 份载荷和 17 个图鉴入口图标的读回，替换后通过 20 组通用图鉴浏览器检查。独立临时构建 `629acc61-407d-422c-bc85-9021a6f35109` 通过产物读回，临时构建前后 4,542 份正式文件逐字节一致。 [最新 H5 图鉴](../.build/mobile/h5/validation/mobile-list-ui-browser.json) · [H5 临时验收](../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json)
+12 月 6 日修正本机路径依赖后，从仓库 `tools/` 目录启动手机双端构建。H5 正式构建 `74a4fa84-92cb-4921-ac02-e0b71ae0b764`、微信正式构建 `2c15aea3-8c4e-45f5-8eda-9842bef52798` 均通过产物读回。H5 从 `tools/` 目录用相对 `CHROME_PATH` 启动 Windows Chrome 158.0.8127.108，通过 20 组通用图鉴检查。微信产物检查包含 53 个页面入口及 11 份原生 WXSS。手机质量检查通过 138 项核心规则和 18 项偏好测试。
+
+[H5 组装读回](../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json) · [H5 图鉴浏览器检查](../.build/mobile/h5/validation/mobile-list-ui-browser.json) · [微信正式替换清理](../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json)
+<!-- docs-latest: ["../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json","../.build/mobile/h5/validation/mobile-list-ui-browser.json","../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json"] -->
+
+12 月 6 日在 Windows x64 的 Node.js 26.14.0 LTS 下复用现役手机输入执行 `npm.cmd run mobile:build:all`。H5 正式构建 `8a349341-6ecf-4a7c-9fca-87104265fe49` 和微信正式构建 `6a82fb49-1804-4cfa-a663-ae378c62f54a` 均通过产物读回。H5 核对 19 份载荷，并在 Windows Chrome 158.0.8127.108 的 iPhone 16 模拟视口通过 20 组通用图鉴检查。手机质量检查通过 138 项核心规则和 18 项偏好测试。微信验证覆盖构建、页面注册、分包、载荷和原生样式编译。 同用途回执已由路径适配批次覆盖。
+
+同日较早的 TypeScript 和 ESLint 升级批次在 Node.js 24.22.2 下复用现役手机输入，执行 `npm.cmd run mobile:build:all`。H5 正式构建 `2b448753-621a-4b3b-8d08-3bbc11d36b08` 和微信正式构建 `7c673719-4406-4d1f-acce-d0f3ad607322` 均通过产物读回。H5 核对 19 份载荷，并在 Windows Chrome 158.0.8127.108 的 iPhone 16 模拟视口通过 20 组通用图鉴检查。手机质量检查通过 138 项核心规则和 18 项偏好测试。微信本次验证覆盖构建、页面注册、分包、载荷和原生样式编译。 同用途回执已由 Node.js 26 批次覆盖。
+
+H5 固定产物位于 `.build/mobile/h5/current/`。目录迁移的实际构建 `3533d3cb-d232-4213-9e63-cd3d6f000547` 在独立临时目录通过 19 份载荷和 17 个图鉴入口图标的读回，替换后通过 20 组通用图鉴浏览器检查。独立临时构建 `629acc61-407d-422c-bc85-9021a6f35109` 通过产物读回，临时构建前后 4,542 份正式文件逐字节一致。 当时的 H5 图鉴和临时组装验证回执已由同用途结果覆盖。
 
 12 月 5 日较早的数据结构批次启用单一现役手机数据结构，H5 从固定路径读取，微信从同批包内读取。19 份领域资料及首页计数均按该结构生成。H5 构建 `dd555a42-64c2-416b-a5f2-b12df0538f46` 当时通过 14 个页面的压缩资料装载、失败重试及 20 组通用图鉴操作。微信正式构建 `1fc77022-d633-4eb9-af7e-6f895a40b8d0` 当时通过分包、实际资料和原生样式读回。共享养殖规则参与 PC 重建，正式手册的养殖、畜产品页已在 Windows Chrome 158.0.8127.108 分别通过 file 和 HTTP 打开验证。 [H5 装载](../.build/mobile/h5/validation/mobile-trusted-payloads-h5.json)
-<!-- docs-latest: ["../.build/mobile/h5/validation/mobile-trusted-payloads-h5.json","../.build/mobile/h5/validation/mobile-list-ui-browser.json","../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json"] -->
+<!-- docs-latest: ["../.build/mobile/h5/validation/mobile-trusted-payloads-h5.json"] -->
 
-同批两端的 512 种 Mod 组合与每端 8,704 个分类计数一致，微信正式产物的六组规划参数读回通过。手机质量检查通过 138 项核心规则和 18 项偏好检查。 [组合核对](../.build/mobile/validation/mobile-mod-matrix.json) · [规划参数](../.build/mobile/weapp/validation/mobile-wechat-planning-parameters.json) · [手机质量](../.build/mobile/validation/mobile-quality.json)
+同批两端的 512 种 Mod 组合与每端 8,704 个分类计数一致，微信正式产物的六组规划参数读回通过。当时的手机质量检查通过 138 项核心规则和 18 项偏好检查，质量回执已由同用途结果覆盖。 [组合核对](../.build/mobile/validation/mobile-mod-matrix.json) · [规划参数](../.build/mobile/weapp/validation/mobile-wechat-planning-parameters.json)
 
 微信正式产物在开发者工具模拟器通过 17 个图鉴入口、Mod 来源切换和种植日历操作。图鉴专项含准备在内共 19 项，种植日历另有定点回执。 [微信图鉴](../.build/mobile/weapp/validation/mobile-wechat-catalogue-filters-audit.json) · [微信种植日历](../.build/mobile/weapp/validation/mobile-wechat-planting-calendar.json)
 <!-- docs-latest: ["../.build/mobile/weapp/validation/mobile-wechat-catalogue-filters-audit.json","../.build/mobile/weapp/validation/mobile-wechat-planting-calendar.json"] -->
@@ -99,6 +110,12 @@ H5 固定产物现位于 `.build/mobile/h5/current/`。目录迁移的实际构�
 ## 源码书写检查
 
 按[全项目规范](standards/code-style.md)维护存量源码。12 月 4 日的统一检查覆盖 1,016 个文件，10 项通过。工具范围见[检查指南](development/testing.md#源码格式与可读性)。[12 月 3 日书写整理记录](review/code-style-2026-12-03.md)保留当时的构建及验收事实。[12 月 4 日复查](review/pc-handbook-repairs-2026-12-04.md)记录现役桌面测试调整和本批浏览器、产物验收。
+
+12 月 6 日升级后，命令行类型检查编译器为 TypeScript 7.0.2，ESLint 10.16.0 通过 typescript-eslint 8.72.1 使用 TypeScript 6.0.3 API。`npm.cmd run style:check` 覆盖 1,041 个维护文件，10 项通过，其中 ESLint 覆盖 630 个 JS／TS 文件。类型检查入口、锁定依赖及安装方法见[代码书写工具](development/setup.md#代码书写工具)。
+
+同日将仓库运行时要求切换到 Node.js 26。在 Node.js 26.14.0 和 npm 11.21.3 下按锁文件执行干净安装，构建与浏览器环境预检、20 项环境输入测试及全仓同样 10 项源码检查通过。用该版本重建了 8 份 PC 共享运行资源，逐字节一致，正式 `index.html` 的外壳集成检查通过。
+
+路径适配后复跑 `npm run style:check`，覆盖 1,042 个维护文件，10 项通过。环境探测、检查入口、来源工具和原生清理的定点回归覆盖默认安装目录、显式相对路径、迁移后的素材根和非 C 盘系统根。
 
 ## 公共来源与维护
 

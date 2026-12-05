@@ -13,6 +13,39 @@ from pathlib import Path
 from unpack_assets import collect_assets
 
 
+def icon_texture_source(scope, asset, game_root, runtime_textures):
+    if (
+        not isinstance(asset, str)
+        or any(character in asset for character in ("\\", ":"))
+        or any(part in ("", ".", "..") for part in asset.split("/"))
+    ):
+        raise ValueError(f"Invalid sourceTexture asset ID: {asset!r}")
+    if scope == "vanilla":
+        directory = game_root / "Content"
+        source = directory / (asset + ".xnb")
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing vanilla texture: {source}")
+    else:
+        if runtime_textures is None:
+            raise ValueError(
+                "--icons-index with modded items requires --runtime-textures"
+            )
+        from collect_cooking_icons import exported_texture
+
+        directory = runtime_textures
+        try:
+            source = exported_texture(directory, asset)
+        except FileNotFoundError as error:
+            raise FileNotFoundError(
+                f"Missing exported texture {asset!r} under {directory}"
+            ) from error
+    if not source.resolve().is_relative_to(directory.resolve()):
+        raise ValueError(
+            f"Texture {asset!r} points outside its declared root: {directory}"
+        )
+    return source
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-root", type=Path, required=True)
@@ -22,6 +55,11 @@ def main():
     parser.add_argument("--runtime-asset", action="append", default=[])
     parser.add_argument("--mod-file", action="append", default=[])
     parser.add_argument("--icons-index", type=Path)
+    parser.add_argument(
+        "--runtime-textures",
+        type=Path,
+        help="Directory of Content Patcher PNG exports for modded items in --icons-index.",
+    )
     parser.add_argument("--icon-semantics", type=Path)
     parser.add_argument(
         "--semantic-file", action="append", default=[], metavar="ID=PATH"
@@ -87,9 +125,16 @@ def main():
         )
         textures = {}
         for scope, data in icon_data["profiles"].items():
+            if scope not in ("vanilla", "modded"):
+                parser.error(f"Unsupported icon profile: {scope}")
             for item in data["items"].values():
                 asset = item["sourceTexture"]
-                source = Path(item["capturedFrom"])
+                try:
+                    source = icon_texture_source(
+                        scope, asset, args.game_root, args.runtime_textures
+                    )
+                except (ValueError, FileNotFoundError) as error:
+                    parser.error(str(error))
                 relative = (
                     "textures/"
                     + scope

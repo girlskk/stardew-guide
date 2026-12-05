@@ -197,13 +197,7 @@ def main():
         results.append(
             invoke(
                 "TypeScript (mobile tsconfig scope)",
-                [
-                    "node",
-                    "node_modules/typescript/bin/tsc",
-                    "-p",
-                    "web/mobile/tsconfig.json",
-                    "--noEmit",
-                ],
+                ["node", "tools/mobile.mjs", "typecheck"],
                 args.verbose,
             )
         )

@@ -4,6 +4,7 @@ const {
   h5DataRequest,
   readH5BuildId,
 } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 const {
   selectMods: selectSettingsMods,
 } = require("../helpers/mobile-settings.cjs");
@@ -20,6 +21,7 @@ for (let i = 2; i < process.argv.length; i += 2) {
 const focus = options["--focus"];
 assert(focus === undefined || focus === "continuation");
 const { chromium, devices } = require(options["--playwright"] || "playwright");
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const root = path.resolve(__dirname, "../..");
 const artifact = path.join(root, ".build/mobile/h5/current");
 const index = JSON.parse(
@@ -182,9 +184,7 @@ async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({
-    executablePath:
-      options["--chrome"] ||
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: chrome,
     headless: true,
   });
   report.chrome = browser.version();

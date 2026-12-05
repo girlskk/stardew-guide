@@ -2,6 +2,7 @@
 const {
   selectCatalogueSource,
 } = require("../helpers/mobile-catalogue-controls.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 /* Actual H5 animal and animal-product journeys at the approved iPhone 16 size. */
 const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 function assertNoStoredQueries(value) {
@@ -45,6 +46,7 @@ const focusedChecks = {
 };
 assert(!options["--focus"] || Object.hasOwn(focusedChecks, options["--focus"]));
 const { chromium, devices } = require(options["--playwright"] || "playwright");
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const root = path.resolve(__dirname, "../..");
 const artifact = path.join(root, ".build/mobile/h5/current");
 const facts = JSON.parse(
@@ -243,9 +245,7 @@ async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({
-    executablePath:
-      options["--chrome"] ||
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: chrome,
     headless: true,
   });
   report.chrome = browser.version();

@@ -1,6 +1,7 @@
 /* Read the shipped catalogue icons in a genuinely cold browser context. */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 const { setSettingsSwitch } = require("../helpers/mobile-settings.cjs");
 
 const assert = require("node:assert/strict");
@@ -34,10 +35,7 @@ const output =
     root,
     ".build/mobile/h5/validation/mobile-catalogue-icons-browser.json",
   );
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const categories = [
   "seeds",
   "crops",

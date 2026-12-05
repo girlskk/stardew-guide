@@ -3,6 +3,7 @@
 const {
   selectMods: selectSettingsMods,
 } = require("../helpers/mobile-settings.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -44,10 +45,7 @@ const summaryPath =
     root,
     ".build/mobile/h5/validation/mobile-fish-detail-browser.json",
   );
-const chrome =
-  args["--chrome"] ||
-  process.env.CHROME_PATH ||
-  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = resolveChromeExecutable(args["--chrome"]);
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),

@@ -1,6 +1,7 @@
 /* Actual independent H5 device journeys at the approved iPhone 16 dimensions. */
 "use strict";
 const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { resolveChromeExecutable } = require("../helpers/chrome-executable.cjs");
 function assertNoStoredQueries(value) {
   for (const key of [
     "query",
@@ -39,6 +40,7 @@ for (let index = 2; index < process.argv.length; index += 2) {
   options[process.argv[index]] = process.argv[index + 1];
 }
 const { chromium, devices } = require(options["--playwright"] || "playwright");
+const chrome = resolveChromeExecutable(options["--chrome"]);
 const root = path.resolve(__dirname, "../..");
 const product = path.join(root, ".build/mobile/h5/current");
 const facts = JSON.parse(
@@ -120,9 +122,7 @@ async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({
-    executablePath:
-      options["--chrome"] ||
-      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: chrome,
     headless: true,
   });
   report.chrome = browser.version();

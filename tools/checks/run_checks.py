@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
+from check_environment import discover_installed_chrome  # noqa: E402
 from compare_browser_performance import operation_ids  # noqa: E402
 from handbook_content import decode_handbook  # noqa: E402
 from stardew_guide.build.inputs import (  # noqa: E402
@@ -228,12 +229,16 @@ def arguments(argv=None):
     if args.interaction_operations is not None and not args.interaction_performance:
         parser.error("--interaction-operations requires --interaction-performance")
     if args.mode == "mobile":
-        args.chrome = args.chrome or Path(
-            os.environ.get(
-                "CHROME_PATH", "C:/Program Files/Google/Chrome/Application/chrome.exe"
+        if args.chrome is None:
+            chrome = os.environ.get("CHROME_PATH")
+            args.chrome = (
+                Path(chrome) if chrome is not None else discover_installed_chrome()
             )
-        )
         args.playwright = args.playwright or ROOT / "node_modules/playwright"
+    if args.chrome is not None:
+        args.chrome = args.chrome.resolve()
+    if args.playwright is not None:
+        args.playwright = args.playwright.resolve()
     if args.mode == "mobile":
         args.mobile_h5_results = (
             args.output.resolve().parent

@@ -122,8 +122,8 @@ def node_version(node):
             "process.stdout.write(JSON.stringify({version:process.version,executable:process.execPath}))",
         ]
     )
-    if not re.fullmatch(r"v24\.\d+\.\d+", probe["version"]):
-        raise ValueError("Node 24 required; found " + probe["version"])
+    if not re.fullmatch(r"v26\.\d+\.\d+", probe["version"]):
+        raise ValueError("Node 26 required; found " + probe["version"])
     return probe
 
 
@@ -297,27 +297,22 @@ process.stdout.write(JSON.stringify({ available: true }));
     return {"selection": origin, "directory": str(directory), "version": version}
 
 
+def discover_installed_chrome():
+    for variable in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+        if directory := os.environ.get(variable):
+            candidate = Path(directory) / "Google/Chrome/Application/chrome.exe"
+            if candidate.is_file():
+                return candidate.resolve()
+    return None
+
+
 def chrome_probe(args):
     value, origin = selected(args.chrome, "STARDEW_GUIDE_CHROME")
-    if value is None:
-        candidates = [
-            Path(os.environ.get(variable, "")) / suffix
-            for variable, suffix in (
-                ("PROGRAMFILES", "Google/Chrome/Application/chrome.exe"),
-                ("PROGRAMFILES(X86)", "Google/Chrome/Application/chrome.exe"),
-                ("LOCALAPPDATA", "Google/Chrome/Application/chrome.exe"),
-            )
-            if os.environ.get(variable)
-        ]
-        candidate = next(
-            (path.resolve() for path in candidates if path.is_file()), None
+    candidate = discover_installed_chrome() if value is None else executable(value)
+    if candidate is None:
+        raise FileNotFoundError(
+            "Windows Google Chrome not found; declare --chrome or STARDEW_GUIDE_CHROME"
         )
-        if candidate is None:
-            raise FileNotFoundError(
-                "Windows Google Chrome not found; declare --chrome or STARDEW_GUIDE_CHROME"
-            )
-    else:
-        candidate = executable(value)
     if sys.platform != "win32":
         raise RuntimeError("Browser acceptance scope is Windows Google Chrome")
     powershell = shutil.which("powershell.exe") or shutil.which("pwsh")

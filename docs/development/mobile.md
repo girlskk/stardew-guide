@@ -9,16 +9,16 @@
 ## 生成数据与启动 H5
 
 ```powershell
-npm.cmd run mobile:data
-npm.cmd run mobile:build:h5
-npm.cmd run mobile:preview
+npm run mobile:data
+npm run mobile:build:h5
+npm run mobile:preview
 ```
 
 `mobile:data` 从现役 Python 来源适配生成图鉴标准资料、发布载荷和原生图标，再生成规划输入。图鉴包括料理、怪物及独立通用掉落奖励。资料和图标统一放在 `.build/mobile/inputs/current/`。本次生成的执行副本位于 `inputs/tmp/<批次>/`，数据成功写入并读回后自动清理副本。具体文件见[检查与输出](#检查与输出)。构建不会自动补生成领域资料。
 
-H5 构建包含类型检查和实际文件核对，在 `.build/mobile/h5/tmp/<构建ID>/` 组装页面和资料，通过后替换 `.build/mobile/h5/current/`。`npm.cmd run mobile:build:h5:tmp` 保留单独的临时产物，命令会打印其绝对目录。临时构建读回写入 `.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json`，需要回查时用 `node tests/integration/check-mobile-artifacts.cjs --h5-temp-build <构建ID>`。
+H5 构建包含类型检查和实际文件核对，在 `.build/mobile/h5/tmp/<构建ID>/` 组装页面和资料，通过后替换 `.build/mobile/h5/current/`。`npm run mobile:build:h5:tmp` 保留单独的临时产物，命令会打印其绝对目录。临时构建读回写入 `.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json`，需要回查时用 `node tests/integration/check-mobile-artifacts.cjs --h5-temp-build <构建ID>`。
 
-同一批数据和前端源码同时交付 H5 与微信时，执行 `npm.cmd run mobile:build:all`。该命令串行编译 H5 与微信并执行手机质量检查，共用一次首页计数生成和 TypeScript 检查。需要单独构建某端或定点执行 `mobile:check` 时，使用现有独立命令。
+同一批数据和前端源码同时交付 H5 与微信时，执行 `npm run mobile:build:all`。该命令串行编译 H5 与微信并执行手机质量检查，共用一次首页计数生成和 TypeScript 检查。需要单独构建某端或定点执行 `mobile:check` 时，使用现有独立命令。
 
 浏览器打开 <http://127.0.0.1:4173/>。服务只监听本机，按 `Ctrl+C` 停止。当前是已构建产物的静态预览，无热更新；修改页面、样式或 core 后重跑 H5 构建并刷新。修改数据生产逻辑或来源后，先重新生成数据，再构建需要查看的端。
 
@@ -85,11 +85,11 @@ py -3.12 -B -X utf8 tools/export_mobile.py --artisan-only
 数据已生成后在仓库根运行微信构建。`mobile:build:weapp` 和 `mobile:build:all` 先在 `.build/mobile/weapp/tmp/` 下独立组装，再替换正式产物 `.build/mobile/weapp/current/`，并按[清理合同](../architecture/cleanup-execution.md#独立复核与结果)清除上一份正式产物。打包完成后，在微信开发者工具打开 `current/` 并重新编译。若 Windows 占用该目录，关闭对应项目后重试，或用下文的临时构建继续调试。普通构建使用[微信小程序源配置](../../web/mobile/project.config.json)声明的 AppID。
 
 ```powershell
-npm.cmd run mobile:build:weapp
+npm run mobile:build:weapp
 $wechatProject = (Resolve-Path -LiteralPath '.build/mobile/weapp/current').Path
 ```
 
-已有开发者工具项目若仍指向迁移前的目录，重新导入 `.build/mobile/weapp/current/`。临时预览可执行 `npm.cmd run mobile:build:weapp:tmp`。命令在 `.build/mobile/weapp/tmp/<构建ID>/` 生成独立项目，在开发者工具导入终端 `WeChat project:` 后的绝对路径。
+已有开发者工具项目若仍指向迁移前的目录，重新导入 `.build/mobile/weapp/current/`。临时预览可执行 `npm run mobile:build:weapp:tmp`。命令在 `.build/mobile/weapp/tmp/<构建ID>/` 生成独立项目，在开发者工具导入终端 `WeChat project:` 后的绝对路径。
 
 需要在导入前核对某个临时项目时，可将该目录的构建 ID 传给 `node tests/integration/check-mobile-artifacts.cjs --weapp-temp-build <构建ID>`。检查读取对应的真实项目和构建清单，验证页面及分包，有本机微信编译器时也编译 WXSS。结果写入 `.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json`。
 
@@ -162,8 +162,8 @@ py -3.12 -B -X utf8 tools/export_mobile.py --planning-only --planning-build-root
 
 | 命令 | 前置条件与作用 |
 | --- | --- |
-| `npm.cmd run mobile:typecheck` | 当前数据已生成；运行 TypeScript 严格检查 |
-| `npm.cmd run mobile:check` | 当前数据已生成；运行类型、ESLint、格式、core 与偏好测试 |
+| `npm run mobile:typecheck` | 当前数据已生成。使用与双端构建相同的 TypeScript 7 编译器执行严格类型检查。 |
+| `npm run mobile:check` | 当前数据已生成；运行类型、ESLint、格式、core 与偏好测试 |
 | `py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile --list` | 只读查看当前注册检查和前置依赖，不构建、不运行检查、不写回执 |
 | `py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile` | 当前数据和 H5／微信两端均已重建；检查数据、代码质量、双端产物及 H5 浏览器流程，不启动微信模拟器 |
 
@@ -175,7 +175,7 @@ py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile --only mobile-monst
 py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile --only mobile-planning
 ```
 
-完整检查自行启动临时 HTTP 服务，无须手动运行 preview。默认读取根目录 `node_modules/playwright` 和 `C:/Program Files/Google/Chrome/Application/chrome.exe`；可用 `--chrome`、`--playwright` 指定实际路径。统一检查中的手机模式不读取无关 PC 候选，也不能用 H5 检查代替微信运行。
+完整检查自行启动临时 HTTP 服务。Playwright 默认读取仓库的 `node_modules/playwright`，可用 `--playwright` 指定。Chrome 依次使用 `--chrome`、`CHROME_PATH` 和 Windows 的系统或用户安装目录。直接运行浏览器检查时也可设置 `CHROME_PATH`。统一检查中的手机模式不读取无关 PC 候选，也不能用 H5 检查代替微信运行。
 
 通用列表 UI 定点检查注册为 `mobile-list-ui`，脚本为 `tests/browser/check-mobile-list-ui.cjs`，读取同批真实 H5 并输出 `mobile-list-ui-browser.json`。使用 iPhone 16 竖屏 393 × 852，覆盖 17 个分类入口的首屏条件、次级筛选及结果栏，检查整卡各区域打开相同实体且只导航一次、置顶不导航、触摸高度和横向溢出。逐类验证详情返回保留查询和滚动，图鉴重进与刷新恢复默认，并核对 Mod 徽标跟随名称、季节标签、全局偏好和里维拉售价标签。通过 `--mode mobile --only mobile-list-ui` 选择，已有同批有效前置结果时可直接运行 `node tests/browser/check-mobile-list-ui.cjs`。
 
@@ -273,4 +273,4 @@ H5 通过[共用加载器](../../web/mobile/src/platform/delivered-data.ts)按�
 | `recovery-planning` | `meals` | 恢复性价比 |
 | `equipment-comparison` | `equipment` | 装备比较 |
 
-依赖在根 `package.json` 和唯一 `package-lock.json` 锁定；手机子目录的 package.json 仅声明工程身份。升级依赖作为明确变更验证，不在普通构建时自动更新版本。实际工具版本可用 `node tools/mobile.mjs versions` 记录到当前工具链回执。
+依赖在根 `package.json` 和唯一 `package-lock.json` 锁定，手机子目录的 `package.json` 声明工程身份。依赖升级单独验证，普通构建按锁定版本运行。TypeScript 命令行和 ESLint 使用的 API 见[代码书写工具](setup.md#代码书写工具)。`node tools/mobile.mjs versions` 将当前 Node 版本和根依赖声明写入 `.build/mobile/validation/mobile-toolchain.json`。
