@@ -1,8 +1,8 @@
 # 当前效果的详情条件
 
-> 类型：接口合同；适用：PC 公共实体详情与自然设备专题的局部试算；状态：现役。
+> 类型：接口合同；适用：PC 公共实体详情、自然设备专题及独立手机设备配方的局部试算；状态：现役。
 
-详情拥有临时 preview，全局 conditions schema1 与领域偏好保持独立。打开时从当前全局条件起步，明确局部覆盖优先；历史返回、口味切换和同路由刷新保留当前 preview，最终关闭清除，不持久化、不写全局或领域规划。当前字段由 web/pc/features/items/model.js 校验，公共 facet 为 schema9。
+详情拥有临时 preview，全局 conditions schema1 与领域偏好保持独立。打开时从当前全局条件起步，明确局部覆盖优先；历史返回、口味切换和同路由刷新保留当前 preview，最终关闭清除，不持久化、不写全局或领域规划。公共 facet 由[实体详情模型](../../web/pc/features/items/model.js)校验当前的状态、实体身份、章节和变体字段。
 
 ## 输入与控件所有权
 
@@ -31,7 +31,7 @@ View 在相应正文原位呈现，不按标题、名字或 DOM 推规则，不�
 
 ## 设备材料机制
 
-设备事实为 schema4，事件 1000083 与 balancedCrafting 选择明确材料分支。采集配置只说明证据场景，不限制可查询组合。SVE Other/Craftables.json 的独立平衡基础补丁也参与，平衡机制不依赖苏珊事件已发生。
+设备配方按事件 1000083 与 balancedCrafting 选择明确的材料分支。采集配置只说明证据场景，不限制可查询组合。SVE Other/Craftables.json 的独立平衡基础补丁也参与，平衡机制不依赖苏珊事件已发生。
 
 适配按真实 Include 顺序解释已声明基础平衡、苏珊通用、苏珊平衡补丁。condition 必含 contentPack、eventId（无事件为 null）、susanCrafting、balancedCrafting；无苏珊适用的配方 eventId=null，susanCrafting=false 表示不适用，不能成为额外资格限制。每个 recipe 自有 controls 与原始材料，当前视图选择一套，完整 recipes／recipeVariants 保留。
 
@@ -39,9 +39,11 @@ View 在相应正文原位呈现，不按标题、名字或 DOM 推规则，不�
 
 自然设备详情在自身 recipe 内呈现控件，材料前后职责和关闭恢复见[加工图鉴](processing-atlases.md)。设备 operation 表达操作、投入、燃料、放置与真实机制；具体加工时间仍归配方／原料关系，不用 OutputRules 默认时间覆盖真实 modifier。
 
+独立手机的设备详情在“制作配方”标题后提供适用的苏珊制作技巧和平衡工艺品开关。手机设备资料保留原生条件字段，由当前开关组合选择材料，状态归当前详情会话，默认关闭。所选组合按来源已证的四种或两种情况查询，不能从条件文案反解开关。手机的完整载荷、原生条件身份与分包合同见[手机设备资料](mobile-development.md#生产设备图鉴)。
+
 ## 物品事件和合法组合
 
-料理 schema13 的 detailEventRules 为 {events:[{id,nativeEventId,playerScope,label,description,itemIds,sourceRefs}],items:[{id,eventIds,variantOverrides:[{when,name,description,variants,sourceRefs}]}]}。原版 events/items 为空；playerScope 为 any-player/current-player，物品 ID 为 qualified (O)，when 是相关事件到 boolean 的明确组合，variants 使用当前 typed 完整事实。
+料理资料的 `detailEventRules.events` 记录包含 `id`、`nativeEventId`、`playerScope`、`label`、`description`、`itemIds` 和 `sourceRefs`。`detailEventRules.items` 依 `id` 记录物品，包含 `eventIds` 与 `variantOverrides`，覆盖记录使用 `when`、`name`、`description`、`variants` 和 `sourceRefs`。原版的两个数组为空。`playerScope` 为 `any-player` 或 `current-player`，物品 ID 为 qualified (O)，`when` 明确记录各相关事件的布尔状态，`variants` 使用完整的类型化事实。
 
 Morgan 5978939 与 Marnie 1000026 的交集按已证原生补丁顺序和明确组合处理，不独立相乘、不猜覆盖顺序、不建任意 CP 解释器。morganAnimalGoodsCurrent 为 true 蕴含 morganAnimalGoods 为 true，勾 Current 同启 Any，取消 Any 同清 Current；非法直接输入拒绝。Morgan 的三合法状态与 Marnie 两状态都可查询。
 

@@ -1,1 +1,48 @@
-<!doctype html><html lang="zh-CN" data-guide-profile="${profile}"${app_kind}><meta charset="utf-8"><style>${theme_style}</style>${head_assets}<style>${global_style}</style>${registry}${global_context}<script>${global_controller}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>星露谷加工图鉴</title><style>${report_style}${table_style}${processing_style}${device_picker_style}${view_tabs_style}${device_acquisition_style}${plant_acquisition_style}</style><body><!--if:standalone--><header><h1>加工图鉴</h1></header><nav><a href="#processing-devices">设备图鉴</a><a href="#priority-spring">春季原料</a><a href="#priority-summer">夏季原料</a><a href="#priority-fall">秋季原料</a><a href="#priority-winter">冬季原料</a><a href="#priority-all">全部季节</a><a href="#priority-help">加工说明</a><a href="星露谷Mod收益全表.html">查看种植收益规划</a></nav><!--endif:standalone-->${global_controls}${catalogue_script}${equipment_script}${early_controllers}<script>${plant_acquisition_controller}</script><main>${equipment_section}${body}</main>${after_main}<script>${table_sort_controller}</script><script>${device_picker_controller}</script><script>${processing_detail_controller}</script><script>${comparison_controller}</script><script>${equipment_controller}</script><script>${priority_controller}</script><script>${device_acquisition_controller}</script>${body_end}</body></html>
+<!doctype html>
+<html lang="zh-CN" data-guide-profile="${profile}"${app_kind}>
+  <meta charset="utf-8">
+  <style>${theme_style}</style>${head_assets}
+  <style>${global_style}</style>
+  ${registry}
+  ${global_context}
+  <script>${global_controller}</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>星露谷加工图鉴</title>
+  <style>${report_style}${table_style}${processing_style}${device_picker_style}${view_tabs_style}${device_acquisition_style}${plant_acquisition_style}</style>
+  <body>
+    <!--if:standalone-->
+    <header>
+      <h1>加工图鉴</h1>
+    </header>
+    <nav>
+      <a href="#processing-devices">设备图鉴</a>
+      <a href="#priority-spring">春季原料</a>
+      <a href="#priority-summer">夏季原料</a>
+      <a href="#priority-fall">秋季原料</a>
+      <a href="#priority-winter">冬季原料</a>
+      <a href="#priority-all">全部季节</a>
+      <a href="#priority-help">加工说明</a>
+      <a href="星露谷Mod收益全表.html">查看种植收益规划</a>
+    </nav>
+    <!--endif:standalone-->
+    ${global_controls}
+    ${catalogue_script}
+    ${equipment_script}
+    ${early_controllers}
+    <script>${plant_acquisition_controller}</script>
+
+    <main>
+      ${equipment_section}
+      ${body}
+    </main>
+    ${after_main}
+    <script>${table_sort_controller}</script>
+    <script>${device_picker_controller}</script>
+    <script>${processing_detail_controller}</script>
+    <script>${comparison_controller}</script>
+    <script>${equipment_controller}</script>
+    <script>${priority_controller}</script>
+    <script>${device_acquisition_controller}</script>
+    ${body_end}
+  </body>
+</html>

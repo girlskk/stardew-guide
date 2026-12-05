@@ -1,0 +1,12 @@
+{
+  "description": "星露谷独立手机端",
+  "projectname": "stardew-guide-mobile",
+  "appid": "wx07374f1aa5915cf4",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": false,
+    "minified": false,
+    "urlCheck": true
+  }
+}

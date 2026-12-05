@@ -1,4 +1,29 @@
 /* One search-hit treatment for report tables, detail links and search choices. */
-mark.guide-search-hit{background:#ffe6a3;color:inherit;border-radius:2px;padding:0;box-shadow:0 1px 0 #d2a944;font-weight:inherit}
-.guide-search-match-context{display:block;margin-top:5px;font-size:12px;font-weight:400;line-height:1.55;color:var(--guide-status-text,#62745f);white-space:normal;overflow-wrap:anywhere}
-@media(forced-colors:active){mark.guide-search-hit{background:Highlight;color:HighlightText;box-shadow:none;outline:1px solid Highlight}}
+mark.guide-search-hit {
+  background: #ffe6a3;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0;
+  box-shadow: 0 1px 0 #d2a944;
+  font-weight: inherit;
+}
+
+.guide-search-match-context {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--guide-status-text, #62745f);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  mark.guide-search-hit {
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+    outline: 1px solid Highlight;
+  }
+}

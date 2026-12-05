@@ -73,12 +73,11 @@ export interface MobileForageProfile {
   };
 }
 export interface MobileForageData {
-  readonly schemaVersion: 1;
   readonly profiles: Readonly<Record<ForageProfileId, MobileForageProfile>>;
 }
 export interface ForageQuery {
+  readonly locationId: string;
   readonly search: string;
   readonly season: "all" | ForageSeason | "special";
   readonly contentPack: string;
-  readonly sort: "name" | "price-desc" | "price-asc";
 }

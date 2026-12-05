@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-branch-reward-completion.json":{"batch":"combat-branch-reward-2026-10-28","completedAt":"2026-10-27T17:51:18.986412+00:00","status":"complete"},"../../outputs/checks/current/combat-branch-reward-validation.json":{"batch":"combat-branch-reward-2026-10-28","status":"passed"},"../../outputs/checks/current/combat-branch-reward-browser.json":{"batch":"combat-branch-reward","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-branch-reward-delta.json":{"batch":"combat-branch-reward","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-branch-reward-c2-projections.json":{"batch":"combat-branch-reward","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-branch-reward-performance-after.json":{"startedAt":"2026-10-27T17:41:01.871Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-branch-reward\\candidate2\\index.html","/candidate/bytes":24698023}} -->
 
 保留用途：职业分支、奖励统计与附魔结果的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -10,7 +9,7 @@
 
 2026-10-28完成实现、实际产物验收、本地交付及唯一清理。前置正式24,679,923字节，C1为24,697,258字节，最终C2为24,698,023字节。事实直接6，战斗偏好7／combat-v7，外壳v7及261项生产输入保持。保留用户原有工作；未提交、推送、部署或核验线上。R0至R7不重启。
 
-[最终完成回执](../../outputs/checks/current/combat-branch-reward-completion.json)汇总真实C1／C2来源、72个最终身份、性能、交付和独立清理核对；文档与回执收口不重复构建或已完成检查。
+最终完成回执（原回执 `outputs/checks/current/combat-branch-reward-completion.json` 已退出）汇总真实C1／C2来源、72个最终身份、性能、交付和独立清理核对；文档与回执收口不重复构建或已完成检查。
 
 ## 产品结果与职责
 
@@ -50,17 +49,17 @@ Model在同一dropLinks上唯一生成rewardSummary：specific／common／all各
 
 ## 实际验收与失败记录
 
-[最终定点汇总](../../outputs/checks/current/combat-branch-reward-validation.json)接受12个唯一登记检查：C1未受影响的奖励展示／runtime／两codec检查复用，C2八项包括catalogue、rules、模型、View、renderer、input-set和两个实际产物检查通过。模型显式读取build2，重新核413组合与完整原生签名。原首轮旧文案、旧schema5调用期望和测试DOM复合ID选择器的三个失败保留原失败回执；通过位置单独指向C2，不改写原结果。另两项Python原生metadata／scope定点、fixture模型定点及View检查消费者定点分别记录。check runner原26项先通过，随后仅新增显式build参数回归1项通过，不冒称一次执行27项。
+最终定点汇总（原回执 `outputs/checks/current/combat-branch-reward-validation.json` 已退出）接受12个唯一登记检查：C1未受影响的奖励展示／runtime／两codec检查复用，C2八项包括catalogue、rules、模型、View、renderer、input-set和两个实际产物检查通过。模型显式读取build2，重新核413组合与完整原生签名。原首轮旧文案、旧schema5调用期望和测试DOM复合ID选择器的三个失败保留原失败回执；通过位置单独指向C2，不改写原结果。另两项Python原生metadata／scope定点、fixture模型定点及View检查消费者定点分别记录。check runner原26项先通过，随后仅新增显式build参数回归1项通过，不冒称一次执行27项。
 
-[实际浏览器](../../outputs/checks/current/combat-branch-reward-browser.json)为9 case×两协议×两环境×PC／手机模拟，共72个最终唯一身份通过；实际77次＝73通过＋4检查适配失败。C1执行19次，16通过、两项旧地点入口和一项compact展开按钮误计失败，精确停止自有Node24240／Chrome树；C2必要执行58次，其中一次技能名称空白断言失败，余57最终接受。最终15个非附魔C1身份通过精确投影复用，57个身份实际来自C2，不称72个都在C2重跑。
+实际浏览器（原回执 `outputs/checks/current/combat-branch-reward-browser.json` 已退出）为9 case×两协议×两环境×PC／手机模拟，共72个最终唯一身份通过；实际77次＝73通过＋4检查适配失败。C1执行19次，16通过、两项旧地点入口和一项compact展开按钮误计失败，精确停止自有Node24240／Chrome树；C2必要执行58次，其中一次技能名称空白断言失败，余57最终接受。最终15个非附魔C1身份通过精确投影复用，57个身份实际来自C2，不称72个都在C2重跑。
 
 技能失败是作者name包含换行而Chrome正常white-space将其折为空格；DOM保留完整名称，按原生ID定位、textContent原文、可见性及独立几何分别核对后，仅重测该身份通过。另一次只读DOM诊断明确非登记case，不混77次。附魔新增mixed父范围／窄结果fixture与全部25结果逐目标类型下拉独立truth核对，避免只比同一个过宽模型。装备分类入口核无operation弹窗及正确目标路由。Windows Chrome156.0.8078.48、Node24.22.1；PC1366／390px触摸模拟、file／HTTP、原版／Mod，无真机或iOS新承诺。
 
 root实际查看C2两列职业、选中附魔、Mod奖励差异与原版手机矮人哨兵地点详情四张图；agent另查看技能诊断图。其余截图仅自动采集，不称全部人工看过；截图与诊断随本批唯一清理退出。
 
-[完整有限差异](../../outputs/checks/current/combat-branch-reward-delta.json)保护36份非战斗JSON、12份完整报告、10非战斗页及完整assembly全字节不变；两combat仅schema5→6及25附魔结果精确当前producer值，其余全部深度相等。8资源完整字节替换、有序parts／literal／identity和输入结构不变；完整renderer／外壳／522冻结源绑定通过，22负例拒绝。[C1→C2](../../outputs/checks/current/combat-branch-reward-c2-projections.json)只25结果targets／必要refs、model的3个精确变化及View的1个变化，其余所有字符／业务事实保持，支持前述复用。
+完整有限差异（原回执 `outputs/checks/current/combat-branch-reward-delta.json` 已退出）保护36份非战斗JSON、12份完整报告、10非战斗页及完整assembly全字节不变；两combat仅schema5→6及25附魔结果精确当前producer值，其余全部深度相等。8资源完整字节替换、有序parts／literal／identity和输入结构不变；完整renderer／外壳／522冻结源绑定通过，22负例拒绝。C1→C2（原回执 `outputs/checks/current/combat-branch-reward-c2-projections.json` 已退出）只25结果targets／必要refs、model的3个精确变化及View的1个变化，其余所有字符／业务事实保持，支持前述复用。
 
-性能前测（当时输出：`outputs/checks/current/combat-branch-reward-performance-before.json`）[与后测](../../outputs/checks/current/combat-branch-reward-performance-after.json)仅PC测地点详情、怪物奖励、技能分支和附魔结果，共14组，每组前后各5个新上下文样本，原预算全部通过，errors0。原版技能两项明确不适用；只执行所选入口，不跑无关戒指／饰品。click capture到非空详情＋两paint口径不变，后测median19.4–50.9ms、最大51.9ms。附魔由旧操作行改为Artful结果行的意图范围明确，不说成算法提速。
+性能前测（当时输出：`outputs/checks/current/combat-branch-reward-performance-before.json`）与后测（原回执 `outputs/checks/current/combat-branch-reward-performance-after.json` 已退出）仅PC测地点详情、怪物奖励、技能分支和附魔结果，共14组，每组前后各5个新上下文样本，原预算全部通过，errors0。原版技能两项明确不适用；只执行所选入口，不跑无关戒指／饰品。click capture到非空详情＋两paint口径不变，后测median19.4–50.9ms、最大51.9ms。附魔由旧操作行改为Artful结果行的意图范围明确，不说成算法提速。
 
 ## 本地交付与清理
 

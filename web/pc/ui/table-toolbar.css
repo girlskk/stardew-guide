@@ -1,24 +1,298 @@
-.table-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:6px 0 8px}
-.table-toolbar-left{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;flex:1 1 0;min-width:0;min-height:28px}.table-toolbar-right{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}.table-toolbar-left>.table-toolbar-status,.table-toolbar-result{min-width:0;margin:0!important;padding:0!important;font-size:12px;color:var(--guide-status-text);overflow-wrap:anywhere}
-.table-toolbar-left>.table-toolbar-status:empty{display:none}
-:root .table-toolbar details.guide-table-settings{position:relative;display:inline-block;flex:none;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:inherit}
-:root .guide-table-settings>summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:3px 8px;border:1px solid #d7e0d5;border-radius:6px;background:#f7faf5;color:#355539;font-family:inherit;font-size:12px;font-weight:400;line-height:1.5;white-space:nowrap;cursor:pointer;list-style:none}
-.guide-table-settings>summary::-webkit-details-marker{display:none}.guide-table-settings>summary::after{content:'▾';margin-left:6px}.guide-table-settings[open]>summary::after{content:'▴'}
-:root .guide-table-settings-panel{position:absolute;z-index:30;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow:hidden;padding:10px;background:white;border:1px solid #cbd7c8;border-radius:7px;box-shadow:0 5px 18px #24392520;color:#253c2c;font-size:12px;line-height:1.5}
-.guide-table-settings:not([open])>.guide-table-settings-panel{display:none!important}.guide-table-settings-list{overflow:auto;overscroll-behavior:contain;min-height:0}.guide-table-settings-panel>.guide-table-settings-sort,.guide-table-settings-panel>[data-guide-columns-reset]{flex:none}
-.guide-touch-column-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #e0e8dd}.guide-touch-column-row label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:normal}.guide-touch-column-row input{flex:none;width:16px!important;height:16px;min-height:0!important;margin:0;padding:0}.guide-table-settings-panel button{box-sizing:border-box;min-height:28px;padding:3px 8px;border:1px solid #d7e0d5;border-radius:6px;background:#f7faf5;color:inherit;font:inherit;white-space:nowrap}.guide-table-settings-panel button:disabled{color:#8a968a;cursor:default}.guide-table-settings-sort label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.guide-table-settings-sort select{min-width:0;max-width:100%;min-height:28px;padding:3px 6px;font:inherit}.guide-table-settings>summary:focus-visible,.guide-table-settings-panel button:focus-visible,.guide-table-settings-panel input:focus-visible,.guide-table-settings-panel select:focus-visible{outline:2px solid var(--guide-focus-ring,#779b63);outline-offset:2px}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){:root .guide-table-settings>summary,.guide-table-settings-panel button,.guide-table-settings-sort select{min-height:44px;font-size:16px}.guide-table-settings-panel{font-size:16px}.guide-touch-column-row{padding:6px 0;min-height:44px}.guide-touch-column-row input{width:20px!important;height:20px}.guide-touch-column-row label{min-height:44px}}
-@media print{.guide-touch-table-tools{display:none!important}}
-.guide-table-density-control{display:flex;align-items:center;gap:8px;flex:none}.guide-table-density-control[hidden]{display:none!important}.guide-table-density-control>select{flex:1;min-width:0;max-width:100%;padding:3px 6px;font:inherit;min-height:44px}
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 6px 0 8px;
+}
 
-.guide-table-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:13px}.guide-table-pagination label{display:inline-flex;align-items:center;gap:6px}.guide-table-pagination input{box-sizing:border-box;width:64px;min-width:0;max-width:80px}.guide-table-pagination button{min-height:28px}.guide-table-pagination[hidden]{display:none!important}.scroll.guide-table-scroll{max-height:70vh!important;margin-top:0!important;margin-bottom:0!important}.guide-table-intro{margin:0 0 12px!important;font-size:13px;line-height:1.65;color:var(--guide-status-text);max-width:none}.guide-table-tabs{margin-top:0!important;margin-bottom:12px!important}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.table-toolbar-left{min-height:44px}.table-toolbar-result,.table-toolbar-left>.table-toolbar-status{font-size:13px}.guide-table-pagination{font-size:14px}.guide-table-pagination button,.guide-table-pagination input{min-height:44px}}
+.table-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.table-toolbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+.table-toolbar-left > .table-toolbar-status,
+.table-toolbar-result {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12px;
+  color: var(--guide-status-text);
+  overflow-wrap: anywhere;
+}
+
+.table-toolbar-left > .table-toolbar-status:empty {
+  display: none;
+}
+
+:root .table-toolbar details.guide-table-settings {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+:root .guide-table-settings > summary {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid #d7e0d5;
+  border-radius: 6px;
+  background: #f7faf5;
+  color: #355539;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guide-table-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-table-settings > summary::after {
+  content: "▾";
+  margin-left: 6px;
+}
+
+.guide-table-settings[open] > summary::after {
+  content: "▴";
+}
+
+:root .guide-table-settings-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 10px;
+  background: white;
+  border: 1px solid #cbd7c8;
+  border-radius: 7px;
+  box-shadow: 0 5px 18px #24392520;
+  color: #253c2c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.guide-table-settings:not([open]) > .guide-table-settings-panel {
+  display: none !important;
+}
+
+.guide-table-settings-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.guide-table-settings-panel > [data-guide-columns-reset] {
+  flex: none;
+}
+
+.guide-column-setting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid #e0e8dd;
+}
+
+.guide-column-setting label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
+.guide-column-setting input {
+  flex: none;
+  width: 16px !important;
+  height: 16px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0;
+}
+
+.guide-table-settings-panel button {
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid #d7e0d5;
+  border-radius: 6px;
+  background: #f7faf5;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.guide-table-pagination button {
+  min-height: 28px;
+}
+
+.guide-table-settings-panel button:disabled {
+  color: #8a968a;
+  cursor: default;
+}
+
+.guide-table-pagination input {
+  box-sizing: border-box;
+  width: 64px;
+  min-width: 0;
+  max-width: 80px;
+}
+
+.guide-table-settings > summary:focus-visible,
+.guide-table-settings-panel button:focus-visible,
+.guide-table-settings-panel input:focus-visible,
+.guide-table-settings-panel select:focus-visible {
+  outline: 2px solid var(--guide-focus-ring, #779b63);
+  outline-offset: 2px;
+}
+
+@media print {
+  .guide-column-tools {
+    display: none !important;
+  }
+}
+
+.guide-table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.guide-table-pagination label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-table-pagination[hidden] {
+  display: none !important;
+}
+
+.scroll.guide-table-scroll {
+  max-height: 70vh !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.guide-table-intro {
+  margin: 0 0 12px !important;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--guide-status-text);
+  max-width: none;
+}
+
+.guide-table-tabs {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+}
+
+@media (max-width: 760px) {
+  .table-toolbar-left {
+    min-height: 44px;
+  }
+
+  .table-toolbar-result,
+  .table-toolbar-left > .table-toolbar-status {
+    font-size: 13px;
+  }
+
+  .guide-table-pagination {
+    font-size: 14px;
+  }
+
+  .guide-table-pagination button,
+  .guide-table-pagination input {
+    min-height: 44px;
+  }
+}
 
 /* All report tables share cell geometry; semantic widths, units and number alignment stay with each owner. */
-.scroll>table{border-collapse:separate;border-spacing:0;background:white}.scroll>table :is(th,td){padding:10px 12px!important;line-height:1.55;vertical-align:middle}.scroll>table th{font-weight:600;background:#e7eee2}.scroll>table th[aria-sort=ascending],.scroll>table th[aria-sort=descending]{background:#d3e5c8}
+.scroll > table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: white;
+}
+
+.scroll > table :is(th, td) {
+  padding: 10px 12px !important;
+  line-height: 1.55;
+  vertical-align: middle;
+}
+
+.scroll > table th {
+  font-weight: 600;
+  background: #e7eee2;
+}
+
+.scroll > table th[aria-sort="ascending"],
+.scroll > table th[aria-sort="descending"] {
+  background: #d3e5c8;
+}
 
 /* Use the same header and primary-detail typography in every semantic table. */
-:root .scroll>table .sort-button,:root .scroll>table thead th button[data-key]{font-size:inherit!important;line-height:inherit!important;font-weight:600!important}
-:root .scroll>table :is(td[data-column-id="name"],td[data-device="name"]){font-weight:400!important}
-:root .scroll>table :is(td[data-column-id="name"],td[data-device="name"])>:is(button,a):not(.combat-compare-toggle):not([data-guide-cell-expand]){font:inherit!important;font-weight:400!important;line-height:inherit!important;padding:8px 10px!important;border:0;background:transparent;color:#31643f;cursor:pointer;text-decoration:underline}
-:root :is(.atlas-controls,.priority-controls){font-size:14px;line-height:1.5}
+:root .scroll > table .sort-button,
+:root .scroll > table thead th button[data-key] {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-weight: 600 !important;
+}
+
+:root .scroll > table :is(td[data-column-id="name"], td[data-device="name"]) {
+  font-weight: 400 !important;
+}
+
+:root
+  .scroll
+  > table
+  :is(td[data-column-id="name"], td[data-device="name"])
+  > :is(button, a):not(.combat-compare-toggle):not([data-guide-cell-expand]) {
+  font: inherit !important;
+  font-weight: 400 !important;
+  line-height: inherit !important;
+  padding: 8px 10px !important;
+  border: 0;
+  background: transparent;
+  color: #31643f;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+:root :is(.atlas-controls, .priority-controls) {
+  font-size: 14px;
+  line-height: 1.5;
+}

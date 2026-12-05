@@ -20,14 +20,6 @@ declare const styles: {
   readonly note: string;
   readonly section: string;
   readonly sectionTitle: string;
-  readonly offer: string;
-  readonly offerMain: string;
-  readonly offerShop: string;
-  readonly offerCost: string;
-  readonly offerCondition: string;
-  readonly method: string;
-  readonly methodTitle: string;
-  readonly methodNote: string;
   readonly description: string;
   readonly code: string;
 };

@@ -1,12 +1,13 @@
-import { Button, Image, Text, View } from "@tarojs/components";
+import { Button, Text, View } from "@tarojs/components";
 import { useState } from "react";
 import type { Fish, Habitat } from "../../../../core/domains/fish/contracts";
-import { assetUrl } from "../../platform/data";
 import { useMobile } from "../../platform/state";
-import { PinButton } from "../../ui/components";
+import { ItemIcon, PinButton } from "../../ui/components";
+import { displayEnglish } from "../../ui/display-name";
 import { SeasonTags } from "../../ui/season-tags";
 import { captureLocations, displayUnits, presentCapture } from "./capture";
 import styles from "../../ui/fish.module.scss";
+import common from "../../ui/mobile.module.scss";
 
 const motionLabels = {
   mixed: "混合型",
@@ -34,10 +35,16 @@ function captureSummary(fish: Fish) {
   );
   const presentation = presentCapture(fish.habitats);
   const fieldValue = (field: "time" | "weather") => {
-    if (!fish.habitats.length) return "未收录";
-    if (!ordinary.length) return "见特殊规则";
+    if (!fish.habitats.length) {
+      return "未收录";
+    }
+    if (!ordinary.length) {
+      return "见特殊规则";
+    }
     const common = presentation.common.find((fact) => fact.field === field);
-    if (common) return common.value;
+    if (common) {
+      return common.value;
+    }
     if (
       ordinary.every((habitat) =>
         field === "time"
@@ -45,9 +52,12 @@ function captureSummary(fish: Fish) {
             habitat.capture.times.length === 0
           : habitat.capture.weatherId === "unsupported",
       )
-    )
+    ) {
       return field === "weather" ? "待核实" : "未明确";
-    return "依地点变化";
+    }
+    return new Set(ordinary.map((habitat) => habitat.capture.method)).size > 1
+      ? "依捕获方式变化"
+      : "依地点变化";
   };
   return {
     seasons,
@@ -66,25 +76,33 @@ function captureSummary(fish: Fish) {
 
 /** Only explicit capture gates describe the required level, never a profession. */
 function minimumLevel(ordinary: readonly Habitat[], fish: Fish): string {
-  if (fish.catchProfile.methodId === "trap") return "不适用";
-  if (!fish.habitats.length) return "未收录";
-  if (!ordinary.length) return "见特殊规则";
-  const levels = ordinary.map((habitat) => habitat.context.minimumFishingLevel);
+  if (!fish.habitats.length) {
+    return "未收录";
+  }
+  const levels = ordinary
+    .filter((habitat) => habitat.capture.method === "rod")
+    .map((habitat) => habitat.context.minimumFishingLevel);
+  if (!levels.length) {
+    return fish.habitats.some((habitat) => habitat.capture.method === "rod")
+      ? "见特殊规则"
+      : "不适用";
+  }
   const first = levels[0];
   if (
     first !== undefined &&
     first !== null &&
     levels.every((level) => level === first)
-  )
+  ) {
     return first === 0 ? "无等级要求" : `${first} 级`;
+  }
   return levels.every((level) => level === null) ? "未明确" : "依地点变化";
 }
 
 function Property({ label, value }: { label: string; value: string }) {
   return (
-    <View className={styles.property} role="group" aria-label={label}>
-      <Text className={styles.propertyLabel}>{label}</Text>
-      <Text className={styles.propertyValue}>{value}</Text>
+    <View className={common.fact} role="group" aria-label={label}>
+      <Text className={common.factLabel}>{label}</Text>
+      <Text className={common.factValue}>{value}</Text>
     </View>
   );
 }
@@ -113,9 +131,9 @@ function LocationProperty({
       : (locations[0]?.name ?? "");
   const preview = canExpand ? `${shortNames}${suffix}` : fullText || fallback;
   return (
-    <View className={styles.property} role="group" aria-label="出现地点">
-      <Text className={styles.propertyLabel}>出现地点</Text>
-      <View className={styles.locationValue}>
+    <View className={common.fact} role="group" aria-label="出现地点">
+      <Text className={common.factLabel}>出现地点</Text>
+      <View className={common.factValue}>
         {expanded ? (
           <>
             <Text className={styles.locationSummary}>
@@ -136,9 +154,6 @@ function LocationProperty({
                 </View>
               ))}
             </View>
-            <Text className={styles.locationHint}>
-              各地点的完整条件见下方。
-            </Text>
           </>
         ) : (
           <Text className={styles.locationSummary}>{preview}</Text>
@@ -171,7 +186,7 @@ export function FishCoreDetails({
 }) {
   const { preferences } = useMobile();
   const summary = captureSummary(fish);
-  const icon = assetUrl(fish.icon);
+  const english = displayEnglish(fish.en, fish.id);
   const { catchProfile } = fish;
   const difficulty =
     catchProfile.methodId === "trap"
@@ -187,27 +202,31 @@ export function FishCoreDetails({
         : motionLabels[catchProfile.motionId];
   return (
     <View role="region" aria-label="鱼类核心信息">
-      <View className={styles.hero}>
-        <View className={styles.iconFrame}>
-          {icon ? (
-            <Image src={icon} mode="scaleToFill" className={styles.icon} />
-          ) : (
-            <Text className={styles.missingIcon}>?</Text>
-          )}
-        </View>
-        <View className={styles.identity}>
-          <Text className={styles.name}>{fish.name}</Text>
-          <Text className={styles.english}>{fish.en}</Text>
-          <View className={styles.tags}>
-            <Text className={styles.source}>{source}</Text>
+      <View className={common.detailHero}>
+        <ItemIcon path={fish.icon} large imageSize="compact" />
+        <View className={common.heroInfo}>
+          <Text className={`${common.title} ${common.heroTitle}`}>
+            {fish.name}
+          </Text>
+          {english && <Text className={common.english}>{english}</Text>}
+          <View className={common.tags}>
+            <Text className={`${common.tag} ${common.sourceTag}`}>
+              {source}
+            </Text>
             {fish.legendary && (
-              <Text className={styles.legendary}>传说鱼类</Text>
+              <Text className={`${common.tag} ${common.goldTag}`}>
+                传说鱼类
+              </Text>
             )}
           </View>
         </View>
         <PinButton pinned={pinned} name={fish.name} onClick={onTogglePin} />
       </View>
-      <View className={styles.overview} role="region" aria-label="季节天气概览">
+      <View
+        className={`${common.card} ${styles.overview}`}
+        role="region"
+        aria-label="季节天气概览"
+      >
         <View className={styles.metric} role="group" aria-label="季节">
           <View className={styles.seasonTags}>
             {summary.seasons.length ? (
@@ -221,14 +240,12 @@ export function FishCoreDetails({
           <Text className={styles.metricLabel}>出现季节</Text>
         </View>
         <View className={styles.metric} role="group" aria-label="天气">
-          <Text className={`${styles.metricValue} ${styles.weather}`}>
-            {summary.weather}
-          </Text>
+          <Text className={styles.metricValue}>{summary.weather}</Text>
           <Text className={styles.metricLabel}>出现天气</Text>
         </View>
       </View>
       <View
-        className={styles.properties}
+        className={`${common.card} ${common.facts} ${styles.properties}`}
         role="region"
         aria-label="鱼类基础属性"
       >

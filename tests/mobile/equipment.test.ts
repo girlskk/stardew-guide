@@ -15,6 +15,7 @@ import type {
 } from "../../web/core/domains/equipment/contracts";
 import { selectEquipmentProfile } from "../../web/core/domains/equipment/content";
 import { parseMobileEquipmentData } from "../../web/core/domains/equipment/validation";
+import { weaponRating } from "../../web/core/domains/equipment/rating";
 import {
   attributes,
   attributeValueText,
@@ -119,7 +120,6 @@ function fixture(): MobileEquipmentData {
     sourceRefs: ["fixture:native-methods"],
   };
   return {
-    schemaVersion: 3,
     profiles: {
       vanilla: {
         profile: "vanilla",
@@ -246,8 +246,8 @@ test("equipment parser keeps fully qualified native identities and genuinely sep
 });
 
 test("individual Mod selections restore base fields without losing independent acquisition scopes", () => {
-  const data = parseMobileEquipmentData(fixture()),
-    before = JSON.stringify(data);
+  const data = parseMobileEquipmentData(fixture());
+  const before = JSON.stringify(data);
   const rsv = selectEquipmentProfile(data, ["RSV"]);
   const base = getEquipment(rsv, "(W)65");
   assert(base);
@@ -261,8 +261,8 @@ test("individual Mod selections restore base fields without losing independent a
   );
   assert.equal(getEquipment(rsv, "(W)Mod.Sword"), undefined);
   assert.equal(getEquipment(rsv, "(B)Mod.Boots"), undefined);
-  const sve = selectEquipmentProfile(data, ["SVE"]),
-    modified = getEquipment(sve, "(W)65");
+  const sve = selectEquipmentProfile(data, ["SVE"]);
+  const modified = getEquipment(sve, "(W)65");
   assert(modified);
   assert.equal(modified.stats.minDamage, 90);
   assert.equal(modified.displayStats.speed, 8);
@@ -286,8 +286,8 @@ test("individual Mod selections restore base fields without losing independent a
 });
 
 test("pins share native IDs across content visibility and respect active filters without duplicate rows", () => {
-  const data = parseMobileEquipmentData(fixture()),
-    pins = ["(W)65", "(B)65", "(W)Mod.Sword", "(W)65"];
+  const data = parseMobileEquipmentData(fixture());
+  const pins = ["(W)65", "(B)65", "(W)Mod.Sword", "(W)65"];
   const all = { ...defaultsEquipmentQuery, kind: "all" as const };
   const vanilla = queryEquipment(selectEquipmentProfile(data, []), all, pins);
   assert.equal(vanilla.pinned.length, 2);
@@ -318,23 +318,23 @@ test("pins share native IDs across content visibility and respect active filters
 });
 
 test("sorts leave unknown values last and preserve deterministic identity ties", () => {
-  const data = fixture(),
-    low = {
-      ...equipment("(W)B"),
-      level: 1,
-      sale: { status: "known" as const, price: 0 },
-    },
-    high = {
-      ...equipment("(W)A"),
-      level: 7,
-      stats: { ...equipment("(W)A").stats, maxDamage: 80 },
-    },
-    unknown = {
-      ...equipment("(W)C"),
-      level: null,
-      stats: { ...equipment("(W)C").stats, minDamage: null, maxDamage: null },
-      sale: { status: "unknown" as const, price: null },
-    };
+  const data = fixture();
+  const low = {
+    ...equipment("(W)B"),
+    level: 1,
+    sale: { status: "known" as const, price: 0 },
+  };
+  const high = {
+    ...equipment("(W)A"),
+    level: 7,
+    stats: { ...equipment("(W)A").stats, maxDamage: 80 },
+  };
+  const unknown = {
+    ...equipment("(W)C"),
+    level: null,
+    stats: { ...equipment("(W)C").stats, minDamage: null, maxDamage: null },
+    sale: { status: "unknown" as const, price: null },
+  };
   const profile = { ...data.profiles.vanilla, items: [unknown, high, low] };
   assert.deepEqual(
     queryEquipment(profile, defaultsEquipmentQuery, []).others.map(
@@ -353,7 +353,7 @@ test("sorts leave unknown values last and preserve deterministic identity ties",
   assert.deepEqual(
     queryEquipment(
       profile,
-      { ...defaultsEquipmentQuery, sort: "sale-desc" },
+      { ...defaultsEquipmentQuery, sort: "name" },
       [],
     ).others.map(equipmentEntityId),
     ["(W)A", "(W)B", "(W)C"],
@@ -367,8 +367,8 @@ test("sorts leave unknown values last and preserve deterministic identity ties",
 });
 
 test("presentation uses producer tooltip points and category applicability, never screenshot or name inference", () => {
-  const base = equipment("(W)65"),
-    boots = fixture().profiles.vanilla.items[1];
+  const base = equipment("(W)65");
+  const boots = fixture().profiles.vanilla.items[1];
   assert(boots);
   assert.equal(
     attributes(base).find((field) => field.key === "speed")?.value,
@@ -380,7 +380,7 @@ test("presentation uses producer tooltip points and category applicability, neve
       ...base,
       displayStats: { ...base.displayStats, critChanceBonus: 5 },
     }),
-    /暴击率加成（点）（\+5）/,
+    /暴击率加成（\+5）/,
   );
   assert.doesNotMatch(
     rowAttributes({
@@ -396,10 +396,10 @@ test("presentation uses producer tooltip points and category applicability, neve
     };
     const weight = attributes(weighted).find((field) => field.key === "weight");
     assert(weight);
-    assert.equal(weight.label, "重量（点）");
+    assert.equal(weight.label, "重量");
     assert.equal(attributeValueText(weight), String(value));
-    assert(rowAttributes(weighted).includes(`重量（点）（${value}）`));
-    assert(!rowAttributes(weighted).includes(`重量（点）（+${value}）`));
+    assert(rowAttributes(weighted).includes(`重量（${value}）`));
+    assert(!rowAttributes(weighted).includes(`重量（+${value}）`));
   }
   assert.equal(levelText(boots), "不适用");
   assert.equal(damageText(boots), "不适用");
@@ -426,61 +426,167 @@ test("presentation uses producer tooltip points and category applicability, neve
   );
 });
 
-test("equipment validation rejects malformed identity, nested dependencies, unsupported kind and invalid values", () => {
-  const base = equipment("(W)65");
-  const invalid: readonly Equipment[] = [
-    { ...base, id: "65" },
-    { ...base, id: "(INVALID)65" },
-    { ...base, stats: { ...base.stats, minDamage: null } },
-    { ...base, icon: "equipment/vanilla/../unsafe.png" },
-    { ...base, kind: "spear" as Equipment["kind"] },
-    { ...base, modifiedBy: ["UNKNOWN"] },
-    { ...base, stats: { ...base.stats, minDamage: 30, maxDamage: 20 } },
-    { ...base, stats: { ...base.stats, critChance: 1.1 } },
-    { ...base, displayStats: { ...base.displayStats, speed: Infinity } },
-    { ...base, sale: { status: "known", price: null } },
-    { ...base, sale: { status: "not-sellable", price: 0 } },
-    { ...base, level: -1 },
-  ];
-  for (const item of invalid)
+test(
+  "equipment validation rejects malformed identity, nested " +
+    "dependencies, unsupported kind and invalid values",
+  () => {
+    const base = equipment("(W)65");
+    const invalid: readonly Equipment[] = [
+      { ...base, id: "65" },
+      { ...base, id: "(INVALID)65" },
+      { ...base, stats: { ...base.stats, minDamage: null } },
+      { ...base, icon: "equipment/vanilla/../unsafe.png" },
+      { ...base, kind: "spear" as Equipment["kind"] },
+      { ...base, modifiedBy: ["UNKNOWN"] },
+      { ...base, stats: { ...base.stats, minDamage: 30, maxDamage: 20 } },
+      { ...base, stats: { ...base.stats, critChance: 1.1 } },
+      { ...base, displayStats: { ...base.displayStats, speed: Infinity } },
+      { ...base, sale: { status: "known", price: null } },
+      { ...base, sale: { status: "not-sellable", price: 0 } },
+      { ...base, level: -1 },
+    ];
+    for (const item of invalid) {
+      assert.throws(
+        () => parseMobileEquipmentData(replaceItem(item)),
+        /装备资料合同不合法/,
+      );
+    }
+    const data = fixture();
     assert.throws(
-      () => parseMobileEquipmentData(replaceItem(item)),
+      () => parseMobileEquipmentData({ ...data, obsolete: true }),
       /装备资料合同不合法/,
     );
-  const data = fixture();
-  assert.throws(
-    () => parseMobileEquipmentData({ ...data, schemaVersion: 2 }),
-    /schemaVersion/,
+    assert.throws(
+      () =>
+        parseMobileEquipmentData({
+          ...data,
+          profiles: {
+            ...data.profiles,
+            vanilla: { ...data.profiles.vanilla, items: [base, base] },
+          },
+        }),
+      /duplicate/,
+    );
+    const modified = data.profiles.modded.items[0];
+    assert(modified);
+    assert.throws(
+      () => parseMobileEquipmentData(replaceItem(modified)),
+      /装备资料合同不合法/,
+    );
+    const { displayStats: omitted, ...missing } = base;
+    void omitted;
+    assert.throws(
+      () => parseMobileEquipmentData(replaceItem(missing as Equipment)),
+      /装备资料合同不合法/,
+    );
+  },
+);
+
+test("weapon reference rating is bounded, monotonic and independent of price, names and pool", () => {
+  const base = equipment("(W)65");
+  assert.equal(weaponRating(base)?.score, 21);
+  const renamed = {
+    ...base,
+    name: "改名",
+    sale: { status: "known", price: 99999 },
+  };
+  assert.equal(weaponRating(renamed)?.score, 21);
+  for (const patch of [
+    { minDamage: 30, maxDamage: 40 },
+    { critChance: 0.2 },
+    { critMultiplier: 7 },
+    { speed: 16 },
+    { defense: 10 },
+  ]) {
+    assert(
+      weaponRating({ ...base, stats: { ...base.stats, ...patch } })!.score > 21,
+    );
+  }
+  assert.equal(
+    weaponRating({
+      ...base,
+      stats: {
+        ...base.stats,
+        minDamage: 0,
+        maxDamage: 0,
+        critChance: 0,
+        speed: -8,
+      },
+    })?.score,
+    1,
   );
-  assert.throws(
-    () =>
-      parseMobileEquipmentData({
-        ...data,
-        profiles: {
-          ...data.profiles,
-          vanilla: { ...data.profiles.vanilla, items: [base, base] },
-        },
-      }),
-    /duplicate/,
+  assert.equal(
+    weaponRating({
+      ...base,
+      stats: {
+        ...base.stats,
+        minDamage: 1000,
+        maxDamage: 1000,
+        critChance: 1,
+        critMultiplier: 10,
+        speed: 100,
+        defense: 100,
+      },
+    })?.score,
+    100,
   );
-  const modified = data.profiles.modded.items[0];
-  assert(modified);
-  assert.throws(
-    () => parseMobileEquipmentData(replaceItem(modified)),
-    /装备资料合同不合法/,
+  assert.equal(
+    weaponRating({
+      ...base,
+      kind: "dagger",
+      stats: {
+        ...base.stats,
+        minDamage: 50,
+        maxDamage: 70,
+        speed: 3,
+        critChance: 0.06,
+        defense: 3,
+      },
+    })?.score,
+    53,
   );
-  const { displayStats: omitted, ...missing } = base;
-  void omitted;
-  assert.throws(
-    () => parseMobileEquipmentData(replaceItem(missing as Equipment)),
-    /装备资料合同不合法/,
+  // Equal damage distributions have the same damage score even when only one is critical.
+  const flatDamage = {
+    ...base.stats,
+    minDamage: 60,
+    maxDamage: 60,
+    critChance: 0,
+  };
+  assert.equal(
+    weaponRating({ ...base, stats: flatDamage })?.score,
+    weaponRating({
+      ...base,
+      stats: { ...flatDamage, minDamage: 20, maxDamage: 20, critChance: 1 },
+    })?.score,
   );
+  for (const kind of ["slingshot", "boots", "ring", "other"] as const) {
+    assert.equal(weaponRating({ ...base, kind }), null);
+  }
+  for (const patch of [
+    { minDamage: null },
+    { minDamage: 1.5 },
+    { maxDamage: Infinity },
+    { speed: NaN },
+    { critChance: -0.1 },
+    { critChance: 1.1 },
+    { critMultiplier: null },
+    { defense: null },
+    { minDamage: 30, maxDamage: 20 },
+  ]) {
+    assert.equal(
+      weaponRating({ ...base, stats: { ...base.stats, ...patch } }),
+      null,
+    );
+  }
 });
 
 test("actual equipment payload preserves native mixed IDs and source-native weapon/base sale values", () => {
   const data = parseMobileEquipmentData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/equipment.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/equipment.json"),
+        "utf8",
+      ),
     ) as unknown,
   );
   assert(data.profiles.vanilla.items.length > 0);

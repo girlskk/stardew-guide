@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "trinket.localization",
+  "gameVersion": "1.6.15.24356",
+  "locale": "en",
+  "capturedAt": "2026-11-07T23:41:53.926155+00:00",
+  "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Strings\\1_6_Strings.xnb",
+  "captureMethod": "Native ContentManager asset load; only the eight declared native display-name tokens retained",
+  "consumers": [
+    "pipeline/src/stardew_guide/data/mobile_equipment.py"
+  ],
+  "items": {
+    "(TR)MagicHairDye": {
+      "text": "Magic Hair Gel",
+      "asset": "Strings/1_6_Strings",
+      "key": "MagicHairDye_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#MagicHairDye_Name"
+      ]
+    },
+    "(TR)FrogEgg": {
+      "text": "Frog Egg",
+      "asset": "Strings/1_6_Strings",
+      "key": "FrogEgg_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#FrogEgg_Name"
+      ]
+    },
+    "(TR)MagicQuiver": {
+      "text": "Magic Quiver",
+      "asset": "Strings/1_6_Strings",
+      "key": "MagicQuiver_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#MagicQuiver_Name"
+      ]
+    },
+    "(TR)FairyBox": {
+      "text": "Fairy Box",
+      "asset": "Strings/1_6_Strings",
+      "key": "FairyBox_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#FairyBox_Name"
+      ]
+    },
+    "(TR)ParrotEgg": {
+      "text": "Parrot Egg",
+      "asset": "Strings/1_6_Strings",
+      "key": "ParrotEgg_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#ParrotEgg_Name"
+      ]
+    },
+    "(TR)IceRod": {
+      "text": "Ice Rod",
+      "asset": "Strings/1_6_Strings",
+      "key": "IceRod_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#IceRod_Name"
+      ]
+    },
+    "(TR)IridiumSpur": {
+      "text": "Golden Spur",
+      "asset": "Strings/1_6_Strings",
+      "key": "IridiumSpur_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#IridiumSpur_Name"
+      ]
+    },
+    "(TR)BasiliskPaw": {
+      "text": "Basilisk Paw",
+      "asset": "Strings/1_6_Strings",
+      "key": "BasiliskPaw_Name",
+      "sourceRefs": [
+        "evidence:trinket.localization#BasiliskPaw_Name"
+      ]
+    }
+  }
+}

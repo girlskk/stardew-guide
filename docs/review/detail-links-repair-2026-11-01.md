@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/detail-links-repair-bounded.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\build","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\candidate\\index.html","status":"passed"},"../../outputs/checks/current/detail-links-repair-browser.json":{"batch":"detail-links-repair-2026-11-01","startedAt":"2026-11-01T13:31:13.911Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\build","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\candidate\\index.html","/artifact/bytes":27919130},"../../outputs/checks/current/detail-links-repair-performance-after.json":{"batch":"entity-details-item-reference","startedAt":"2026-11-01T13:35:28.689Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\build","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\candidate\\index.html","/artifact/bytes":27919130,"status":"passed"},"../../outputs/checks/current/detail-links-repair-delivery.json":{"batch":"detail-links-repair-2026-11-01","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\build","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-links-repair\\candidate\\index.html","status":"passed"}} -->
 
 保留用途：钓点弹窗与详情材料名称内联的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -24,13 +23,13 @@
 
 修改前正式产物27,911,828字节，比较输入为entity-coverage-repairs/build-accepted。源码冻结后用`work/build_unified.py --build-root work/.build/detail-links-repair/build --candidate-root work/.build/detail-links-repair/candidate`一次fresh成功，候选27,919,130字节。游戏数据、来源快照、偏好结构与protocolVersion1保持。
 
-[完整有限比较](../../outputs/checks/current/detail-links-repair-bounded.json)通过38模型原字节、12页／12报告、558冻结源和12个页面越界负例；页面输入与字面内容不变，唯一变化为声明的10份JS／CSS资源。实际载荷／页面／料理／战斗／metadata检查（当时输出：`outputs/checks/current/detail-links-repair-checks.json`）最终8项通过。初轮combat-model仍期待旧Text字段的fixture失败，更新为独立原生材料引用后仅复核该前置与实际战斗产物，保留首失败身份，未重复全部通过项。
+完整有限比较（原回执 `outputs/checks/current/detail-links-repair-bounded.json` 已退出）通过38模型原字节、12页／12报告、558冻结源和12个页面越界负例；页面输入与字面内容不变，唯一变化为声明的10份JS／CSS资源。实际载荷／页面／料理／战斗／metadata检查（当时输出：`outputs/checks/current/detail-links-repair-checks.json`）最终8项通过。初轮combat-model仍期待旧Text字段的fixture失败，更新为独立原生材料引用后仅复核该前置与实际战斗产物，保留首失败身份，未重复全部通过项。
 
 开发定点覆盖公共cell与引用契约、客户端单modal和取消、来源主链接去重、同section同引用第二位置返回、鱼类实际dialog-chrome四组件上下文、料理／设备／动物／战斗应用。只读真实料理公开facet逐物品冒烟：原版807、Mod2441均ready并通过facet5 cell校验；两环境37个战斗工艺facet也均通过。它们是结构检查，不冒充全量业务浏览器验收。
 
 ## 实际浏览器与视觉
 
-[同批浏览器回执](../../outputs/checks/current/detail-links-repair-browser.json)为56独立接受组全通过：24新边界＋32必要旧回归，file／HTTP×原版／Mod×PC1366／手机390触摸模拟，Chrome156.0.8078.74、Playwright1.62.1、Node24.22.1。正常页面／console／request错误0；钓点新case内另含实际独立鱼类报告的全部8身份，不只是组件模拟。
+同批浏览器回执（原回执 `outputs/checks/current/detail-links-repair-browser.json` 已退出）为56独立接受组全通过：24新边界＋32必要旧回归，file／HTTP×原版／Mod×PC1366／手机390触摸模拟，Chrome156.0.8078.74、Playwright1.62.1、Node24.22.1。正常页面／console／request错误0；钓点新case内另含实际独立鱼类报告的全部8身份，不只是组件模拟。
 
 金蛋100齐钻、阿比盖尔占卜写板70卡利科三花蛋、其它饰品兑换及Akara原料数量／唯一链接均核对原生事实。指定物品四列、类别／any-of／无候选规则、设备材料及动物非材料关联同时覆盖。Mod芙蓉蛋两个独立槽同为豆芽时，点击第二处→子详情→返回，焦点和滚动准确回到第二处；同ID不同风味及原生变体引用也保持。原版没有天然重复槽，仅4身份这一局部分支不适用，整组case不算不适用，独立DOM夹具另覆盖。
 
@@ -38,9 +37,9 @@
 
 ## 性能与本地交付
 
-before（当时输出：`outputs/checks/current/detail-links-repair-performance-before.json`）复用上一正式产物已测结果，明确原证据身份；[after](../../outputs/checks/current/detail-links-repair-performance-after.json)在功能浏览器全部退出后独占执行。8组40样本全通过原固定median／max预算，没有重新放宽。首次详情中位数：file原版420.2ms／Mod1218.6ms，HTTP原版435.9ms／Mod1201.2ms；缓存打开分别166.4／399.5／166.8／399.6ms。该测量针对受影响共同物品详情，不为原本失效的钓点按钮编造before延迟。
+before（当时输出：`outputs/checks/current/detail-links-repair-performance-before.json`）复用上一正式产物已测结果，明确原证据身份；after（原回执 `outputs/checks/current/detail-links-repair-performance-after.json` 已退出）在功能浏览器全部退出后独占执行。8组40样本全通过原固定median／max预算，没有重新放宽。首次详情中位数：file原版420.2ms／Mod1218.6ms，HTTP原版435.9ms／Mod1201.2ms；缓存打开分别166.4／399.5／166.8／399.6ms。该测量针对受影响共同物品详情，不为原本失效的钓点按钮编造before延迟。
 
-[本地交付回执](../../outputs/checks/current/detail-links-repair-delivery.json)确认15输出（index＋12报告＋2回执）逐字节读回，index最后替换；完整baseline4及两gzip真解压等于新完整bundle。正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）通过38模型、12页／12报告、558源和26负例。没有暂存、提交、推送或部署。当前精简比较输入为本批build的52文件，由下一接受批次整组替换。
+本地交付回执（原回执 `outputs/checks/current/detail-links-repair-delivery.json` 已退出）确认15输出（index＋12报告＋2回执）逐字节读回，index最后替换；完整baseline4及两gzip真解压等于新完整bundle。正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）通过38模型、12页／12报告、558源和26负例。没有暂存、提交、推送或部署。当前精简比较输入为本批build的52文件，由下一接受批次整组替换。
 
 ## 维护与清理
 

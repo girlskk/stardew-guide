@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-equipment-checks.json":{"batch":"combat-equipment-query-2026-10-25","status":"passed","/checks/7/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\candidate2\\index.html","/checks/7/buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\build2"},"../../outputs/checks/current/combat-equipment-browser.json":{"batch":"combat-equipment-query","startedAt":"2026-10-25T10:32:50.218Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-equipment-performance-after.json":{"startedAt":"2026-10-25T10:31:44.594Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\candidate2\\index.html","/candidate/bytes":24461450},"../../outputs/checks/current/combat-equipment-delta.json":{"batch":"combat-equipment-query","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-equipment-publication.json":{"batch":"combat-equipment-query-2026-10-25","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-equipment-query\\candidate2\\index.html"}} -->
 
 保留用途：装备属性、效果与获取查询验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -24,19 +23,19 @@
 
 ## 实际验证与分次身份
 
-[检查总账](../../outputs/checks/current/combat-equipment-checks.json)为12个不同登记身份通过。C1初次9通过、1失败：actual-payload仍期望combat schema1，修正这一验收消费者为2后，仅重读输入／载荷通过。独立reader先17方法通过，再对明确旧schema1拒绝的6个受影响方法定点通过；登记2个equipment方法通过。C2执行8项受影响源码／实际产物检查，其他结果保持C1身份，不称完整套件重新执行。
+检查总账（原回执 `outputs/checks/current/combat-equipment-checks.json` 已退出）为12个不同登记身份通过。C1初次9通过、1失败：actual-payload仍期望combat schema1，修正这一验收消费者为2后，仅重读输入／载荷通过。独立reader先17方法通过，再对明确旧schema1拒绝的6个受影响方法定点通过；登记2个equipment方法通过。C2执行8项受影响源码／实际产物检查，其他结果保持C1身份，不称完整套件重新执行。
 
-[实际浏览器](../../outputs/checks/current/combat-equipment-browser.json)覆盖Windows Chrome155.0.8059.85，file／HTTP×原版／Mod×PC1366／手机390触摸模拟，80不同身份、104实际执行、正常page／console／request错误0。C1初次72为64通过／8失败：检查把“骷髅洞穴”中的“骷髅”误作怪物名单，修正按原生地点范围独立计算后8获取链路通过。C2只增加／重验16身份：获取8通过，新概览8因把共享隐藏“展开”按钮计入单元格文本而失败；改为实际内容节点后，仅续跑8通过。产品未因这两种检查误报改变。有效结果保留64项C1＋16项C2及各自实际候选。
+实际浏览器（原回执 `outputs/checks/current/combat-equipment-browser.json` 已退出）覆盖Windows Chrome155.0.8059.85，file／HTTP×原版／Mod×PC1366／手机390触摸模拟，80不同身份、104实际执行、正常page／console／request错误0。C1初次72为64通过／8失败：检查把“骷髅洞穴”中的“骷髅”误作怪物名单，修正按原生地点范围独立计算后8获取链路通过。C2只增加／重验16身份：获取8通过，新概览8因把共享隐藏“展开”按钮计入单元格文本而失败；改为实际内容节点后，仅续跑8通过。产品未因这两种检查误报改变。有效结果保留64项C1＋16项C2及各自实际候选。
 
 实际验证全部装备类别可用effect选项的独立原始事实匹配和计数、逐类真实选择／清除、原生动作代表、零与负值、盾牌容量／防御／特效、衣帽和背包归属、饰品槽位、完整直接渠道、地点分组／重复roll、展开与关闭、怪物跳转及返回焦点／滚动／展开状态、手机草稿及完整文本搜索。额外5张实际类别截图补充远程／护甲／鞋子／帽子／戒指；本批实际看图16张，原图随缓存退出。手机为约定视口／触摸模拟，没有新增真机或其他系统浏览器结论。
 
-性能前（当时输出：`outputs/checks/current/combat-equipment-performance-before.json`）[／性能后](../../outputs/checks/current/combat-equipment-performance-after.json)为受影响装备激活、真实戒指效果选择、同原生武器详情三操作，每组5新context，file／HTTP×两环境，共12有效组，原median+max(50ms,25%)／max+max(100ms,50%)预算全部通过。C1测12组60值；C2仅详情4组20值重测，前驱设置和原始计时方法保留，另8组继承真实C1身份。不测其他模块或首页，不放宽预算。
+性能前（当时输出：`outputs/checks/current/combat-equipment-performance-before.json`）／性能后（原回执 `outputs/checks/current/combat-equipment-performance-after.json` 已退出）为受影响装备激活、真实戒指效果选择、同原生武器详情三操作，每组5新context，file／HTTP×两环境，共12有效组，原median+max(50ms,25%)／max+max(100ms,50%)预算全部通过。C1测12组60值；C2仅详情4组20值重测，前驱设置和原始计时方法保留，另8组继承真实C1身份。不测其他模块或首页，不放宽预算。
 
 ## 完整差异与本地交付
 
-[有限差异](../../outputs/checks/current/combat-equipment-delta.json)对正式前批做完整保护：36非战斗JSON／10完整页面／12报告全相等；战斗怪物、地点、生成、掉落、工艺、技能和讨伐完整深等。1367装备投影（含25原版恢复）、2862物品逐字段限定显示变化，235完整效果原文／数值／条件／引用不变，243右键完整文字等旧机制，1516商店交易事实保留。58共同规则仅退出overview，34摘要按明确原生ID核对；新增ranged使用说明亦逐ID许可。一次性旧schema1 reader只服务此有限比较，随清理退出，不进入现役checker或产品。
+有限差异（原回执 `outputs/checks/current/combat-equipment-delta.json` 已退出）对正式前批做完整保护：36非战斗JSON／10完整页面／12报告全相等；战斗怪物、地点、生成、掉落、工艺、技能和讨伐完整深等。1367装备投影（含25原版恢复）、2862物品逐字段限定显示变化，235完整效果原文／数值／条件／引用不变，243右键完整文字等旧机制，1516商店交易事实保留。58共同规则仅退出overview，34摘要按明确原生ID核对；新增ranged使用说明亦逐ID许可。一次性旧schema1 reader只服务此有限比较，随清理退出，不进入现役checker或产品。
 
-510冻结生产副本等当前255声明输入，542资源片段完整绑定；当前外壳与两战斗模板／assembly／schema2载荷完整绑定，4 host负控拒绝。[正式发布回执](../../outputs/checks/current/combat-equipment-publication.json)按index最后写入，15输出读回，完整index与两profile gzip基准同步，料理／战斗各2载荷真解码。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）对本地正式index通过38完整模型、12完整内页、12报告及26负控。当前比较集为work/.build/combat-equipment-query/build2的52文件／40JSON／12报告，下一明确接受批次整组替换。
+510冻结生产副本等当前255声明输入，542资源片段完整绑定；当前外壳与两战斗模板／assembly／schema2载荷完整绑定，4 host负控拒绝。正式发布回执（原回执 `outputs/checks/current/combat-equipment-publication.json` 已退出）按index最后写入，15输出读回，完整index与两profile gzip基准同步，料理／战斗各2载荷真解码。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）对本地正式index通过38完整模型、12完整内页、12报告及26负控。当前比较集为work/.build/combat-equipment-query/build2的52文件／40JSON／12报告，下一明确接受批次整组替换。
 
 <!-- cleanup-status -->
 固定原生Windows PowerShell5.1.26100.9711完成唯一schema3 Plan→独立全范围before→一次Apply→预加载stdin独立after，均exit0。实读effective Restricted、五scope Undefined，没有安全设置更改、拒绝或重试。128目标（123缓存＋5已合并结果）／1,402文件／656,701,169字节退出，52保留／177保护／内置7／excluded0，残留／错误／缺失均0。before核对152目录、7空／109单／12多目标及所有绝对范围、reparse、保护集合、Plan逐文件长度，实读510冻结副本。after实际.build精确52文件／40JSON、255生产输入、412正式证据引用闭合；正式index24,461,450字节、15输出／12内页、完整基准和两gzip及料理／战斗各2载荷真实读回。候选及冻结副本仅继承删除前真实绑定，不伪称删除后重读。当前52输入为combat-equipment-query/build2，供下一明确回归并整组替换。

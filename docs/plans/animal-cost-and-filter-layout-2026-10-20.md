@@ -52,7 +52,7 @@
 
 唯一schema3工具已完成Plan、独立全范围before、唯一Apply及预加载stdin独立after：176个缓存目标／862文件／378,889,963字节退出；75保留／122保护／excluded0／内置6，残留、错误、保留与保护缺失0。删除后物理.build精确75份／57JSON，正式21输出、3gzip实际解压、215现役源码及588料理／22语义证据完整。21候选与645冻结副本只继承删除前实际before，不虚读已删文件。无缓存外删除；前置performance四结果及72样本仍有消费者，继续保护。 未提交、推送或远端发布。
 
-前置查询与呈现修复的344个实际浏览器身份和72个定点样本保留历史执行身份，本批没有重测性能。既有一次解析、原子列提交、细粒度缓存和钓点概率复用继续有效，详见[性能与交互审查](../review/performance-review.md)及前置诊断（当时输出：`outputs/checks/current/performance-reference/performance-refinement-accepted.json`）；这些结果不计成本批新测。
+前置查询与呈现修复的344个实际浏览器身份和72个定点样本保留历史执行身份，本批没有重测性能。既有一次解析、原子列提交、细粒度缓存和钓点概率复用继续有效。[性能与交互审查](../review/performance-review.md)保留前置诊断的测量结果和范围，原输出 `outputs/checks/current/performance-reference/performance-refinement-accepted.json` 已退出。这些结果不计成本批新测。
 
 实际生产变更只有以下4份，215声明输入／场景及645冻结副本已按原字节核对：
 

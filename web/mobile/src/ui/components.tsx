@@ -3,6 +3,7 @@ import Taro from "@tarojs/taro";
 import type { PropsWithChildren, ReactNode } from "react";
 import { assetUrl } from "../platform/data";
 import styles from "./mobile.module.scss";
+import toolbarStyles from "./list-toolbar.module.scss";
 
 export function modSelectionLabel(selectedMods: readonly string[]): string {
   return selectedMods.length ? `Mod · 已选 ${selectedMods.length} 项` : "原版";
@@ -22,7 +23,9 @@ export function Page({
 }
 
 export function DetailBack() {
-  if (process.env.TARO_ENV !== "h5") return null;
+  if (process.env.TARO_ENV !== "h5") {
+    return null;
+  }
   const back = () => {
     const action =
       Taro.getCurrentPages().length > 1
@@ -42,15 +45,46 @@ export function DetailBack() {
 export function Heading({
   title,
   subtitle,
+  action,
 }: {
   title: string;
   subtitle?: string;
+  action?: ReactNode;
 }) {
+  const label = <Text className={styles.title}>{title}</Text>;
   return (
     <View>
-      <Text className={styles.title}>{title}</Text>
+      {action ? (
+        <View className={styles.headingActions}>
+          {label}
+          {action}
+        </View>
+      ) : (
+        label
+      )}
       {subtitle && <Text className={styles.subtitle}>{subtitle}</Text>}
     </View>
+  );
+}
+
+export function SettingsGearButton({
+  id,
+  label,
+  onClick,
+}: {
+  id: string;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      id={id}
+      className={styles.settingsButton}
+      aria-label={label}
+      onClick={onClick}
+    >
+      <Text aria-hidden>⚙︎</Text>
+    </Button>
   );
 }
 
@@ -99,19 +133,23 @@ export function ItemIcon({
   path,
   large = false,
   fit = "scaleToFill",
+  imageSize = "default",
 }: {
   path: string | null;
   large?: boolean;
   fit?: "scaleToFill" | "aspectFit";
+  imageSize?: "default" | "compact";
 }) {
   const url = assetUrl(path);
+  const heroClass =
+    imageSize === "compact" ? styles.compactHeroImage : styles.heroImage;
   return (
     <View className={`${styles.iconFrame} ${large ? styles.heroIcon : ""}`}>
       {url ? (
         <Image
           src={url}
           mode={fit}
-          className={`${styles.icon} ${large ? styles.heroImage : ""}`}
+          className={`${styles.icon} ${large ? heroClass : ""}`}
         />
       ) : (
         <Text>?</Text>
@@ -125,11 +163,13 @@ export function Choice<T extends string>({
   value,
   options,
   onChange,
+  compact = false,
 }: {
   label: string;
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+  compact?: boolean;
 }) {
   const index = Math.max(
     0,
@@ -137,17 +177,24 @@ export function Choice<T extends string>({
   );
   return (
     <Picker
-      className={styles.picker}
+      className={`${styles.picker} ${compact ? toolbarStyles.compactPicker : ""}`}
       mode="selector"
       range={options.map((option) => option.label)}
       value={index}
       onChange={(event) => {
         const selected = options[Number(event.detail.value)];
-        if (selected) onChange(selected.value);
+        if (selected) {
+          onChange(selected.value);
+        }
       }}
     >
-      <View className={styles.select} aria-label={label}>
-        <Text>{options[index]?.label ?? label}</Text>
+      <View
+        className={`${styles.select} ${compact ? toolbarStyles.compactSelect : ""}`}
+        aria-label={label}
+      >
+        <Text className={compact ? toolbarStyles.choiceText : ""}>
+          {options[index]?.label ?? label}
+        </Text>
         <Text className={styles.selectArrow}>⌄</Text>
       </View>
     </Picker>
@@ -157,12 +204,18 @@ export function Choice<T extends string>({
 export function Fact({
   label,
   children,
+  singleLine,
 }: {
   label: string;
   children: ReactNode;
+  singleLine?: boolean;
 }) {
   return (
-    <View className={styles.fact}>
+    <View
+      className={
+        singleLine ? `${styles.fact} ${styles.factSingleLine}` : styles.fact
+      }
+    >
       <Text className={styles.factLabel}>{label}</Text>
       <View className={styles.factValue}>{children}</View>
     </View>
@@ -192,36 +245,35 @@ export function PinButton({
   );
 }
 
-export function openDetail(
-  kind:
-    | "fish"
-    | "site"
-    | "crop"
-    | "seed"
-    | "forage"
-    | "equipment"
-    | "artisan"
-    | "honey"
-    | "device"
-    | "animal"
-    | "animal-product"
-    | "plant"
-    | "plant-item",
-  id: string,
-) {
+const detailPages = {
+  fish: "/pages/fish",
+  site: "/pages/site",
+  crop: "/crop/pages/crop",
+  seed: "/crop/pages/seed",
+  forage: "/forage/pages/item",
+  cooking: "/cooking/pages/item",
+  monster: "/monsters/pages/item",
+  equipment: "/equipment/pages/item",
+  artisan: "/artisan/pages/item",
+  honey: "/artisan/pages/honey",
+  device: "/devices/pages/item",
+  animal: "/animals/pages/animal",
+  "animal-product": "/animals/pages/product",
+  plant: "/plants/pages/plant",
+  "plant-item": "/plants/pages/item",
+} as const;
+
+export function openDetail(kind: keyof typeof detailPages, id: string) {
   void Taro.navigateTo({
-    url:
-      kind === "honey"
-        ? `/artisan/pages/honey/index?id=${encodeURIComponent(id)}`
-        : kind === "plant" || kind === "plant-item"
-          ? `/plants/pages/${kind === "plant" ? "plant" : "item"}/index?id=${encodeURIComponent(id)}`
-          : kind === "animal" || kind === "animal-product"
-            ? `/animals/pages/${kind === "animal" ? "animal" : "product"}/index?id=${encodeURIComponent(id)}`
-            : kind === "device"
-              ? `/devices/pages/item/index?id=${encodeURIComponent(id)}`
-              : kind === "forage" || kind === "equipment" || kind === "artisan"
-                ? `/${kind}/pages/item/index?id=${encodeURIComponent(id)}`
-                : `${kind === "crop" || kind === "seed" ? "/crop" : ""}/pages/${kind}/index?id=${encodeURIComponent(id)}`,
+    url: `${detailPages[kind]}/index?id=${encodeURIComponent(id)}`,
+  }).catch(() => {
+    void Taro.showToast({ title: "暂时无法打开，请返回后重试", icon: "none" });
+  });
+}
+
+export function openCookingIngredient(id: string) {
+  void Taro.navigateTo({
+    url: `/cooking/pages/ingredients/index?ingredientId=${encodeURIComponent(id)}`,
   }).catch(() => {
     void Taro.showToast({ title: "暂时无法打开，请返回后重试", icon: "none" });
   });
@@ -229,7 +281,9 @@ export function openDetail(
 
 /** Taro forwards encoded query values; decode once at the route boundary. */
 export function decodeEntityParam(value: unknown): string {
-  if (typeof value !== "string") return "";
+  if (typeof value !== "string") {
+    return "";
+  }
   try {
     return decodeURIComponent(value);
   } catch {

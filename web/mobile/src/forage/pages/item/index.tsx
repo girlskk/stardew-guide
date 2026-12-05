@@ -19,7 +19,6 @@ import {
   SectionTitle,
 } from "../../../ui/components";
 import { QualityTable } from "../../../ui/quality-table";
-import { ForageConditionSummary } from "../../../features/forage/conditions";
 import { ForageSeasonTags, ForageUses } from "../../../features/forage/detail";
 import {
   itemSeasons,
@@ -29,6 +28,8 @@ import {
 import { buffAttributeLabel, buffDurationLabel } from "../../../ui/buff-labels";
 import styles from "../../../ui/mobile.module.scss";
 import forageStyles from "../../../ui/forage.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
 
 export default function ForageItemPage() {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function ForageItemPage() {
   useDidShow(() => ensureForage(loadForageData));
   const id = decodeEntityParam(router.params.id);
   const item = forageProfile ? getForage(forageProfile, id) : undefined;
-  if (!forageProfile && !forageError)
+  if (!forageProfile && !forageError) {
     return (
       <Page detail>
         <EmptyState
@@ -58,7 +59,8 @@ export default function ForageItemPage() {
         />
       </Page>
     );
-  if (forageError)
+  }
+  if (forageError) {
     return (
       <Page detail>
         <EmptyState
@@ -68,7 +70,8 @@ export default function ForageItemPage() {
         />
       </Page>
     );
-  if (!item || !forageProfile)
+  }
+  if (!item || !forageProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -77,7 +80,9 @@ export default function ForageItemPage() {
         />
       </Page>
     );
+  }
   const conditions = forageConditions(preferences.professions);
+  const english = displayEnglish(item.en, item.id);
   const prices = selectForagePrices(
     item,
     preferences.professions,
@@ -87,6 +92,18 @@ export default function ForageItemPage() {
   const packLabel =
     forageProfile.contentPacks.find((pack) => pack.id === item.contentPack)
       ?.label ?? item.contentPack;
+  const locations = new Map<
+    string,
+    { location: string; sources: (typeof item.sources)[number][] }
+  >();
+  for (const source of item.sources) {
+    const current = locations.get(source.locationId) ?? {
+      location: source.location,
+      sources: [],
+    };
+    current.sources.push(source);
+    locations.set(source.locationId, current);
+  }
   return (
     <Page detail>
       <View
@@ -99,7 +116,7 @@ export default function ForageItemPage() {
           <Text className={`${styles.title} ${styles.heroTitle}`}>
             {item.name}
           </Text>
-          <Text className={styles.english}>{item.en}</Text>
+          {english && <Text className={styles.english}>{english}</Text>}
           <View className={styles.tags}>
             <Text className={`${styles.tag} ${styles.sourceTag}`}>
               {packLabel}
@@ -138,13 +155,13 @@ export default function ForageItemPage() {
       <View
         className={`${styles.card} ${styles.facts} ${styles.smallSpacing}`}
         role="region"
-        aria-label="采集品地点与增益"
+        aria-label={item.buffs.length ? "采集品地点与增益" : "采集品地点"}
       >
         <Fact label="出现地点">{locationSummary(item)}</Fact>
-        <Text className={forageStyles.buffCaption}>以下增益按普通品质显示</Text>
-        <Fact label="增益效果">
-          {item.buffs.length
-            ? item.buffs.map((buff, index) => (
+        {item.buffs.length > 0 && (
+          <>
+            <Fact label="增益效果">
+              {item.buffs.map((buff, index) => (
                 <View key={buff.id}>
                   {item.buffs.length > 1 && (
                     <Text className={forageStyles.valueLine}>
@@ -157,21 +174,19 @@ export default function ForageItemPage() {
                     </Text>
                   ))}
                 </View>
-              ))
-            : "无增益"}
-        </Fact>
-        <Fact label="增益时长">
-          {item.buffs.length
-            ? item.buffs.map((buff, index) => (
+              ))}
+            </Fact>
+            <Fact label="增益时长（普通品质）">
+              {item.buffs.map((buff, index) => (
                 <Text className={forageStyles.valueLine} key={buff.id}>
                   {item.buffs.length > 1 ? `效果组 ${index + 1} · ` : ""}
                   {buffDurationLabel(buff.duration)}
                 </Text>
-              ))
-            : "不适用"}
-        </Fact>
+              ))}
+            </Fact>
+          </>
+        )}
       </View>
-      <ForageConditionSummary />
       <QualityTable
         icon={item.icon}
         prices={prices}
@@ -185,50 +200,61 @@ export default function ForageItemPage() {
           },
         ]}
       />
-      <Text className={forageStyles.detailNote}>
-        上方增益以普通品质为准，各品质食用恢复见表。实际采集品质取决于获取方式与职业，职业和事件仅在“我的”中选择。
-      </Text>
-      {!item.restoration && (
-        <Text className={forageStyles.detailNote}>
-          不可食用，能量和生命恢复不适用，以横线表示。
-        </Text>
-      )}
       <SectionTitle
         title="出现地点与条件"
         note={`${item.sources.length} 条已收录来源`}
       />
       <View className={styles.card} role="list" aria-label="采集品出现来源">
-        {item.sources.map((source) => (
+        {[...locations].map(([locationId, { location, sources }]) => (
           <View
             className={forageStyles.block}
-            key={source.id}
-            role="listitem"
-            data-forage-source-id={source.id}
+            key={locationId}
+            data-forage-location-id={locationId}
           >
-            <Text className={forageStyles.locationName}>{source.location}</Text>
-            <View className={forageStyles.locationSeason}>
-              <ForageSeasonTags
-                values={source.seasons}
-                special={source.special}
-              />
-            </View>
-            {source.conditions.map((condition, index) => (
-              <Text
-                className={styles.body}
-                key={`${source.id}:condition:${index}`}
+            <Text className={forageStyles.locationName}>{location}</Text>
+            {sources.map((source, index) => (
+              <View
+                className={sources.length > 1 ? forageStyles.sourceRule : ""}
+                role="listitem"
+                data-forage-source-id={source.id}
+                key={source.id}
               >
-                {condition}
-              </Text>
+                {sources.length > 1 && (
+                  <Text className={forageStyles.detailNote}>
+                    生成规则 {index + 1}
+                  </Text>
+                )}
+                <View className={forageStyles.locationSeason}>
+                  <ForageSeasonTags
+                    values={source.seasons}
+                    special={source.special}
+                  />
+                </View>
+                {source.conditions.map((condition, index) => (
+                  <Text
+                    className={`${styles.body} ${
+                      sources.some(
+                        (other) =>
+                          other.id !== source.id &&
+                          !other.conditions.includes(condition),
+                      )
+                        ? forageStyles.ruleDifference
+                        : ""
+                    }`}
+                    key={`${source.id}:condition:${index}`}
+                  >
+                    {condition}
+                  </Text>
+                ))}
+                {source.quality !== "forage" && (
+                  <Text className={forageStyles.detailNote}>
+                    {source.quality === "fixed"
+                      ? "此来源采用固定品质规则"
+                      : "此来源的品质规则尚未明确"}
+                  </Text>
+                )}
+              </View>
             ))}
-            <Text className={forageStyles.detailNote}>
-              {source.quality === "forage"
-                ? conditions.botanist
-                  ? "采集品质规则 · 已选择植物学家"
-                  : "采集品质规则 · 未选择植物学家"
-                : source.quality === "fixed"
-                  ? "此来源采用固定品质规则"
-                  : "此来源的品质规则尚未明确"}
-            </Text>
           </View>
         ))}
         {!item.sources.length && (
@@ -238,29 +264,25 @@ export default function ForageItemPage() {
         )}
       </View>
       <ForageUses item={item} />
-      <SectionTitle title="备注" />
-      <View className={`${styles.card} ${styles.padded}`}>
-        {item.description && (
-          <Text className={styles.body}>{item.description}</Text>
-        )}
-        {item.notes.map((note, index) => (
-          <Text className={styles.body} key={`${item.id}:note:${index}`}>
-            {note}
-          </Text>
-        ))}
-        {!item.description && !item.notes.length && (
-          <Text className={styles.body}>当前资料尚未收录补充说明。</Text>
-        )}
-      </View>
-      <SectionTitle title="物品编码" />
-      <View className={`${styles.card} ${styles.padded}`}>
-        <Text className={styles.code}>{forageEntityId(item)}</Text>
-      </View>
-      {forageProfile.coverage.notes.map((note, index) => (
-        <Text className={styles.scope} key={`forage:coverage:${index}`}>
-          {note}
-        </Text>
-      ))}
+      {(item.description || item.notes.length > 0) && (
+        <>
+          <SectionTitle title="备注" />
+          <View className={`${styles.card} ${styles.padded}`}>
+            {item.description && (
+              <Text className={styles.body}>{item.description}</Text>
+            )}
+            {item.notes.map((note, index) => (
+              <Text className={styles.body} key={`${item.id}:note:${index}`}>
+                {note}
+              </Text>
+            ))}
+          </View>
+        </>
+      )}
+      <DataNotes
+        code={forageEntityId(item)}
+        notes={forageProfile.coverage.notes}
+      />
     </Page>
   );
 }

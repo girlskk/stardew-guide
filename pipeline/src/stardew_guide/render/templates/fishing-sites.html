@@ -1,36 +1,83 @@
 <section id="fishing-sites" aria-label="钓点收益">
+  <div class="site-filter-panel">
+    <div class="site-filter-row">
+      <div id="site-pack"></div>
+      <label>季节 <select id="site-season">
+          <option value="all">全部季节</option>
+          <option value="spring">春季</option>
+          <option value="summer">夏季</option>
+          <option value="fall">秋季</option>
+          <option value="winter">冬季</option>
+        </select></label>
 
-
-<div class="site-filter-panel">
-<div class="site-filter-row">
-<div id="site-pack"></div>
-<label>季节 <select id="site-season"><option value="all">全部季节</option><option value="spring">春季</option><option value="summer">夏季</option><option value="fall">秋季</option><option value="winter">冬季</option></select></label>
-<details id="site-more-conditions" class="site-filter-more"><summary>更多钓鱼条件</summary>
-<div class="site-more-menu">
-<div class="site-filter-row">
-<label>鱼竿 <select id="site-rod"><option value="iridium">铱金鱼竿</option><option value="advanced">高级铱金鱼竿</option></select></label>
-<label>钓鱼等级（含加成） <input id="site-level" type="number" min="0" max="30" step="1" value="10"></label>
-<label>水深/格 <select id="site-depth"><option value="all">全部水深</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
-<label>完美捕获率 <input id="site-perfect" type="number" min="0" max="100" step="1" value="0"> %</label>
-<label>品质浮标 <select id="site-bobbers"><option value="0">未装备</option><option value="1">1个</option><option value="2">2个（高级铱金鱼竿）</option></select></label>
-
-
-
-
-</div>
-
-</div>
-</details>
-<label>每季第 <input id="site-day" type="number" min="1" max="28" step="1" value="1"> 日</label>
-<label>天气 <select id="site-weather"><option value="all">全部天气</option><option value="dry">非雨天</option><option value="rain">雨天</option></select></label>
-<div class="site-time-range"><span>时间范围</span><label><span class="site-sr-only">开始时间</span><select id="site-start"></select></label><span>至</span><label><span class="site-sr-only">结束时间</span><select id="site-end"></select></label><button id="site-full-day" type="button">全天</button></div>
-
-
-<input id="site-search" type="search" placeholder="搜索钓点或鱼名" aria-label="搜索钓点或鱼名">
-</div>
-<p id="site-quality-summary" class="site-filter-hint" aria-live="polite"></p>
-</div>
-
-<p id="site-status" class="app-short-note" role="status" hidden></p><div class="scroll"><table id="fishing-sites-table" class="fixed-table fishing-site-table"><thead></thead><tbody></tbody></table></div>
-
+      <details id="site-more-conditions" class="site-filter-more">
+        <summary>更多钓鱼条件</summary>
+        <div class="site-more-menu">
+          <div class="site-filter-row">
+            <label>鱼竿 <select id="site-rod">
+                <option value="iridium">铱金鱼竿</option>
+                <option value="advanced">高级铱金鱼竿</option>
+              </select></label>
+            <label>钓鱼等级（含加成） <input
+                id="site-level"
+                type="number"
+                min="0"
+                max="30"
+                step="1"
+                value="10"
+              ></label>
+            <label>水深/格 <select id="site-depth">
+                <option value="all">全部水深</option>
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option selected>5</option>
+              </select></label>
+            <label>完美捕获率 <input
+                id="site-perfect"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="0"
+              > %</label>
+            <label>品质浮标 <select id="site-bobbers">
+                <option value="0">未装备</option>
+                <option value="1">1个</option>
+                <option value="2">2个（高级铱金鱼竿）</option>
+              </select></label>
+          </div>
+        </div>
+      </details>
+      <label>每季第 <input id="site-day" type="number" min="1" max="28" step="1" value="1"> 日</label>
+      <label>天气 <select id="site-weather">
+          <option value="all">全部天气</option>
+          <option value="dry">非雨天</option>
+          <option value="rain">雨天</option>
+        </select></label>
+      <div class="site-time-range">
+        <span>时间范围</span>
+        <label><span class="site-sr-only">开始时间</span><select id="site-start"></select></label>
+        <span>至</span>
+        <label><span class="site-sr-only">结束时间</span><select id="site-end"></select></label>
+        <button id="site-full-day" type="button">全天</button>
+      </div>
+      <input
+        id="site-search"
+        type="search"
+        placeholder="搜索钓点或鱼名"
+        aria-label="搜索钓点或鱼名"
+      >
+    </div>
+    <p id="site-quality-summary" class="site-filter-hint" aria-live="polite"></p>
+  </div>
+  <p id="site-status" class="app-short-note" role="status" hidden></p>
+  <div class="scroll">
+    <table id="fishing-sites-table" class="fixed-table fishing-site-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </section>

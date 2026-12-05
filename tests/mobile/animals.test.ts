@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   animalEntityId,
+  animalProduceMinimumFriendship,
   defaultsAnimalProductQuery,
   defaultsAnimalQuery,
   getAnimalProduct,
@@ -43,6 +44,30 @@ const prices: AnimalProductValue["prices"] = {
   tillerBear: [63, 78, 93, 123],
   artisanBear: [66, 81, 96, 126],
 };
+test("deluxe animal produce must pass both native friendship thresholds", () => {
+  const chicken = { deluxeMinimumFriendship: 200 };
+  assert.equal(
+    animalProduceMinimumFriendship(chicken, {
+      kind: "ordinary",
+      minimumFriendship: 0,
+    }),
+    0,
+  );
+  assert.equal(
+    animalProduceMinimumFriendship(chicken, {
+      kind: "deluxe",
+      minimumFriendship: 0,
+    }),
+    200,
+  );
+  assert.equal(
+    animalProduceMinimumFriendship(chicken, {
+      kind: "deluxe",
+      minimumFriendship: 500,
+    }),
+    500,
+  );
+});
 function productValue(name = "同名产物"): AnimalProductValue {
   return {
     name,
@@ -187,7 +212,6 @@ function fixture(): MobileAnimalData {
   };
   const provenance = { sourceId: "fixture", gameVersion: "native-version" };
   return {
-    schemaVersion: 1,
     profiles: {
       vanilla: {
         profile: "vanilla",
@@ -231,12 +255,13 @@ test("animal native IDs with spaces retain independent pins and product identity
   );
   assert.equal(filtered.total, 1);
   assert.equal(filtered.pinned.length, 0);
-  const byPrice = queryAnimals(
-    all,
-    { ...defaultsAnimalQuery, sort: "purchase-asc" },
-    [],
+  const animalNames = queryAnimals(all, defaultsAnimalQuery, []).others.map(
+    ({ name }) => name,
   );
-  assert.equal(byPrice.others.at(-1)?.purchasePriceG, null);
+  assert.deepEqual(
+    animalNames,
+    animalNames.slice().sort((a, b) => a.localeCompare(b, "zh-CN")),
+  );
   const prices = queryAnimalProducts(
     all,
     defaultsAnimalProductQuery,
@@ -246,16 +271,26 @@ test("animal native IDs with spaces retain independent pins and product identity
   assert.equal(prices.pinned[0]?.product.id, "(O)176");
   assert.deepEqual(prices.pinned[0]?.prices, [20, 25, 30, 40]);
   assert.equal(prices.total, 2);
-  assert.equal(normalizeAnimalQuery({ sort: "damage-desc" }).sort, "name");
-  assert.equal(
-    normalizeAnimalProductQuery({ sort: "maturity-asc" }).sort,
-    "name",
+  const productPrices = queryAnimalProducts(
+    all,
+    defaultsAnimalProductQuery,
+    { ...conditions, selectedMods: ["SVE", "ES"] },
+    [],
+  ).others.map(({ prices }) => prices[0]);
+  assert.deepEqual(
+    productPrices,
+    productPrices.slice().sort((a, b) => b - a),
+  );
+  assert.deepEqual(normalizeAnimalQuery(null), defaultsAnimalQuery);
+  assert.deepEqual(
+    normalizeAnimalProductQuery(null),
+    defaultsAnimalProductQuery,
   );
 });
 
 test("animal projection rebuilds real producer links through simultaneous source requirements", () => {
-  const data = parseMobileAnimalData(fixture()),
-    before = JSON.stringify(data);
+  const data = parseMobileAnimalData(fixture());
+  const before = JSON.stringify(data);
   const es = selectAnimalProfile(data, ["ES"]);
   assert.deepEqual(getAnimalProduct(es, "(O)176")?.animalIds, [
     "White Chicken",
@@ -363,7 +398,7 @@ test("animal boundary rejects corrupt quantities event coverage and dangling nat
 test("current animal payload retains native chicken eggs truffle and artifact book facts", () => {
   const data = parseMobileAnimalData(
     JSON.parse(
-      readFileSync(".build/mobile/data/animals.json", "utf8"),
+      readFileSync(".build/mobile/inputs/current/data/animals.json", "utf8"),
     ) as unknown,
   );
   const vanilla = data.profiles.vanilla;
@@ -394,8 +429,8 @@ test("current animal payload retains native chicken eggs truffle and artifact bo
     (pack) => pack.id !== "V",
   )) {
     const profile = selectAnimalProfile(data, [pack.id]);
-    for (const animal of profile.animals)
-      for (const row of animal.produce)
+    for (const animal of profile.animals) {
+      for (const row of animal.produce) {
         assert(
           profile.products.some(
             (product) =>
@@ -403,5 +438,48 @@ test("current animal payload retains native chicken eggs truffle and artifact bo
               product.animalIds.includes(animal.id),
           ),
         );
+      }
+    }
+  }
+});
+
+test("catalogue building and producer filters use the visible native relationships", () => {
+  const data = parseMobileAnimalData(
+    JSON.parse(
+      readFileSync(".build/mobile/inputs/current/data/animals.json", "utf8"),
+    ) as unknown,
+  );
+  for (const profile of Object.values(data.profiles)) {
+    for (const housingId of new Set(
+      profile.animals.map((animal) => animal.housing.id),
+    )) {
+      const result = queryAnimals(
+        profile,
+        { ...defaultsAnimalQuery, housingId },
+        [],
+      );
+      assert.deepEqual(
+        result.others.map((animal) => animal.id).sort(),
+        profile.animals
+          .filter((animal) => animal.housing.id === housingId)
+          .map((animal) => animal.id)
+          .sort(),
+      );
+    }
+    for (const animal of profile.animals) {
+      const result = queryAnimalProducts(
+        profile,
+        { ...defaultsAnimalProductQuery, animalId: animal.id },
+        conditions,
+        [],
+      );
+      assert.deepEqual(
+        result.others.map(({ product }) => product.id).sort(),
+        profile.products
+          .filter((product) => product.animalIds.includes(animal.id))
+          .map((product) => product.id)
+          .sort(),
+      );
+    }
   }
 });

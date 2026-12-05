@@ -37,7 +37,65 @@
   margin-top: 24px;
   min-width: 0;
 }
+.productionCard {
+  padding: 8px 24px;
+}
+.productionCase {
+  min-width: 0;
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e8d9;
+}
+.productionCase:last-child {
+  border-bottom: 0;
+}
+.productionSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.summaryFact {
+  min-width: 0;
+}
+.summaryLabel {
+  display: block;
+  color: #87937c;
+  font-size: 22px;
+  line-height: 1.6;
+}
+.summaryValue {
+  display: block;
+  color: #315640;
+  font-size: 26px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.productionNotes {
+  margin-top: 16px;
+  min-width: 0;
+}
+.notesToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 88px;
+  margin: 0;
+  padding: 16px 24px;
+  border: 1px solid #dce5d7;
+  border-radius: 18px;
+  background: #fff;
+  color: #456a4e;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: left;
+}
+.notesToggle::after {
+  border: 0;
+}
 .sourceLink {
+  display: inline-block;
   width: auto;
   max-width: 100%;
   margin: 0;
@@ -50,7 +108,63 @@
   overflow-wrap: anywhere;
   text-align: right;
 }
+.inlineControl,
+.inputAmount {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.inlinePicker {
+  flex: none;
+}
+.inlinePickerButton {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 4px 16px;
+  background: #edf2e9;
+  border: 1px solid #dce5d7;
+  border-radius: 12px;
+  color: #3f6049;
+  font-size: 22px;
+}
+.inputAmount {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.quantity {
+  flex: none;
+  white-space: nowrap;
+}
 .effects {
   margin-top: 16px;
   min-width: 0;
+}
+
+.effectQualities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.effectQuality {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 72px;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid #dce5d7;
+  border-radius: 16px;
+  background: #f2f6ef;
+  color: #426749;
+  font-size: 23px;
+}
+
+.effectQualityActive {
+  background: #426749;
+  color: #fff;
 }

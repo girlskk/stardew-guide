@@ -1,5 +1,4 @@
-import { Text, View } from "@tarojs/components";
-import { PinButton } from "./components";
+import { Text } from "@tarojs/components";
 import styles from "./source-badge.module.scss";
 
 /** Stable palette keyed by the content pack IDs supplied by each domain. */
@@ -16,7 +15,9 @@ const sourceColors = new Map([
 ]);
 
 export function SourceBadge({ packId }: { packId: string }) {
-  if (packId === "V") return null;
+  if (packId === "V") {
+    return null;
+  }
   const backgroundColor = sourceColors.get(packId) ?? "#435d50";
   return (
     <Text
@@ -27,24 +28,5 @@ export function SourceBadge({ packId }: { packId: string }) {
     >
       {packId}
     </Text>
-  );
-}
-
-export function ListSourcePin({
-  packId,
-  name,
-  pinned,
-  onPin,
-}: {
-  packId: string;
-  name: string;
-  pinned: boolean;
-  onPin: () => void;
-}) {
-  return (
-    <View className={styles.rowTools}>
-      <SourceBadge packId={packId} />
-      <PinButton name={name} pinned={pinned} onClick={onPin} />
-    </View>
   );
 }

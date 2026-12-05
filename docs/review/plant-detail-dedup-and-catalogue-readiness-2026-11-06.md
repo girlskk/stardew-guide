@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/plant-detail-dedup-delivery.json":{"batch":"plant-detail-dedup-2026-11-06","buildRoot":"work/.build/plant-detail-dedup/build-accepted","candidate":"work/.build/plant-detail-dedup/candidate/index.html","status":"passed"},"../../outputs/checks/current/plant-detail-dedup-comparison.json":{"batch":"plant-detail-dedup-2026-11-06","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\plant-detail-dedup\\build","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\plant-detail-dedup\\candidate\\index.html","status":"passed"},"../../outputs/checks/current/plant-detail-dedup-browser.json":{"batch":"entity-details","startedAt":"2026-11-05T17:24:40.795Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\plant-detail-dedup\\build","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\plant-detail-dedup\\candidate\\index.html","/artifact/bytes":28865440}} -->
 
 保留用途：种植资料重复修复与综合图鉴开工审查的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -10,7 +9,7 @@
 
 后续状态：本页保留种植双角色修复与当时开工分析的原执行身份。原味果酒、布料及目录待办随后已在[综合图鉴实现批次](comprehensive-catalogue-2026-11-06.md)完成；本页分析段不再表示当前待办，也不再指向现役比较输入。
 
-2026-11-06。用户要求先修咖啡豆详情重复，再分析综合图鉴实现前的剩余完善项。修复范围见本批记录；已本地交付新index **28,865,440字节**，[交付回执](../../outputs/checks/current/plant-detail-dedup-delivery.json)通过。比较基准仍按真实执行身份记为index28,864,762字节及detail-condition-placement/build-accepted52文件。本批不实现综合图鉴，不自动扩修以下审计发现，不提交、推送或部署。
+2026-11-06。用户要求先修咖啡豆详情重复，再分析综合图鉴实现前的剩余完善项。修复范围见本批记录；已本地交付新index **28,865,440字节**，交付回执（原回执 `outputs/checks/current/plant-detail-dedup-delivery.json` 已退出）通过。比较基准仍按真实执行身份记为index28,864,762字节及detail-condition-placement/build-accepted52文件。本批不实现综合图鉴，不自动扩修以下审计发现，不提交、推送或部署。
 
 ## 种植资料去重
 
@@ -20,11 +19,11 @@
 
 唯一生产资源变动为crops/application.js，公共facet8、descriptor2、设备3、料理11和条件／偏好版本保持；纯规则与原始数据不变。模型回归已通过；新增夹具首次把既有“当前收获物”栏目误写为“收获物”，仅修测试预期，没有改产品迎合。
 
-一次从空目录统一构建，两环境24阶段／282生产输入通过，唯一候选即最终接受产物。[有限对照及实际QA](../../outputs/checks/current/plant-detail-dedup-comparison.json)首次完整通过：38原始模型字节相同，12页／12报告仅许可该单资源，所有其它资源／literal／JSON／markup／text输入与顺序完整保护；报告实际bytes、UTF-8及原换行往返、完整旧／新外壳绑定、564冻结副本和7当前入口首末字节、12有限负例通过。
+一次从空目录统一构建，两环境24阶段／282生产输入通过，唯一候选即最终接受产物。有限对照及实际QA（原回执 `outputs/checks/current/plant-detail-dedup-comparison.json` 已退出）首次完整通过：38原始模型字节相同，12页／12报告仅许可该单资源，所有其它资源／literal／JSON／markup／text输入与顺序完整保护；报告实际bytes、UTF-8及原换行往返、完整旧／新外壳绑定、564冻结副本和7当前入口首末字节、12有限负例通过。
 
 原版1／Mod4个自种项由原生Data/Crops独立枚举，4肥料×3农业学家状态共12／48次实际查询，合并结果与旧两角色明确事实并集相同；非受影响原版109／Mod549个plain引用完整facet相同。Mod两个共享产物组及绿豆normal／early保持独立。注册实际检查（当时输出：`outputs/checks/current/plant-detail-dedup-checks.json`）5通过／133明确不在请求范围，含input、完整payload／pages／shell与current-views；开发已过模型未重复跑。
 
-[Chrome专项](../../outputs/checks/current/plant-detail-dedup-browser.json)覆盖file/HTTP×原版/Mod×PC1366×900和390×844触摸，8有效组全部通过、运行错误0。首跑8组在测试选择肥料后焦点断言失败：selectOption未主动focus，产品正确恢复先前农业学家焦点。仅在helper补focus动作后同候选恢复8组，原严格断言保留，总16执行；没有产品修正或第二次构建。独立原生预期咖啡成熟10、复收2、数量4+0.02/0.98、售价15、旅行货车报价2500及三生长状态10／9／8通过；其它Mod3项公共查询、绿豆两规则、返回／关闭复位／全局与原表不变均过。PC／手机两图由root逐张实际接受，只有一份种植资料和一套控件；图片用途结束后清理。
+Chrome专项（原回执 `outputs/checks/current/plant-detail-dedup-browser.json` 已退出）覆盖file/HTTP×原版/Mod×PC1366×900和390×844触摸，8有效组全部通过、运行错误0。首跑8组在测试选择肥料后焦点断言失败：selectOption未主动focus，产品正确恢复先前农业学家焦点。仅在helper补focus动作后同候选恢复8组，原严格断言保留，总16执行；没有产品修正或第二次构建。独立原生预期咖啡成熟10、复收2、数量4+0.02/0.98、售价15、旅行货车报价2500及三生长状态10／9／8通过；其它Mod3项公共查询、绿豆两规则、返回／关闭复位／全局与原表不变均过。PC／手机两图由root逐张实际接受，只有一份种植资料和一套控件；图片用途结束后清理。
 
 15正式输出、4功能基准逐字节读回，index最后写入，两完整gzip真解压与bundle相同；正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核38模型／12页／12报告／26负例及当前完整组装通过。新比较树plant-detail-dedup/build-accepted为52文件／40JSON／181,586,238字节。共享视图、价格／生长规则未改，未重新测上一批40详情性能，也未冒称本批性能通过。[覆盖清单](../plans/comprehensive-catalogue-coverage.md)已以新接受身份生成并经独立checker通过，所有实体／分类／资料计数与上批相同，分析发现没有标为已修。
 
@@ -34,13 +33,15 @@
 
 当前已收录范围的身份、归属、分类、轻量描述与公共详情桥接已具备复用基础，本次只读审查没有确认新的P0级开工阻塞，也没有证据要求重启已完成架构修复。应将“现有详情已知错误修复”“综合模块本身的首批实现合同”和“后续新增内容”分开推进，避免把全游戏未知资料全部设为前置条件。
 
+本页原生与作者证据引用已随公共来源归并改为同版保留文件的新路径；原执行结论和数字仍属于本页原时点，不记为新验收。
+
 以下是具体待办与验收边界；本轮仅分析这些项目。
 
 ### 优先处理的现有条件值错误
 
-Mod原味普通果酒引用`{id:'(O)348',quality:0,preserve:null}`，当前已接受应用在`susan=false/true`两态均显示体力150、生命67，且没有对应原味食用事件开关。原生[SpecialOrder.json](<../../data_sources/2026-10-02/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/OtherEvents/SpecialOrder.json>)的Changes13明确在任意玩家完成5407917后将348 Edibility20改60，按[Object恢复规则](../../data_sources/semantic-evidence/game/Object.cs:3912)应分别为50／22与150／67。
+Mod原味普通果酒引用`{id:'(O)348',quality:0,preserve:null}`，当前已接受应用在`susan=false/true`两态均显示体力150、生命67，且没有对应原味食用事件开关。原生[SpecialOrder.json](<../../data_sources/assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/OtherEvents/SpecialOrder.json>)的Changes13明确在任意玩家完成5407917后将348 Edibility20改60，按[Object恢复规则](../../data_sources/semantics/game/Object.cs:3912)应分别为50／22与150／67。
 
-现役[价格事件适配](../../pipeline/src/stardew_guide/data/price_events.py:26)只投影Price，[料理事件投影](../../web/pc/features/cooking/model.js:42)也只更新价格；这是已有合法条件数值不正确，不是未核资料。优先级P1，建议在复用现有详情进入综合图鉴前处理。验收为原味四品质×事件两态，并保护带preserve的果酒：原生[ObjectDataDefinition](../../data_sources/semantic-evidence/game/ObjectDataDefinition.cs:292)会按投入水果覆盖风味实例Edibility，不能把泛型348补丁直接套给全部口味。上古水果果酒当前两态138／62，已有证据不要求改变。
+现役[价格事件适配](../../pipeline/src/stardew_guide/data/price_events.py:26)只投影Price，[料理事件投影](../../web/pc/features/cooking/model.js:42)也只更新价格；这是已有合法条件数值不正确，不是未核资料。优先级P1，建议在复用现有详情进入综合图鉴前处理。验收为原味四品质×事件两态，并保护带preserve的果酒：原生[ObjectDataDefinition](../../data_sources/semantics/game/ObjectDataDefinition.cs:292)会按投入水果覆盖风味实例Edibility，不能把泛型348补丁直接套给全部口味。上古水果果酒当前两态138／62，已有证据不要求改变。
 
 ### 可以与综合表并行补齐的详情资料
 

@@ -1,5 +1,31 @@
-/* Actual H5 animal and animal-product journeys at the approved iPhone 16 size. */
 "use strict";
+const {
+  selectCatalogueSource,
+} = require("../helpers/mobile-catalogue-controls.cjs");
+/* Actual H5 animal and animal-product journeys at the approved iPhone 16 size. */
+const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+function assertNoStoredQueries(value) {
+  for (const key of [
+    "query",
+    "cropQuery",
+    "seedQuery",
+    "forageQuery",
+    "equipmentQuery",
+    "trinketQuery",
+    "artisanQuery",
+    "honeyQuery",
+    "deviceQuery",
+    "animalQuery",
+    "animalProductQuery",
+    "plantQueries",
+  ]) {
+    assert(
+      !Object.hasOwn(value, key),
+      `Transient query leaked into preferences: ${key}`,
+    );
+  }
+}
+
 const {
   selectMods: selectSettingsMods,
   setSettingsSwitch,
@@ -10,24 +36,36 @@ const path = require("node:path");
 const http = require("node:http");
 const { randomUUID } = require("node:crypto");
 const options = {};
-for (let i = 2; i < process.argv.length; i += 2)
+for (let i = 2; i < process.argv.length; i += 2) {
   options[process.argv[i]] = process.argv[i + 1];
+}
+const focusedChecks = {
+  "product-copy": "product-detail-food-values-without-redundant-copy",
+  acquisition: "animal-acquisition-and-native-deluxe-friendship",
+};
+assert(!options["--focus"] || Object.hasOwn(focusedChecks, options["--focus"]));
 const { chromium, devices } = require(options["--playwright"] || "playwright");
 const root = path.resolve(__dirname, "../..");
-const artifact = path.join(root, ".build/mobile/h5");
+const artifact = path.join(root, ".build/mobile/h5/current");
 const facts = JSON.parse(
-  fs.readFileSync(path.join(artifact, "static/data/animals.json"), "utf8"),
+  fs.readFileSync(path.join(artifact, h5DataPath("animals.json")), "utf8"),
 );
 const report = {
-  runId: randomUUID(),
-  artifact: ".build/mobile/h5/index.html",
+  runId: options["--run-id"] || randomUUID(),
+  artifact: ".build/mobile/h5/current/index.html",
   artifactModifiedAt: fs
     .statSync(path.join(artifact, "index.html"))
     .mtime.toISOString(),
   dataModifiedAt: fs
-    .statSync(path.join(artifact, "static/data/animals.json"))
+    .statSync(path.join(artifact, h5DataPath("animals.json")))
     .mtime.toISOString(),
   viewport: { width: 393, height: 852 },
+  scope:
+    options["--focus"] === "product-copy"
+      ? "Animal-product detail copy with preserved native prices and restoration at iPhone 16 size."
+      : options["--focus"] === "acquisition"
+        ? "Animal acquisition card and effective deluxe produce threshold at iPhone 16 size."
+        : "Animal and animal-product H5 journeys at iPhone 16 size.",
   startedAt: new Date().toISOString(),
   checks: [],
   errors: [],
@@ -70,7 +108,7 @@ const server = http.createServer((request, response) => {
     response.end();
     return;
   }
-  if (failAnimals && url.pathname === "/static/data/animals.json") {
+  if (failAnimals && url.pathname === h5DataRequest("animals.json")) {
     response.writeHead(503);
     response.end("Expected isolated animal loading failure");
     return;
@@ -98,14 +136,20 @@ const server = http.createServer((request, response) => {
   fs.createReadStream(file).pipe(response);
 });
 const requestCount = () =>
-  requests.filter((url) => url === "/static/data/animals.json").length;
+  requests.filter((url) => url === h5DataRequest("animals.json")).length;
 async function choose(page, name, index) {
-  const picker = visible(
-    page
-      .locator("taro-picker-core")
-      .filter({ has: page.locator(`[aria-label="${name}"]`) }),
-  );
-  await picker.locator(`[aria-label="${name}"]`).click();
+  if (name.includes("内容来源")) {
+    return selectCatalogueSource(page, index);
+  }
+  const control = visible(page.getByLabel(name, { exact: true }));
+  const picker = control.locator("xpath=ancestor::taro-picker-core[1]");
+  if (!(await control.count())) {
+    const expand = visible(page.getByLabel(/^展开.+筛选$/));
+    if (await expand.count()) {
+      await expand.first().click();
+    }
+  }
+  await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
   await group.hover();
@@ -114,8 +158,8 @@ async function choose(page, name, index) {
   );
   const bounds = await group.boundingBox();
   assert(bounds);
-  const x = bounds.x + bounds.width / 2,
-    y = bounds.y + bounds.height / 2;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
   while (selected !== index) {
     const difference = Math.max(-2, Math.min(2, index - selected));
     selected += difference;
@@ -160,13 +204,14 @@ async function quartet(page, values) {
     "银星品质",
     "金星品质",
     "铱星品质",
-  ].entries())
+  ].entries()) {
     await table
       .getByRole("cell", {
         name: `${quality}售价 ${values[index]} g`,
         exact: true,
       })
       .waitFor();
+  }
 }
 async function assertImages(page, selector, ratio) {
   await page.waitForFunction(
@@ -185,12 +230,13 @@ async function assertImages(page, selector, ratio) {
     })),
   );
   assert(images.length > 0);
-  if (ratio)
+  if (ratio) {
     assert(
       images.every(
         (image) => image.mode === "aspectFit" || image.fit === "contain",
       ),
     );
+  }
   return images;
 }
 async function main() {
@@ -204,6 +250,9 @@ async function main() {
   });
   report.chrome = browser.version();
   async function check(name, action) {
+    if (options["--focus"] && name !== focusedChecks[options["--focus"]]) {
+      return;
+    }
     const previous =
       retained?.artifact === report.artifact &&
       retained?.artifactModifiedAt === report.artifactModifiedAt &&
@@ -278,6 +327,28 @@ async function main() {
         standardFooters: 31,
       };
     });
+    await check(
+      "animal-acquisition-and-native-deluxe-friendship",
+      async (page) => {
+        await page.goto(base + routes.animals);
+        await animal(page, "White Chicken").locator('[class*="main"]').click();
+        await detail(page, "动物核心信息").waitFor();
+        assert(
+          !(await detail(page, "动物核心信息").innerText()).includes(
+            "玛妮购买",
+          ),
+        );
+        const acquisition = visible(
+          page.getByLabel("动物获取方式", { exact: true }),
+        );
+        assert.match(await acquisition.innerText(), /^玛妮牧场\s+800 g$/);
+        const largeEgg = visible(
+          page.locator("[data-animal-produce-id]"),
+        ).filter({ hasText: "大鸡蛋" });
+        assert.match(await largeEgg.innerText(), /最低友谊\s+200 点/);
+        return { purchaseGold: 800, largeEggMinimumFriendship: 200 };
+      },
+    );
     await check("native-animal-product-artisan-round-trips", async (page) => {
       await page.goto(base + routes.animals);
       await animal(page, "White Cow")
@@ -320,6 +391,57 @@ async function main() {
         nativeQualifiedBackLink: true,
       };
     });
+    await check(
+      "product-detail-food-values-without-redundant-copy",
+      async (page) => {
+        const specimens = facts.profiles.vanilla.products.filter(
+          (item) => item.id === "(O)444" || item.id === "(O)430",
+        );
+        assert.equal(specimens.length, 2);
+        const checked = [];
+        for (const item of specimens) {
+          await page.goto(
+            base +
+              "#/animals/pages/product/index?id=" +
+              encodeURIComponent(item.id),
+          );
+          await detail(page, "畜产品核心信息").waitFor();
+          await quartet(page, item.prices.none);
+          const table = visible(
+            page.getByRole("table", { name: "售价与食用", exact: true }),
+          );
+          for (const [index, quality] of [
+            "普通品质",
+            "银星品质",
+            "金星品质",
+            "铱星品质",
+          ].entries()) {
+            for (const [metric, key] of [
+              ["能量", "energy"],
+              ["生命", "health"],
+            ]) {
+              const expected = item.restoration?.[key][index] ?? "-";
+              const cell = table.getByRole("cell", {
+                name: quality + metric + " " + expected,
+                exact: true,
+              });
+              await cell.waitFor();
+              assert.equal(
+                (await cell.innerText()).trim(),
+                item.restoration === null ? "—" : String(expected),
+              );
+            }
+          }
+          assert.equal(await visible(page.getByText(/不可食用/)).count(), 0);
+          checked.push({
+            id: item.id,
+            prices: item.prices.none,
+            restoration: item.restoration,
+          });
+        }
+        return { products: checked, redundantInedibleCopy: false };
+      },
+    );
     await check("global-rancher-and-artifact-book-ui", async (page) => {
       await page.goto(base + routes.settings);
       await choose(page, "耕种5级职业", 1);
@@ -384,7 +506,7 @@ async function main() {
       await quartet(page, [125, 156, 187, 250]);
       const saved = await page.evaluate(
         () =>
-          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
+          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))
             .data,
       );
       assert.equal(saved.artisanEvents.morganAnimalGoods, true);
@@ -397,7 +519,7 @@ async function main() {
       };
     });
     await check(
-      "independent-query-pin-and-cold-restore",
+      "transient-queries-and-durable-pins-after-cold-entry",
       async (page, context) => {
         await page.goto(base + routes.animals);
         await animal(page, "White Cow")
@@ -420,7 +542,7 @@ async function main() {
         await animal(restored, "White Cow").waitFor();
         assert.equal(
           await label(restored, "搜索动物").locator("input").inputValue(),
-          "White Cow",
+          "",
         );
         await animal(restored, "White Cow")
           .getByLabel("取消置顶白牛", { exact: true })
@@ -429,17 +551,18 @@ async function main() {
         await product(restored, "(O)184").waitFor();
         assert.equal(
           await label(restored, "搜索畜产品").locator("input").inputValue(),
-          "(O)184",
+          "",
         );
         await product(restored, "(O)184")
           .getByLabel("取消置顶牛奶", { exact: true })
           .waitFor();
         const saved = await restored.evaluate(
           () =>
-            JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
+            JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))
               .data,
         );
-        assert.equal(saved.schemaVersion, 14);
+        assert.equal(saved.schemaVersion, 19);
+        assertNoStoredQueries(saved);
         assert(
           saved.pinnedIds.includes(JSON.stringify(["animal", "White Cow"])),
         );
@@ -448,7 +571,7 @@ async function main() {
           animalPin: JSON.stringify(["animal", "White Cow"]),
           productPin: "(O)184",
           independentQueries: true,
-          coldPageRestore: true,
+          coldPageQueriesCleared: true,
         };
       },
     );
@@ -470,7 +593,6 @@ async function main() {
             node.getBoundingClientRect().width > 0 && node.scrollTop > 200,
         ),
       );
-      const before = await scroller.evaluate((node) => node.scrollTop);
       const index = await ar(page).evaluateAll((nodes) =>
         nodes.findIndex((node) => {
           const box = node.getBoundingClientRect();
@@ -479,10 +601,18 @@ async function main() {
       );
       assert(index >= 0);
       const id = await ar(page).nth(index).getAttribute("data-animal-id");
-      await ar(page)
+      const opener = ar(page)
         .nth(index)
-        .getByLabel(/^查看.+动物详情$/)
-        .click();
+        .getByLabel(/^查看.+动物详情$/);
+      await opener.scrollIntoViewIfNeeded();
+      const openerBox = await opener.boundingBox();
+      assert(openerBox);
+      const before = await scroller.evaluate((node) => node.scrollTop);
+      assert(before > 200);
+      await page.mouse.click(
+        openerBox.x + openerBox.width / 2,
+        openerBox.y + openerBox.height / 2,
+      );
       await detail(page, "动物核心信息").waitFor();
       await label(page, "返回上页").click();
       await scroller.waitFor();
@@ -491,12 +621,13 @@ async function main() {
           [...document.querySelectorAll(".taro_page")].some(
             (node) =>
               node.getBoundingClientRect().width > 0 &&
+              node.querySelector('[aria-label="搜索动物"]') &&
               Math.abs(node.scrollTop - target) <= 2,
           ),
         before,
       );
       const after = await scroller.evaluate((node) => node.scrollTop);
-      return { nativeId: id, before, after, realScrollRestored: true };
+      return { nativeId: id, before, after, restoredScrollPosition: true };
     });
     await check(
       "isolated-503-manual-retry-and-unknown-identities",
@@ -550,7 +681,10 @@ async function main() {
     report.finishedAt = new Date().toISOString();
     fs.writeFileSync(
       options["--output"] ||
-        path.join(root, "outputs/checks/current/mobile-animals-browser.json"),
+        path.join(
+          root,
+          ".build/mobile/h5/validation/mobile-animals-browser.json",
+        ),
       JSON.stringify(report, null, 2),
     );
     console.log(JSON.stringify(report));

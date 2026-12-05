@@ -96,9 +96,9 @@ export interface TrinketDetails {
   };
 }
 export interface TrinketQuery {
+  readonly reforge: "all" | TrinketDetails["reforge"]["status"];
   readonly search: string;
   readonly contentPack: string;
-  readonly sort: "name" | "sale-desc";
 }
 export interface Equipment {
   /** Complete native qualified ID; never replace the type prefix. */
@@ -147,7 +147,6 @@ export interface MobileEquipmentProfile {
   };
 }
 export interface MobileEquipmentData {
-  readonly schemaVersion: 3;
   readonly profiles: Readonly<
     Record<"vanilla" | "modded", MobileEquipmentProfile>
   >;
@@ -156,5 +155,5 @@ export interface EquipmentQuery {
   readonly search: string;
   readonly kind: "all" | EquipmentKind;
   readonly contentPack: string;
-  readonly sort: "name" | "level-asc" | "damage-desc" | "sale-desc";
+  readonly sort: "name" | "level-asc" | "damage-desc";
 }

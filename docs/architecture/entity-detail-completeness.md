@@ -6,21 +6,22 @@
 
 ## 数据与依赖
 
-- `data/item_details.py` 是普通对象事实的证据适配器，读取现役原生对象、制作配方、商店和明确语义证据，只输出现有对象ID。通过料理数据13的 `itemFacts` 传输，事实schema1；每个effect都有必需 `scope:{requires,excludes}` 原生内容包依赖，原版、完整Mod和部分Mod都统一投影；`web/pc/features/items/facts.js` 纯消费该显式载荷，投影自身作用、基础售价、自己的制作和采购。它不反向读取料理应用或领域，不根据食材集合限定普通对象覆盖，不枚举消耗该物品的所有配方。
+- `data/item_details.py` 是普通对象事实的证据适配器，读取现役原生对象、制作配方、商店和明确语义证据，只输出现有对象ID。料理数据通过 `itemFacts: {items}` 交付这些事实。每个 effect 提供必需的 `scope:{requires,excludes}` 原生内容包依赖，原版、完整 Mod 和部分 Mod 都按同一规则投影。`web/pc/features/items/facts.js` 纯消费该显式载荷，投影自身作用、基础售价、自己的制作和采购。它不反向读取料理应用或领域，不根据食材集合限定普通对象覆盖，不枚举消耗该物品的所有配方。
 - 普通对象价格明确为基础售价，不假称已包含全部职业效果。已存在食用、鱼类等权威售价章节时，按结构化章节身份或明确的 `priceItemIds` 原生ID数组退出同义基础价章节；本体制作章节用 `nativeRecipeId` 精确合并；不用中文标题判重。未知售价／效果保持未知，禁止把未收录推断为无作用。
 - 古物的鉴定指南在同一售价区提供 `event:artifactGuide` 局部开关；原生baseSalePrice不变，显示“未计职业”的事件后售价。料理应用显式调用现役公开纯 `FishPondModel.salePrice` 的Object规则，不重复乘3公式，不读取鱼塘状态。料理CONTROLLERS显式注册该已有资源依赖。
 - 鱼类增加 `catchProfile`：原生捕获方式、难度、运动模式、基础体长参数（英寸）及来源；null表示未收录，不将原生参数误称所有情况下的绝对体长。钓点入口通过公开 `location_entry_fields(package, profile)`（每个原生地图含entryText、entrySourceRefs和明确entryStatus known／unknown） 以原生map ID关联，进入信息与战斗限定地点集合分离。
 - 设备资料4增加 `operation`，表达摘要、输入、消耗和限制。数据适配消费原生机器／建筑定义，应用只显示短信息，不铺全部加工路线矩阵。
-- 战斗数据13／规则10增加怪物 `behaviorRules`，每条 `{id,kind,text,sourceRefs}`，kind限movement/attack/protection/defeat，规则以原生类方法和明确分支复合标识。`data/combat_monster_behaviors.py` 消费现役规则源。服饰只显示其原生适用特征，false与null区分；技能逐级显示已收录经验曲线，累计含义必须有消费者证据。
+- 战斗数据14／规则11保留怪物 `behaviorRules`，每条 `{id,kind,text,sourceRefs}`，kind限movement/attack/protection/defeat，规则以原生类方法和明确分支复合标识。`data/combat_monster_behaviors.py` 消费现役规则源。服饰只显示其原生适用特征，false与null区分；技能逐级显示已收录经验曲线，累计含义必须有消费者证据。技能经验来源以必需的 nullable `experienceDetails` 提供独立详情，区分动作基础奖励、成功追加、阅读、起步及不授予本技能经验的动作；身份、字段、来源和私有详情生命周期见[技能经验来源详情](combat-inputs.md#技能经验来源详情)。
 - 已在战斗物品闭包中的自动采集器 `(BC)165` 和自动抚摸机 `(BC)272` 不扩展设备目录。其 `placementEffect` 为null或 `{id,text,sourceRefs}`，由原生BigCraftables与FarmAnimal现役语义证据适配，公共物品详情显示“放置用途”；它与随身携带效果分开，不把放置设备误写成携带生效。
-- 稻类近水机制按真实Crop/HoeDirt成员补采为新的现役窄语义证据；不恢复已失去消费者的旧game.crop及野生种子组合。游戏程序集版本与现有快照一致才接受。临时工具和完整反编译类仅在本批采集／验收期间使用，交付后统一删除。
-- 场景矿点复用现役 `game.mine-shaft` 的真实生成成员；火山资源新增 `game.volcano-resource-generation`，只保留同版本VolcanoDungeon的GenerateEntities／createStone／chooseStoneTypeIndexOnly三个当前消费者需要的成员，文件 `game/VolcanoResourceGeneration.cs`，消费者 `data/item_details.py`。它提供明确原生矿点的出现区域，不复制整类或编造全概率表。
-- 岛屿常见资源另以 `game.island-resource-generation` 保留IslandWest.DayUpdate／spawnObjects和IslandNorth.DayUpdate／digSiteUpdate／isTileOpenForDigSiteStone五个真实成员，文件 `game/IslandResourceGeneration.cs`；金币罐以 `game.forest-gold-pot` 保留Forest.DayUpdate，文件 `game/ForestGoldPot.cs`。两者同版本、同 `data/item_details.py` 当前消费者，用于贻贝矿点、挖掘场和春17日金币罐的真实出现条件；不抓取整个岛屿或森林类。实际现役来源数量及消费者以维护清单和 source manifest 为准，不在本合同复制动态总数。
-- 已收录钓点缺少地图连接证据，新增有限静态包 `entity-detail-content-2026-11-07`：从当前Data/Locations的CreateOnLoad.MapPath和CP Load Target／When，以原生location ID读取当前钓点自身及指向它们的Warp／Doors／Action连接，不存完整地图。`data/fishing_access.py` 适配该包并复用公开地点进入事实；相邻连接不等于已解锁或无限制进入。包可同时保留当前游戏版本Data/Quests，供已收录任务物品按原生item ID提取必要语境；原版采集不得冒称完整Mod结果；当前已有CP明确修改的任务按原生quest ID及内容依赖生成分支（包括SVE的100斧头位置），部分Mod选择须恢复对应合法分支。每份证据在manifest明确ID、版本、profile、文件和真实消费者；不扩大目录，不读取个人存档。新增模块同时注册构建输入。
+- 稻类近水机制使用 `game.crop-paddy` 和 `game.hoe-dirt-paddy` 的有限原生成员证据，由种植条件适配器消费。补采按当前声明的游戏程序集版本核对。
+- 场景矿点复用 `game.mine-shaft` 的生成成员。`data/item_details.py` 读取 `game.volcano-resource-generation` 中 VolcanoDungeon 的 GenerateEntities／createStone／chooseStoneTypeIndexOnly，提供已收录火山矿点的典型区域。
+- `data/item_details.py` 通过 `game.island-resource-generation` 读取 IslandWest.DayUpdate／spawnObjects 和 IslandNorth.DayUpdate／digSiteUpdate／isTileOpenForDigSiteStone，提供贻贝矿点与挖掘场语境，同一证据中的 IslandWest.checkAction 提供贝啼任务交付语境。`game.forest-gold-pot` 的 Forest.DayUpdate 提供金币罐的出现及移除条件。版本与证据路径见[公共证据清单](../../data_sources/evidence.json)。
+- `detail.content.map-connections` 由[公共证据清单](../../data_sources/evidence.json)的 `entity-context` 集合登记，指向 `locations/connections.json`。它按原生 location ID 保留已收录钓点自身及指向它们的 Warp／Doors／Action 连接，从 Data/Locations 的 CreateOnLoad.MapPath 与 Content Patcher 的 Load Target／When 取得。`data/fishing_access.py` 读取有限静态连接并复用公开地点进入事实；解锁条件与相邻关系分别核对。
+- 同一集合登记 `asset.game:Data/Quests`、`asset.game:Data/Quests.zh-CN` 及订单、交换、事件等有限证据。`data/item_details.py` 按原生 item ID 提取已收录任务物品的语境。明确修改任务的 Content Patcher 内容按原生 quest ID 与内容依赖投影，包括 SVE 的任务 100 斧头位置；部分 Mod 选择仍须得到对应合法分支。集合中的声明记录版本、文件和真实消费者，只覆盖相应静态证据。
 
 ## 公共详情与选择
 
-公共facet版本直接9，不读取旧结构；preview新增必需布尔 `paddyWatered`，默认false，仅适用稻类显示。它与生长肥料、农业学家共同进入既有Python规则生成的结果，控件和唯一成熟结果仍在同一种植区域。局部选择不持久化，不改变全局条件。其它当前schema／存储保持，具体数据版本按上述字段直接更新。
+公共 facet 的 preview 包含必需布尔值 `paddyWatered`，默认false，仅适用稻类显示。它与生长肥料、农业学家共同进入既有Python规则生成的结果，控件和唯一成熟结果仍在同一种植区域。局部选择不持久化，不改变全局条件。参与计算的资料按当前字段读取。
 
 本批新增的详情表格用 `rows.columnKinds` 明确每列 `text`／`number`／`enum`，长度与columns相等。公共视图只按该声明排版，新材料名称左对齐、数量右对齐并使用等宽数字；不从中文列名、DOM或格式化数字判断列语义。既有表格的全面视觉统一仍按UI规范专项维护。
 
@@ -48,7 +49,9 @@ animal-data每route新增必需nullable preserve，取最后一步的原生prese
 
 原生物品交换新增 `game.npc-item-exchange` → `game/NpcItemExchange.cs`，只保留NPC.tryToReceiveActiveObject一个当前成员，消费者 `data/item_details.py`。71、864—870、897等按该成员真实原生item ID、NPC ID及quest/mail规则提取自身交付／交换用途，不从显示名反查，不串联同名P类型。
 
-effect的每个fact直接使用当前必需nullable `itemId`：null表示普通数值／文本；非null必须是已知原生item ID，此时value是展示标签、unit为null，公共投影在原value位置生成既有inline链接。交换所得物品因此只显示一次，不追加第二组材料按钮，也不根据显示文字定位实体。itemFacts schema1直接使用此完整字段，不读缺itemId结构。
+effect的每个fact直接使用当前必需nullable `itemId`：null表示普通数值／文本；非null必须是已知原生item ID，此时value是展示标签、unit为null，公共投影在原value位置生成既有inline链接。交换所得物品因此只显示一次，不追加第二组材料按钮，也不根据显示文字定位实体。`itemFacts` 校验每条记录的完整字段。
+
+普通对象的 `rewards` 每条记录使用必需 `quantityOptions: nonempty integer[]`，单位为件，不允许null或旧 `count` 字段。固定奖励为单元素正整数数组；原生 `AddItem` 随机数量保留完整非负整数候选及原顺序，重复值保留原权重，0表示本次可能不发放物品。候选必须至少包含一个正值；全0来源不生成有产出的奖励记录，严格入口也拒绝全0奖励。已知物品的数量表达无法解析时明确失败，不按1件兜底；原生命令合法省略数量的明确默认1单独识别。原生记录ID和物品ID构成奖励身份，数量和采集结果不参与身份。公共详情消费候选计算显示固定数或最小～最大范围，含0时补充“可能没有奖励”，不把区间等同于每个整数等概率。料理外层获取记录的既有 `count/maxCount` 只保存由这些候选派生的显示范围，完整候选及重复权重由itemFacts保留。范围恢复修正了先前将已抽中数量或未解析Random表达当固定1件的错误，不改变原生候选与规则条件。
 
 原生交换接收对象还依赖Kent／Gus／Sandy／George／Wizard／Willy的Characters/Dialogue资产中的 `accept_864` 至 `accept_869` 键，有限包以 `detail.content.vanilla-item-exchange-dialogue` → `vanilla-item-exchange-dialogue.json` 保留这些原文／中文键与原生asset身份，消费者仍为 `data/item_details.py`，不存NPC全集。870终点实际由IslandWest.checkAction处理，因此在现役 `game.island-resource-generation` 追加这一个真实成员（共六个），不把它误套为NPC通用加一交换规则。
 
@@ -64,7 +67,7 @@ effect的每个fact直接使用当前必需nullable `itemId`：null表示普通�
 
 技能详情的原始长说明在证据记录中保留；公共entityFacet用已有结构化技能资料、逐级解锁、经验和职业分支呈现，不再在顶部复制该完整原文。原文中的内部物品ID不进入玩家正文，原生ID继续作为链接身份。其它实体说明不改变。
 
-当前事实严格校验，不读取旧结构：鱼加工schema3的每个input、route和step必须具有明确的原生品质及nullable preserve，所有物品／口味／设备ID必须在本次事实中存在。第一步输入状态必须等于input，步骤首尾连续，最后一步输出状态必须等于route；在应用建立时一次校验，不能等到加工表展开才校验。原生显式null表示无口味；缺字段不是原味，界面查询可省略的reference选择也不改变数据事实的必需性。
+鱼类加工的每个 input、route 和 step必须具有明确的原生品质及nullable preserve，所有物品／口味／设备ID必须在本次事实中存在。第一步输入状态必须等于input，步骤首尾连续，最后一步输出状态必须等于route；在应用建立时一次校验，不能等到加工表展开才校验。原生显式null表示无口味；缺字段不是原味，界面查询可省略的reference选择也不改变数据事实的必需性。
 
 普通作物的current growth／agriculturistGrowth必须完整覆盖当前有效肥料；原生paddy作物还必须完整覆盖两张近水表，成熟天数和复收字段必须有效。木本不适用作物生长表仍合法，普通作物缺行或缺肥料则失败，不能回退基础成熟并隐藏控件。数据仍由现役Python规则生成，前端不新增生长算式。
 
@@ -74,7 +77,7 @@ effect的每个fact直接使用当前必需nullable `itemId`：null表示普通�
 
 公共 facet 的严格范围：item-price只允许提供者rows内部，facts／paragraphs／获取三列必须为primitive或inline；两类links统一支持当前kind、原生ID、非空显示label，仅item可带同ID的明确variant引用，related不允许ignored override。视图仍只消费正规化显示结果，不新增兼容分支。
 
-料理现役schema13内原料slot统一带必需nullable requiredItemId：已由原生声明或当前机器case绑定的指定物品填原生(O)ID；Category／ContextTags等泛化谓词为null。与原生候选身份一致，当前内容投影可使候选为空，但不能改写要求的身份或从候选数量猜指定物品。展示仅指定物品的一次原位链接，泛化要求保留类别与数量；退出全候选链接云。
+料理资料的原料 slot统一带必需nullable requiredItemId：已由原生声明或当前机器case绑定的指定物品填原生(O)ID；Category／ContextTags等泛化谓词为null。与原生候选身份一致，当前内容投影可使候选为空，但不能改写要求的身份或从候选数量猜指定物品。展示仅指定物品的一次原位链接，泛化要求保留类别与数量；退出全候选链接云。
 
 星之果实434用increase-maximum动作表达永久最大体力+34，再用现役restore-full恢复至新上限，生命恢复0；不按普通Edibility返回250。动作amount为正整数体力点、permanent严格true，引用现役rules/consumption内真实Farmer.doneEating IL，不新增重复同源C#材料。效果比较指纹纳入amount／permanent，不读取存档当前体力。
 

@@ -1,133 +1,814 @@
 // Complete shared adapters: delayed hydration, projection and explicit release.
-'use strict';
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const WORK=path.resolve(__dirname,'../..'),{environment}=require('../helpers/dom-environment.cjs');
-const script=name=>'<script>'+fs.readFileSync(path.join(WORK,name),'utf8')+'</script>';
-const app=environment('<html><body><main class="app-ready"></main>'+['web/pc/platform/report-visibility.js','web/pc/ui/semantic-columns.js','web/pc/ui/device-picker.js','web/pc/ui/dialog-chrome.js','web/pc/ui/mobile-presentation.js','web/pc/ui/column-order.js','web/pc/ui/table-toolbar.js'].map(script).join('')+'</body></html>',new Map(),{bubbleClicks:true});
-const {doc,context:{window:w}}=app;Object.getPrototypeOf(doc.createElement('div')).getBoundingClientRect=()=>({left:24,right:120,top:24,bottom:52,width:96,height:28});
-const definitions=[{id:'name',label:'对象',fixed:true,defaultOrder:0},{id:'hidden',label:'暂未显示的设备',defaultOrder:1},{id:'price',label:'收益',defaultOrder:2},{id:'duration',label:'耗时',defaultOrder:3}];
-let order=definitions.map(d=>d.id),shown=definitions.map(d=>d.id),writes=0;const bindings=new Set(),settingsPatches=[],presentationScans=new Map();
-function refresh(){for(const binding of bindings)binding.refresh()}
-function add(ids=['name','price','duration']){
- const card=doc.createElement('details');card.open=true;
- card.innerHTML='<div class="scroll"><table><colgroup>'+ids.map(id=>'<col data-column-id="'+id+'">').join('')+'</colgroup><thead><tr>'+ids.map(id=>'<th data-column-id="'+id+'"><button class="sort-button">任意标题</button></th>').join('')+'</tr></thead><tbody><tr>'+ids.map(id=>'<td data-column-id="'+id+'">'+id+'</td>').join('')+'</tr></tbody></table></div>';
- doc.querySelector('main').append(card);const table=card.querySelector('table');
- const binding=w.initSemanticTableColumns({tables:[table],definitions,getOrder:()=>order,getVisible:()=>shown,onSettings:change=>{if(Object.hasOwn(change,'order'))order=change.order;if(Object.hasOwn(change,'visible'))shown=change.visible;settingsPatches.push(JSON.parse(JSON.stringify(change)));writes++;refresh()}});
- const query=table.querySelectorAll.bind(table);presentationScans.set(table,0);table.querySelectorAll=selector=>{if(selector==='[data-column-id]')presentationScans.set(table,presentationScans.get(table)+1);return query(selector)};
- bindings.add(binding);binding.refresh();return{card,table,binding,dispose(){bindings.delete(binding);binding.dispose();card.remove()}};
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const WORK = path.resolve(__dirname, "../..");
+const { environment } = require("../helpers/dom-environment.cjs");
+const script = (name) =>
+  "<script>" + fs.readFileSync(path.join(WORK, name), "utf8") + "</script>";
+const app = environment(
+  '<html><body><main class="app-ready"></main>' +
+    [
+      "web/pc/platform/report-visibility.js",
+      "web/pc/ui/semantic-columns.js",
+      "web/pc/ui/device-picker.js",
+      "web/pc/ui/dialog-chrome.js",
+      "web/pc/ui/presentation.js",
+      "web/pc/ui/column-order.js",
+      "web/pc/ui/table-toolbar.js",
+    ]
+      .map(script)
+      .join("") +
+    "</body></html>",
+  new Map(),
+  { bubbleClicks: true },
+);
+const {
+  doc,
+  context: { window: w },
+} = app;
+Object.getPrototypeOf(doc.createElement("div")).getBoundingClientRect = () => ({
+  left: 24,
+  right: 120,
+  top: 24,
+  bottom: 52,
+  width: 96,
+  height: 28,
+});
+const definitions = [
+  { id: "name", label: "对象", fixed: true, defaultOrder: 0 },
+  { id: "hidden", label: "暂未显示的设备", defaultOrder: 1 },
+  { id: "price", label: "收益", defaultOrder: 2 },
+  { id: "duration", label: "耗时", defaultOrder: 3 },
+];
+let order = definitions.map((d) => d.id);
+let shown = definitions.map((d) => d.id);
+let writes = 0;
+const bindings = new Set();
+const settingsPatches = [];
+const presentationScans = new Map();
+function refresh() {
+  for (const binding of bindings) {
+    binding.refresh();
+  }
 }
-const ids=table=>[...table.tHead.rows[0].cells].map(cell=>cell.dataset.columnId);
-const move=(table,id)=>{const summary=doc.querySelector('[data-guide-table-settings="'+table.id+'"]');if(!summary.parentElement.open)summary.click();summary.parentElement.querySelector('[data-guide-column-move="up"][data-guide-column-id="'+id+'"]').click()};
-const first=add();const row=first.table.tBodies[0].rows[0],sorter=first.table.querySelector('th[data-column-id="duration"] .sort-button');assert.equal(first.table.querySelector('.column-drag-handle'),null);
-const firstGroup=first.table.querySelector('colgroup'),originalColumns=[...firstGroup.children],appendColumns=firstGroup.append.bind(firstGroup);let groupAppends=0;
-firstGroup.append=(...columns)=>{groupAppends++;appendColumns(...columns)};first.binding.refresh();first.binding.refresh();assert.equal(groupAppends,0,'Equal physical colgroup order does not move existing columns');
-move(first.table,'duration');assert.deepEqual(ids(first.table),['name','duration','price']);assert(order.includes('hidden'),'a hidden legal column preference is retained');
-assert.equal(groupAppends,1,'The changed order moves its colgroup once despite repeated shared refresh');assert.deepEqual([...firstGroup.children],['name','duration','price'].map(id=>originalColumns.find(column=>column.dataset.columnId===id)));first.binding.refresh();assert.equal(groupAppends,1);
-assert.equal(first.table.tBodies[0].rows[0],row);assert.equal(first.table.querySelector('th[data-column-id="duration"] .sort-button'),sorter,'Moving columns retains current semantic sorting controls');
-const second=add();assert.deepEqual(ids(second.table),ids(first.table),'newly hydrated table consumes current domain order');
-second.card.open=false;const hiddenOrder=ids(second.table);move(first.table,'price');assert.deepEqual(ids(second.table),hiddenOrder,'inactive cards defer DOM writes');
-second.card.open=true;refresh();assert.deepEqual(ids(second.table),ids(first.table));
-const complete=add(['name','hidden','price','duration']);assert.deepEqual(ids(complete.table),Array.from(order),'showing content restores the retained full schema');
-const summaryFor=item=>doc.querySelector('[data-guide-table-settings="'+item.table.id+'"]'),openSettings=item=>{const summary=summaryFor(item);if(!summary.parentElement.open)summary.click();return summary.parentElement};const settings=openSettings(second);assert.equal(settings.querySelector('dialog'),null);assert.equal(doc.querySelector('dialog.guide-mobile-panel'),null,'Table settings no longer creates a modal or draft');assert.equal((doc._events.click||[]).length,1,'All table pickers share one public outside-click listener');const hidden=settings.querySelector('[data-guide-column-visible=hidden]');assert(hidden,'Full-schema settings include an unhydrated device');hidden.checked=false;hidden.dispatchEvent({type:'change'});assert(!shown.includes('hidden'));assert(settings.open,'Changing a column keeps the settings open');assert.equal(complete.table.querySelector('th[data-column-id=hidden]').hidden,true);const fixed=settings.querySelector('[data-guide-column-visible=name]');assert(fixed.checked&&fixed.disabled);const reset=settings.querySelector('[data-guide-columns-reset]');assert.equal(reset.textContent,'恢复默认列设置');
-assert.equal(settings.querySelector('.device-picker-actions'),null,'Consumers without settings actions do not receive an empty layout container');
-const resetWrites=writes,resetScans=new Map(presentationScans);reset.click();assert.equal(writes,resetWrites+1,'One default reset invokes the canonical settings operation once');assert.deepEqual(settingsPatches.at(-1),{order:definitions.map(d=>d.id),visible:definitions.map(d=>d.id)},'The same settings patch contains the full default order and visibility');for(const item of [first,second,complete])assert.equal(presentationScans.get(item.table),resetScans.get(item.table)+1,'Synchronous domain refresh and submit finalization perform one physical touch synchronization per active table');assert.deepEqual(Array.from(shown),definitions.map(d=>d.id));assert.deepEqual(Array.from(order),definitions.map(d=>d.id));
-const internalMove=settings.querySelector('[data-guide-column-move="up"][data-guide-column-id="duration"]');assert(internalMove&&!internalMove.disabled);let movePath=null;internalMove.addEventListener('click',event=>{movePath=event.composedPath()});internalMove.click();assert.equal(internalMove.isConnected,false,'An immediate move rebuilds the old settings row during the same click');assert(movePath.includes(settings),'The native event path retains the original picker after its target detaches');assert.equal(settings.open,true,'An internal move is not mistaken for an outside click after synchronous redraw');settings.querySelector('[data-guide-columns-reset]').click();assert.deepEqual(Array.from(order),definitions.map(d=>d.id));
-for(const item of[first,second,complete]){for(const r of item.table.rows)assert.deepEqual([...r.cells].map(c=>c.dataset.columnId),ids(item.table),'headers and body remain aligned');assert.deepEqual([...item.table.querySelector('colgroup').children].map(column=>column.dataset.columnId),ids(item.table),'Physical colgroup objects follow the semantic header order')}
-w.GuidePage={isActive:()=>false};const inactiveOrder=[...order],inactiveWrites=writes,inactiveScans=new Map(presentationScans);move(first.table,'price');reset.click();refresh();assert.deepEqual(Array.from(order),inactiveOrder);assert.equal(writes,inactiveWrites,'inactive retained controls cannot update preferences');assert.deepEqual(presentationScans,inactiveScans,'Inactive semantic refresh does not enter touch scanning');w.GuidePage={isActive:()=>true};
-const cell=first.table.tBodies[0].rows[0].cells[1],cellId=cell.dataset.columnId;cell.removeAttribute('data-column-id');assert.throws(()=>first.binding.refresh(),/semantic cell ID/,'An unchanged colgroup still validates every complete row');cell.dataset.columnId='unexpected-column';assert.throws(()=>first.binding.refresh(),/Semantic table column mismatch/);cell.dataset.columnId=cellId;first.binding.refresh();
-const releasedMove=doc.querySelector('[data-guide-table-settings="'+first.table.id+'"]').parentElement.querySelector('[data-guide-column-move="up"][data-guide-column-id="duration"]'),before=writes;first.dispose();releasedMove.click();assert.equal(writes,before,'A retained released settings control cannot write');
-second.dispose();complete.dispose();refresh();assert.equal(bindings.size,0);
-assert.equal(doc.querySelector('[data-guide-table-action]'),null,'Default empty settings actions add no controls to existing consumers');
-assert.equal(w.initPlantingTableColumns,undefined,'the retired numeric controller is absent');
+function add(ids = ["name", "price", "duration"]) {
+  const card = doc.createElement("details");
+  card.open = true;
+  card.innerHTML =
+    '<div class="scroll"><table><colgroup>' +
+    ids.map((id) => '<col data-column-id="' + id + '">').join("") +
+    "</colgroup><thead><tr>" +
+    ids
+      .map(
+        (id) =>
+          '<th data-column-id="' +
+          id +
+          '"><button class="sort-button">任意标题</button></th>',
+      )
+      .join("") +
+    "</tr></thead><tbody><tr>" +
+    ids
+      .map((id) => '<td data-column-id="' + id + '">' + id + "</td>")
+      .join("") +
+    "</tr></tbody></table></div>";
+  doc.querySelector("main").append(card);
+  const table = card.querySelector("table");
+  const binding = w.initSemanticTableColumns({
+    tables: [table],
+    definitions,
+    getOrder: () => order,
+    getVisible: () => shown,
+    onSettings: (change) => {
+      if (Object.hasOwn(change, "order")) {
+        order = change.order;
+      }
+      if (Object.hasOwn(change, "visible")) {
+        shown = change.visible;
+      }
+      settingsPatches.push(JSON.parse(JSON.stringify(change)));
+      writes++;
+      refresh();
+    },
+  });
+  const query = table.querySelectorAll.bind(table);
+  presentationScans.set(table, 0);
+  table.querySelectorAll = (selector) => {
+    if (selector === "[data-column-id]") {
+      presentationScans.set(table, presentationScans.get(table) + 1);
+    }
+    return query(selector);
+  };
+  bindings.add(binding);
+  binding.refresh();
+  return {
+    card,
+    table,
+    binding,
+    dispose() {
+      bindings.delete(binding);
+      binding.dispose();
+      card.remove();
+    },
+  };
+}
+const ids = (table) =>
+  [...table.tHead.rows[0].cells].map((cell) => cell.dataset.columnId);
+const move = (table, id) => {
+  const summary = doc.querySelector(
+    '[data-guide-table-settings="' + table.id + '"]',
+  );
+  if (!summary.parentElement.open) {
+    summary.click();
+  }
+  summary.parentElement
+    .querySelector(
+      '[data-guide-column-move="up"][data-guide-column-id="' + id + '"]',
+    )
+    .click();
+};
+const first = add();
+const row = first.table.tBodies[0].rows[0];
+const sorter = first.table.querySelector(
+  'th[data-column-id="duration"] .sort-button',
+);
+assert.equal(first.table.querySelector(".column-drag-handle"), null);
+const firstGroup = first.table.querySelector("colgroup");
+const originalColumns = [...firstGroup.children];
+const appendColumns = firstGroup.append.bind(firstGroup);
+let groupAppends = 0;
+firstGroup.append = (...columns) => {
+  groupAppends++;
+  appendColumns(...columns);
+};
+first.binding.refresh();
+first.binding.refresh();
+assert.equal(
+  groupAppends,
+  0,
+  "Equal physical colgroup order does not move existing columns",
+);
+move(first.table, "duration");
+assert.deepEqual(ids(first.table), ["name", "duration", "price"]);
+assert(
+  order.includes("hidden"),
+  "a hidden legal column preference is retained",
+);
+assert.equal(
+  groupAppends,
+  1,
+  "The changed order moves its colgroup once despite repeated shared refresh",
+);
+assert.deepEqual(
+  [...firstGroup.children],
+  ["name", "duration", "price"].map((id) =>
+    originalColumns.find((column) => column.dataset.columnId === id),
+  ),
+);
+first.binding.refresh();
+assert.equal(groupAppends, 1);
+assert.equal(first.table.tBodies[0].rows[0], row);
+assert.equal(
+  first.table.querySelector('th[data-column-id="duration"] .sort-button'),
+  sorter,
+  "Moving columns retains current semantic sorting controls",
+);
+const second = add();
+assert.deepEqual(
+  ids(second.table),
+  ids(first.table),
+  "newly hydrated table consumes current domain order",
+);
+second.card.open = false;
+const hiddenOrder = ids(second.table);
+move(first.table, "price");
+assert.deepEqual(
+  ids(second.table),
+  hiddenOrder,
+  "inactive cards defer DOM writes",
+);
+second.card.open = true;
+refresh();
+assert.deepEqual(ids(second.table), ids(first.table));
+const complete = add(["name", "hidden", "price", "duration"]);
+assert.deepEqual(
+  ids(complete.table),
+  Array.from(order),
+  "showing content restores the retained full schema",
+);
+const summaryFor = (item) =>
+  doc.querySelector('[data-guide-table-settings="' + item.table.id + '"]');
+const openSettings = (item) => {
+  const summary = summaryFor(item);
+  if (!summary.parentElement.open) {
+    summary.click();
+  }
+  return summary.parentElement;
+};
+const settings = openSettings(second);
+assert.equal(settings.querySelector("dialog"), null);
+assert.equal(
+  (doc._events.click || []).length,
+  1,
+  "All table pickers share one public outside-click listener",
+);
+const hidden = settings.querySelector("[data-guide-column-visible=hidden]");
+assert(hidden, "Full-schema settings include an unhydrated device");
+hidden.checked = false;
+hidden.dispatchEvent({ type: "change" });
+assert(!shown.includes("hidden"));
+assert(settings.open, "Changing a column keeps the settings open");
+assert.equal(
+  complete.table.querySelector("th[data-column-id=hidden]").hidden,
+  true,
+);
+const fixed = settings.querySelector("[data-guide-column-visible=name]");
+assert(fixed.checked && fixed.disabled);
+const reset = settings.querySelector("[data-guide-columns-reset]");
+assert.equal(reset.textContent, "恢复默认列设置");
+assert.equal(
+  settings.querySelector(".device-picker-actions"),
+  null,
+  "Consumers without settings actions do not receive an empty layout container",
+);
+const resetWrites = writes;
+const resetScans = new Map(presentationScans);
+reset.click();
+assert.equal(
+  writes,
+  resetWrites + 1,
+  "One default reset invokes the canonical settings operation once",
+);
+assert.deepEqual(
+  settingsPatches.at(-1),
+  {
+    order: definitions.map((d) => d.id),
+    visible: definitions.map((d) => d.id),
+  },
+  "The same settings patch contains the full default order and visibility",
+);
+for (const item of [first, second, complete]) {
+  assert.equal(
+    presentationScans.get(item.table),
+    resetScans.get(item.table) + 1,
+    "Synchronous domain refresh and submit finalization perform one " +
+      "semantic synchronization per active table",
+  );
+}
+assert.deepEqual(
+  Array.from(shown),
+  definitions.map((d) => d.id),
+);
+assert.deepEqual(
+  Array.from(order),
+  definitions.map((d) => d.id),
+);
+const internalMove = settings.querySelector(
+  '[data-guide-column-move="up"][data-guide-column-id="duration"]',
+);
+assert(internalMove && !internalMove.disabled);
+let movePath = null;
+internalMove.addEventListener("click", (event) => {
+  movePath = event.composedPath();
+});
+internalMove.click();
+assert.equal(
+  internalMove.isConnected,
+  false,
+  "An immediate move rebuilds the old settings row during the same click",
+);
+assert(
+  movePath.includes(settings),
+  "The native event path retains the original picker after its target detaches",
+);
+assert.equal(
+  settings.open,
+  true,
+  "An internal move is not mistaken for an outside click after synchronous redraw",
+);
+settings.querySelector("[data-guide-columns-reset]").click();
+assert.deepEqual(
+  Array.from(order),
+  definitions.map((d) => d.id),
+);
+for (const item of [first, second, complete]) {
+  for (const r of item.table.rows) {
+    assert.deepEqual(
+      [...r.cells].map((c) => c.dataset.columnId),
+      ids(item.table),
+      "headers and body remain aligned",
+    );
+  }
+  assert.deepEqual(
+    [...item.table.querySelector("colgroup").children].map(
+      (column) => column.dataset.columnId,
+    ),
+    ids(item.table),
+    "Physical colgroup objects follow the semantic header order",
+  );
+}
+w.GuidePage = { isActive: () => false };
+const inactiveOrder = [...order];
+const inactiveWrites = writes;
+const inactiveScans = new Map(presentationScans);
+move(first.table, "price");
+reset.click();
+refresh();
+assert.deepEqual(Array.from(order), inactiveOrder);
+assert.equal(
+  writes,
+  inactiveWrites,
+  "inactive retained controls cannot update preferences",
+);
+assert.deepEqual(
+  presentationScans,
+  inactiveScans,
+  "Inactive semantic refresh does not enter cell scanning",
+);
+w.GuidePage = { isActive: () => true };
+const cell = first.table.tBodies[0].rows[0].cells[1];
+const cellId = cell.dataset.columnId;
+cell.removeAttribute("data-column-id");
+assert.throws(
+  () => first.binding.refresh(),
+  /semantic cell ID/,
+  "An unchanged colgroup still validates every complete row",
+);
+cell.dataset.columnId = "unexpected-column";
+assert.throws(() => first.binding.refresh(), /Semantic table column mismatch/);
+cell.dataset.columnId = cellId;
+first.binding.refresh();
+const releasedMove = doc
+  .querySelector('[data-guide-table-settings="' + first.table.id + '"]')
+  .parentElement.querySelector(
+    '[data-guide-column-move="up"][data-guide-column-id="duration"]',
+  );
+const before = writes;
+first.dispose();
+releasedMove.click();
+assert.equal(
+  writes,
+  before,
+  "A retained released settings control cannot write",
+);
+second.dispose();
+complete.dispose();
+refresh();
+assert.equal(bindings.size, 0);
+assert.equal(
+  doc.querySelector("[data-guide-table-action]"),
+  null,
+  "Default empty settings actions add no controls to existing consumers",
+);
+assert.equal(
+  w.initPlantingTableColumns,
+  undefined,
+  "the retired numeric controller is absent",
+);
 // Domains supply current settings; the shared adapter presents static labels
 // and forwards one fresh patch without owning the meaning of either action.
-for(const mobile of [false,true]){
- const actionApp=environment('<html><body><main class="app-ready"><div class="scroll"><table id="action-table"><colgroup>'+definitions.map(column=>'<col data-column-id="'+column.id+'">').join('')+'</colgroup><thead><tr>'+definitions.map(column=>'<th data-column-id="'+column.id+'">'+column.label+'</th>').join('')+'</tr></thead><tbody><tr>'+definitions.map(column=>'<td data-column-id="'+column.id+'">'+column.id+'</td>').join('')+'</tr></tbody></table></div></main>'+['web/pc/platform/report-visibility.js','web/pc/ui/semantic-columns.js','web/pc/ui/device-picker.js','web/pc/ui/dialog-chrome.js','web/pc/ui/mobile-presentation.js','web/pc/ui/column-order.js','web/pc/ui/table-toolbar.js'].map(script).join('')+'</body></html>',new Map(),{mobile,bubbleClicks:true}),actionDoc=actionApp.doc,actionWindow=actionApp.context.window,table=actionDoc.getElementById('action-table'),row=table.tBodies[0].rows[0],columnOrder=['name','duration','hidden','price'],patches=[],reads=[0,0];let currentVisible=['name','duration'],showResult=['name','price'],hideResult=['name'],binding;
- Object.getPrototypeOf(actionDoc.createElement('div')).getBoundingClientRect=()=>({left:24,right:120,top:24,bottom:52,width:96,height:28});
- const settingsActions=[{id:'show-selected-devices',label:'显示已选设备',getSettings(){reads[0]++;return {visible:[...showResult]}}},{id:'hide-unused-devices',label:'隐藏无用设备',getSettings(){reads[1]++;return {visible:[...hideResult]}}}];
- binding=actionWindow.initSemanticTableColumns({tables:[table],definitions,getOrder:()=>columnOrder,getVisible:()=>currentVisible,settingsActions,onSettings(change){patches.push(JSON.parse(JSON.stringify(change)));currentVisible=change.visible;binding.refresh()}});binding.refresh();assert.deepEqual(reads,[0,0],'Mounting and refreshing do not evaluate domain actions');
- const summary=actionDoc.querySelector('[data-guide-table-settings="action-table"]');summary.click();const picker=summary.parentElement,actions=[...picker.querySelectorAll('[data-guide-table-action]')];assert.deepEqual(actions.map(control=>control.textContent),['显示已选设备','隐藏无用设备']);assert.equal(picker.querySelectorAll('.device-picker-actions').length,1,'Declared actions share one existing layout container');for(const control of actions){assert.equal(control.getAttribute('title'),null);assert.equal(control.getAttribute('aria-description'),null);assert.equal(control.children.length,0,'An action only displays its declared button label')}
- showResult=['name','hidden','duration'];actions[0].click();assert.deepEqual(reads,[1,0]);assert.deepEqual(patches,[{visible:showResult}],'The click reads the current result and invokes the existing settings operation once');assert.equal(picker.open,true);assert.equal(actionDoc.querySelector('[data-guide-table-settings="action-table"]').parentElement,picker);assert.equal(table.tBodies[0].rows[0],row);assert.deepEqual(ids(table),columnOrder);assert.deepEqual([...picker.querySelectorAll('[data-guide-table-action]')],actions,'Redrawing settings retains the same action controls');for(const column of definitions){assert.equal(table.querySelector('th[data-column-id="'+column.id+'"]').hidden,!showResult.includes(column.id));assert.equal(picker.querySelector('[data-guide-column-visible="'+column.id+'"]').checked,showResult.includes(column.id))}
- hideResult=['name','price'];actions[1].click();assert.deepEqual(reads,[1,1]);assert.equal(patches.length,2);assert.deepEqual(patches[1],{visible:hideResult});assert.equal(picker.open,true);for(const column of definitions){assert.equal(table.querySelector('th[data-column-id="'+column.id+'"]').hidden,!hideResult.includes(column.id));assert.equal(picker.querySelector('[data-guide-column-visible="'+column.id+'"]').checked,hideResult.includes(column.id))}
- actionWindow.GuidePage={isActive:()=>false};actions[0].click();actions[1].click();assert.deepEqual(reads,[1,1],'Inactive actions do not even read domain settings');assert.equal(patches.length,2);actionWindow.GuidePage={isActive:()=>true};showResult=['name','hidden','price','duration'];actions[0].click();assert.deepEqual(reads,[2,1]);assert.equal(patches.length,3);assert.deepEqual(patches[2],{visible:showResult});assert.deepEqual(ids(table),columnOrder);assert.equal(picker.open,true);
- binding.dispose();binding.dispose();for(const control of actions){assert.equal((control._events.click||[]).length,0,'Release removes each domain-action click listener');control.click()}assert.deepEqual(reads,[2,1]);assert.equal(patches.length,3,'Retained released buttons cannot submit or read domain operations');assert.equal(actionDoc.querySelector('[data-guide-table-action]'),null);
+{
+  const actionApp = environment(
+    '<html><body><main class="app-ready"><div class="scroll"><table id="action-table"><colgroup>' +
+      definitions
+        .map((column) => '<col data-column-id="' + column.id + '">')
+        .join("") +
+      "</colgroup><thead><tr>" +
+      definitions
+        .map(
+          (column) =>
+            '<th data-column-id="' + column.id + '">' + column.label + "</th>",
+        )
+        .join("") +
+      "</tr></thead><tbody><tr>" +
+      definitions
+        .map(
+          (column) =>
+            '<td data-column-id="' + column.id + '">' + column.id + "</td>",
+        )
+        .join("") +
+      "</tr></tbody></table></div></main>" +
+      [
+        "web/pc/platform/report-visibility.js",
+        "web/pc/ui/semantic-columns.js",
+        "web/pc/ui/device-picker.js",
+        "web/pc/ui/dialog-chrome.js",
+        "web/pc/ui/presentation.js",
+        "web/pc/ui/column-order.js",
+        "web/pc/ui/table-toolbar.js",
+      ]
+        .map(script)
+        .join("") +
+      "</body></html>",
+    new Map(),
+    { bubbleClicks: true },
+  );
+  const actionDoc = actionApp.doc;
+  const actionWindow = actionApp.context.window;
+  const table = actionDoc.getElementById("action-table");
+  const row = table.tBodies[0].rows[0];
+  const columnOrder = ["name", "duration", "hidden", "price"];
+  const patches = [];
+  const reads = [0, 0];
+  let currentVisible = ["name", "duration"];
+  let showResult = ["name", "price"];
+  let hideResult = ["name"];
+  let binding;
+  Object.getPrototypeOf(actionDoc.createElement("div")).getBoundingClientRect =
+    () => ({
+      left: 24,
+      right: 120,
+      top: 24,
+      bottom: 52,
+      width: 96,
+      height: 28,
+    });
+  const settingsActions = [
+    {
+      id: "show-selected-devices",
+      label: "显示已选设备",
+      getSettings() {
+        reads[0]++;
+        return { visible: [...showResult] };
+      },
+    },
+    {
+      id: "hide-unused-devices",
+      label: "隐藏无用设备",
+      getSettings() {
+        reads[1]++;
+        return { visible: [...hideResult] };
+      },
+    },
+  ];
+  binding = actionWindow.initSemanticTableColumns({
+    tables: [table],
+    definitions,
+    getOrder: () => columnOrder,
+    getVisible: () => currentVisible,
+    settingsActions,
+    onSettings(change) {
+      patches.push(JSON.parse(JSON.stringify(change)));
+      currentVisible = change.visible;
+      binding.refresh();
+    },
+  });
+  binding.refresh();
+  assert.deepEqual(
+    reads,
+    [0, 0],
+    "Mounting and refreshing do not evaluate domain actions",
+  );
+  const summary = actionDoc.querySelector(
+    '[data-guide-table-settings="action-table"]',
+  );
+  summary.click();
+  const picker = summary.parentElement;
+  const actions = [...picker.querySelectorAll("[data-guide-table-action]")];
+  assert.deepEqual(
+    actions.map((control) => control.textContent),
+    ["显示已选设备", "隐藏无用设备"],
+  );
+  assert.equal(
+    picker.querySelectorAll(".device-picker-actions").length,
+    1,
+    "Declared actions share one existing layout container",
+  );
+  for (const control of actions) {
+    assert.equal(control.getAttribute("title"), null);
+    assert.equal(control.getAttribute("aria-description"), null);
+    assert.equal(
+      control.children.length,
+      0,
+      "An action only displays its declared button label",
+    );
+  }
+  showResult = ["name", "hidden", "duration"];
+  actions[0].click();
+  assert.deepEqual(reads, [1, 0]);
+  assert.deepEqual(
+    patches,
+    [{ visible: showResult }],
+    "The click reads the current result and invokes the existing settings operation once",
+  );
+  assert.equal(picker.open, true);
+  assert.equal(
+    actionDoc.querySelector('[data-guide-table-settings="action-table"]')
+      .parentElement,
+    picker,
+  );
+  assert.equal(table.tBodies[0].rows[0], row);
+  assert.deepEqual(ids(table), columnOrder);
+  assert.deepEqual(
+    [...picker.querySelectorAll("[data-guide-table-action]")],
+    actions,
+    "Redrawing settings retains the same action controls",
+  );
+  for (const column of definitions) {
+    assert.equal(
+      table.querySelector('th[data-column-id="' + column.id + '"]').hidden,
+      !showResult.includes(column.id),
+    );
+    assert.equal(
+      picker.querySelector('[data-guide-column-visible="' + column.id + '"]')
+        .checked,
+      showResult.includes(column.id),
+    );
+  }
+  hideResult = ["name", "price"];
+  actions[1].click();
+  assert.deepEqual(reads, [1, 1]);
+  assert.equal(patches.length, 2);
+  assert.deepEqual(patches[1], { visible: hideResult });
+  assert.equal(picker.open, true);
+  for (const column of definitions) {
+    assert.equal(
+      table.querySelector('th[data-column-id="' + column.id + '"]').hidden,
+      !hideResult.includes(column.id),
+    );
+    assert.equal(
+      picker.querySelector('[data-guide-column-visible="' + column.id + '"]')
+        .checked,
+      hideResult.includes(column.id),
+    );
+  }
+  actionWindow.GuidePage = { isActive: () => false };
+  actions[0].click();
+  actions[1].click();
+  assert.deepEqual(
+    reads,
+    [1, 1],
+    "Inactive actions do not even read domain settings",
+  );
+  assert.equal(patches.length, 2);
+  actionWindow.GuidePage = { isActive: () => true };
+  showResult = ["name", "hidden", "price", "duration"];
+  actions[0].click();
+  assert.deepEqual(reads, [2, 1]);
+  assert.equal(patches.length, 3);
+  assert.deepEqual(patches[2], { visible: showResult });
+  assert.deepEqual(ids(table), columnOrder);
+  assert.equal(picker.open, true);
+  binding.dispose();
+  binding.dispose();
+  for (const control of actions) {
+    assert.equal(
+      (control._events.click || []).length,
+      0,
+      "Release removes each domain-action click listener",
+    );
+    control.click();
+  }
+  assert.deepEqual(reads, [2, 1]);
+  assert.equal(
+    patches.length,
+    3,
+    "Retained released buttons cannot submit or read domain operations",
+  );
+  assert.equal(actionDoc.querySelector("[data-guide-table-action]"), null);
 }
-// The same explicit table UI applies sorting immediately and default reset leaves it intact.
-const extra=doc.createElement('div');extra.className='scroll';const sortTable=doc.createElement('table');sortTable.id='native-sort-table';extra.append(sortTable);doc.querySelector('main').append(extra);let active=true,sort=['price',-1],sortWrites=0,extraOrder=definitions.map(d=>d.id),extraVisible=['name'];
-const extraDefinitions=w.GuideSemanticColumns.applyDefaults(definitions,{order:['name','duration','hidden','price'],hidden:['hidden','price']});
-const extraBinding=w.GuideMobilePresentation.mountColumns({table:sortTable,definitions:extraDefinitions,getOrder:()=>extraOrder,getVisible:()=>extraVisible,onSettings:change=>{if(Object.hasOwn(change,'order'))extraOrder=change.order;if(Object.hasOwn(change,'visible'))extraVisible=change.visible},getSort:()=>sort,onSort:value=>{sort=value;sortWrites++},isActive:()=>active});
-const trigger=doc.querySelector('[data-guide-table-settings="native-sort-table"]');trigger.click();const extraPicker=trigger.parentElement,select=extraPicker.querySelector('[data-guide-column-sort]'),direction=extraPicker.querySelector('[data-guide-column-direction]');select.value='duration';select.dispatchEvent({type:'change'});assert.deepEqual(Array.from(sort),['duration',-1]);direction.value='1';direction.dispatchEvent({type:'change'});assert.deepEqual(Array.from(sort),['duration',1]);assert.equal(sortWrites,2);extraPicker.querySelector('[data-guide-columns-reset]').click();assert.deepEqual(Array.from(sort),['duration',1],'Column default reset does not reset current sorting');assert.deepEqual(Array.from(extraOrder),['name','duration','hidden','price'],'Reset consumes the captured native default order metadata');assert.deepEqual(Array.from(extraVisible),['name','duration'],'Reset consumes explicit hidden metadata instead of showing every column');assert.deepEqual(definitions.map(column=>column.defaultOrder),[0,1,2,3],'Annotating one table does not change the original fixture directory');
-doc.querySelector('main').click();assert.equal(extraPicker.open,false,'Clicking external blank content closes settings');trigger.click();extraPicker.dispatchEvent({type:'keydown',key:'Escape',preventDefault(){}});assert.equal(extraPicker.open,false,'Escape closes through the shared picker lifecycle');trigger.click();for(const callback of app.handlers.blur||[])callback();assert.equal(extraPicker.open,false,'Clicking outside the child frame can close through owner blur');trigger.click();extraBinding.close();assert.equal(extraPicker.open,false,'Domain deactivation can close the same picker');trigger.click();const retained=extraPicker.querySelector('[data-guide-columns-reset]');active=false;const beforeInactive=JSON.stringify([extraOrder,extraVisible,sort]);retained.click();assert.equal(JSON.stringify([extraOrder,extraVisible,sort]),beforeInactive);extraBinding.refresh();assert(!extraPicker.open);active=true;trigger.click();extraBinding.dispose();retained.click();assert.equal(JSON.stringify([extraOrder,extraVisible,sort]),beforeInactive);assert.equal((doc._events.click||[]).length,0,'Final release removes the public document listener');
+// Reset publishes only column settings.
+const extra = doc.createElement("div");
+extra.className = "scroll";
+const sortTable = doc.createElement("table");
+sortTable.id = "native-sort-table";
+extra.append(sortTable);
+doc.querySelector("main").append(extra);
+let active = true;
+let extraOrder = definitions.map((d) => d.id);
+let extraVisible = ["name"];
+const extraDefinitions = w.GuideSemanticColumns.applyDefaults(definitions, {
+  order: ["name", "duration", "hidden", "price"],
+  hidden: ["hidden", "price"],
+});
+const extraBinding = w.GuidePcPresentation.mountColumns({
+  table: sortTable,
+  definitions: extraDefinitions,
+  getOrder: () => extraOrder,
+  getVisible: () => extraVisible,
+  onSettings: (change) => {
+    assert.deepEqual(Object.keys(change).sort(), ["order", "visible"]);
+    if (Object.hasOwn(change, "order")) {
+      extraOrder = change.order;
+    }
+    if (Object.hasOwn(change, "visible")) {
+      extraVisible = change.visible;
+    }
+  },
+  isActive: () => active,
+});
+const trigger = doc.querySelector(
+  '[data-guide-table-settings="native-sort-table"]',
+);
+trigger.click();
+const extraPicker = trigger.parentElement;
+extraPicker.querySelector("[data-guide-columns-reset]").click();
+assert.deepEqual(
+  Array.from(extraOrder),
+  ["name", "duration", "hidden", "price"],
+  "Reset consumes the captured native default order metadata",
+);
+assert.deepEqual(
+  Array.from(extraVisible),
+  ["name", "duration"],
+  "Reset consumes explicit hidden metadata instead of showing every column",
+);
+assert.deepEqual(
+  definitions.map((column) => column.defaultOrder),
+  [0, 1, 2, 3],
+  "Annotating one table does not change the original fixture directory",
+);
+doc.querySelector("main").click();
+assert.equal(
+  extraPicker.open,
+  false,
+  "Clicking external blank content closes settings",
+);
+trigger.click();
+extraPicker.dispatchEvent({
+  type: "keydown",
+  key: "Escape",
+  preventDefault() {},
+});
+assert.equal(
+  extraPicker.open,
+  false,
+  "Escape closes through the shared picker lifecycle",
+);
+trigger.click();
+for (const callback of app.handlers.blur || []) {
+  callback();
+}
+assert.equal(
+  extraPicker.open,
+  false,
+  "Clicking outside the child frame can close through owner blur",
+);
+trigger.click();
+extraBinding.close();
+assert.equal(
+  extraPicker.open,
+  false,
+  "Domain deactivation can close the same picker",
+);
+trigger.click();
+const retained = extraPicker.querySelector("[data-guide-columns-reset]");
+active = false;
+const beforeInactive = JSON.stringify([extraOrder, extraVisible]);
+retained.click();
+assert.equal(JSON.stringify([extraOrder, extraVisible]), beforeInactive);
+extraBinding.refresh();
+assert(!extraPicker.open);
+active = true;
+trigger.click();
+extraBinding.dispose();
+retained.click();
+assert.equal(JSON.stringify([extraOrder, extraVisible]), beforeInactive);
+assert.equal(
+  (doc._events.click || []).length,
+  0,
+  "Final release removes the public document listener",
+);
 // Status is caller-owned: adjacent crop-looking nodes are never inferred.
-for(const className of ['planting-filter-status','transition-filter-status']){
- const section=doc.createElement('section'),neighbor=doc.createElement('output'),scroll=doc.createElement('div'),table=doc.createElement('table');neighbor.className=className;scroll.className='scroll';scroll.append(table);section.append(neighbor,scroll);doc.querySelector('main').append(section);
- const toolbar=w.mountTableToolbar(table);assert.equal(neighbor.parentElement,section);assert.equal(neighbor.nextElementSibling,toolbar);assert.equal(toolbar.querySelector('output'),null);
- const explicit=doc.createElement('output');section.append(explicit);assert.equal(w.mountTableToolbar(table,explicit),toolbar);assert.equal(explicit.parentElement,toolbar.querySelector('.table-toolbar-left'));assert.equal(toolbar.querySelector('.table-toolbar-left').firstElementChild,explicit);assert.equal(neighbor.parentElement,section);assert.equal(toolbar.querySelector('.column-help'),null,'No empty action/reset bar remains');section.remove();
+for (const className of [
+  "planting-filter-status",
+  "transition-filter-status",
+]) {
+  const section = doc.createElement("section");
+  const neighbor = doc.createElement("output");
+  const scroll = doc.createElement("div");
+  const table = doc.createElement("table");
+  neighbor.className = className;
+  scroll.className = "scroll";
+  scroll.append(table);
+  section.append(neighbor, scroll);
+  doc.querySelector("main").append(section);
+  const toolbar = w.mountTableToolbar(table);
+  assert.equal(neighbor.parentElement, section);
+  assert.equal(neighbor.nextElementSibling, toolbar);
+  assert.equal(toolbar.querySelector("output"), null);
+  const explicit = doc.createElement("output");
+  section.append(explicit);
+  assert.equal(w.mountTableToolbar(table, explicit), toolbar);
+  assert.equal(
+    explicit.parentElement,
+    toolbar.querySelector(".table-toolbar-left"),
+  );
+  assert.equal(
+    toolbar.querySelector(".table-toolbar-left").firstElementChild,
+    explicit,
+  );
+  assert.equal(neighbor.parentElement, section);
+  assert.equal(
+    toolbar.querySelector(".column-help"),
+    null,
+    "No empty action/reset bar remains",
+  );
+  section.remove();
 }
-// Execute the complete shared source. Instrumented overflow sentinels verify
-// scheduling/read-write contracts only; native geometry remains browser work.
+// Keep live cells intact while projecting semantic metadata on active tables.
 {
- const disk=new Map([['domain-current',JSON.stringify({schemaVersion:4,revision:7,sort:['amount',-1]})]]),initialDisk=[...disk],longApp=environment('<html><body><main class="app-ready"><section><div class="scroll"><table id="long-text-contract-table"><thead><tr><th data-column-id="name">对象</th><th data-column-id="notes">说明</th><th data-column-id="source">来源</th></tr></thead><tbody>'+[0,1].map(index=>'<tr data-record-id="native:'+index+'"><td data-column-id="name">原生对象'+index+'</td><td data-column-id="notes" data-guide-compact-text><span data-native-content="notes-'+index+'">完整说明'+index+'</span></td><td data-column-id="source" data-guide-compact-text><span data-native-content="source-'+index+'">完整来源'+index+'</span></td></tr>').join('')+'</tbody></table></div></section></main>'+['web/pc/platform/report-visibility.js','web/pc/ui/semantic-columns.js','web/pc/ui/device-picker.js','web/pc/ui/dialog-chrome.js','web/pc/ui/mobile-presentation.js','web/pc/ui/table-toolbar.js'].map(script).join('')+'</body></html>',disk,{mobile:true,bubbleClicks:true});
- const longDoc=longApp.doc,longWindow=longApp.context.window,longTable=longDoc.getElementById('long-text-contract-table'),cells=[...longTable.querySelectorAll('[data-guide-compact-text]')],originalParts=cells.map(cell=>cell.firstChild),originalTexts=cells.map(cell=>cell.textContent),windowListeners=Object.fromEntries(['resize','blur','focus','storage'].map(type=>[type,[...(longApp.handlers[type]||[])]])),frames=new Map(),log=[];
- let nextFrame=0,active=true,domainWrites=0;
- longWindow.requestAnimationFrame=callback=>{const id=++nextFrame;frames.set(id,callback);return id};longWindow.cancelAnimationFrame=id=>frames.delete(id);
- Object.defineProperty(longDoc.documentElement,'clientWidth',{configurable:true,get(){log.push('read:viewport');return 390}});
- const definitions=[{id:'name',label:'对象',kind:'text',fixed:true},{id:'notes',label:'说明',kind:'text'},{id:'source',label:'来源',kind:'text'}],binding=longWindow.GuideMobilePresentation.mountColumns({table:longTable,definitions,getOrder:()=>definitions.map(column=>column.id),getVisible:()=>definitions.map(column=>column.id),onSettings(){domainWrites++},isActive:()=>active}),contents=cells.map(cell=>cell.querySelector('.guide-compact-content')),controls=cells.map(cell=>cell.querySelector('[data-guide-cell-expand]'));
- const tableQuery=longTable.querySelectorAll.bind(longTable);longTable.querySelectorAll=selector=>{if(['[data-column-id]','[data-guide-compact-text]'].includes(selector))log.push('scan:'+selector);return tableQuery(selector)};
- const descriptor=(node,key)=>{for(let current=node;current;current=Object.getPrototypeOf(current)){const found=Object.getOwnPropertyDescriptor(current,key);if(found)return found}throw new Error('Missing DOM descriptor '+key)};
- function next(){assert.equal(frames.size,1,'Only one shared overflow task is pending');const [id,callback]=frames.entries().next().value;frames.delete(id);callback()}
- function finish(){next();next();assert.equal(frames.size,0,'A completed clipping batch does not poll or reschedule itself')}
- contents.forEach((content,index)=>{assert.equal(content.firstChild,originalParts[index]);assert.equal(content.textContent,originalTexts[index]);Object.defineProperty(content,'scrollHeight',{configurable:true,get(){log.push('read:scroll:'+index);return [1,8,3,9][index]}});Object.defineProperty(content,'clientHeight',{configurable:true,get(){log.push('read:client:'+index);return 4}})});
- controls.forEach((control,index)=>{assert(control.hidden,'Every new entry is hidden before the first overflow reading');assert.equal(control.getAttribute('aria-haspopup'),null,'Ordinary inline expansion has no retired reader contract');assert.equal(control.getAttribute('aria-expanded'),'false');const reflected=descriptor(control,'hidden');Object.defineProperty(control,'hidden',{configurable:true,get(){return reflected.get.call(this)},set(value){log.push('write:hidden:'+index+':'+Boolean(value));reflected.set.call(this,value)}})});
- for(const row of longTable.rows)for(const cell of row.cells)assert.equal(cell.dataset.columnFixed,cell.dataset.columnId==='name'?'1':'0','The same explicit fixed definition marks headers and all body rows');
- log.length=0;next();assert.deepEqual(log,[],'The first scheduling frame does not partially measure or expose controls');next();assert.equal(log.filter(value=>value==='read:viewport').length,1,'One clipping batch reads its presentation context once');assert.equal(log.filter(value=>value.startsWith('read:scroll:')).length,4);assert.equal(log.filter(value=>value.startsWith('read:client:')).length,4);assert.deepEqual(controls.map(control=>control.hidden),[true,false,true,false]);
- const firstWrite=log.findIndex(value=>value.startsWith('write:')),lastRead=log.reduce((last,value,index)=>value.startsWith('read:')?index:last,-1);assert(firstWrite>lastRead,'All overflow/context reads finish before any visibility write');assert.equal(log.filter(value=>value.startsWith('write:')).length,2,'Only actually overflowing controls change their initial visibility');assert.equal(frames.size,0);
- log.length=0;binding.refresh();assert.deepEqual(controls.map(control=>control.hidden),[true,false,true,false],'Refresh keeps the last valid judgment instead of exposing every control');assert(!log.some(value=>value.startsWith('write:hidden:')));log.length=0;finish();assert(!log.some(value=>value.startsWith('write:hidden:')),'An unchanged overflow batch performs no repeated hidden writes');
- const expandedControl=controls[1];expandedControl.click();assert.equal(cells[1].dataset.guideCellExpanded,'true');assert.equal(expandedControl.getAttribute('aria-expanded'),'true');assert.equal(expandedControl.textContent,'收起');assert.equal(contents[1].firstChild,originalParts[1],'Inline expansion retains the same original domain content');assert.equal(frames.size,1);binding.close();assert.equal(frames.size,0,'Closing cancels a pending outer frame');assert.equal(expandedControl.getAttribute('aria-expanded'),'false');assert.equal(expandedControl.textContent,'展开');
- const labelNodes=controls.map(control=>control.firstChild);log.length=0;binding.close();binding.close();assert.deepEqual(controls.map(control=>control.firstChild),labelNodes,'Repeated close preserves identical label text nodes');assert(!log.some(value=>value.startsWith('write:hidden:')));assert.equal(frames.size,0);
- binding.refresh();next();assert.equal(frames.size,1);binding.close();assert.equal(frames.size,0,'Closing also cancels an already scheduled inner measurement frame');
- const settingsTrigger=longDoc.querySelector('[data-guide-table-settings="long-text-contract-table"]');settingsTrigger.click();assert(binding.isOpen());settingsTrigger.click();assert(!binding.isOpen());assert.equal(frames.size,1,'Actively closing settings resumes the common clipping task');finish();
- const focus=longApp.handlers.focus[0];assert.equal(longApp.handlers.focus.length,1,'A live table has one focus-resume listener');binding.refresh();for(const blurred of longApp.handlers.blur)blurred();assert.equal(frames.size,0,'Owner blur cancels pending work');focus();assert.equal(frames.size,1,'Returning focus resumes clipping for the active table');finish();
- active=false;log.length=0;binding.refresh();assert.equal(frames.size,0,'Inactive tables cannot schedule a new overflow task');assert.deepEqual(log,[],'Inactive tables perform no semantic/compact scan or context/overflow read');active=true;binding.refresh();longTable.hidden=true;log.length=0;binding.refresh();assert.equal(frames.size,0,'A hidden table refresh cancels pending frame work');assert.deepEqual(log,[],'Hidden refresh performs no semantic/compact scan or context/overflow read');longTable.hidden=false;binding.refresh();longTable.hidden=true;log.length=0;next();assert.equal(frames.size,0,'A hidden table rejects a queued callback before measuring');assert.deepEqual(log,[]);longTable.hidden=false;
- assert.equal((longTable._events.toggle||[]).length,0,'The retired nested-notes toggle listener is absent');binding.refresh();assert.equal(frames.size,1,'An explicit owner refresh schedules current long-text measurement');finish();
- const replacedCell=cells[0],replacement=longDoc.createElement('span');replacement.dataset.nativeContent='replacement';replacement.textContent='新条件的完整说明';replacedCell.replaceChildren(replacement);binding.refresh();assert.equal(replacedCell.querySelector('.guide-compact-content').firstChild,replacement,'A real fill wraps its new content without reviving the previous result');assert.equal(replacedCell.querySelector('[data-native-content="notes-0"]'),null);assert.equal(replacedCell.querySelector('[data-guide-cell-expand]').hidden,true,'A newly filled cell has no unmeasured visible entry');
- const lateCallback=frames.values().next().value,eventCounts=Object.fromEntries(['click','keydown'].map(type=>[type,(longTable._events[type]||[]).length]));for(const count of Object.values(eventCounts))assert.equal(count,1);binding.dispose();binding.dispose();assert.equal(frames.size,0,'Disposal cancels pending frame work exactly once');log.length=0;lateCallback();assert.deepEqual(log,[],'A stale released callback performs no overflow or context reads');assert.equal(frames.size,0);assert.equal(longTable.querySelector('.guide-compact-content'),null);assert.equal(longTable.querySelector('[data-guide-cell-expand]'),null);assert.equal(replacedCell.firstChild,replacement,'Disposal unwraps the actual current domain node');for(const index of [1,2,3])assert.equal(cells[index].firstChild,originalParts[index]);
- for(const type of ['click','keydown','toggle'])assert.equal((longTable._events[type]||[]).length,0,'Disposal releases the shared '+type+' listener');for(const type of Object.keys(windowListeners))assert.deepEqual(longApp.handlers[type]||[],windowListeners[type],'Disposal restores the original window '+type+' listeners');assert.equal(longWindow.GuideMobilePresentation.tableLayout(longTable),null);assert.equal(domainWrites,0,'Reading, clipping, closing and disposal never submit business operations');assert.deepEqual([...disk],initialDisk,'Presentation measurement does not write domain or presentation preferences');
+  const section = doc.createElement("section");
+  section.innerHTML =
+    '<div class="scroll"><table id="semantic-refresh"><thead><tr><th data-column-id="name">对象</th><th data-column-id="notes">说明</th></tr></thead><tbody><tr><td data-column-id="name">对象</td><td data-column-id="notes"><span>完整说明</span></td></tr></tbody></table></div>';
+  doc.querySelector("main").append(section);
+  const table = section.querySelector("table");
+  const cell = table.querySelector("td[data-column-id=notes]");
+  const original = cell.firstChild;
+  const definitions = [
+    { id: "name", label: "对象", kind: "text", fixed: true },
+    { id: "notes", label: "说明", kind: "text" },
+  ];
+  let active = false;
+  const presentation = w.GuidePcPresentation;
+  const binding = presentation.mountColumns({
+    table,
+    definitions,
+    getOrder: () => ["name", "notes"],
+    getVisible: () => ["name", "notes"],
+    onSettings() {
+      assert.fail("Refresh must not write settings");
+    },
+    isActive: () => active,
+  });
+  assert.equal(presentation.columns(table), definitions);
+  assert(!cell.hasAttribute("data-guide-cell-kind"));
+  active = true;
+  section.hidden = true;
+  binding.refresh();
+  assert(!cell.hasAttribute("data-guide-cell-kind"));
+  section.hidden = false;
+  binding.refresh();
+  assert.equal(cell.dataset.guideCellKind, "text");
+  assert.equal(cell.dataset.columnFixed, "0");
+  assert.equal(table.querySelector("th").dataset.columnFixed, "1");
+  assert.equal(cell.firstChild, original);
+  const replacement = original.cloneNode(true);
+  cell.replaceChildren(replacement);
+  binding.refresh();
+  assert.equal(cell.firstChild, replacement);
+  binding.dispose();
+  binding.dispose();
+  assert.equal(presentation.columns(table).length, 0);
+  assert.equal(cell.firstChild, replacement);
+  section.remove();
 }
-// Hidden or inactive first mounts register their definitions but do not scan
-// complete cells or queue overflow work until the same binding becomes active.
-for(const guard of ['inactive','hidden','closed-details']){
- const initial=environment('<html><body><main class="app-ready"><details'+(guard==='closed-details'?'':' open')+'><div class="scroll"><table id="guarded-table"><thead><tr><th data-column-id="name">对象</th><th data-column-id="notes">说明</th></tr></thead><tbody><tr><td data-column-id="name">原生对象</td><td data-column-id="notes" data-guide-compact-text>真实长文</td></tr></tbody></table></div></details></main>'+['web/pc/platform/report-visibility.js','web/pc/ui/semantic-columns.js','web/pc/ui/device-picker.js','web/pc/ui/dialog-chrome.js','web/pc/ui/mobile-presentation.js'].map(script).join('')+'</body></html>',new Map(),{mobile:true,bubbleClicks:true}),table=initial.doc.getElementById('guarded-table'),owner=initial.context.window,frames=new Map();let active=guard!=='inactive',scans=0,contextReads=0,nextFrame=0;
- const query=table.querySelectorAll.bind(table);table.querySelectorAll=selector=>{if(['[data-column-id]','[data-guide-compact-text]'].includes(selector))scans++;return query(selector)};Object.defineProperty(initial.doc.documentElement,'clientWidth',{configurable:true,get(){contextReads++;return 390}});owner.requestAnimationFrame=callback=>{const id=++nextFrame;frames.set(id,callback);return id};owner.cancelAnimationFrame=id=>frames.delete(id);table.hidden=guard==='hidden';
- const columns=[{id:'name',label:'对象',fixed:true},{id:'notes',label:'说明'}],binding=owner.GuideMobilePresentation.mountColumns({table,definitions:columns,getOrder:()=>columns.map(column=>column.id),getVisible:()=>columns.map(column=>column.id),onSettings(){throw new Error('Visibility must not submit business settings')},isActive:()=>active});
- assert.equal(scans,0,guard+' first mount does not scan the complete table');assert.equal(contextReads,0,guard+' first mount does not read presentation context');assert.equal(frames.size,0,guard+' first mount does not schedule clipping');binding.refresh();assert.equal(scans,0);assert.equal(contextReads,0);assert.equal(frames.size,0);
- active=true;table.hidden=false;table.closest('details').open=true;binding.refresh();assert.equal(scans,2,'Activation uses the same shared semantic and compact scan once');assert.equal(frames.size,1);assert(table.querySelector('[data-guide-cell-expand]').hidden,'An activated long-text entry remains hidden before its first measurement');binding.dispose();assert.equal(frames.size,0);
-}
-// Complete presentation source owns the actual input nodes. Insertion sentinels
-// catch focus-destroying moves; native keyboard/selection behavior remains a
-// built-artifact browser check rather than a claim about this offline DOM.
+// Refresh must retain the actual input, its selection and its sibling order.
 {
- const disk=new Map([['domain-current','{"schemaVersion":5,"search":"saved"}']]),initialDisk=[...disk],inputApp=environment('<html><body><main class="app-ready"><details id="query-controls" open><span id="before-search">条件</span><label id="search-first"><input id="search-input" type="search"></label><span id="between-search">范围</span><label id="search-second"><input id="second-input" type="search"></label><span id="after-search">重置</span></details></main>'+script('web/pc/ui/dialog-chrome.js')+script('web/pc/ui/mobile-presentation.js')+'</body></html>',disk,{mobile:true,bubbleClicks:true}),inputDoc=inputApp.doc,inputWindow=inputApp.context.window,host=inputDoc.getElementById('query-controls'),first=inputDoc.getElementById('search-first'),second=inputDoc.getElementById('search-second'),input=inputDoc.getElementById('search-input'),originalChildren=[...host.childNodes],media=new Map(),notifications=[],moves=[];
- let width=390,active=true,begin=0,apply=0,cancel=0,selected=[first,second],focused=inputDoc.body;
- inputWindow.matchMedia=query=>{if(!media.has(query))media.set(query,{matches:true,listeners:new Set(),addEventListener(type,callback){assert.equal(type,'change');this.listeners.add(callback)},removeEventListener(type,callback){assert.equal(type,'change');this.listeners.delete(callback)}});return media.get(query)};
- Object.defineProperty(inputDoc.documentElement,'clientWidth',{configurable:true,get:()=>width});Object.defineProperty(inputDoc,'activeElement',{configurable:true,get:()=>focused});Object.defineProperty(input,'focus',{configurable:true,value(){focused=input}});input.value='组合文字';input.selectionStart=2;input.selectionEnd=4;input.focus();
- const presentation=inputWindow.GuideMobilePresentation.create({page:{isActive:()=>active},groups:[{id:'query',label:'查询条件',element:()=>host,inline:()=>selected,begin(){begin++},apply(){apply++},cancel(){cancel++}}],onContext:value=>notifications.push({...value})}),inlineHost=inputDoc.querySelector('.guide-search-inline'),trigger=inputDoc.querySelector('[data-guide-config=query]'),resize=inputApp.handlers.resize.at(-1),layoutMedia=[...media.values()][0],coarseMedia=[...media.values()][1];
- assert.deepEqual([...inlineHost.childNodes],[first,second]);assert.equal(host.querySelector('#search-input'),null,'The same real input ancestor is presented outside configuration');
- for(const parent of [host,inlineHost])for(const method of ['insertBefore','append']){const original=parent[method];parent[method]=function(...args){for(const node of method==='insertBefore'?[args[0]]:args)if(node===first||node===second){moves.push({parent,method,node});if(node.contains(focused))focused=inputDoc.body}return original.apply(this,args)}}
- input.focus();const stable=()=>{assert.equal(inputDoc.activeElement,input,'An unchanged placement never detaches the focused input ancestor');assert.equal(input.value,'组合文字');assert.equal(input.selectionStart,2);assert.equal(input.selectionEnd,4);assert.deepEqual([...inlineHost.childNodes],[first,second]);assert.equal(moves.length,0,'No insertion is issued for an already correct parent and sibling order')};
- presentation.refresh();presentation.refresh();resize();for(const callback of layoutMedia.listeners)callback();for(const callback of coarseMedia.listeners)callback();stable();assert.equal(notifications.length,0,'Height-only resize and unchanged capability events do not notify domain context');
- width=400;resize();stable();assert.deepEqual(notifications,[{mobile:true,width:400,coarsePointer:true}],'An actual width change notifies once without remounting inline nodes');resize();assert.equal(notifications.length,1);
- coarseMedia.matches=false;for(const callback of coarseMedia.listeners)callback();stable();assert.equal(notifications.length,2);assert.deepEqual(notifications.at(-1),{mobile:true,width:400,coarsePointer:false});
- // Both node identity and the declared multi-node order survive a correction.
- inlineHost.insertBefore(second,first);moves.length=0;presentation.refresh();assert.deepEqual([...inlineHost.childNodes],[first,second]);assert.equal(moves.length,1,'Only the displaced node is inserted when repairing order');assert.equal(moves[0].node,first);moves.length=0;input.focus();presentation.refresh();stable();
- trigger.click();assert.equal(begin,1);const modal=inputDoc.querySelector('dialog.guide-mobile-panel');assert(modal.open);const dialogControls=modal.querySelector('#query-controls');assert.equal(dialogControls,host);input.focus();resize();presentation.refresh();stable();assert.equal(modal.open,true,'Height-only resize preserves the open draft');assert.deepEqual([apply,cancel],[0,0]);presentation.deactivate();assert.equal(cancel,1);assert.equal(host.parentElement,inputDoc.querySelector('main'));assert.deepEqual([...inlineHost.childNodes],[first,second]);
- // A true presentation breakpoint restores each node beside its own anchor,
- // including non-search siblings, and repeated PC refresh is also idempotent.
- layoutMedia.matches=false;coarseMedia.matches=false;width=1200;for(const callback of layoutMedia.listeners)callback();assert.equal(notifications.length,3);assert.equal(first.nextElementSibling,inputDoc.getElementById('between-search'));assert.equal(second.nextElementSibling,inputDoc.getElementById('after-search'));assert.equal(host.querySelector('#search-input'),input);assert.deepEqual([...host.children],originalChildren);moves.length=0;input.focus();presentation.refresh();presentation.refresh();resize();assert.equal(moves.length,0,'Already restored PC nodes are not moved behind their anchors again');assert.equal(inputDoc.activeElement,input);assert.equal(notifications.length,3);
- layoutMedia.matches=true;width=390;for(const callback of layoutMedia.listeners)callback();assert.deepEqual([...inlineHost.childNodes],[first,second]);assert.equal(notifications.length,4);moves.length=0;input.focus();presentation.refresh();stable();
- // Re-declaring one legitimate inline node returns the other to its original
- // place, and re-adding it uses the original source location rather than a copy.
- selected=[first];presentation.refresh();assert.deepEqual([...inlineHost.childNodes],[first]);assert.equal(second.parentElement,host);selected=[first,second];presentation.refresh();assert.deepEqual([...inlineHost.childNodes],[first,second]);assert.equal(inputDoc.getElementById('search-input'),input);moves.length=0;
- active=false;trigger.click();assert.equal(begin,1,'An inactive presentation cannot start a draft');presentation.dispose();presentation.dispose();assert.deepEqual([...host.childNodes],originalChildren,'Release removes anchors and restores the exact original source nodes and order');assert.equal(inputDoc.querySelector('.guide-search-inline'),null);assert.equal(inputDoc.querySelector('dialog.guide-mobile-panel'),null);assert.equal((inputApp.handlers.resize||[]).length,0);assert.equal(layoutMedia.listeners.size,0);assert.equal(coarseMedia.listeners.size,0);const releasedNotifications=notifications.length,releasedMoves=moves.length;width=900;resize();assert.equal(notifications.length,releasedNotifications,'A removed listener retained by a caller cannot notify after disposal');assert.equal(moves.length,releasedMoves);assert.deepEqual([...disk],initialDisk,'Position, resize, capability and disposal never write business state');
+  const host = doc.createElement("div");
+  host.innerHTML =
+    '<span>前</span><label><input type="search"></label><span>中</span><label>范围</label><span>后</span>';
+  doc.querySelector("main").append(host);
+  const children = [...host.childNodes];
+  const nodes = [...host.querySelectorAll("label")];
+  const input = host.querySelector("input");
+  let active = true;
+  let resets = 0;
+  let available = true;
+  const binding = w.GuidePcPresentation.controlGroups({
+    host,
+    page: { isActive: () => active },
+    groups: [
+      {
+        id: "filters",
+        nodes,
+        reset: () => resets++,
+        available: () => available,
+      },
+    ],
+  });
+  const reset = binding.buttons.filters;
+  input.value = "组合文字";
+  input.selectionStart = 2;
+  input.selectionEnd = 4;
+  const body = binding.elements.filters.querySelector(".guide-control-body");
+  const observer = body.append;
+  body.append = () => assert.fail("Refresh must not reinsert focused controls");
+  binding.refresh();
+  binding.refresh();
+  body.append = observer;
+  assert.deepEqual([...body.children], nodes);
+  assert.equal(body.querySelector("input"), input);
+  assert.equal(input.value, "组合文字");
+  assert.deepEqual([input.selectionStart, input.selectionEnd], [2, 4]);
+  reset.click();
+  available = false;
+  binding.refresh();
+  assert(binding.elements.filters.hidden);
+  reset.click();
+  available = true;
+  active = false;
+  binding.refresh();
+  reset.click();
+  active = true;
+  binding.dispose();
+  binding.dispose();
+  reset.click();
+  assert.equal(resets, 1);
+  assert.deepEqual([...host.childNodes], children);
+  host.remove();
 }
-console.log('PASS semantic dynamic columns: immediate settings/order/visibility/sort, delayed hydration/release, explicit status, shared long-text batching/lifecycle, and real inline-node identity/order/idempotent positioning/context contracts (no native layout or keyboard claims)');
+console.log(
+  "PASS desktop semantic settings, dynamic columns, control identity, activation and disposal",
+);

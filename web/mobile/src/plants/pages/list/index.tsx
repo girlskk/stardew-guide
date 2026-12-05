@@ -1,79 +1,96 @@
+import { PlanningSettingsButton } from "../../../features/planning/settings-button";
+import { SeasonTags } from "../../../ui/season-tags";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsPlantQuery } from "../../../../../core/domains/plants/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import Taro, { useDidShow, usePageScroll, useRouter } from "@tarojs/taro";
-import { useMemo, useRef, useState } from "react";
+import { useRouter } from "@tarojs/taro";
+import { useCallback, useMemo, useState } from "react";
 import {
   isPlantViewKind,
   queryPlants,
   type PlantListEntry,
 } from "../../../../../core/domains/plants/catalogue";
-import type {
-  PlantQuery,
-  PlantViewKind,
-} from "../../../../../core/domains/plants/contracts";
+import type { PlantQuery } from "../../../../../core/domains/plants/contracts";
 import { loadPlantsData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
+  openDetail,
   Page,
   SectionTitle,
 } from "../../../ui/components";
 import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
+import { ListContinuation } from "../../../ui/list-continuation";
+import { DataNotes } from "../../../ui/data-notes";
 import {
-  GrowthEffectTags,
-  PlantingSettingsControl,
+  GrowthCardFooter,
+  PlantingSettingsSummary,
 } from "../../../features/crops/growth";
-import { seasonLabel, seasons } from "../../../features/crops/labels";
+import { seasons, sorts } from "../../../features/crops/labels";
 import {
-  entryGrowthText,
   openPlantEntry,
   plantLabels,
+  woodyGrowthText,
+  woodyKindLabel,
 } from "../../../features/plants/presentation";
 import styles from "../../../ui/mobile.module.scss";
+import { SortCycle } from "../../../ui/list-toolbar";
+import {
+  CatalogueFilterPanel,
+  CatalogueResultToolbar,
+} from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourceGroup,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { PlanningFilterGroup } from "../../../features/planning/filter-group";
 import cropStyles from "../../../ui/crops.module.scss";
-const sessions: Record<
-  PlantViewKind,
-  { scrollTop: number; expanded: boolean; plantingExpanded: boolean }
-> = {
-  flower: { scrollTop: 0, expanded: false, plantingExpanded: false },
-  tree: { scrollTop: 0, expanded: false, plantingExpanded: false },
-  bush: { scrollTop: 0, expanded: false, plantingExpanded: false },
-};
-const sortOptions: readonly { value: PlantQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "price-desc", label: "售价从高到低" },
-  { value: "price-asc", label: "售价从低到高" },
-  { value: "growth-asc", label: "生长时间从短到长" },
-];
+const pageSize = 36;
 function PlantRow({
   entry,
   label,
   pinned,
   onPin,
+  flowerAcquisition,
 }: {
   entry: PlantListEntry;
   label: string;
   pinned: boolean;
   onPin: () => void;
+  flowerAcquisition: PlantQuery["flowerAcquisition"];
 }) {
+  const { flowerSources } = entry;
+  const alsoForage = flowerSources?.crop && flowerSources.forage;
   return (
     <CatalogueCard
       data-plant-id={entry.id}
       name={entry.name}
       english={entry.en}
+      nativeId={entry.plant?.nativeId ?? entry.id}
       icon={entry.icon}
       packId={entry.contentPack}
       detailLabel={`查看${entry.name}${label}详情`}
-      onOpen={() => openPlantEntry(entry)}
+      onOpen={() => {
+        if (entry.item && flowerAcquisition !== "all") {
+          openDetail(flowerAcquisition, entry.item.id.slice(3));
+        } else {
+          openPlantEntry(entry);
+        }
+      }}
       pin={{ pinned, onPin }}
       tags={
-        entry.seasons.length > 0 && (
-          <Text className={styles.tag}>
-            {entry.seasons.map(seasonLabel).join(" · ")}
-          </Text>
+        (entry.seasons.length > 0 || alsoForage) && (
+          <>
+            {entry.seasons.length > 0 && (
+              <SeasonTags compact seasons={entry.seasons} />
+            )}
+            {alsoForage && <Text className={styles.tag}>也可采集</Text>}
+          </>
         )
       }
       metric={
@@ -90,20 +107,23 @@ function PlantRow({
       }
       footer={
         entry.growth.kind === "annual" ? (
-          <View className={cropStyles.growthLine}>
-            <Text>{entryGrowthText(entry)}</Text>
-            <GrowthEffectTags effects={entry.growth.summary.effects} inline />
-          </View>
+          <GrowthCardFooter summary={entry.growth.summary} />
+        ) : flowerSources?.forage ? (
+          <Text>采集获取</Text>
+        ) : flowerSources?.woodyKinds.length ? (
+          <Text>
+            {flowerSources.woodyKinds.map(woodyKindLabel).join("、")}产出
+          </Text>
         ) : (
-          <Text>{entryGrowthText(entry)}</Text>
+          <Text>{woodyGrowthText(entry.growth)}</Text>
         )
       }
     />
   );
 }
 export default function PlantsListPage() {
-  const router = useRouter(),
-    kind = isPlantViewKind(router.params.kind) ? router.params.kind : null;
+  const router = useRouter();
+  const kind = isPlantViewKind(router.params.kind) ? router.params.kind : null;
   const {
     plantsProfile,
     plantsLoading,
@@ -111,28 +131,19 @@ export default function PlantsListPage() {
     ensurePlants,
     retryPlants,
     preferences,
+    queries,
     updatePlantQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const session = kind ? sessions[kind] : null;
-  const [expanded, setExpanded] = useState(session?.expanded ?? false),
-    [plantingExpanded, setPlantingExpanded] = useState(
-      session?.plantingExpanded ?? false,
-    ),
-    scroll = useRef(session?.scrollTop ?? 0);
-  usePageScroll((event) => {
-    if (kind) {
-      scroll.current = event.scrollTop;
-      sessions[kind].scrollTop = event.scrollTop;
-    }
-  });
-  useDidShow(() => {
+  const [limit, setLimit] = useState(pageSize);
+  const showMore = useCallback(() => setLimit((count) => count + pageSize), []);
+  useListSession(() => {
     if (kind) {
       ensurePlants(loadPlantsData);
-      if (scroll.current > 0)
-        void Taro.pageScrollTo({ scrollTop: scroll.current, duration: 0 });
+      updatePlantQuery(kind, { ...defaultsPlantQuery });
     }
+    setLimit(pageSize);
   });
   const conditions = useMemo(
     () => ({
@@ -152,7 +163,7 @@ export default function PlantsListPage() {
         ? queryPlants(
             plantsProfile,
             kind,
-            preferences.plantQueries[kind],
+            queries.plantQueries[kind],
             conditions,
             preferences.pinnedIds,
           )
@@ -160,12 +171,12 @@ export default function PlantsListPage() {
     [
       plantsProfile,
       kind,
-      preferences.plantQueries,
+      queries.plantQueries,
       conditions,
       preferences.pinnedIds,
     ],
   );
-  if (!kind)
+  if (!kind) {
     return (
       <Page detail>
         <EmptyState
@@ -174,13 +185,35 @@ export default function PlantsListPage() {
         />
       </Page>
     );
-  const currentSession = sessions[kind];
-  const label = plantLabels[kind],
-    query = preferences.plantQueries[kind],
-    change = (patch: Partial<PlantQuery>) => updatePlantQuery(kind, patch);
+  }
+  const label = plantLabels[kind];
+  const sourcePacks = plantsProfile
+    ? catalogueSourcePacks(
+        plantsProfile.contentPacks,
+        kind === "flower"
+          ? plantsProfile.items.filter((item) =>
+              item.memberships.some(
+                (membership) => membership.kind === "flower",
+              ),
+            )
+          : plantsProfile.plants.filter((plant) =>
+              kind === "bush" ? plant.kind === "bush" : plant.kind !== "bush",
+            ),
+      )
+    : [];
+  const query = queries.plantQueries[kind];
+  const change = (patch: Partial<PlantQuery>) => {
+    updatePlantQuery(kind, patch);
+    setLimit(pageSize);
+  };
+  const usesPlantingSettings =
+    kind === "flower" && query.flowerAcquisition !== "forage";
   return (
     <Page detail>
-      <Heading title={label + "图鉴"} />
+      <Heading
+        title={label + "图鉴"}
+        action={usesPlantingSettings && <PlanningSettingsButton />}
+      />
       <View className={styles.search}>
         <View className={styles.searchIcon} />
         <Input
@@ -201,70 +234,74 @@ export default function PlantsListPage() {
           </Button>
         )}
       </View>
-      <View className={cropStyles.seasons} aria-label={label + "季节筛选"}>
-        {seasons.map((season) => (
-          <Button
-            key={season.value}
-            className={
-              cropStyles.season +
-              " " +
-              (query.season === season.value ? cropStyles.seasonActive : "")
-            }
-            aria-label={"筛选" + season.label + label}
-            aria-pressed={query.season === season.value}
-            onClick={() => change({ season: season.value })}
-          >
-            <Text className={cropStyles.seasonMark}>{season.mark}</Text>
-            <Text>{season.label}</Text>
-          </Button>
-        ))}
-      </View>
-      <View className={styles.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={
-            expanded ? "收起" + label + "筛选" : "展开" + label + "筛选"
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="季节筛选"
+          value={query.season}
+          options={
+            kind === "flower"
+              ? seasons.map((season) =>
+                  season.value === "special"
+                    ? { ...season, label: "额外条件" }
+                    : season,
+                )
+              : seasons.filter((season) => season.value !== "special")
           }
-          onClick={() => {
-            currentSession.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && plantsProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label={label + "内容来源"}
+          onChange={(season) => change({ season })}
+        />
+        {kind === "flower" ? (
+          <CatalogueFilterPanel<
+            Pick<PlantQuery, "contentPack" | "flowerAcquisition">
+          >
+            id="catalogue-condition-flower"
+            value={{
+              contentPack: query.contentPack,
+              flowerAcquisition: query.flowerAcquisition,
+            }}
+            defaults={{ contentPack: "all", flowerAcquisition: "all" }}
+            onApply={change}
+          >
+            {(draft, update) => (
+              <>
+                <CatalogueSourceGroup
+                  packs={sourcePacks}
+                  value={draft.contentPack}
+                  onChange={(contentPack) => update({ contentPack })}
+                />
+                <PlanningFilterGroup
+                  single
+                  label="获取方式"
+                  options={
+                    [
+                      { value: "all", label: "全部获取方式" },
+                      { value: "crop", label: "种植获取" },
+                      { value: "forage", label: "采集获取" },
+                    ] as const
+                  }
+                  selected={draft.flowerAcquisition}
+                  onChange={(flowerAcquisition) =>
+                    update({ flowerAcquisition })
+                  }
+                />
+              </>
+            )}
+          </CatalogueFilterPanel>
+        ) : (
+          <CatalogueSourcePanel
+            id={"catalogue-condition-" + kind}
+            packs={sourcePacks}
             value={query.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...plantsProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => change({ contentPack })}
+            onApply={(contentPack) => change({ contentPack })}
           />
-          <Choice
-            label={label + "结果排序"}
-            value={query.sort}
-            options={sortOptions}
-            onChange={(sort) => change({ sort })}
+        )}
+      </PlanningConditionRow>
+      {usesPlantingSettings && (
+        <View className={styles.muted}>
+          <PlantingSettingsSummary
+            fertilizers={plantsProfile?.fertilizers ?? []}
           />
         </View>
-      )}
-      {kind === "flower" && (
-        <PlantingSettingsControl
-          fertilizers={plantsProfile?.fertilizers ?? []}
-          expanded={plantingExpanded}
-          onToggle={() => {
-            currentSession.plantingExpanded = !plantingExpanded;
-            setPlantingExpanded(!plantingExpanded);
-          }}
-        />
       )}
       {storageError && <Notice>{storageError}</Notice>}
       {!plantsProfile && !plantsError && (
@@ -284,6 +321,19 @@ export default function PlantsListPage() {
       )}
       {results && (
         <>
+          <CatalogueResultToolbar
+            count={results.total}
+            sortControl={
+              kind === "flower" && (
+                <SortCycle
+                  label={label + "结果排序"}
+                  value={query.sort}
+                  options={sorts}
+                  onChange={(sort) => change({ sort })}
+                />
+              )
+            }
+          />
           {results.pinned.length > 0 && (
             <>
               <SectionTitle
@@ -291,33 +341,41 @@ export default function PlantsListPage() {
                 note={results.pinned.length + " 种"}
               />
               <View role="list" aria-label={"置顶" + label}>
-                {results.pinned.map((entry) => (
+                {results.pinned.slice(0, limit).map((entry) => (
                   <PlantRow
                     key={entry.id}
                     entry={entry}
                     label={label}
                     pinned
+                    flowerAcquisition={
+                      kind === "flower" ? query.flowerAcquisition : "all"
+                    }
                     onPin={() => togglePin(entry.id)}
                   />
                 ))}
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其它" + label : label + "列表"}
-            note={"找到 " + results.total + " 种"}
-          />
           <View role="list" aria-label={label + "查询结果"}>
-            {results.others.map((entry) => (
-              <PlantRow
-                key={entry.id}
-                entry={entry}
-                label={label}
-                pinned={false}
-                onPin={() => togglePin(entry.id)}
-              />
-            ))}
+            {results.others
+              .slice(0, Math.max(0, limit - results.pinned.length))
+              .map((entry) => (
+                <PlantRow
+                  key={entry.id}
+                  entry={entry}
+                  label={label}
+                  pinned={false}
+                  flowerAcquisition={
+                    kind === "flower" ? query.flowerAcquisition : "all"
+                  }
+                  onPin={() => togglePin(entry.id)}
+                />
+              ))}
           </View>
+          <ListContinuation
+            remaining={results.total - limit}
+            onContinue={showMore}
+          />
           {results.total === 0 && (
             <>
               <EmptyState
@@ -327,7 +385,12 @@ export default function PlantsListPage() {
               <Button
                 className={styles.linkButton}
                 onClick={() =>
-                  change({ search: "", season: "all", contentPack: "all" })
+                  change({
+                    search: "",
+                    season: "all",
+                    contentPack: "all",
+                    flowerAcquisition: "all",
+                  })
                 }
                 aria-label={"清空" + label + "搜索与筛选"}
               >
@@ -336,9 +399,11 @@ export default function PlantsListPage() {
             </>
           )}
           {(kind === "tree" || kind === "bush") && (
-            <Text className={styles.scope}>
-              按原生植株查阅；产物价格为每个产物的参考单价，随机阶段生长不显示固定成熟天数。
-            </Text>
+            <DataNotes
+              notes={[
+                "按原生植株查阅；产物价格为每个产物的参考单价，随机阶段生长不显示固定成熟天数。",
+              ]}
+            />
           )}
         </>
       )}

@@ -1,0 +1,12 @@
+{
+  "purpose": "PC performance regression comparison for subsequent loading/rendering changes, not a safety or backup mechanism",
+  "baseline": "Same-batch navigation measurements from the formal index.html",
+  "groupBy": ["protocol", "viewport", "profile", "kind", "operation"],
+  "minimumSamples": 5,
+  "environment": "Same Windows machine, Chrome version, headless mode, viewport, DPR=1 and pageScale=1; avoid concurrent builds; OS file cache is not cleared",
+  "medianLimit": "baseline median + max(50 ms, 25% of baseline median)",
+  "maximumLimit": "baseline maximum + max(100 ms, 50% of baseline maximum)",
+  "onExceed": "Check measurement conditions and repeat only the affected group once; investigate persistent regression before accepting the related change",
+  "rationale": "Allow a small absolute floor for automation scheduling and a relative margin for the measured workload; these are regression investigation thresholds, not a claim of ideal user experience",
+  "scope": "Only the measured navigation flows; filtering/sorting/detail actions currently have functional checks but no 5-repeat performance budget"
+}

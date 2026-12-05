@@ -46,7 +46,7 @@ candidate2 为 27,368,097 字节，实际浏览器发现 processing 启动上下
 
 独立作物报告首组最初因测试直接等待默认折叠区内的可见按钮失败；实测已有 16 行／16 个详情按钮且分区关闭，补真实 summary 展开动作后先重验失败一组，再补其余三组。失败及其余三组当时未执行分别保留；无产品修改或新构建。
 
-当前精简结果位于 `outputs/checks/current/entity-details-source-final.json`、`entity-details-artifact-final.json`、`entity-details-comparison.json`、`entity-details-browser.json`、`entity-details-final-browser.json` 与 `entity-details-standalone-crops.json`。最终 standalone 的 persisted pageshow 为事件处理器模拟；它证明只读处理无存储 I/O，不表示实际浏览器命中 BFCache。
+当批的 6 份机器结果 `outputs/checks/current/entity-details-source-final.json`、`entity-details-artifact-final.json`、`entity-details-comparison.json`、`entity-details-browser.json`、`entity-details-final-browser.json` 与 `entity-details-standalone-crops.json` 已退出。执行范围、结果及补验限制保留在本节。最终 standalone 的 persisted pageshow 为事件处理器模拟；它证明只读处理无存储 I/O，不表示实际浏览器命中 BFCache。
 
 ## 性能、本地交付与清理
 
@@ -59,9 +59,9 @@ P0 冷入口沿原方法、四身份各五次，20 样本与 60 次不计时准�
 | HTTP／原版 | 408.0／418.3 | 427.0／436.7 |
 | HTTP／Mod | 767.6／804.9 | 805.5／864.5 |
 
-新的公共物品入口使用 `shared-item-first-cached-v1`：先只准备鱼类页，以原生 698 名称实际点击开始计时，检查完整资料后等待两帧；首次包括其余提供页准备，缓存项关闭后重开并核对提供页节点身份。八组各五次共 40 操作成功，错误 0；原版首次中位数 415.7–436.0ms、最大 436.9ms，再次 166.5–183.2ms、最大 184.5ms；Mod 首次中位数 1138.1–1152.7ms、最大 1182.2ms，再次 415.8–416.5ms、最大 434.3ms。这是新操作的首份完整参考，不和旧本地料理弹框计时混比，也没有倒推一个历史时延预算。方法与精简数字在 `entity-details-performance-before.json`、`entity-details-performance-after.json` 与 `entity-details-item-performance.json`，原始采样材料待完成用途后统一退出。
+新的公共物品入口使用 `shared-item-first-cached-v1`：先只准备鱼类页，以原生 698 名称实际点击开始计时，检查完整资料后等待两帧；首次包括其余提供页准备，缓存项关闭后重开并核对提供页节点身份。八组各五次共 40 操作成功，错误 0；原版首次中位数 415.7–436.0ms、最大 436.9ms，再次 166.5–183.2ms、最大 184.5ms；Mod 首次中位数 1138.1–1152.7ms、最大 1182.2ms，再次 415.8–416.5ms、最大 434.3ms。这是新操作的首份完整参考，不和旧本地料理弹框计时混比，也没有倒推一个历史时延预算。当时的 `entity-details-performance-before.json`、`entity-details-performance-after.json` 与 `entity-details-item-performance.json` 已退出，方法、样本和精简结果保留在本节。
 
-15 份本地输出由既有 `delivery.publish_outputs` 交付，index 最后替换，全部实际字节读回等于 candidate3。正式 index 为 27,382,307 字节、v7 两环境／六公共定义／652 唯一片段。两份功能基准 gzip 已实际解压，等于同批完整 bundle；接受前旧版有限比较先完成，基准推进后的严格检查不替代这项证据。正式 strict 再读 38 模型、12 完整页、12 报告与 552 冻结输入，26 破坏负例全部拒绝，源码装配等于正式 index。交付记录为 `deployment-validation.json`，严格结果为 `architecture-semantics-validation.json`。
+15 份本地输出由既有 `delivery.publish_outputs` 交付，index 最后替换，全部实际字节读回等于 candidate3。正式 index 为 27,382,307 字节、v7 两环境／六公共定义／652 唯一片段。两份功能基准 gzip 已实际解压，等于同批完整 bundle；接受前旧版有限比较先完成，基准推进后的严格检查不替代这项证据。正式 strict 再读 38 模型、12 完整页、12 报告与 552 冻结输入，26 破坏负例全部拒绝，源码装配等于正式 index。当时的交付回执 `outputs/checks/current/deployment-validation.json` 已被其他批次覆盖，严格结果 `outputs/checks/current/architecture-semantics-validation.json` 已退出。
 
 源码退休先后沿唯一 schema3 入口退出旧鱼类弹框模板／专属浏览器检查两文件 32,854 字节，以及误归 shared 的旧物品客户端一文件 3,946 字节；新客户端位于 domains/items，真实消费者、构建和检查已切换。首次调用遗漏必需 ExpectedBatch，仅参数绑定失败，未开始删除；另一次删除后复核读取已压缩 Plan 统计的错误已纠正，改为独立读取明确路径数组完成。上述失败层与正常删除分别记账，无权限拒绝或绕过。
 
@@ -82,7 +82,7 @@ P0 冷入口沿原方法、四身份各五次，20 样本与 60 次不计时准�
 
 实际Windows Chrome156.0.8078.74覆盖file／HTTP×原版／Mod×PC／390px触摸模拟八身份，仅执行新增detail-without-cooking-uses，8／8功能通过，三类正常错误0；无截图或性能扩测。鸡蛋176、煎鸡蛋194、咖啡395无料理用途节；真实名称、成品自身配方→原料获取→返回与焦点恢复通过。料理原料反查真实选择176，原版25行／Mod505行完整，Fried Egg两个直接变体及Complete Breakfast两个间接变体存在，首40行DOM与完整projection一致。没有把前述旧验收重标成新执行。
 
-15本地输出通过既有delivery交付且index最后，实际读回等于新候选；基准两gzip真解压等于同批完整bundle。正式strict再核对38模型、12页、12报告、552冻结输入和26破坏负例通过。有限比较、源码和浏览器结果分别为current/entity-details-no-cooking-uses-comparison.json、entity-details-no-cooking-uses-source.json、entity-details-no-cooking-uses-browser.json；相同方法的现役性能参考继续保留，此次没有计时行为或规则改动，不重复采样。
+15本地输出通过既有delivery交付且index最后，实际读回等于新候选；基准两gzip真解压等于同批完整bundle。正式strict再核对38模型、12页、12报告、552冻结输入和26破坏负例通过。当时的有限比较、源码和浏览器结果 `entity-details-no-cooking-uses-comparison.json`、`entity-details-no-cooking-uses-source.json`、`entity-details-no-cooking-uses-browser.json` 已退出。本批沿用相同方法的前批性能参考，未修改计时行为或规则，未重复采样。
 
 本次沿唯一schema3固定原生入口完成Plan／独立before／一次Apply／独立after：106缓存目标736文件366,939,754字节70目录退出；空1／单100／多5，52保留／66保护／内置7／excluded0，残留错误缺失0。实读原生5.1.26100.9711 Restricted／五scope Undefined，无拒绝、重试或安全设置修改。after精确52文件152,411,122字节／40JSON、15正式输出、两gzip真解压、12页、276输入与7入口完整，当前源码装配等于index27,381,636。该小批实现、交付、基准、文档与清理已完成，无暂存／提交／推送／部署；后续装备与加工入口精简另记，不能重标本批执行。
 
@@ -100,9 +100,9 @@ fresh构建前，沿唯一schema3固定原生入口Plan／独立before／一次A
 
 本批实际Windows Chrome156.0.8078.74按file／HTTP×原版／Mod×PC／390触摸模拟，新equipment-and-processing-cleanup八身份8／8通过、正常错误0。每身份五季节×路线／矩阵两视图，共80加工原料表视图均无种植资料动作；实际原料名打开公共详情、获取打开原说明，关闭后焦点与URL恢复。装备(W)56、(H)46、(O)527的属性／效果／直接获取保留；56／528／860未知来源提示、(W)62已知工艺产出无假未知均核对。主forge12原生操作全部保留，真实红宝石详情完整；另旧主工艺case仅file原版PC1／1通过，实测绿宝石1结果、主附魔17结果。料理反向用途仍不存在。未新增截图、未重复性能，不声称Android真机。
 
-新测试有3次fixture失败执行：PC初次与诊断两次要求了现役forge／enchant只显示设施名而不显示的conditionText；手机一次错误地在筛选dialog寻找实际位于inline区域的搜索框。按既有原生投影／真实界面合同最小修正，先逐失败身份通过后续未执行范围；产品未改。3次执行涉及2个独立身份，最终成功身份仍8＋1，最后一轮复用同候选已通过2组、只补余6。失败和范围保留于entity-details-entry-cleanup-browser.json，旧工艺定点另为operation-entry-recheck.json。
+新测试有3次fixture失败执行：PC初次与诊断两次要求了现役forge／enchant只显示设施名而不显示的conditionText；手机一次错误地在筛选dialog寻找实际位于inline区域的搜索框。按既有原生投影／真实界面合同最小修正，先逐失败身份通过后续未执行范围；产品未改。3次执行涉及2个独立身份，最终成功身份仍8＋1，最后一轮复用同候选已通过2组、只补余6。当时记录失败范围及旧工艺定点复验的 `entity-details-entry-cleanup-browser.json` 与 `operation-entry-recheck.json` 已退出。
 
-接受前stdin有限oracle按resource identity保护12页完整assembly.inputs、全部业务JSON和静态表：6份完整资源正文只允许明确退出／等价搬移，退休crop-details.js；processing仅删除明确dialog／controller／style引用，其余literal和顺序不变。旧name helper全文仅赋值形式与class搬移，3条名称样式从旧CSS等价搬移；combat Model除专属4行helper／export外全文保持，operationRow未改。旧整个外壳重组、精确6个broker函数及其专属回调退出后的完整app正文与新源、新整个外壳重组均绑定；38领域模型全部原字节，12报告全文按同一有限变换相等。550冻结输入／660资源正文通过，64破坏负例全部拒绝；一次stdin成功，没有新增临时工具或pyc。结果为entity-details-entry-cleanup-comparison.json；定向source与同批input／current-views2项结果另有当前同名结果。
+接受前stdin有限oracle按resource identity保护12页完整assembly.inputs、全部业务JSON和静态表：6份完整资源正文只允许明确退出／等价搬移，退休crop-details.js；processing仅删除明确dialog／controller／style引用，其余literal和顺序不变。旧name helper全文仅赋值形式与class搬移，3条名称样式从旧CSS等价搬移；combat Model除专属4行helper／export外全文保持，operationRow未改。旧整个外壳重组、精确6个broker函数及其专属回调退出后的完整app正文与新源、新整个外壳重组均绑定；38领域模型全部原字节，12报告全文按同一有限变换相等。550冻结输入／660资源正文通过，64破坏负例全部拒绝；一次stdin成功，没有新增临时工具或pyc。当时的有限比较结果 `entity-details-entry-cleanup-comparison.json`、定向源码检查及同批输入与视图检查回执已退出，原执行结果保留在本节。
 
 正式index27,369,963字节、15输出均由既有delivery交付且index最后，实际字节等于本批候选。接受前比较先完成，随后才推进完整基准／两gzip真解压；正式strict再读38模型、12页、12报告、550冻结源及26破坏负例通过，不拿推进后的自比替代接受前比较。
 

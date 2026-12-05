@@ -21,8 +21,8 @@ export const fixtureFertilizers: readonly CropFertilizer[] = [
 }));
 /** Synthetic fixed facts for tests of unrelated price, query and relationship behavior. */
 export function growthFixture(base = 28, agriculturist = 25): CropGrowth {
-  const normal = [base, 0] as const,
-    selected = [agriculturist, agriculturist < base ? 1 : 0] as const;
+  const normal = [base, 0] as const;
+  const selected = [agriculturist, agriculturist < base ? 1 : 0] as const;
   return {
     axes: {
       fertilizer: ["none", "465", "466", "918"],

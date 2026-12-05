@@ -20,7 +20,11 @@ import {
 } from "../../../../../core/domains/artisan/honey";
 import { loadArtisanData } from "../../data";
 import { useMobile } from "../../../platform/state";
-import { ArtisanProductionView } from "../../../features/artisan/detail";
+import {
+  ArtisanEffects,
+  ArtisanProductionView,
+  qualityEffect,
+} from "../../../features/artisan/detail";
 import {
   qualityLabel,
   referenceName,
@@ -38,6 +42,8 @@ import {
 } from "../../../ui/components";
 import { QualityTable } from "../../../ui/quality-table";
 import { SourceBadge } from "../../../ui/source-badge";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
 import common from "../../../ui/mobile.module.scss";
 import artisanStyles from "../../../ui/artisan.module.scss";
 
@@ -59,6 +65,7 @@ function HoneyDetail({
   conditions: ArtisanConditions;
 }) {
   const { preferences, togglePin, storageError } = useMobile();
+  const english = displayEnglish(entry.en, entry.item.id);
   const saved = sessions.get(entry.id);
   const [input, setInput] = useState(saved?.input ?? "");
   const [quality, setQuality] = useState(saved?.quality ?? "");
@@ -82,24 +89,22 @@ function HoneyDetail({
     ? input
     : defaultArtisanInput(entry.item.id, entry.branches);
   const qualities = useMemo(
-    () =>
-      artisanInputQualities(entry.branches, selectedInput).map((value) =>
-        value === null ? "none" : String(value),
-      ),
+    () => artisanInputQualities(entry.branches, selectedInput),
     [entry, selectedInput],
   );
-  const selectedQuality = qualities.includes(quality)
-    ? quality
-    : (qualities[0] ?? "none");
+  const selectableQuality = useMemo(
+    () => qualityEffect(entry.branches, selectedInput, qualities, variants),
+    [entry, selectedInput, qualities, variants],
+  );
+  const selectedQuality =
+    (selectableQuality
+      ? qualities.find((value) => String(value) === quality)
+      : undefined) ??
+    qualities[0] ??
+    null;
   const groups = useMemo(
     () =>
-      artisanProductionGroups(
-        entry.branches,
-        selectedInput,
-        selectedQuality === "none"
-          ? null
-          : (Number(selectedQuality) as ArtisanQuality),
-      ),
+      artisanProductionGroups(entry.branches, selectedInput, selectedQuality),
     [entry, selectedInput, selectedQuality],
   );
   const available = entry.branches.some((branch) =>
@@ -174,7 +179,7 @@ function HoneyDetail({
             <Text className={common.title + " " + common.heroTitle}>
               {entry.name}
             </Text>
-            {entry.en && <Text className={common.english}>{entry.en}</Text>}
+            {english && <Text className={common.english}>{english}</Text>}
             <View className={common.tags}>
               <SourceBadge packId={entry.contentPack} />
             </View>
@@ -205,17 +210,14 @@ function HoneyDetail({
           />
         </View>
       )}
-      {qualities.length > 1 && (
+      {selectableQuality && (
         <View className={artisanStyles.selector}>
           <Choice
             label="投入品质"
-            value={selectedQuality}
+            value={String(selectedQuality)}
             options={qualities.map((value) => ({
-              value,
-              label:
-                value === "none"
-                  ? "品质不适用"
-                  : qualityLabel(Number(value) as ArtisanQuality),
+              value: String(value),
+              label: qualityLabel(value),
             }))}
             onChange={(value) => update(selectedInput, value, selections)}
           />
@@ -252,10 +254,12 @@ function HoneyDetail({
               },
             ]}
           />
+          <ArtisanEffects matrix={referenceMatrix} />
         </>
       )}
       {groups.map(({ branch, cases }) => (
         <ArtisanProductionView
+          honeyLayout
           key={branch.id}
           branch={branch}
           cases={cases}
@@ -266,7 +270,7 @@ function HoneyDetail({
           item={entry.item}
           selection={selections[branch.id] ?? {}}
           onSelect={(quality, id) =>
-            update(selectedInput, selectedQuality, {
+            update(selectedInput, String(selectedQuality), {
               ...selections,
               [branch.id]: { ...selections[branch.id], [quality]: id },
             })
@@ -292,10 +296,10 @@ function HoneyDetail({
       >
         查看完整工匠物品资料 →
       </Button>
-      <Text className={common.code}>
-        原生物品 ID · {entry.item.id}
-        {entry.preserve === null ? "" : " · 蜜源 ID · " + entry.preserve}
-      </Text>
+      <DataNotes
+        code={entry.item.id}
+        notes={entry.preserve === null ? [] : ["蜜源 ID · " + entry.preserve]}
+      />
     </>
   );
 }
@@ -330,7 +334,7 @@ export default function HoneyPage() {
       preferences.selectedMods,
     ],
   );
-  if (artisanError)
+  if (artisanError) {
     return (
       <Page detail>
         <EmptyState
@@ -340,7 +344,8 @@ export default function HoneyPage() {
         />
       </Page>
     );
-  if (!artisanProfile)
+  }
+  if (!artisanProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -351,7 +356,8 @@ export default function HoneyPage() {
         />
       </Page>
     );
-  if (!detail)
+  }
+  if (!detail) {
     return (
       <Page detail>
         <EmptyState
@@ -360,6 +366,7 @@ export default function HoneyPage() {
         />
       </Page>
     );
+  }
   return (
     <Page detail>
       <HoneyDetail

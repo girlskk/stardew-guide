@@ -11,7 +11,9 @@ declare const styles: {
   readonly categoryStatus: string;
   readonly clearButton: string;
   readonly code: string;
-  readonly conditionBar: string;
+  readonly compactHeroImage: string;
+  readonly conditionInput: string;
+  readonly conditionNumber: string;
   readonly detailHero: string;
   readonly directoryHint: string;
   readonly empty: string;
@@ -19,6 +21,7 @@ declare const styles: {
   readonly english: string;
   readonly fact: string;
   readonly factLabel: string;
+  readonly factSingleLine: string;
   readonly factValue: string;
   readonly facts: string;
   readonly filters: string;
@@ -42,7 +45,6 @@ declare const styles: {
   readonly priceUnit: string;
   readonly primaryButton: string;
   readonly professionChoice: string;
-  readonly professionLevel: string;
   readonly row: string;
   readonly scope: string;
   readonly search: string;
@@ -62,6 +64,8 @@ declare const styles: {
   readonly subtitle: string;
   readonly tag: string;
   readonly tags: string;
+  readonly headingActions: string;
   readonly title: string;
+  readonly settingsButton: string;
 };
 export default styles;

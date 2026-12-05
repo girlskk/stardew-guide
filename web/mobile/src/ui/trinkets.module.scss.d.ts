@@ -1,6 +1,5 @@
 declare const styles: Readonly<
   Record<
-    | "caption"
     | "group"
     | "groupTitle"
     | "tableScroll"

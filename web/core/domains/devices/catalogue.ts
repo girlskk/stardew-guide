@@ -1,9 +1,10 @@
-import type { DeviceQuery, MobileDeviceProfile } from "./contracts";
+import { skills } from "../professions/catalogue";
+import type { Device, DeviceQuery, MobileDeviceProfile } from "./contracts";
 
 export const defaultsDeviceQuery: DeviceQuery = {
+  unlock: "all",
   search: "",
   contentPack: "all",
-  sort: "name",
 };
 export function isDeviceIdentity(value: string): boolean {
   return value === "Mill" || /^\(BC\)\S+$/.test(value);
@@ -14,16 +15,47 @@ export function normalizeDeviceQuery(value: unknown): DeviceQuery {
       ? (value as Record<string, unknown>)
       : {};
   return {
+    unlock:
+      row.unlock === "other"
+        ? "other"
+        : (skills.find((skill) => skill.id === row.unlock)?.id ?? "all"),
     search: typeof row.search === "string" ? row.search : "",
     contentPack:
       typeof row.contentPack === "string" && row.contentPack
         ? row.contentPack
         : "all",
-    sort: row.sort === "name-desc" ? "name-desc" : "name",
   };
 }
 export function getDevice(profile: MobileDeviceProfile, id: string) {
   return profile.devices.find((device) => device.id === id);
+}
+
+export function deviceMatchesUnlock(
+  device: Pick<Device, "recipes">,
+  unlock: DeviceQuery["unlock"],
+): boolean {
+  if (unlock === "all") {
+    return true;
+  }
+  if (unlock === "other") {
+    return device.recipes.every((recipe) => recipe.unlockSkill === null);
+  }
+  return device.recipes.some((recipe) => recipe.unlockSkill === unlock);
+}
+export function selectDeviceRecipes(
+  device: Pick<Device, "recipes">,
+  selection: {
+    readonly susanCrafting: boolean;
+    readonly balancedCrafting: boolean;
+  },
+) {
+  return device.recipes.filter(
+    ({ condition }) =>
+      condition === null ||
+      (condition.balancedCrafting === selection.balancedCrafting &&
+        (condition.eventId === null ||
+          condition.susanCrafting === selection.susanCrafting)),
+  );
 }
 export function queryDevices(
   profile: MobileDeviceProfile,
@@ -33,6 +65,7 @@ export function queryDevices(
   const needle = query.search.trim().toLocaleLowerCase("zh-CN");
   const rows = profile.devices.filter(
     (device) =>
+      deviceMatchesUnlock(device, query.unlock) &&
       (query.contentPack === "all" ||
         device.contentPack === query.contentPack) &&
       (!needle ||
@@ -41,9 +74,7 @@ export function queryDevices(
         )),
   );
   rows.sort(
-    (a, b) =>
-      (query.sort === "name-desc" ? -1 : 1) *
-      (a.name.localeCompare(b.name, "zh-CN") || a.id.localeCompare(b.id)),
+    (a, b) => a.name.localeCompare(b.name, "zh-CN") || a.id.localeCompare(b.id),
   );
   const pins = new Set(pinnedIds);
   return {

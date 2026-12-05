@@ -16,16 +16,21 @@
 }
 
 .spring {
-  background: #36a552;
+  background: #3f7a42;
 }
 .summer {
-  background: #de7547;
+  background: #c63f4d;
 }
 .fall {
-  background: #b48b27;
+  background: #9e620a;
 }
 .winter {
-  background: #438fc5;
+  background: #286f9f;
+}
+
+.compact .tag {
+  padding: 2px 12px;
+  font-size: 23px;
 }
 
 .unknown {

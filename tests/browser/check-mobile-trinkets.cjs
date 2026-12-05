@@ -1,14 +1,20 @@
-/* Read actual shared equipment H5 payload and dedicated trinket journeys. */
 "use strict";
+const {
+  selectCatalogueSource,
+  selectCatalogueChoice,
+} = require("../helpers/mobile-catalogue-controls.cjs");
+/* Read actual shared equipment H5 payload and dedicated trinket journeys. */
+const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { sortControl } = require("../helpers/mobile-list-controls.cjs");
 const {
   selectMods: selectSettingsMods,
 } = require("../helpers/mobile-settings.cjs");
-const assert = require("node:assert/strict"),
-  fs = require("node:fs"),
-  http = require("node:http"),
-  path = require("node:path");
-const { randomUUID } = require("node:crypto"),
-  { listenHttp } = require("../helpers/listen-http.cjs");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { listenHttp } = require("../helpers/listen-http.cjs");
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) {
   assert(
@@ -36,25 +42,27 @@ const focusedChecks = new Set([
   "trinket-parrot-coin-effect-is-distinct-from-reforge-and-real-acquisition",
   "trinket-mod-keychains-native-qualifier-source-and-hidden-pin",
 ]);
-const { chromium } = require(args["--playwright"] || "playwright"),
-  root = path.resolve(__dirname, "../.."),
-  product = path.join(root, ".build/mobile/h5"),
-  visual = path.join(root, ".build/mobile/visual");
+const { chromium } = require(args["--playwright"] || "playwright");
+const root = path.resolve(__dirname, "../..");
+const product = path.join(root, ".build/mobile/h5/current");
 const output =
-    args["--output"] ||
-    path.join(root, "outputs/checks/current/mobile-trinkets-browser.json"),
-  chrome =
-    args["--chrome"] ||
-    process.env.CHROME_PATH ||
-    "C:/Program Files/Google/Chrome/Application/chrome.exe";
+  args["--output"] ||
+  path.join(root, ".build/mobile/h5/validation/mobile-trinkets-browser.json");
+const chrome =
+  args["--chrome"] ||
+  process.env.CHROME_PATH ||
+  "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
   target: "built H5",
-  artifact: ".build/mobile/h5/index.html",
+  artifact: ".build/mobile/h5/current/index.html",
   scope: focus
-    ? "Focused H5 trinket readability: complete reforge tables, player-facing acquisition and equip mechanics for the native and Mod entries."
-    : "dedicated trinket list, shared native equipment detail, complete random branches, effects, v10 ownership and shared loader",
+    ? "Focused H5 trinket readability: complete reforge tables, " +
+      "player-facing acquisition and equip mechanics for the native and Mod " +
+      "entries."
+    : "dedicated trinket list, shared native equipment detail, complete " +
+      "random branches, effects, v19 global ownership and shared loader",
   node: process.version,
   checks: [],
   errors: [],
@@ -71,12 +79,13 @@ if (args["--resume"]) {
       ? prior.checks.length
       : prior.checks.findIndex((row) => row.status === "failed");
   assert(failedAt >= 0);
-  for (const row of prior.checks.slice(0, failedAt))
+  for (const row of prior.checks.slice(0, failedAt)) {
     retained.set(row.id, {
       ...row,
       retainedFromRun: row.retainedFromRun || prior.runId,
       originalInputs: row.originalInputs || prior.inputs,
     });
+  }
   report.previousAttempts = [
     ...(prior.previousAttempts || []),
     {
@@ -99,24 +108,32 @@ if (args["--resume"]) {
 }
 fs.mkdirSync(path.dirname(output), { recursive: true });
 const save = () => fs.writeFileSync(output, JSON.stringify(report, null, 2));
-const visible = (locator) => locator.filter({ visible: true }),
-  route = (page) => new URL(page.url()).hash.replace(/^#/, "").split("?")[0],
-  inputFor = (page, label) =>
-    visible(page.getByLabel(label, { exact: true })).locator("input");
+const visible = (locator) => locator.filter({ visible: true });
+const route = (page) =>
+  new URL(page.url()).hash.replace(/^#/, "").split("?")[0];
+const inputFor = (page, label) =>
+  visible(page.getByLabel(label, { exact: true })).locator("input");
 const entries = (page) =>
-    visible(page.locator('[role="listitem"][data-trinket-id]')),
-  row = (page, id) =>
-    visible(
-      page.locator(
-        '[role="listitem"][data-trinket-id=' + JSON.stringify(id) + "]",
-      ),
+  visible(page.locator('[role="listitem"][data-trinket-id]'));
+const row = (page, id) =>
+  visible(
+    page.locator(
+      '[role="listitem"][data-trinket-id=' + JSON.stringify(id) + "]",
     ),
-  detail = (page) => visible(page.getByLabel("饰品详情", { exact: true }));
+  );
+const detail = (page) => visible(page.getByLabel("饰品详情", { exact: true }));
 const stored = (page) =>
   page.evaluate(
     () =>
-      JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))?.data,
+      JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))?.data,
   );
+function assertGlobalPreferences(value) {
+  assert.equal(value.schemaVersion, 19);
+  for (const key of Object.keys(value)) {
+    assert(!/query/i.test(key), `List query must not be persisted: ${key}`);
+  }
+}
+
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -131,7 +148,9 @@ const server = http.createServer((request, response) => {
     const url = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
-    if (url === "/favicon.ico") return void response.writeHead(204).end();
+    if (url === "/favicon.ico") {
+      return void response.writeHead(204).end();
+    }
     const file = path.resolve(
       product,
       "." + (url === "/" ? "/index.html" : url),
@@ -140,8 +159,9 @@ const server = http.createServer((request, response) => {
       !file.startsWith(product + path.sep) ||
       !fs.existsSync(file) ||
       !fs.statSync(file).isFile()
-    )
+    ) {
       return void response.writeHead(404).end("Not found");
+    }
     response.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
     });
@@ -219,7 +239,9 @@ async function home(page) {
         .last()
         .click();
       await visible(page.getByLabel("搜索图鉴分类", { exact: true })).waitFor();
-    } else await back(page);
+    } else {
+      await back(page);
+    }
   }
   throw Error("Cannot restore catalogue through visible navigation");
 }
@@ -233,18 +255,21 @@ async function openList(page) {
 async function search(page, text) {
   await inputFor(page, "搜索饰品").fill(text);
 }
-async function filters(page) {
-  const expand = visible(page.getByLabel("展开饰品筛选", { exact: true }));
-  if (await expand.count()) await expand.click();
-  await visible(page.getByLabel("饰品结果排序", { exact: true })).waitFor();
-}
 async function choose(page, label, index) {
-  const picker = visible(
-    page
-      .locator("taro-picker-core")
-      .filter({ has: page.getByLabel(label, { exact: true }) }),
-  );
-  await picker.getByLabel(label, { exact: true }).click();
+  if (label.includes("内容来源")) {
+    return selectCatalogueSource(page, index);
+  }
+  const control = visible(page.getByLabel(label, { exact: true }));
+  if (!(await control.count())) {
+    const expand = page
+      .locator('[aria-label^="展开"][aria-label$="筛选"]')
+      .filter({ visible: true });
+    if (await expand.count()) {
+      await expand.first().click();
+    }
+  }
+  const picker = control.locator("xpath=ancestor::taro-picker-core[1]");
+  await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
   await group.hover();
@@ -253,8 +278,8 @@ async function choose(page, label, index) {
   );
   const bounds = await group.boundingBox();
   assert(bounds);
-  const x = bounds.x + bounds.width / 2,
-    y = bounds.y + bounds.height / 2;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
   while (selected !== index) {
     const difference = Math.max(-2, Math.min(2, index - selected));
     selected += difference;
@@ -289,9 +314,11 @@ async function choose(page, label, index) {
 async function reset(page) {
   await openList(page);
   await search(page, "");
-  await filters(page);
-  await choose(page, "饰品内容来源", 0);
-  await choose(page, "饰品结果排序", 0);
+  await entries(page).first().waitFor();
+  if (await visible(page.getByLabel("其他筛选", { exact: true })).count()) {
+    await choose(page, "饰品内容来源", 0);
+  }
+  assert.equal(await sortControl(page, "饰品结果排序").count(), 0);
 }
 async function openItem(page, item) {
   await reset(page);
@@ -319,21 +346,38 @@ async function mods(page, packs, selected) {
   await selectSettingsMods(page, packs, selected);
 }
 async function readonly(page) {
-  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"])
-    for (const level of [5, 10])
+  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"]) {
+    for (const level of [5, 10]) {
       assert.equal(
         await visible(
           page.getByLabel(`${skill}${level}级职业`, { exact: true }),
         ).count(),
         0,
       );
+    }
+  }
   assert.equal(await visible(page.locator('[aria-label^="Mod："]')).count(), 0);
-  for (const label of ["熊的知识", "里维拉鱼价事件"])
+  for (const label of ["熊的知识", "里维拉鱼价事件"]) {
     assert.equal(
       await visible(page.getByLabel(label, { exact: true })).count(),
       0,
     );
+  }
 }
+async function tableOverflows(table) {
+  return table.evaluate((element) => {
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      if (
+        node.scrollWidth > node.clientWidth + 1 &&
+        /auto|scroll/.test(getComputedStyle(node).overflowX)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  });
+}
+
 async function noOverflow(page) {
   const value = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
@@ -346,10 +390,11 @@ async function noOverflow(page) {
   return value;
 }
 function universe(data, selected = []) {
-  if (!selected.length)
+  if (!selected.length) {
     return data.profiles.vanilla.items.filter(
       (item) => item.kind === "trinket",
     );
+  }
   const allowed = new Set(["V", ...selected]);
   return data.profiles.modded.items.filter(
     (item) =>
@@ -372,20 +417,22 @@ async function observe(page) {
     report.errors.push({ type: "pageerror", message: error.message }),
   );
   page.on("response", (response) => {
-    if (response.status() >= 400)
+    if (response.status() >= 400) {
       report.errors.push({
         type: "http",
         status: response.status(),
         url: response.url(),
       });
+    }
   });
   page.on("requestfailed", (request) => {
-    if (request.failure()?.errorText !== "net::ERR_ABORTED")
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") {
       report.errors.push({
         type: "requestfailed",
         message: request.failure()?.errorText,
         url: request.url(),
       });
+    }
   });
 }
 const nativeIds = [
@@ -437,8 +484,9 @@ async function expectUsage(host, item) {
       /消灭怪物目标/,
       /松露蟹/,
       /史莱姆屋/,
-    ])
+    ]) {
       assert.match(shown, expected);
+    }
     assert.doesNotMatch(shown, /41\.3|颜色变体|重铸概率/);
   }
 }
@@ -489,10 +537,10 @@ function nativeExpectations(items) {
     33 / 640,
     6237 / 256000,
   ].entries()) {
-    const level = index + 1,
-      o = fairy.outcomes.find(
-        (o) => JSON.stringify(branch(o)) === JSON.stringify(["Level", level]),
-      );
+    const level = index + 1;
+    const o = fairy.outcomes.find(
+      (o) => JSON.stringify(branch(o)) === JSON.stringify(["Level", level]),
+    );
     assert(o);
     close(o.probability, p);
     assert.equal(
@@ -526,7 +574,9 @@ function nativeExpectations(items) {
       (o) => branch(o)[0] === "IncomeMaximum" && branch(o)[1] === max,
     );
     assert.equal(os.length, max);
-    for (const o of os) close(o.probability, 1 / max);
+    for (const o of os) {
+      close(o.probability, 1 / max);
+    }
     close(
       os.reduce((sum, o) => sum + o.probability, 0),
       1,
@@ -538,34 +588,36 @@ function nativeExpectations(items) {
     "FairyBox",
     "IceRod",
     "IridiumSpur",
-  ])
+  ]) {
     close(
       get(id).outcomes.reduce((sum, o) => sum + o.probability, 0),
       1,
     );
+  }
   return byId;
 }
 async function main() {
-  let browser, context, page;
+  let browser;
+  let context;
+  let page;
   try {
     assert.equal(process.platform, "win32");
     assert(fs.existsSync(chrome));
-    const dataPath = path.join(product, "static/data/equipment.json"),
-      data = JSON.parse(fs.readFileSync(dataPath, "utf8")),
-      catalogue = JSON.parse(
-        fs.readFileSync(
-          path.join(root, ".build/mobile/data/catalogue.json"),
-          "utf8",
-        ),
-      );
-    assert.equal(data.schemaVersion, 3);
-    const vanilla = universe(data),
-      byId = nativeExpectations(vanilla),
-      quiver = byId.get("(TR)MagicQuiver"),
-      fairy = byId.get("(TR)FairyBox"),
-      packs = catalogue.profiles.modded.contentPacks.filter(
-        (pack) => pack.id !== "V",
-      );
+    const dataPath = path.join(product, h5DataPath("equipment.json"));
+    const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+    const catalogue = JSON.parse(
+      fs.readFileSync(
+        path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
+        "utf8",
+      ),
+    );
+    const vanilla = universe(data);
+    const byId = nativeExpectations(vanilla);
+    const quiver = byId.get("(TR)MagicQuiver");
+    const fairy = byId.get("(TR)FairyBox");
+    const packs = catalogue.profiles.modded.contentPacks.filter(
+      (pack) => pack.id !== "V",
+    );
     report.inputs = [path.join(product, "index.html"), dataPath].map(
       (file) => ({
         path: path.relative(root, file).split(path.sep).join("/"),
@@ -578,7 +630,7 @@ async function main() {
     browser = await chromium.launch({ executablePath: chrome, headless: true });
     report.chrome = browser.version();
     context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 393, height: 852 },
       isMobile: true,
       hasTouch: true,
       locale: "zh-CN",
@@ -610,8 +662,16 @@ async function main() {
         await search(page, "不存在的饰品000");
         await waitIds(page, []);
         await reset(page);
-        await choose(page, "饰品结果排序", 1);
         await waitIds(page, nativeIds);
+        const shownIds = await ids(page);
+        const ranked = [...vanilla].sort(
+          (a, b) =>
+            a.name.localeCompare(b.name, "zh-CN") || a.id.localeCompare(b.id),
+        );
+        assert.deepEqual(
+          shownIds,
+          ranked.map(({ id }) => id),
+        );
         await readonly(page);
         for (const item of vanilla) {
           assert(item.en?.trim());
@@ -642,8 +702,8 @@ async function main() {
             await host.getByText("装备等级", { exact: true }).count(),
             0,
           );
-          const r = item.trinket.reforge,
-            section = host.getByLabel("饰品重铸", { exact: true });
+          const r = item.trinket.reforge;
+          const section = host.getByLabel("饰品重铸", { exact: true });
           await section.waitFor();
           assert.equal(
             await host.locator("[data-trinket-outcome-detail-id]").count(),
@@ -668,8 +728,9 @@ async function main() {
           for (const outcome of r.outcomes) {
             const rendered = texts.find((row) => row.id === outcome.id).text;
             assert(rendered.includes(outcome.name));
-            for (const parameter of Object.values(outcome.parameters))
+            for (const parameter of Object.values(outcome.parameters)) {
               assert(rendered.includes(parameter));
+            }
             assert(rendered.includes(percent(outcome.probability)));
           }
           const reforgeText = await section.innerText();
@@ -699,9 +760,9 @@ async function main() {
           }
           await expectUsage(host, item);
           if (["(TR)FrogEgg", "(TR)MagicQuiver"].includes(item.id)) {
-            await page.setViewportSize({ width: 320, height: 844 });
+            await page.setViewportSize({ width: 393, height: 852 });
             await noOverflow(page);
-            await page.setViewportSize({ width: 390, height: 844 });
+            await page.setViewportSize({ width: 393, height: 852 });
           }
           evidence.push({
             id: item.id,
@@ -720,15 +781,15 @@ async function main() {
     await check(
       "trinket-parrot-coin-effect-is-distinct-from-reforge-and-real-acquisition",
       async () => {
-        const parrot = byId.get("(TR)ParrotEgg"),
-          effect = parrot.trinket.levelEffects;
+        const parrot = byId.get("(TR)ParrotEgg");
+        const effect = parrot.trinket.levelEffects;
         assert(effect);
         assert.equal(effect.kind, "parrot");
         assert.equal(effect.coinValueGold, 250);
         assert.equal(effect.rows.length, 4);
         await openItem(page, parrot);
-        const host = detail(page),
-          section = host.getByLabel("饰品等级效果", { exact: true });
+        const host = detail(page);
+        const section = host.getByLabel("饰品等级效果", { exact: true });
         const rendered = await section
           .locator("[data-trinket-level-effect-id]")
           .evaluateAll((elements) =>
@@ -745,8 +806,8 @@ async function main() {
             value,
           );
         for (let level = 1; level <= 4; level++) {
-          const r = effect.rows.find((row) => row.level === level),
-            p = level / 10;
+          const r = effect.rows.find((row) => row.level === level);
+          const p = level / 10;
           assert(r);
           close(r.coinContinuationProbability, p);
           close(r.expectedCoins, p / (1 - p));
@@ -768,12 +829,20 @@ async function main() {
         assert(effectText.includes("250"));
         assert(effectText.includes("25"));
         assert(effectText.includes("17"));
-        assert(effectText.includes("重铸概率"));
+        assert(!effectText.includes("重铸概率"));
+        assert(
+          (
+            await detail(page)
+              .getByLabel("饰品重铸", { exact: true })
+              .innerText()
+          ).includes("重铸概率"),
+        );
         for (const item of vanilla) {
           await openItem(page, item);
           const summary = detail(page).getByLabel("饰品来源", { exact: true });
-          for (const entry of item.acquisition.entries)
+          for (const entry of item.acquisition.entries) {
             assert((await summary.innerText()).includes(entry.label));
+          }
           assert.equal(
             await detail(page)
               .locator("[data-equipment-acquisition-id]")
@@ -802,8 +871,11 @@ async function main() {
               entry.costText,
               entry.quantityText,
               entry.conditionText,
-            ])
-              if (text) assert(found.text.includes(text));
+            ]) {
+              if (text) {
+                assert(found.text.includes(text));
+              }
+            }
           }
           const acquisitionText = await sources.innerText();
           assert.doesNotMatch(
@@ -829,7 +901,7 @@ async function main() {
               "Trinket:TrySpawnTrinket:monsterDrop",
               "MineShaft.getTreasureRoomItem",
               "BreakableContainer.releaseContents",
-            ])
+            ]) {
               assert(
                 item.acquisition.entries.some(
                   (entry) =>
@@ -837,6 +909,7 @@ async function main() {
                     "natural-trinket:" + nativeRule + ":" + item.id,
                 ),
               );
+            }
           }
           await detail(page)
             .getByLabel("收起获取条件", { exact: true })
@@ -876,7 +949,7 @@ async function main() {
         await home(page);
         await visible(page.getByLabel("打开装备图鉴", { exact: true })).click();
         await visible(page.getByLabel("搜索装备", { exact: true })).waitFor();
-        await visible(page.getByLabel("筛选饰品装备", { exact: true })).click();
+        await selectCatalogueChoice(page, "装备分类", "饰品");
         await inputFor(page, "搜索装备").fill(quiver.id);
         const generic = visible(
           page.locator(
@@ -915,16 +988,15 @@ async function main() {
       "trinket-mod-keychains-native-qualifier-source-and-hidden-pin",
       async () => {
         const keychains = data.profiles.modded.items.filter(
-            (item) =>
-              item.kind === "trinket" &&
-              item.trinket.slot === "weapon-keychain",
+          (item) =>
+            item.kind === "trinket" && item.trinket.slot === "weapon-keychain",
+        );
+        const selected = [
+          ...new Set(
+            keychains.flatMap((item) => [item.contentPack, ...item.requires]),
           ),
-          selected = [
-            ...new Set(
-              keychains.flatMap((item) => [item.contentPack, ...item.requires]),
-            ),
-          ],
-          expected = universe(data, selected);
+        ];
+        const expected = universe(data, selected);
         assert.equal(keychains.length, 2);
         await mods(page, packs, ["SNS", "BF"]);
         await reset(page);
@@ -947,10 +1019,10 @@ async function main() {
           page,
           expected.map((item) => item.id),
         );
-        const visiblePacks = data.profiles.modded.contentPacks.filter(
-            (pack) => pack.id === "V" || selected.includes(pack.id),
-          ),
-          pack = keychains[0].contentPack;
+        const visiblePacks = data.profiles.modded.contentPacks.filter((pack) =>
+          expected.some((item) => item.contentPack === pack.id),
+        );
+        const pack = keychains[0].contentPack;
         await choose(
           page,
           "饰品内容来源",
@@ -969,6 +1041,15 @@ async function main() {
           assert.equal(item.trinket.reforge.outcomes.length, 0);
           await openItem(page, item);
           assert((await detail(page).innerText()).includes("武器钥饰"));
+          const source = item.acquisition.entries[0];
+          assert(source, "Selected mods supply the authored keychain reward");
+          await detail(page)
+            .getByLabel("展开获取条件", { exact: true })
+            .click();
+          await detail(page)
+            .getByLabel("饰品获取条件", { exact: true })
+            .getByText(source.label, { exact: true })
+            .waitFor();
           await expectUsage(detail(page), item);
           await readonly(page);
           await back(page);
@@ -1000,22 +1081,19 @@ async function main() {
       },
     );
     await check(
-      "trinket-v10-actual-writer-independent-query-partial-domains-cold-refresh",
+      "trinket-v19-actual-writer-independent-query-partial-domains-cold-refresh",
       async () => {
         const crops = JSON.parse(
-            fs.readFileSync(
-              path.join(product, "static/data/crops.json"),
-              "utf8",
-            ),
-          ).profiles.vanilla.crops,
-          forage = JSON.parse(
-            fs.readFileSync(
-              path.join(product, "static/data/forage.json"),
-              "utf8",
-            ),
-          ).profiles.vanilla.items,
-          crop = crops.find((item) => item.id === "24"),
-          seed = crop.plantings[0].seed;
+          fs.readFileSync(path.join(product, h5DataPath("crops.json")), "utf8"),
+        ).profiles.vanilla.crops;
+        const forage = JSON.parse(
+          fs.readFileSync(
+            path.join(product, h5DataPath("forage.json")),
+            "utf8",
+          ),
+        ).profiles.vanilla.items;
+        const crop = crops.find((item) => item.id === "24");
+        const seed = crop.plantings[0].seed;
         const actualPins = [];
         for (const [category, label, item] of [
           [
@@ -1054,36 +1132,31 @@ async function main() {
         await choose(page, "战斗10级职业", 1);
         await home(page);
         await visible(page.getByLabel("打开装备图鉴", { exact: true })).click();
-        await visible(page.getByLabel("筛选剑装备", { exact: true })).click();
+        await selectCatalogueChoice(page, "装备分类", "剑");
         await inputFor(page, "搜索装备").fill("Meowmere");
         await reset(page);
         await search(page, "Fairy Box");
-        await choose(page, "饰品结果排序", 1);
         const before = await stored(page);
-        assert.equal(before.schemaVersion, 14);
-        assert.equal(before.trinketQuery.search, "Fairy Box");
-        assert.equal(before.trinketQuery.sort, "sale-desc");
-        assert.equal(before.equipmentQuery.search, "Meowmere");
-        assert.equal(before.equipmentQuery.kind, "sword");
-        for (const id of actualPins) assert(before.pinnedIds.includes(id));
+        assertGlobalPreferences(before);
+        for (const id of actualPins) {
+          assert(before.pinnedIds.includes(id));
+        }
         await page.reload({ waitUntil: "networkidle" });
         await row(page, fairy.id).waitFor();
+        assert.equal(await inputFor(page, "搜索饰品").inputValue(), "");
         let after = await stored(page);
+        assertGlobalPreferences(after);
         for (const field of [
           "schemaVersion",
           "plantingSettings",
-          "plantQueries",
+          "processingWaySelections",
+          "dryingRackIndoors",
           "selectedMods",
           "pinnedIds",
           "professions",
-          "query",
-          "cropQuery",
-          "seedQuery",
-          "forageQuery",
-          "equipmentQuery",
-          "trinketQuery",
-        ])
+        ]) {
           assert.deepEqual(after[field], before[field]);
+        }
         for (const [category, label] of [
           ["作物", "搜索作物"],
           ["采集品", "搜索采集品"],
@@ -1107,17 +1180,16 @@ async function main() {
         await choose(page, "战斗5级职业", 0);
         await reset(page);
         return {
-          currentSchema: 10,
+          currentSchema: 16,
           actualUIWrittenPins: before.pinnedIds,
-          trinketQuery: before.trinketQuery,
-          equipmentQuery: before.equipmentQuery,
           professions: before.professions,
+          queryFieldsAbsent: true,
           coldPartialDomainRetention: true,
         };
       },
     );
     await check(
-      "trinket-actual-taro-return-table-scroll-320-390-and-ordinary-equipment",
+      "trinket-actual-taro-return-table-scroll-iphone16-and-ordinary-equipment",
       async () => {
         await reset(page);
         await waitIds(page, nativeIds);
@@ -1136,7 +1208,6 @@ async function main() {
               element.scrollTop > 250,
           ),
         );
-        const before = await scrolling.evaluate((element) => element.scrollTop);
         const target = await entries(page).evaluateAll((elements) =>
           elements
             .find((element) => {
@@ -1147,9 +1218,24 @@ async function main() {
         );
         assert(target);
         const item = byId.get(target);
-        await row(page, target)
-          .getByLabel(`查看${item.name}饰品详情`, { exact: true })
-          .click();
+        const opener = row(page, target).getByLabel(
+          `查看${item.name}饰品详情`,
+          { exact: true },
+        );
+        await opener.scrollIntoViewIfNeeded();
+        const openerBox = await opener.boundingBox();
+        assert(openerBox);
+        const readQuery = () =>
+          scrolling
+            .locator("input")
+            .evaluateAll((inputs) => inputs.map((input) => input.value));
+        const queryBefore = await readQuery();
+        const idsBefore = await ids(page);
+        const before = await scrolling.evaluate((element) => element.scrollTop);
+        await page.mouse.click(
+          openerBox.x + openerBox.width / 2,
+          openerBox.y + openerBox.height / 2,
+        );
         await detail(page).waitFor();
         await back(page);
         await page.waitForFunction((value) => {
@@ -1160,19 +1246,15 @@ async function main() {
           );
           return element && Math.abs(element.scrollTop - value) < 5;
         }, before);
+        assert.deepEqual(await readQuery(), queryBefore);
+        assert.deepEqual(await ids(page), idsBefore);
         const after = await scrolling.evaluate((element) => element.scrollTop);
-        fs.mkdirSync(visual, { recursive: true });
+
         const layouts = [];
-        for (const viewport of [
-          { width: 320, height: 740 },
-          { width: 390, height: 844 },
-        ]) {
+        for (const viewport of [{ width: 393, height: 852 }]) {
           await page.setViewportSize(viewport);
           await scrolling.evaluate((element) => element.scrollTo(0, 0));
           layouts.push(await noOverflow(page));
-          await page.screenshot({
-            path: path.join(visual, `trinket-list-${viewport.width}.png`),
-          });
         }
         let horizontalScroll;
         for (const native of [
@@ -1183,10 +1265,7 @@ async function main() {
           "IceRod",
         ]) {
           await openItem(page, byId.get("(TR)" + native));
-          for (const viewport of [
-            { width: 320, height: 740 },
-            { width: 390, height: 844 },
-          ]) {
+          for (const viewport of [{ width: 393, height: 852 }]) {
             await page.setViewportSize(viewport);
             await noOverflow(page);
             await detail(page)
@@ -1194,12 +1273,6 @@ async function main() {
               .evaluateAll(async (images) => {
                 await Promise.all(images.map((image) => image.decode()));
               });
-            await page.screenshot({
-              path: path.join(
-                visual,
-                `trinket-${native}-hero-${viewport.width}.png`,
-              ),
-            });
             const table = detail(page)
               .getByRole("table", {
                 name:
@@ -1209,13 +1282,7 @@ async function main() {
               .first();
             await table.scrollIntoViewIfNeeded();
             await noOverflow(page);
-            await page.screenshot({
-              path: path.join(
-                visual,
-                `trinket-${native}-table-${viewport.width}.png`,
-              ),
-            });
-            if (native === "MagicQuiver" && viewport.width === 320) {
+            if (native === "MagicQuiver" && (await tableOverflows(table))) {
               const geometry = await table.evaluate((table) => {
                 let el = table.parentElement;
                 while (el) {
@@ -1251,9 +1318,12 @@ async function main() {
                         el.scrollWidth > el.clientWidth + 1 &&
                         /(auto|scroll)/.test(getComputedStyle(el).overflowX)
                       )
-                    )
+                    ) {
                       el = el.parentElement;
-                    if (el.scrollLeft > 10) return resolve();
+                    }
+                    if (el.scrollLeft > 10) {
+                      return resolve();
+                    }
                     const timer = setTimeout(() => {
                       el.removeEventListener("scroll", check);
                       reject(
@@ -1278,8 +1348,9 @@ async function main() {
                     el.scrollWidth > el.clientWidth + 1 &&
                     /(auto|scroll)/.test(getComputedStyle(el).overflowX)
                   )
-                )
+                ) {
                   el = el.parentElement;
+                }
                 return el.scrollLeft;
               });
               await noOverflow(page);
@@ -1288,7 +1359,7 @@ async function main() {
         }
         await home(page);
         await visible(page.getByLabel("打开装备图鉴", { exact: true })).click();
-        await visible(page.getByLabel("筛选剑装备", { exact: true })).click();
+        await selectCatalogueChoice(page, "装备分类", "剑");
         await inputFor(page, "搜索装备").fill("(W)65");
         const weapon = visible(
           page.locator('[role="listitem"][data-equipment-id="(W)65"]'),
@@ -1324,7 +1395,7 @@ async function main() {
       "trinket-cold-shared-detail-and-equipment-json-503-isolation-retry",
       async () => {
         const cold = await browser.newContext({
-          viewport: { width: 390, height: 844 },
+          viewport: { width: 393, height: 852 },
           isMobile: true,
           hasTouch: true,
         });
@@ -1347,7 +1418,7 @@ async function main() {
           await cold.close();
         }
         const failed = await browser.newContext({
-          viewport: { width: 390, height: 844 },
+          viewport: { width: 393, height: 852 },
           isMobile: true,
           hasTouch: true,
         });
@@ -1355,16 +1426,21 @@ async function main() {
         try {
           const p = await failed.newPage();
           p.setDefaultTimeout(15000);
-          await p.route("**/static/data/equipment.json", async (request) => {
-            attempts++;
-            if (attempts === 1)
-              await request.fulfill({
-                status: 503,
-                contentType: "text/plain",
-                body: "Planned shared equipment payload failure",
-              });
-            else await request.continue();
-          });
+          await p.route(
+            `**${h5DataRequest("equipment.json")}`,
+            async (request) => {
+              attempts++;
+              if (attempts === 1) {
+                await request.fulfill({
+                  status: 503,
+                  contentType: "text/plain",
+                  body: "Planned shared equipment payload failure",
+                });
+              } else {
+                await request.continue();
+              }
+            },
+          );
           await p.goto(report.url, { waitUntil: "networkidle" });
           await openList(p);
           await visible(
@@ -1394,7 +1470,7 @@ async function main() {
           await failed.close();
         }
         report.expectedFailures.push({
-          path: "/static/data/equipment.json",
+          path: h5DataRequest("equipment.json"),
           status: 503,
           recovered: true,
         });
@@ -1410,7 +1486,6 @@ async function main() {
     await check(
       "trinket-final-narrow-label-table-hint-and-scroll-followup",
       async () => {
-        fs.mkdirSync(visual, { recursive: true });
         const layouts = [];
         for (const native of ["MagicQuiver", "ParrotEgg"]) {
           await openItem(page, byId.get("(TR)" + native));
@@ -1422,31 +1497,31 @@ async function main() {
             assert(shown.includes(source.conditionText));
             assert(shown.includes(source.noteText));
           }
-          for (const viewport of [
-            { width: 320, height: 740 },
-            { width: 390, height: 844 },
-          ]) {
+          for (const viewport of [{ width: 393, height: 852 }]) {
             await page.setViewportSize(viewport);
             await noOverflow(page);
             const labelLines = await detail(page)
               .getByText("出售参考", { exact: true })
               .evaluate((element) => {
                 const walker = document.createTreeWalker(
-                    element,
-                    NodeFilter.SHOW_TEXT,
-                  ),
-                  lines = new Map();
+                  element,
+                  NodeFilter.SHOW_TEXT,
+                );
+                const lines = new Map();
                 let text;
-                while ((text = walker.nextNode()))
+                while ((text = walker.nextNode())) {
                   for (let i = 0; i < text.textContent.length; i++) {
-                    if (!text.textContent[i].trim()) continue;
+                    if (!text.textContent[i].trim()) {
+                      continue;
+                    }
                     const range = document.createRange();
                     range.setStart(text, i);
                     range.setEnd(text, i + 1);
-                    const r = range.getBoundingClientRect(),
-                      key = Math.round(r.top);
+                    const r = range.getBoundingClientRect();
+                    const key = Math.round(r.top);
                     lines.set(key, (lines.get(key) || 0) + 1);
                   }
+                }
                 return [...lines.values()];
               });
             assert(
@@ -1459,12 +1534,6 @@ async function main() {
               .evaluateAll(async (images) => {
                 await Promise.all(images.map((image) => image.decode()));
               });
-            await page.screenshot({
-              path: path.join(
-                visual,
-                `trinket-final-${native}-hero-${viewport.width}.png`,
-              ),
-            });
             const table = detail(page)
               .getByRole("table", {
                 name:
@@ -1472,20 +1541,15 @@ async function main() {
                 exact: true,
               })
               .first();
-            const hint = detail(page)
-              .getByText("左右滑动查看完整表格", { exact: true })
-              .first();
-            await hint.scrollIntoViewIfNeeded();
-            await hint.waitFor();
+            assert.equal(
+              await detail(page)
+                .getByLabel("表格滑动提示", { exact: true })
+                .count(),
+              0,
+            );
             await table.scrollIntoViewIfNeeded();
             await noOverflow(page);
-            await page.screenshot({
-              path: path.join(
-                visual,
-                `trinket-final-${native}-table-${viewport.width}.png`,
-              ),
-            });
-            if (viewport.width === 320) {
+            if (await tableOverflows(table)) {
               const geometry = await table.evaluate((table) => {
                 let el = table.parentElement;
                 while (el) {
@@ -1516,9 +1580,12 @@ async function main() {
                         el.scrollWidth > el.clientWidth + 1 &&
                         /(auto|scroll)/.test(getComputedStyle(el).overflowX)
                       )
-                    )
+                    ) {
                       el = el.parentElement;
-                    if (el.scrollLeft > 10) return resolve();
+                    }
+                    if (el.scrollLeft > 10) {
+                      return resolve();
+                    }
                     const timer = setTimeout(() => {
                       el.removeEventListener("scroll", check);
                       reject(Error("Final narrow table did not scroll"));
@@ -1553,7 +1620,6 @@ async function main() {
               el.scrollTop > 50,
           ),
         );
-        const before = await scrolling.evaluate((el) => el.scrollTop);
         const target = await entries(page).evaluateAll((elements) =>
           elements
             .find((el) => {
@@ -1564,9 +1630,24 @@ async function main() {
         );
         assert(target);
         const item = byId.get(target);
-        await row(page, target)
-          .getByLabel(`查看${item.name}饰品详情`, { exact: true })
-          .click();
+        const opener = row(page, target).getByLabel(
+          `查看${item.name}饰品详情`,
+          { exact: true },
+        );
+        await opener.scrollIntoViewIfNeeded();
+        const openerBox = await opener.boundingBox();
+        assert(openerBox);
+        const readQuery = () =>
+          scrolling
+            .locator("input")
+            .evaluateAll((inputs) => inputs.map((input) => input.value));
+        const queryBefore = await readQuery();
+        const idsBefore = await ids(page);
+        const before = await scrolling.evaluate((el) => el.scrollTop);
+        await page.mouse.click(
+          openerBox.x + openerBox.width / 2,
+          openerBox.y + openerBox.height / 2,
+        );
         await detail(page).waitFor();
         await back(page);
         await page.waitForFunction((value) => {
@@ -1577,9 +1658,11 @@ async function main() {
           );
           return el && Math.abs(el.scrollTop - value) < 5;
         }, before);
+        assert.deepEqual(await readQuery(), queryBefore);
+        assert.deepEqual(await ids(page), idsBefore);
         return {
           layouts,
-          localTablesStillScroll: true,
+          localOverflowUsesScrollableContainer: true,
           before,
           after: await scrolling.evaluate((el) => el.scrollTop),
         };
@@ -1605,7 +1688,9 @@ async function main() {
   } finally {
     await context?.close();
     await browser?.close();
-    if (server.listening) await new Promise((resolve) => server.close(resolve));
+    if (server.listening) {
+      await new Promise((resolve) => server.close(resolve));
+    }
     report.completedAt = new Date().toISOString();
     save();
   }

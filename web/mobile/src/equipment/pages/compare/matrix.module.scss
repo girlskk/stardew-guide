@@ -1,0 +1,64 @@
+.scroll {
+  max-width: 100%;
+}
+.selectCandidate,
+.selected {
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  min-height: 88px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 12px;
+  background: #eef5ec;
+  color: #31513b;
+  border: 1px solid #b5cbb7;
+}
+.selectText {
+  color: #31513b;
+  white-space: nowrap;
+}
+.selectedText {
+  color: #fff;
+  white-space: nowrap;
+}
+.selected {
+  background: #355a41;
+  color: #fff;
+}
+.table {
+  background: #fff;
+}
+.row {
+  display: flex;
+  border-bottom: 1px solid #cee0cf;
+  align-items: stretch;
+}
+.label,
+.value,
+.different {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 26px;
+  line-height: 1.5;
+}
+.label {
+  flex: 0 0 155px;
+  font-weight: 600;
+}
+.value,
+.different {
+  flex: 1 0 220px;
+}
+.different {
+  background: #e0f0dc;
+  color: #214d2b;
+}

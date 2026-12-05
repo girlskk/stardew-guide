@@ -19,34 +19,43 @@ function invalid(path: string): never {
   throw new Error(`鱼类资料合同不合法：${path}`);
 }
 function object(value: unknown, path: string): Document {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return invalid(path);
+  }
   return value as Document;
 }
 function text(value: unknown, path: string): string {
-  if (typeof value !== "string") return invalid(path);
+  if (typeof value !== "string") {
+    return invalid(path);
+  }
   return value;
 }
 function identity(value: unknown, path: string): string {
   const result = text(value, path);
-  if (!result) return invalid(path);
+  if (!result) {
+    return invalid(path);
+  }
   return result;
 }
 function nullableText(value: unknown, path: string): string | null {
   return value === null ? null : text(value, path);
 }
 function flag(value: unknown, path: string): boolean {
-  if (typeof value !== "boolean") return invalid(path);
+  if (typeof value !== "boolean") {
+    return invalid(path);
+  }
   return value;
 }
 function integer(value: unknown, path: string): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
     return invalid(path);
+  }
   return value;
 }
 function signedInteger(value: unknown, path: string): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value))
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
     return invalid(path);
+  }
   return value;
 }
 function array<T>(
@@ -54,7 +63,9 @@ function array<T>(
   path: string,
   parse: (entry: unknown, path: string) => T,
 ): T[] {
-  if (!Array.isArray(value)) return invalid(path);
+  if (!Array.isArray(value)) {
+    return invalid(path);
+  }
   return value.map((entry: unknown, index: number) =>
     parse(entry, `${path}[${index}]`),
   );
@@ -72,7 +83,9 @@ function season(value: unknown, path: string): Season {
 }
 function qualityPrices(value: unknown, path: string): QualityPrices {
   const rows = array(value, path, integer);
-  if (rows.length !== 4) return invalid(path);
+  if (rows.length !== 4) {
+    return invalid(path);
+  }
   return [
     integer(rows[0], path),
     integer(rows[1], path),
@@ -81,7 +94,9 @@ function qualityPrices(value: unknown, path: string): QualityPrices {
   ];
 }
 function prices(value: unknown, path: string): PriceMatrix {
-  if (!Array.isArray(value) || value.length !== 3) return invalid(path);
+  if (!Array.isArray(value) || value.length !== 3) {
+    return invalid(path);
+  }
   return [
     qualityPrices(value[0], `${path}[0]`),
     qualityPrices(value[1], `${path}[1]`),
@@ -89,35 +104,35 @@ function prices(value: unknown, path: string): PriceMatrix {
   ];
 }
 function catchProfile(value: unknown, path: string): FishCatchProfile {
-  const data = object(value, path),
-    methodId = choice(data.methodId, `${path}.methodId`, [
-      "rod",
-      "trap",
-      "unrecorded",
-    ]),
-    difficulty =
-      data.difficulty === null
-        ? null
-        : integer(data.difficulty, `${path}.difficulty`),
-    motionId =
-      data.motionId === null
-        ? null
-        : choice(data.motionId, `${path}.motionId`, [
-            "mixed",
-            "dart",
-            "smooth",
-            "sinker",
-            "floater",
-          ]),
-    minLengthInches =
-      data.minLengthInches === null
-        ? null
-        : integer(data.minLengthInches, `${path}.minLengthInches`),
-    maxLengthInches =
-      data.maxLengthInches === null
-        ? null
-        : integer(data.maxLengthInches, `${path}.maxLengthInches`),
-    sourceRefs = array(data.sourceRefs, `${path}.sourceRefs`, identity);
+  const data = object(value, path);
+  const methodId = choice(data.methodId, `${path}.methodId`, [
+    "rod",
+    "trap",
+    "unrecorded",
+  ]);
+  const difficulty =
+    data.difficulty === null
+      ? null
+      : integer(data.difficulty, `${path}.difficulty`);
+  const motionId =
+    data.motionId === null
+      ? null
+      : choice(data.motionId, `${path}.motionId`, [
+          "mixed",
+          "dart",
+          "smooth",
+          "sinker",
+          "floater",
+        ]);
+  const minLengthInches =
+    data.minLengthInches === null
+      ? null
+      : integer(data.minLengthInches, `${path}.minLengthInches`);
+  const maxLengthInches =
+    data.maxLengthInches === null
+      ? null
+      : integer(data.maxLengthInches, `${path}.maxLengthInches`);
+  const sourceRefs = array(data.sourceRefs, `${path}.sourceRefs`, identity);
   if (
     methodId === "unrecorded"
       ? difficulty !== null ||
@@ -131,8 +146,9 @@ function catchProfile(value: unknown, path: string): FishCatchProfile {
         (methodId === "rod"
           ? difficulty === null || motionId === null
           : difficulty !== null || motionId !== null)
-  )
+  ) {
     return invalid(path);
+  }
   return {
     methodId,
     difficulty,
@@ -143,14 +159,18 @@ function catchProfile(value: unknown, path: string): FishCatchProfile {
   };
 }
 function restoration(value: unknown, path: string): FishRestoration | null {
-  if (value === null) return null;
+  if (value === null) {
+    return null;
+  }
   const data = object(value, path);
   const qualities = (
     value: unknown,
     at: string,
   ): readonly [number, number, number, number] => {
     const values = array(value, at, signedInteger);
-    if (values.length !== 4) return invalid(at);
+    if (values.length !== 4) {
+      return invalid(at);
+    }
     return [
       signedInteger(values[0], at),
       signedInteger(values[1], at),
@@ -174,16 +194,21 @@ const specialReasonOrder: readonly HabitatSpecialReason[] = [
   "unsupported",
 ];
 function position(value: unknown, path: string): HabitatPosition | null {
-  if (value === null) return null;
+  if (value === null) {
+    return null;
+  }
   const data = object(value, path);
   const coordinate = (value: unknown, at: string): number => {
-    if (typeof value !== "number" || !Number.isSafeInteger(value))
+    if (typeof value !== "number" || !Number.isSafeInteger(value)) {
       return invalid(at);
+    }
     return value;
   };
-  const width = integer(data.width, `${path}.width`),
-    height = integer(data.height, `${path}.height`);
-  if (width === 0 || height === 0) return invalid(path);
+  const width = integer(data.width, `${path}.width`);
+  const height = integer(data.height, `${path}.height`);
+  if (width === 0 || height === 0) {
+    return invalid(path);
+  }
   return {
     x: coordinate(data.x, `${path}.x`),
     y: coordinate(data.y, `${path}.y`),
@@ -207,14 +232,18 @@ function context(value: unknown, path: string): HabitatContext {
           specialReasonOrder.indexOf(previous)
       );
     })
-  )
+  ) {
     return invalid(`${path}.specialReasons.order`);
+  }
   const festivalIds = array(data.festivalIds, `${path}.festivalIds`, identity);
-  if (new Set(festivalIds).size !== festivalIds.length)
+  if (new Set(festivalIds).size !== festivalIds.length) {
     return invalid(`${path}.festivalIds`);
+  }
   const days = array(data.days, `${path}.days`, (value, at) => {
     const day = integer(value, at);
-    if (day < 1 || day > 28) return invalid(at);
+    if (day < 1 || day > 28) {
+      return invalid(at);
+    }
     return day;
   });
   if (
@@ -222,20 +251,25 @@ function context(value: unknown, path: string): HabitatContext {
       const previous = days[index - 1];
       return previous !== undefined && day <= previous;
     })
-  )
+  ) {
     return invalid(`${path}.days.order`);
+  }
   const playerPosition = position(
-      data.playerPosition,
-      `${path}.playerPosition`,
-    ),
-    bobberPosition = position(data.bobberPosition, `${path}.bobberPosition`);
+    data.playerPosition,
+    `${path}.playerPosition`,
+  );
+  const bobberPosition = position(
+    data.bobberPosition,
+    `${path}.bobberPosition`,
+  );
   if (
     Boolean(days.length) !== specialReasons.includes("date") ||
     Boolean(playerPosition || bobberPosition) !==
       specialReasons.includes("position") ||
     (festivalIds.length > 0 && !specialReasons.includes("festival"))
-  )
+  ) {
     return invalid(`${path}.specialReasons`);
+  }
   return {
     ruleKey:
       data.ruleKey === null ? null : identity(data.ruleKey, `${path}.ruleKey`),
@@ -252,10 +286,10 @@ function context(value: unknown, path: string): HabitatContext {
   };
 }
 function habitat(value: unknown, path: string): Habitat {
-  const data = object(value, path),
-    capture = object(data.capture, `${path}.capture`),
-    nativeContext = context(data.context, `${path}.context`),
-    magic = flag(data.magic, `${path}.magic`);
+  const data = object(value, path);
+  const capture = object(data.capture, `${path}.capture`);
+  const nativeContext = context(data.context, `${path}.context`);
+  const magic = flag(data.magic, `${path}.magic`);
   if (
     (capture.method === "rod") !== (nativeContext.ruleKey !== null) ||
     (capture.method === "rod") !==
@@ -266,8 +300,9 @@ function habitat(value: unknown, path: string): Habitat {
       !nativeContext.specialReasons.includes("event")) ||
     (capture.weatherId === "unsupported" &&
       !nativeContext.specialReasons.includes("unsupported"))
-  )
+  ) {
     return invalid(`${path}.context`);
+  }
   return {
     id: identity(data.id, `${path}.id`),
     locationId: identity(data.locationId, `${path}.locationId`),
@@ -286,10 +321,14 @@ function habitat(value: unknown, path: string): Habitat {
     capture: {
       method: choice(capture.method, `${path}.capture.method`, ["rod", "trap"]),
       times: array(capture.times, `${path}.capture.times`, (entry, at) => {
-        if (!Array.isArray(entry) || entry.length !== 2) return invalid(at);
-        const start = integer(entry[0], at),
-          end = integer(entry[1], at);
-        if (start > end) return invalid(at);
+        if (!Array.isArray(entry) || entry.length !== 2) {
+          return invalid(at);
+        }
+        const start = integer(entry[0], at);
+        const end = integer(entry[1], at);
+        if (start > end) {
+          return invalid(at);
+        }
         return [start, end];
       }),
       weatherId: choice(capture.weatherId, `${path}.capture.weatherId`, [
@@ -309,8 +348,9 @@ function fish(value: unknown, path: string): Fish {
     icon !== null &&
     (!/^fish\/(vanilla|modded)\/[A-Za-z0-9_.-]+\.png$/.test(icon) ||
       icon.includes(".."))
-  )
+  ) {
     return invalid(`${path}.icon`);
+  }
   return {
     id: identity(data.id, `${path}.id`),
     name: text(data.name, `${path}.name`),
@@ -341,8 +381,8 @@ function fish(value: unknown, path: string): Fish {
   };
 }
 function site(value: unknown, path: string): FishingSite {
-  const data = object(value, path),
-    access = object(data.access, `${path}.access`);
+  const data = object(value, path);
+  const access = object(data.access, `${path}.access`);
   return {
     id: identity(data.id, `${path}.id`),
     name: text(data.name, `${path}.name`),
@@ -369,14 +409,17 @@ function unique<T extends { readonly id: string }>(
   values: readonly T[],
   path: string,
 ): void {
-  if (new Set(values.map((value) => value.id)).size !== values.length)
+  if (new Set(values.map((value) => value.id)).size !== values.length) {
     invalid(`${path}.duplicate-id`);
+  }
 }
 function profile(value: unknown, expected: ProfileId): MobileFishProfile {
-  const path = `profiles.${expected}`,
-    data = object(value, path),
-    provenance = object(data.provenance, `${path}.provenance`);
-  if (data.profile !== expected) return invalid(`${path}.profile`);
+  const path = `profiles.${expected}`;
+  const data = object(value, path);
+  const provenance = object(data.provenance, `${path}.provenance`);
+  if (data.profile !== expected) {
+    return invalid(`${path}.profile`);
+  }
   const result: MobileFishProfile = {
     profile: expected,
     provenance: {
@@ -403,17 +446,21 @@ function profile(value: unknown, expected: ProfileId): MobileFishProfile {
   unique(result.fish, `${path}.fish`);
   unique(result.sites, `${path}.sites`);
   unique(result.contentPacks, `${path}.contentPacks`);
-  const fishById = new Map(result.fish.map((item) => [item.id, item])),
-    siteById = new Map(result.sites.map((item) => [item.id, item]));
+  const fishById = new Map(result.fish.map((item) => [item.id, item]));
+  const siteById = new Map(result.sites.map((item) => [item.id, item]));
   const packs = new Set(result.contentPacks.map((pack) => pack.id));
   for (const item of result.fish) {
-    if (!packs.has(item.contentPack))
+    if (!packs.has(item.contentPack)) {
       invalid(`${path}.fish.${item.id}.contentPack`);
+    }
     unique(item.habitats, `${path}.fish.${item.id}.habitats`);
     for (const entry of item.habitats) {
-      if (!packs.has(entry.contentPack)) invalid(`${path}.habitat.contentPack`);
-      if (new Set(entry.siteIds).size !== entry.siteIds.length)
+      if (!packs.has(entry.contentPack)) {
+        invalid(`${path}.habitat.contentPack`);
+      }
+      if (new Set(entry.siteIds).size !== entry.siteIds.length) {
         invalid(`${path}.habitat.duplicate-siteIds`);
+      }
       for (const siteId of entry.siteIds) {
         const site = siteById.get(siteId);
         if (
@@ -423,8 +470,9 @@ function profile(value: unknown, expected: ProfileId): MobileFishProfile {
           site.locationId !== entry.locationId ||
           (entry.locationAreaId !== null &&
             site.locationAreaId !== entry.locationAreaId)
-        )
+        ) {
           invalid(`${path}.habitat.siteIds`);
+        }
       }
     }
   }
@@ -438,18 +486,20 @@ function profile(value: unknown, expected: ProfileId): MobileFishProfile {
             .get(id)
             ?.habitats.some((habitat) => habitat.siteIds.includes(entry.id)),
       )
-    )
+    ) {
       invalid(`${path}.site.references`);
+    }
   }
   return result;
 }
 /** Boundary validation returns a new readonly-shaped current-contract value. */
 export function parseMobileFishData(value: unknown): MobileFishData {
   const data = object(value, "data");
-  if (data.schemaVersion !== 3) return invalid("schemaVersion");
+  if (Object.keys(data).length !== 1) {
+    return invalid("data");
+  }
   const profiles = object(data.profiles, "profiles");
   return {
-    schemaVersion: 3,
     profiles: {
       vanilla: profile(profiles.vanilla, "vanilla"),
       modded: profile(profiles.modded, "modded"),

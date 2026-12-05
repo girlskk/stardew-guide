@@ -64,19 +64,29 @@ import type {
   MobileEquipmentProfile,
 } from "../../../core/domains/equipment/contracts";
 import { selectEquipmentProfile } from "../../../core/domains/equipment/content";
-import { selectContentProfile } from "../../../core/domains/fish/content";
-import { loadData } from "./data";
+import {
+  normalizeSelectedMods,
+  selectContentProfile,
+} from "../../../core/domains/fish/content";
+import { loadFishData } from "./fish-data";
+import { catalogueContentPacks } from "./catalogue-counts";
 import {
   availablePreferences,
+  availableListQueries,
+  defaultListQueries,
   defaultPreferences,
+  normalizePreferenceChanges,
   parsePreferences,
   preferencesSchemaVersion,
 } from "./preferences";
-import type { Preferences } from "./preferences";
+import type { Preferences, ListQueries } from "./preferences";
+
+import { isPlanningWayId } from "./processing-ways";
 
 const storageKey = `stardew-mobile-preferences-v${preferencesSchemaVersion}`;
 interface State {
   readonly preferences: Preferences;
+  readonly queries: ListQueries;
   readonly data: MobileFishData | null;
   readonly error: string | null;
   readonly loading: boolean;
@@ -101,6 +111,8 @@ interface State {
   readonly animalsData: MobileAnimalData | null;
   readonly animalsLoading: boolean;
   readonly animalsError: string | null;
+  readonly cookingPinIds: ReadonlySet<string> | null;
+  readonly monsterPinIds: ReadonlySet<string> | null;
 }
 type Action =
   | { type: "loaded"; data: MobileFishData }
@@ -137,28 +149,20 @@ type Action =
   | { type: "animalsLoaded"; data: MobileAnimalData }
   | { type: "animalsLoad" }
   | { type: "animalsError"; error: string }
+  | { type: "cookingPinsLoaded"; ids: ReadonlySet<string> }
+  | { type: "monsterPinsLoaded"; ids: ReadonlySet<string> }
   | { type: "animalQuery"; changes: Partial<AnimalQuery> }
   | { type: "animalProductQuery"; changes: Partial<AnimalProductQuery> }
   | { type: "plantQuery"; kind: PlantViewKind; changes: Partial<PlantQuery> }
+  | { type: "processingWays"; changes: Readonly<Record<string, boolean>> }
   | { type: "plantingSettings"; changes: Partial<PlantingSettings> }
   | { type: "pin"; id: string };
 
-function reducer(state: State, action: Action): State {
+function transition(state: State, action: Action): State {
   switch (action.type) {
     case "loaded":
       return {
         ...state,
-        preferences: availablePreferences(
-          state.preferences,
-          action.data,
-          state.cropData,
-          state.forageData,
-          state.equipmentData,
-          state.artisanData,
-          state.plantsData,
-          state.devicesData,
-          state.animalsData,
-        ),
         data: action.data,
         loading: false,
         error: null,
@@ -177,19 +181,6 @@ function reducer(state: State, action: Action): State {
         cropData: action.data,
         cropLoading: false,
         cropError: null,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              action.data,
-              state.forageData,
-              state.equipmentData,
-              state.artisanData,
-              state.plantsData,
-              state.devicesData,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "forageLoad":
       return { ...state, forageLoading: true, forageError: null };
@@ -201,67 +192,45 @@ function reducer(state: State, action: Action): State {
         forageData: action.data,
         forageLoading: false,
         forageError: null,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              action.data,
-              state.equipmentData,
-              state.artisanData,
-              state.plantsData,
-              state.devicesData,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "preferences": {
       const preferences = { ...state.preferences, ...action.changes };
       return {
         ...state,
-        preferences: state.data
-          ? availablePreferences(
-              preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              state.equipmentData,
-              state.artisanData,
-              state.plantsData,
-              state.devicesData,
-              state.animalsData,
-            )
-          : preferences,
+        preferences,
       };
     }
     case "query":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          query: { ...state.preferences.query, ...action.changes },
+        queries: {
+          ...state.queries,
+          query: { ...state.queries.query, ...action.changes },
         },
       };
     case "cropQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          cropQuery: { ...state.preferences.cropQuery, ...action.changes },
+        queries: {
+          ...state.queries,
+          cropQuery: { ...state.queries.cropQuery, ...action.changes },
         },
       };
     case "seedQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          seedQuery: { ...state.preferences.seedQuery, ...action.changes },
+        queries: {
+          ...state.queries,
+          seedQuery: { ...state.queries.seedQuery, ...action.changes },
         },
       };
     case "pin": {
       const pins = new Set(state.preferences.pinnedIds);
-      if (pins.has(action.id)) pins.delete(action.id);
-      else pins.add(action.id);
+      if (pins.has(action.id)) {
+        pins.delete(action.id);
+      } else {
+        pins.add(action.id);
+      }
       return {
         ...state,
         preferences: { ...state.preferences, pinnedIds: [...pins] },
@@ -270,9 +239,9 @@ function reducer(state: State, action: Action): State {
     case "forageQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          forageQuery: { ...state.preferences.forageQuery, ...action.changes },
+        queries: {
+          ...state.queries,
+          forageQuery: { ...state.queries.forageQuery, ...action.changes },
         },
       };
     case "equipmentLoad":
@@ -289,19 +258,6 @@ function reducer(state: State, action: Action): State {
         equipmentData: action.data,
         equipmentLoading: false,
         equipmentError: null,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              action.data,
-              state.artisanData,
-              state.plantsData,
-              state.devicesData,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "artisanLoad":
       return { ...state, artisanLoading: true, artisanError: null };
@@ -313,19 +269,6 @@ function reducer(state: State, action: Action): State {
         artisanData: action.data,
         artisanLoading: false,
         artisanError: null,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              state.equipmentData,
-              action.data,
-              state.plantsData,
-              state.devicesData,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "plantsLoad":
       return { ...state, plantsLoading: true, plantsError: null };
@@ -337,19 +280,6 @@ function reducer(state: State, action: Action): State {
         plantsLoading: false,
         plantsError: null,
         plantsData: action.data,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              state.equipmentData,
-              state.artisanData,
-              action.data,
-              state.devicesData,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "devicesLoad":
       return { ...state, devicesLoading: true, devicesError: null };
@@ -361,19 +291,6 @@ function reducer(state: State, action: Action): State {
         devicesLoading: false,
         devicesError: null,
         devicesData: action.data,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              state.equipmentData,
-              state.artisanData,
-              state.plantsData,
-              action.data,
-              state.animalsData,
-            )
-          : state.preferences,
       };
     case "animalsLoad":
       return { ...state, animalsLoading: true, animalsError: null };
@@ -385,35 +302,38 @@ function reducer(state: State, action: Action): State {
         animalsLoading: false,
         animalsError: null,
         animalsData: action.data,
-        preferences: state.data
-          ? availablePreferences(
-              state.preferences,
-              state.data,
-              state.cropData,
-              state.forageData,
-              state.equipmentData,
-              state.artisanData,
-              state.plantsData,
-              state.devicesData,
-              action.data,
-            )
-          : state.preferences,
+      };
+    case "cookingPinsLoaded":
+      if (state.cookingPinIds === action.ids) {
+        return state;
+      }
+      return {
+        ...state,
+        cookingPinIds: action.ids,
+      };
+    case "monsterPinsLoaded":
+      if (state.monsterPinIds === action.ids) {
+        return state;
+      }
+      return {
+        ...state,
+        monsterPinIds: action.ids,
       };
     case "animalQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          animalQuery: { ...state.preferences.animalQuery, ...action.changes },
+        queries: {
+          ...state.queries,
+          animalQuery: { ...state.queries.animalQuery, ...action.changes },
         },
       };
     case "animalProductQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           animalProductQuery: {
-            ...state.preferences.animalProductQuery,
+            ...state.queries.animalProductQuery,
             ...action.changes,
           },
         },
@@ -421,10 +341,10 @@ function reducer(state: State, action: Action): State {
     case "deviceQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           deviceQuery: {
-            ...state.preferences.deviceQuery,
+            ...state.queries.deviceQuery,
             ...action.changes,
           },
         },
@@ -432,14 +352,25 @@ function reducer(state: State, action: Action): State {
     case "plantQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           plantQueries: {
-            ...state.preferences.plantQueries,
+            ...state.queries.plantQueries,
             [action.kind]: {
-              ...state.preferences.plantQueries[action.kind],
+              ...state.queries.plantQueries[action.kind],
               ...action.changes,
             },
+          },
+        },
+      };
+    case "processingWays":
+      return {
+        ...state,
+        preferences: {
+          ...state.preferences,
+          processingWaySelections: {
+            ...state.preferences.processingWaySelections,
+            ...action.changes,
           },
         },
       };
@@ -457,18 +388,18 @@ function reducer(state: State, action: Action): State {
     case "honeyQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
-          honeyQuery: { ...state.preferences.honeyQuery, ...action.changes },
+        queries: {
+          ...state.queries,
+          honeyQuery: { ...state.queries.honeyQuery, ...action.changes },
         },
       };
     case "artisanQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           artisanQuery: {
-            ...state.preferences.artisanQuery,
+            ...state.queries.artisanQuery,
             ...action.changes,
           },
         },
@@ -476,10 +407,10 @@ function reducer(state: State, action: Action): State {
     case "equipmentQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           equipmentQuery: {
-            ...state.preferences.equipmentQuery,
+            ...state.queries.equipmentQuery,
             ...action.changes,
           },
         },
@@ -487,15 +418,92 @@ function reducer(state: State, action: Action): State {
     case "trinketQuery":
       return {
         ...state,
-        preferences: {
-          ...state.preferences,
+        queries: {
+          ...state.queries,
           trinketQuery: {
-            ...state.preferences.trinketQuery,
+            ...state.queries.trinketQuery,
             ...action.changes,
           },
         },
       };
   }
+}
+
+const loadedActions = new Set<Action["type"]>([
+  "loaded",
+  "cropLoaded",
+  "forageLoaded",
+  "equipmentLoaded",
+  "artisanLoaded",
+  "plantsLoaded",
+  "devicesLoaded",
+  "animalsLoaded",
+]);
+
+/** Only authoritative data and changed Mod selections can invalidate queries. */
+function reducer(state: State, action: Action): State {
+  let next = transition(state, action);
+  if (next === state) {
+    return state;
+  }
+  if (next.preferences.selectedMods !== state.preferences.selectedMods) {
+    const normalized = normalizeSelectedMods(
+      next.preferences.selectedMods,
+      catalogueContentPacks,
+    );
+    const prior = state.preferences.selectedMods;
+    const selectedMods =
+      normalized.length === prior.length &&
+      normalized.every((id, index) => id === prior[index])
+        ? prior
+        : normalized;
+    next = { ...next, preferences: { ...next.preferences, selectedMods } };
+  }
+  const loaded = loadedActions.has(action.type);
+  if (
+    loaded ||
+    action.type === "preferences" ||
+    action.type === "cookingPinsLoaded" ||
+    action.type === "monsterPinsLoaded"
+  ) {
+    const preferences = availablePreferences(
+      next.preferences,
+      next.data,
+      next.cropData,
+      next.forageData,
+      next.equipmentData,
+      next.artisanData,
+      next.plantsData,
+      next.devicesData,
+      next.animalsData,
+      next.cookingPinIds,
+      next.monsterPinIds,
+    );
+    if (preferences !== next.preferences) {
+      next = { ...next, preferences };
+    }
+  }
+  if (
+    !loaded &&
+    next.preferences.selectedMods === state.preferences.selectedMods
+  ) {
+    return next;
+  }
+  return {
+    ...next,
+    queries: availableListQueries(
+      next.queries,
+      next.preferences.selectedMods,
+      next.data,
+      next.cropData,
+      next.forageData,
+      next.equipmentData,
+      next.artisanData,
+      next.plantsData,
+      next.devicesData,
+      next.animalsData,
+    ),
+  };
 }
 
 interface MobileContext extends State {
@@ -508,6 +516,7 @@ interface MobileContext extends State {
   readonly devicesProfile: MobileDeviceProfile | null;
   readonly animalsProfile: MobileAnimalProfile | null;
   readonly storageError: string | null;
+  ensureFish(): void;
   retry(): void;
   ensureCrops(loader: () => Promise<MobileCropData>): void;
   retryCrops(): void;
@@ -528,6 +537,10 @@ interface MobileContext extends State {
   updateAnimalProductQuery(changes: Partial<AnimalProductQuery>): void;
   updatePlantQuery(kind: PlantViewKind, changes: Partial<PlantQuery>): void;
   updatePlantingSettings(changes: Partial<PlantingSettings>): void;
+  applyProcessingWaySelection(
+    visibleDeviceIds: readonly string[],
+    selectedDeviceIds: readonly string[],
+  ): void;
   updatePreferences(changes: Partial<Preferences>): void;
   updateQuery(changes: Partial<FishQuery>): void;
   updateCropQuery(changes: Partial<CropQuery>): void;
@@ -538,11 +551,18 @@ interface MobileContext extends State {
   updateArtisanQuery(changes: Partial<ArtisanQuery>): void;
   updateHoneyQuery(changes: Partial<HoneyQuery>): void;
   togglePin(id: string): void;
+  registerCookingPins(ids: ReadonlySet<string>): void;
+  registerMonsterPins(ids: ReadonlySet<string>): void;
 }
 const Context = createContext<MobileContext | null>(null);
+const CatalogueNavigationContext = createContext<{
+  readonly selectedMods: Preferences["selectedMods"];
+  readonly storageError: string | null;
+} | null>(null);
 
 export function MobileProvider({ children }: PropsWithChildren) {
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [cropAttempt, setCropAttempt] = useState(0);
   const cropLoader = useRef<(() => Promise<MobileCropData>) | null>(null);
@@ -562,6 +582,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
   const animalsLoader = useRef<(() => Promise<MobileAnimalData>) | null>(null);
   const [state, dispatch] = useReducer(reducer, undefined, (): State => ({
     preferences: defaultPreferences(),
+    queries: defaultListQueries(),
     data: null,
     error: null,
     loading: true,
@@ -586,6 +607,8 @@ export function MobileProvider({ children }: PropsWithChildren) {
     animalsData: null,
     animalsLoading: false,
     animalsError: null,
+    cookingPinIds: null,
+    monsterPinIds: null,
   }));
 
   // Hydrate once. A storage failure does not prevent an in-memory session.
@@ -595,22 +618,33 @@ export function MobileProvider({ children }: PropsWithChildren) {
       dispatch({ type: "preferences", changes: parsePreferences(stored) });
     } catch {
       setStorageError("无法读取本地设置，本次选择仍可正常使用。");
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!attempt) {
+      return;
+    }
     let active = true;
     dispatch({ type: "load" });
-    void loadData().then(
+    void loadFishData().then(
       (data) => {
-        if (active) dispatch({ type: "loaded", data });
+        if (active) {
+          dispatch({ type: "loaded", data });
+        }
       },
-      () => {
-        if (active)
+      (error: unknown) => {
+        if (active) {
+          if (process.env.TARO_ENV === "weapp") {
+            console.warn("鱼类与钓点资料加载失败", error);
+          }
           dispatch({
             type: "error",
             error: "资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -619,19 +653,24 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [attempt]);
 
   useEffect(() => {
-    if (!cropAttempt || !cropLoader.current) return;
+    if (!cropAttempt || !cropLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "cropLoad" });
     void cropLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "cropLoaded", data });
+        if (active) {
+          dispatch({ type: "cropLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "cropError",
             error: "作物资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -640,20 +679,25 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [cropAttempt]);
 
   useEffect(() => {
-    if (!forageAttempt || !forageLoader.current) return;
+    if (!forageAttempt || !forageLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "forageLoad" });
     void forageLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "forageLoaded", data });
+        if (active) {
+          dispatch({ type: "forageLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "forageError",
             error:
               "采集品资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -662,19 +706,24 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [forageAttempt]);
 
   useEffect(() => {
-    if (!equipmentAttempt || !equipmentLoader.current) return;
+    if (!equipmentAttempt || !equipmentLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "equipmentLoad" });
     void equipmentLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "equipmentLoaded", data });
+        if (active) {
+          dispatch({ type: "equipmentLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "equipmentError",
             error: "装备资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -683,20 +732,25 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [equipmentAttempt]);
 
   useEffect(() => {
-    if (!artisanAttempt || !artisanLoader.current) return;
+    if (!artisanAttempt || !artisanLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "artisanLoad" });
     void artisanLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "artisanLoaded", data });
+        if (active) {
+          dispatch({ type: "artisanLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "artisanError",
             error:
               "工匠物品资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -705,19 +759,24 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [artisanAttempt]);
 
   useEffect(() => {
-    if (!plantsAttempt || !plantsLoader.current) return;
+    if (!plantsAttempt || !plantsLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "plantsLoad" });
     void plantsLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "plantsLoaded", data });
+        if (active) {
+          dispatch({ type: "plantsLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "plantsError",
             error: "植物资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -725,19 +784,24 @@ export function MobileProvider({ children }: PropsWithChildren) {
     };
   }, [plantsAttempt]);
   useEffect(() => {
-    if (!devicesAttempt || !devicesLoader.current) return;
+    if (!devicesAttempt || !devicesLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "devicesLoad" });
     void devicesLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "devicesLoaded", data });
+        if (active) {
+          dispatch({ type: "devicesLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "devicesError",
             error: "设备资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -745,20 +809,25 @@ export function MobileProvider({ children }: PropsWithChildren) {
     };
   }, [devicesAttempt]);
   useEffect(() => {
-    if (!animalsAttempt || !animalsLoader.current) return;
+    if (!animalsAttempt || !animalsLoader.current) {
+      return;
+    }
     let active = true;
     dispatch({ type: "animalsLoad" });
     void animalsLoader.current().then(
       (data) => {
-        if (active) dispatch({ type: "animalsLoaded", data });
+        if (active) {
+          dispatch({ type: "animalsLoaded", data });
+        }
       },
       () => {
-        if (active)
+        if (active) {
           dispatch({
             type: "animalsError",
             error:
               "动物与畜产品资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
+        }
       },
     );
     return () => {
@@ -766,7 +835,9 @@ export function MobileProvider({ children }: PropsWithChildren) {
     };
   }, [animalsAttempt]);
   useEffect(() => {
-    if (!state.data) return;
+    if (!hydrated) {
+      return;
+    }
     try {
       Taro.setStorageSync(storageKey, {
         schemaVersion: preferencesSchemaVersion,
@@ -778,8 +849,9 @@ export function MobileProvider({ children }: PropsWithChildren) {
         "当前选择尚未保存，关闭后可能丢失；本次会话仍可继续使用。",
       );
     }
-  }, [state.data, state.preferences]);
+  }, [hydrated, state.preferences]);
 
+  const ensureFish = useCallback(() => setAttempt((value) => value || 1), []);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   const ensureCrops = useCallback((loader: () => Promise<MobileCropData>) => {
     cropLoader.current = loader;
@@ -889,9 +961,27 @@ export function MobileProvider({ children }: PropsWithChildren) {
       dispatch({ type: "plantingSettings", changes }),
     [],
   );
+  const applyProcessingWaySelection = useCallback(
+    (
+      visibleDeviceIds: readonly string[],
+      selectedDeviceIds: readonly string[],
+    ) => {
+      const selected = new Set(selectedDeviceIds);
+      const changes = Object.fromEntries(
+        visibleDeviceIds
+          .filter(isPlanningWayId)
+          .map((id) => [id, selected.has(id)]),
+      );
+      dispatch({ type: "processingWays", changes });
+    },
+    [],
+  );
   const updatePreferences = useCallback(
     (changes: Partial<Preferences>) =>
-      dispatch({ type: "preferences", changes }),
+      dispatch({
+        type: "preferences",
+        changes: normalizePreferenceChanges(changes),
+      }),
     [],
   );
   const updateQuery = useCallback(
@@ -908,6 +998,14 @@ export function MobileProvider({ children }: PropsWithChildren) {
   );
   const togglePin = useCallback(
     (id: string) => dispatch({ type: "pin", id }),
+    [],
+  );
+  const registerMonsterPins = useCallback(
+    (ids: ReadonlySet<string>) => dispatch({ type: "monsterPinsLoaded", ids }),
+    [],
+  );
+  const registerCookingPins = useCallback(
+    (ids: ReadonlySet<string>) => dispatch({ type: "cookingPinsLoaded", ids }),
     [],
   );
   const updateForageQuery = useCallback(
@@ -999,6 +1097,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
       devicesProfile,
       animalsProfile,
       storageError,
+      ensureFish,
       retry,
       ensureCrops,
       retryCrops,
@@ -1019,6 +1118,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
       updateAnimalProductQuery,
       updatePlantQuery,
       updatePlantingSettings,
+      applyProcessingWaySelection,
       updateArtisanQuery,
       updateHoneyQuery,
       updatePreferences,
@@ -1029,6 +1129,8 @@ export function MobileProvider({ children }: PropsWithChildren) {
       updateEquipmentQuery,
       updateTrinketQuery,
       togglePin,
+      registerCookingPins,
+      registerMonsterPins,
     }),
     [
       state,
@@ -1041,6 +1143,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
       devicesProfile,
       animalsProfile,
       storageError,
+      ensureFish,
       retry,
       ensureCrops,
       retryCrops,
@@ -1061,6 +1164,7 @@ export function MobileProvider({ children }: PropsWithChildren) {
       updateAnimalProductQuery,
       updatePlantQuery,
       updatePlantingSettings,
+      applyProcessingWaySelection,
       updateArtisanQuery,
       updateHoneyQuery,
       updatePreferences,
@@ -1071,13 +1175,45 @@ export function MobileProvider({ children }: PropsWithChildren) {
       updateEquipmentQuery,
       updateTrinketQuery,
       togglePin,
+      registerCookingPins,
+      registerMonsterPins,
     ],
   );
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  const selectedMods = state.preferences.selectedMods;
+  const navigation = useMemo(
+    () => ({ selectedMods, storageError }),
+    [selectedMods, storageError],
+  );
+  return (
+    <Context.Provider value={value}>
+      <CatalogueNavigationContext.Provider value={navigation}>
+        {children}
+      </CatalogueNavigationContext.Provider>
+    </Context.Provider>
+  );
 }
 
 export function useMobile(): MobileContext {
   const context = useContext(Context);
-  if (!context) throw new Error("MobileProvider is required");
+  if (!context) {
+    throw new Error("MobileProvider is required");
+  }
+  return context;
+}
+
+export function useCatalogueNavigation() {
+  const context = useContext(CatalogueNavigationContext);
+  if (!context) {
+    throw new Error("MobileProvider is required");
+  }
+  return context;
+}
+
+export function useFishCatalogue(): MobileContext {
+  const context = useMobile();
+  const { ensureFish } = context;
+  useEffect(() => {
+    ensureFish();
+  }, [ensureFish]);
   return context;
 }

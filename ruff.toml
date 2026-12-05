@@ -1,0 +1,15 @@
+target-version = "py312"
+line-length = 88
+indent-width = 4
+cache-dir = ".build/ruff"
+force-exclude = true
+extend-exclude = [".build", "data_sources", "outputs", "node_modules"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[format]
+indent-style = "space"
+quote-style = "double"
+line-ending = "auto"
+docstring-code-format = true

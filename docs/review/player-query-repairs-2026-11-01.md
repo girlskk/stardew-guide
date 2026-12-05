@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/player-query-repairs-bounded.json":{"candidate":"work/.build/player-query-repairs/candidate-final4/index.html","status":"pass"},"../../outputs/checks/current/player-query-repairs-browser.json":{"batch":"entity-details","startedAt":"2026-11-01T08:25:21.353Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\player-query-repairs\\build-final4","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\player-query-repairs\\candidate-final4\\index.html","/artifact/bytes":27837107},"../../outputs/checks/current/player-query-repairs-delivery.json":{"batch":"player-query-repairs-2026-11-01","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\player-query-repairs\\build-final4","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\player-query-repairs\\candidate-final4\\index.html","status":"passed"}} -->
 
 保留用途：玩家查询全部问题与手机弹窗外框修复的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -41,17 +40,17 @@
 
 最终candidate-final4/index为27,837,107字节，build-final4为同批输入，4次fresh构建均使用统一入口，未修改生成HTML。第一候选定位处理processing独立页缺少共同CSS、旧按钮样式覆盖、combat配方镜像和局部内容投影；第二候选补全以上并通过160独立case（检查选择器与缩写ID预期修正后必要补跑）；第三候选仅精简机器来源名称为其自身链接；第四候选针对实测首次打开超预算，只优化本次调用内索引与紧邻冗余验证。正式前26,803,076字节旧index只读完整比较已完成，交付后不伪称能重新读取旧index或保留备份。
 
-[完整有限比较](../../outputs/checks/current/player-query-repairs-bounded.json)保护38模型：34原字节相同，两料理模型由独立原生证明（当时输出：`outputs/checks/current/player-query-repairs-cooking-regression.json`）覆盖，两combat模型只允许已声明的报价／条件／手套／马龙字段，原始ID、价格、GSQ、证据与其余字段严格保护。12页、12报告及全壳完整比较；33修改资源、2新增资源、12精确literal，无整模型／整JSON忽略。278×2＝556冻结生产输入与当前源码相等。
+完整有限比较（原回执 `outputs/checks/current/player-query-repairs-bounded.json` 已退出）保护38模型：34原字节相同，两料理模型由独立原生证明（当时输出：`outputs/checks/current/player-query-repairs-cooking-regression.json`）覆盖，两combat模型只允许已声明的报价／条件／手套／马龙字段，原始ID、价格、GSQ、证据与其余字段严格保护。12页、12报告及全壳完整比较；33修改资源、2新增资源、12精确literal，无整模型／整JSON忽略。278×2＝556冻结生产输入与当前源码相等。
 
 料理主目录110／893保持，detailItems165／515，原生机器207／1623条获取、439／4589 cases。169旧机器获取逐原生分支证明，359原生来源逐分支重投影、266 compiled镜像逐完整链退出；Mod16条尚未核实的独有路线继续保留中文待核，不能静默删除。退出4旧非法变体只限V果汁中的小麦／啤酒花／茶叶（原生先匹配啤酒／淡啤酒／绿茶）及M无合法金星投入产出的风味酸奶。共同旧变体价格、食用、效果及原始refs无回归；23原生商店exact中文变化逐项记结果。42破坏负例全部拒绝。
 
 最终实际产物检查（当时输出：`outputs/checks/current/player-query-repairs-checks.json`）6项新执行通过（含29组料理及其模型）；不受最终性能源码影响的战斗、语义列、views、动物页保留原实际检查身份，通过38模型和执行源逐字继承证明绑定。第三→四候选38模型相等，556输入仅两个声明验证源各环境变化，见最终继承（当时输出：`outputs/checks/current/player-query-repairs-final4-inheritance.json`）。不把继承写成重新执行。
 
-[实际浏览器](../../outputs/checks/current/player-query-repairs-browser.json)在Windows Chrome156.0.8078.74执行file／HTTP×原版／Mod×PC／390×844触摸模拟，最终第四候选一次160／160独立case、三类运行错误0。覆盖所有声明／动态弹窗×外框、滚到底、844×390横屏、关闭返回／焦点、配置草稿取消及应用，机器／报价／食用／品质／口味／未知价格、材料／来源导航、独立报告及部分Mod停用恢复。8幅人工实看在第三候选完成；第四只变严格验证，无view／CSS／模板／模型变化，最终实际DOM／几何仍重新全验。验收图片退出后只保留精简核对结论，不承诺真机或其他浏览器。
+实际浏览器（原回执 `outputs/checks/current/player-query-repairs-browser.json` 已退出）在Windows Chrome156.0.8078.74执行file／HTTP×原版／Mod×PC／390×844触摸模拟，最终第四候选一次160／160独立case、三类运行错误0。覆盖所有声明／动态弹窗×外框、滚到底、844×390横屏、关闭返回／焦点、配置草稿取消及应用，机器／报价／食用／品质／口味／未知价格、材料／来源导航、独立报告及部分Mod停用恢复。8幅人工实看在第三候选完成；第四只变严格验证，无view／CSS／模板／模型变化，最终实际DOM／几何仍重新全验。验收图片退出后只保留精简核对结论，不承诺真机或其他浏览器。
 
 性能before（原批次测量，旧同用途机器文件已退出）在实施前真实26,803,076字节正式文件采集，性能after（原始数字与执行身份已作为后续实体覆盖修复的before保留）读取最终第四候选。两次均8组40样本、同Chrome／CPU／计时／预算。第三候选全部操作成功，但HTTP Mod首次median1362.9ms超1320.5ms，已保留精简失败身份；实际phase定位4次全量验证，单次局部Map减少重复Set，退出runtime紧邻重复检查，未裁资料、未缓存可变对象通过结果、未改预算。最终8组全部median／max过原预算、40操作成功、错误0；源码新增4个验证后再改坏同一对象必须拒绝的反例通过。没有重测全站其他交互或宣称全域提速。
 
-[本地交付](../../outputs/checks/current/player-query-repairs-delivery.json)按现役适配写回15输出，index最后；完整baseline index及两gzip推进，gzip真解压等同完整bundle。正式index的严格校验（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）38完整模型、12页／12报告、556现源副本与26破坏负例通过。未提交、推送或部署。
+本地交付（原回执 `outputs/checks/current/player-query-repairs-delivery.json` 已退出）按现役适配写回15输出，index最后；完整baseline index及两gzip推进，gzip真解压等同完整bundle。正式index的严格校验（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）38完整模型、12页／12报告、556现源副本与26破坏负例通过。未提交、推送或部署。
 
 ## 清理与后续边界
 

@@ -1,0 +1,36 @@
+.notes {
+  margin-top: 24px;
+  border: 1px solid #e1e8de;
+  border-radius: 22px;
+  background: #fff;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 84px;
+  margin: 0;
+  padding: 16px 24px;
+  background: transparent;
+  color: #456b4f;
+  text-align: left;
+  font-size: 25px;
+  line-height: 1.6;
+}
+.toggle::after {
+  border: 0;
+}
+.content {
+  margin: 0 24px;
+  padding: 12px 0 24px;
+  border-top: 1px solid #e9eee5;
+}
+.note {
+  display: block;
+  margin-top: 8px;
+  color: #75826f;
+  font-size: 23px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,32 @@
+.entries {
+  display: grid;
+  gap: 12px;
+}
+
+.entry {
+  width: 100%;
+  margin: 0;
+  padding: 14px 20px;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  white-space: normal;
+}
+
+.entry::after {
+  border: 0;
+}
+
+.copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.description {
+  display: block;
+  color: #596757;
+  font-size: 24px;
+  line-height: 1.45;
+}

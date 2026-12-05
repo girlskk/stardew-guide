@@ -1,14 +1,19 @@
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsAnimalQuery } from "../../../../../core/domains/animals/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
-import { useMemo, useRef, useState } from "react";
+
+import { useMemo } from "react";
 import {
   animalEntityId,
   queryAnimals,
 } from "../../../../../core/domains/animals/catalogue";
-import type {
-  Animal,
-  AnimalQuery,
-} from "../../../../../core/domains/animals/contracts";
+import type { Animal } from "../../../../../core/domains/animals/contracts";
 import { loadAnimalsData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import { CatalogueCard } from "../../../ui/catalogue-card";
@@ -16,7 +21,6 @@ import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
@@ -29,12 +33,6 @@ import {
 import common from "../../../ui/mobile.module.scss";
 import styles from "../../../ui/animals.module.scss";
 
-const session = { scrollTop: 0, expanded: false };
-const sorts: readonly { value: AnimalQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "purchase-asc", label: "购买参考从低到高" },
-  { value: "maturity-asc", label: "成年时间从短到长" },
-];
 function AnimalCard({
   animal,
   pinned,
@@ -49,6 +47,7 @@ function AnimalCard({
       data-animal-id={animal.id}
       name={animal.name}
       english={animal.en}
+      nativeId={animal.id}
       icon={animal.icon}
       iconFit="aspectFit"
       packId={animal.contentPack}
@@ -81,22 +80,16 @@ export default function AnimalsListPage() {
     ensureAnimals,
     retryAnimals,
     preferences,
+    queries,
     updateAnimalQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  useListSession(() => {
     ensureAnimals(loadAnimalsData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateAnimalQuery({ ...defaultsAnimalQuery });
   });
-  const query = preferences.animalQuery;
+  const query = queries.animalQuery;
   const results = useMemo(
     () =>
       animalsProfile
@@ -127,41 +120,37 @@ export default function AnimalsListPage() {
           </Button>
         )}
       </View>
-      <View className={common.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={common.linkButton}
-          aria-label={expanded ? "收起动物筛选" : "展开动物筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && animalsProfile && (
-        <View className={common.filters}>
-          <Choice
-            label="动物内容来源"
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="所需建筑"
+          value={query.housingId}
+          options={[
+            { value: "all", label: "全部建筑" },
+            ...Array.from(
+              new Map(
+                (animalsProfile?.animals ?? []).map((animal) => [
+                  animal.housing.id,
+                  { value: animal.housing.id, label: animal.housing.label },
+                ]),
+              ).values(),
+            ),
+          ]}
+          onChange={(housingId) => updateAnimalQuery({ housingId })}
+        />
+        {animalsProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-animals"
+            packs={catalogueSourcePacks(
+              animalsProfile.contentPacks,
+              animalsProfile.animals,
+            )}
             value={query.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...animalsProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateAnimalQuery({ contentPack })}
+            onApply={(contentPack) => updateAnimalQuery({ contentPack })}
           />
-          <Choice
-            label="动物结果排序"
-            value={query.sort}
-            options={sorts}
-            onChange={(sort) => updateAnimalQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!animalsProfile && !animalsError && (
         <EmptyState
@@ -198,10 +187,6 @@ export default function AnimalsListPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其他动物" : "动物列表"}
-            note={`找到 ${results.total} 种`}
-          />
           <View role="list" aria-label="动物查询结果">
             {results.others.map((animal) => (
               <AnimalCard
@@ -221,7 +206,9 @@ export default function AnimalsListPage() {
               <Button
                 className={common.linkButton}
                 onClick={() =>
-                  updateAnimalQuery({ search: "", contentPack: "all" })
+                  updateAnimalQuery({
+                    ...defaultsAnimalQuery,
+                  })
                 }
               >
                 清空搜索与筛选 →

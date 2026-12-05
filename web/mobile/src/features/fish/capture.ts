@@ -37,7 +37,9 @@ function conditionKey(habitat: Habitat, field: CaptureField): string | null {
           )
         : null;
     case "time":
-      if (habitat.capture.method === "trap") return "trap:overnight";
+      if (habitat.capture.method === "trap") {
+        return "trap:overnight";
+      }
       return habitat.capture.times.length
         ? JSON.stringify(
             [...habitat.capture.times].sort(([a, b], [c, d]) => a - c || b - d),
@@ -84,11 +86,35 @@ export function captureLocations(
   return [...locations].map(([id, location]) => ({ id, ...location }));
 }
 
+/** Group identical player-visible facts without dropping native capture rules. */
+export function captureRuleGroups(
+  habitats: readonly Habitat[],
+): readonly (readonly [Habitat, ...Habitat[]])[] {
+  const groups = new Map<string, [Habitat, ...Habitat[]]>();
+  for (const habitat of habitats) {
+    const key = JSON.stringify([
+      habitat.seasons,
+      habitat.capture,
+      { ...habitat.context, ruleKey: null },
+      habitat.siteIds,
+      habitat.notes,
+    ]);
+    const group = groups.get(key);
+    if (group) {
+      group.push(habitat);
+    } else {
+      groups.set(key, [habitat]);
+    }
+  }
+  return [...groups.values()];
+}
+
 /** A conservative width estimate for abbreviated mobile labels. */
 export function displayUnits(value: string): number {
   let width = 0;
-  for (const character of value)
+  for (const character of value) {
     width += character.charCodeAt(0) < 128 ? 0.5 : 1;
+  }
   return width;
 }
 

@@ -5,6 +5,8 @@ export interface CatalogueCategory {
   readonly route?:
     | "/crop/pages/crops/index"
     | "/crop/pages/seeds/index"
+    | "/cooking/pages/list/index"
+    | "/monsters/pages/list/index"
     | "/forage/pages/list/index"
     | "/equipment/pages/list/index"
     | "/artisan/pages/list/index"
@@ -93,7 +95,8 @@ export const catalogueGroups: readonly CatalogueGroup[] = [
       {
         id: "cooking",
         label: "料理",
-        description: "配方、恢复与增益资料",
+        description: "配方、恢复、增益与原料反查",
+        route: "/cooking/pages/list/index",
       },
     ],
   },
@@ -140,7 +143,8 @@ export const catalogueGroups: readonly CatalogueGroup[] = [
       {
         id: "monsters",
         label: "怪物",
-        description: "出现地点与掉落资料",
+        description: "战斗属性、出现地点与掉落物",
+        route: "/monsters/pages/list/index",
       },
     ],
   },

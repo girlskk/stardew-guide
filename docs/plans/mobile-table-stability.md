@@ -45,7 +45,7 @@
 
 ## 最终验收与本地交付
 
-当前[手机表格交互与冻结修复](mobile-table-stability.md)已完成实现、受影响源／产物与浏览器验收、正式本地交付及current-strict。正式index **40,572,850字节**，当前比较root为`work/.build/mobile-stability/build2`的75份；每场景215项生产输入。22类默认列序／显隐与合法选择、料理data5／prefs5、作物prefs6和其他prefs4保持。
+本批完成实现、受影响源／产物与浏览器验收、正式本地交付及 current-strict。正式 index 为 **40,572,850 字节**，当时使用 `work/.build/mobile-stability/build2` 的 75 份比较输入，该构建目录现已退出。每场景215项生产输入。22类默认列序／显隐与合法选择、料理data5／prefs5、作物prefs6和其他prefs4保持。
 
 全部22类语义表的fixed表头和正文由共同mountColumns登记及共享CSS统一冻结，领域手工类／列位置／name冻结分支退出；长文新入口初始隐藏，溢出一次读取完再批量差异写入，主动关闭设置与focus恢复有效任务、停用释放取消任务。加工矩阵各方式的详情按钮及唯一reader完整退出，金额耗时和PC真实说明保留。
 

@@ -90,7 +90,9 @@ function choice<T extends string>(
   return allowed.find((entry) => entry === value) ?? invalid(path);
 }
 function unique(values: readonly string[], path: string): void {
-  if (new Set(values).size !== values.length) invalid(path + ".duplicate");
+  if (new Set(values).size !== values.length) {
+    invalid(path + ".duplicate");
+  }
 }
 function identities(value: unknown, path: string): string[] {
   const values = array(value, path, identity);
@@ -110,7 +112,7 @@ function four(value: unknown, path: string, signed = false): AnimalValues {
 function icon(value: unknown, path: string): string | null {
   const result = nullable(value, path, identity);
   return result === null ||
-    /^animals\/(vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(result)
+    /^animals\/(vanilla|modded)\/[A-Za-z0-9_-]+\.png$/.test(result)
     ? result
     : invalid(path);
 }
@@ -133,8 +135,9 @@ function buff(value: unknown, path: string): AnimalBuff {
     kind === "timed"
       ? milliseconds === null || milliseconds === 0
       : milliseconds !== null
-  )
+  ) {
     invalid(path + ".duration");
+  }
   return {
     id: identity(row.id, path),
     attributes,
@@ -142,9 +145,9 @@ function buff(value: unknown, path: string): AnimalBuff {
   };
 }
 function productValue(value: unknown, path: string): AnimalProductValue {
-  const row = object(value, path),
-    prices = object(row.prices, path),
-    artifactPrices = object(row.artifactPrices, path);
+  const row = object(value, path);
+  const prices = object(row.prices, path);
+  const artifactPrices = object(row.artifactPrices, path);
   const restoration = nullable(row.restoration, path, (value, at) => {
     const food = object(value, at);
     return {
@@ -185,19 +188,23 @@ function when(value: unknown, path: string): Readonly<Partial<ArtisanEvents>> {
   const result: { -readonly [Key in keyof ArtisanEvents]?: boolean } = {};
   for (const key of Object.keys(row)) {
     const known = eventKeys.find((entry) => entry === key);
-    if (known === undefined) invalid(path + ".event");
+    if (known === undefined) {
+      invalid(path + ".event");
+    }
     result[known] = boolean(row[key], path);
   }
   return result;
 }
 function animal(value: unknown, path: string): Animal {
-  const row = object(value, path),
-    housing = object(row.housing, path),
-    acquisition = object(row.acquisition, path),
-    harvest = object(row.harvest, path);
-  const kind = choice(harvest.kind, path, ["drop", "tool", "dig", "unknown"]),
-    tool = nullable(harvest.tool, path, identity);
-  if ((kind === "tool") !== (tool !== null)) invalid(path + ".harvest");
+  const row = object(value, path);
+  const housing = object(row.housing, path);
+  const acquisition = object(row.acquisition, path);
+  const harvest = object(row.harvest, path);
+  const kind = choice(harvest.kind, path, ["drop", "tool", "dig", "unknown"]);
+  const tool = nullable(harvest.tool, path, identity);
+  if ((kind === "tool") !== (tool !== null)) {
+    invalid(path + ".harvest");
+  }
   const produce = array(row.produce, path, (value, at) => {
     const item = object(value, at);
     return {
@@ -255,7 +262,9 @@ function product(value: unknown, path: string): AnimalProduct {
   const row = object(value, path);
   const animalIds = array(row.animalIds, path, nativeAnimal);
   unique(animalIds, path + ".animalIds");
-  if (!animalIds.length) invalid(path + ".animalIds");
+  if (!animalIds.length) {
+    invalid(path + ".animalIds");
+  }
   const artisan = array(row.artisan, path, (value, at) => {
     const item = object(value, at);
     const dependencyAlternatives = array(
@@ -263,7 +272,9 @@ function product(value: unknown, path: string): AnimalProduct {
       at,
       identities,
     );
-    if (!dependencyAlternatives.length) invalid(at + ".dependencies");
+    if (!dependencyAlternatives.length) {
+      invalid(at + ".dependencies");
+    }
     unique(
       dependencyAlternatives.map((value) => JSON.stringify(value)),
       at + ".alternatives",
@@ -308,33 +319,41 @@ function product(value: unknown, path: string): AnimalProduct {
   };
 }
 function verifyEventCases(product: AnimalProduct, path: string): void {
-  if (!product.eventCases.length) return;
+  if (!product.eventCases.length) {
+    return;
+  }
   const reached = new Set<string>();
   for (let mask = 0; mask < 1 << eventKeys.length; mask++) {
     const active = Object.fromEntries(
       eventKeys.map((key, index) => [key, Boolean(mask & (1 << index))]),
     ) as unknown as ArtisanEvents;
-    if (active.morganAnimalGoodsCurrent && !active.morganAnimalGoods) continue;
+    if (active.morganAnimalGoodsCurrent && !active.morganAnimalGoods) {
+      continue;
+    }
     const matches = product.eventCases.filter((row) =>
       (Object.keys(row.when) as (keyof ArtisanEvents)[]).every(
         (key) => row.when[key] === active[key],
       ),
     );
     const match = matches[0];
-    if (matches.length !== 1 || match === undefined)
+    if (matches.length !== 1 || match === undefined) {
       invalid(path + ".event-coverage");
+    }
     reached.add(match.id);
   }
-  if (reached.size !== product.eventCases.length)
+  if (reached.size !== product.eventCases.length) {
     invalid(path + ".unreachable-event");
+  }
 }
 function profile(
   value: unknown,
   expected: "vanilla" | "modded",
 ): MobileAnimalProfile {
-  const row = object(value, expected),
-    provenance = object(row.provenance, expected);
-  if (row.profile !== expected) invalid(expected);
+  const row = object(value, expected);
+  const provenance = object(row.provenance, expected);
+  if (row.profile !== expected) {
+    invalid(expected);
+  }
   const contentPacks = array(row.contentPacks, expected, (value, at) => {
     const pack = object(value, at);
     return { id: identity(pack.id, at), label: identity(pack.label, at) };
@@ -343,8 +362,8 @@ function profile(
     contentPacks.map((pack) => pack.id),
     expected + ".contentPacks",
   );
-  const animals = array(row.animals, expected + ".animals", animal),
-    products = array(row.products, expected + ".products", product);
+  const animals = array(row.animals, expected + ".animals", animal);
+  const products = array(row.products, expected + ".products", product);
   unique(
     animals.map((row) => row.id),
     expected + ".animals",
@@ -353,11 +372,13 @@ function profile(
     products.map((row) => row.id),
     expected + ".products",
   );
-  const packs = new Set(["V", ...contentPacks.map((pack) => pack.id)]),
-    animalById = new Map(animals.map((animal) => [animal.id, animal])),
-    productById = new Map(products.map((product) => [product.id, product]));
+  const packs = new Set(["V", ...contentPacks.map((pack) => pack.id)]);
+  const animalById = new Map(animals.map((animal) => [animal.id, animal]));
+  const productById = new Map(products.map((product) => [product.id, product]));
   const dependencies = (ids: readonly string[]) => {
-    if (ids.some((id) => !packs.has(id))) invalid(expected + ".dependency");
+    if (ids.some((id) => !packs.has(id))) {
+      invalid(expected + ".dependency");
+    }
   };
   for (const animal of animals) {
     dependencies([
@@ -365,9 +386,11 @@ function profile(
       ...animal.requires,
       ...animal.produce.flatMap((row) => row.requires),
     ]);
-    for (const row of animal.produce)
-      if (!productById.get(row.productId)?.animalIds.includes(animal.id))
+    for (const row of animal.produce) {
+      if (!productById.get(row.productId)?.animalIds.includes(animal.id)) {
         invalid(expected + ".animal-product-reference");
+      }
+    }
   }
   for (const product of products) {
     dependencies([
@@ -378,11 +401,13 @@ function profile(
         ...row.dependencyAlternatives.flat(),
       ]),
     ]);
-    for (const id of product.animalIds)
+    for (const id of product.animalIds) {
       if (
         !animalById.get(id)?.produce.some((row) => row.productId === product.id)
-      )
+      ) {
         invalid(expected + ".product-animal-reference");
+      }
+    }
     verifyEventCases(product, expected + "." + product.id);
   }
   return {
@@ -398,10 +423,11 @@ function profile(
 }
 export function parseMobileAnimalData(value: unknown): MobileAnimalData {
   const row = object(value, "data");
-  if (row.schemaVersion !== 1) invalid("schemaVersion");
+  if (Object.keys(row).length !== 1) {
+    invalid("data");
+  }
   const profiles = object(row.profiles, "profiles");
   return {
-    schemaVersion: 1,
     profiles: {
       vanilla: profile(profiles.vanilla, "vanilla"),
       modded: profile(profiles.modded, "modded"),

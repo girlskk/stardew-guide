@@ -2,6 +2,7 @@ import type {
   Equipment,
   EquipmentKind,
   EquipmentQuery,
+  TrinketQuery,
   MobileEquipmentProfile,
 } from "./contracts";
 export const equipmentKinds: readonly {
@@ -23,13 +24,14 @@ export const equipmentKinds: readonly {
 ];
 export const defaultsEquipmentQuery: EquipmentQuery = Object.freeze({
   search: "",
-  kind: "sword",
+  kind: "all",
   contentPack: "all",
   sort: "level-asc",
 });
 export function normalizeEquipmentQuery(value: unknown): EquipmentQuery {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ...defaultsEquipmentQuery };
+  }
   const input = value as Record<string, unknown>;
   return {
     search: typeof input.search === "string" ? input.search : "",
@@ -43,9 +45,7 @@ export function normalizeEquipmentQuery(value: unknown): EquipmentQuery {
         ? input.contentPack
         : "all",
     sort:
-      input.sort === "name" ||
-      input.sort === "damage-desc" ||
-      input.sort === "sale-desc"
+      input.sort === "name" || input.sort === "damage-desc"
         ? input.sort
         : "level-asc",
   };
@@ -64,8 +64,12 @@ function compareNullable(
   right: number | null,
   descending = false,
 ): number {
-  if (left === null) return right === null ? 0 : 1;
-  if (right === null) return -1;
+  if (left === null) {
+    return right === null ? 0 : 1;
+  }
+  if (right === null) {
+    return -1;
+  }
   return descending ? right - left : left - right;
 }
 export interface EquipmentListResult {
@@ -76,7 +80,9 @@ export interface EquipmentListResult {
 /** Search/order/pin grouping accepts current projected facts; no equipment formulas. */
 export function queryEquipment(
   profile: MobileEquipmentProfile,
-  query: EquipmentQuery,
+  query:
+    | EquipmentQuery
+    | (TrinketQuery & { readonly kind: "trinket"; readonly sort: "name" }),
   pinnedIds: readonly string[],
 ): EquipmentListResult {
   const search = query.search.trim().toLocaleLowerCase("zh-CN");
@@ -84,6 +90,9 @@ export function queryEquipment(
   const items = profile.items.filter(
     (item) =>
       (query.kind === "all" || item.kind === query.kind) &&
+      (!("reforge" in query) ||
+        query.reforge === "all" ||
+        item.trinket?.reforge.status === query.reforge) &&
       (query.contentPack === "all" || item.contentPack === query.contentPack) &&
       (!search ||
         [item.name, item.en, item.id].some((value) =>
@@ -96,9 +105,7 @@ export function queryEquipment(
         ? compareNullable(left.level, right.level)
         : query.sort === "damage-desc"
           ? compareNullable(left.stats.maxDamage, right.stats.maxDamage, true)
-          : query.sort === "sale-desc"
-            ? compareNullable(left.sale.price, right.sale.price, true)
-            : 0) ||
+          : 0) ||
       left.name.localeCompare(right.name, "zh-CN") ||
       left.id.localeCompare(right.id),
   );

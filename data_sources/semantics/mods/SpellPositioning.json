@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "combat.skill-experience.positioning",
+  "gameVersion": "1.6.15.24356",
+  "source": {
+    "id": "KCC.SnS",
+    "version": "2.3.10",
+    "assemblyVersion": "2.3.9.0",
+    "assembly": "Mods/Sword & Sorcery/[SMAPI] Sword & Sorcery/SwordAndSorcerySMAPI.dll",
+    "capturedAt": "2026-11-14T17:38:36.010661+00:00",
+    "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+    "captureMethod": "Complete finite native IL using installed SMAPI Mono.Cecil; game not executed",
+    "snapshotUpgraded": false
+  },
+  "methodIds": [
+    "System.Void SwordAndSorcerySMAPI.ModSnS::Input_ButtonPressed(System.Object,StardewModdingAPI.Events.ButtonPressedEventArgs)",
+    "System.Void SwordAndSorcerySMAPI.Framework.Abilities.Spells::CastSpellWithPosition(SwordAndSorcerySMAPI.Framework.Abilities.Ability,System.Int32,Microsoft.Xna.Framework.Color,System.Action)",
+    "System.Void SwordAndSorcerySMAPI.Framework.Abilities.Spells/PositioningAbil::.ctor(SwordAndSorcerySMAPI.Framework.Abilities.Ability,System.Int32,Microsoft.Xna.Framework.Color,System.Action)",
+    "System.Int32 SwordAndSorcerySMAPI.Framework.Abilities.Spells/PositioningAbil::get_XP()"
+  ],
+  "consumers": [
+    "pipeline/src/stardew_guide/data/combat_rules.py"
+  ],
+  "purpose": "Position confirmation, cancellation and experience multiplier for native positioned spells"
+}

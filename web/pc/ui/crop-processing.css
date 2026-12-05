@@ -1,2 +1,28 @@
-.crop-selectable-table tbody tr{cursor:pointer}.crop-selectable-table tbody tr.crop-row-selected{--guide-fixed-row-bg:#ffe9a3;--guide-fixed-even-bg:#ffe9a3;--guide-fixed-shadow:inset 4px 0 #c69020,2px 0 3px #24392518}.crop-selectable-table tbody tr.crop-row-selected>td{background:#fff2c9!important;border-top:1px solid #dfb950;border-bottom:1px solid #dfb950}.crop-selectable-table tbody tr:focus-visible{outline:2px solid #c69020;outline-offset:-2px}
-.crop-season-label{display:block;font-size:12px;color:#62765e;font-weight:normal;margin-top:3px}
+.crop-selectable-table tbody tr {
+  cursor: pointer;
+}
+
+.crop-selectable-table tbody tr.crop-row-selected {
+  --guide-fixed-row-bg: #ffe9a3;
+  --guide-fixed-even-bg: #ffe9a3;
+  --guide-fixed-shadow: inset 4px 0 #c69020, 2px 0 3px #24392518;
+}
+
+.crop-selectable-table tbody tr.crop-row-selected > td {
+  background: #fff2c9 !important;
+  border-top: 1px solid #dfb950;
+  border-bottom: 1px solid #dfb950;
+}
+
+.crop-selectable-table tbody tr:focus-visible {
+  outline: 2px solid #c69020;
+  outline-offset: -2px;
+}
+
+.crop-season-label {
+  display: block;
+  font-size: 12px;
+  color: #62765e;
+  font-weight: normal;
+  margin-top: 3px;
+}

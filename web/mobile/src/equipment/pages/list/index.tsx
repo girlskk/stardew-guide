@@ -1,24 +1,33 @@
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsEquipmentQuery } from "../../../../../core/domains/equipment/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
+import { useCallback, useMemo, useState } from "react";
+
 import {
   equipmentKinds,
   queryEquipment,
 } from "../../../../../core/domains/equipment/catalogue";
 import type { Equipment } from "../../../../../core/domains/equipment/contracts";
+import { weaponRating } from "../../../../../core/domains/equipment/rating";
 import { loadEquipmentData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
   SectionTitle,
 } from "../../../ui/components";
 import { CatalogueCard } from "../../../ui/catalogue-card";
+import { ListContinuation } from "../../../ui/list-continuation";
 import {
   equipmentSorts,
   kindLabel,
@@ -26,17 +35,23 @@ import {
   rowMetric,
 } from "../../../features/equipment/presentation";
 import styles from "../../../ui/mobile.module.scss";
+import { SortCycle } from "../../../ui/list-toolbar";
 import equipmentStyles from "../../../ui/equipment.module.scss";
-const session = { scrollTop: 0, expanded: false };
+
+const pageSize = 36;
+
 function EquipmentRow({
   item,
   pinned,
   togglePin,
+  showKind,
 }: {
   item: Equipment;
   pinned: boolean;
   togglePin: (id: string) => void;
+  showKind: boolean;
 }) {
+  const rating = weaponRating(item);
   const summary = [rowMetric(item), rowAttributes(item)]
     .filter(Boolean)
     .join(" · ");
@@ -45,11 +60,37 @@ function EquipmentRow({
       data-equipment-id={item.id}
       name={item.name}
       english={item.en}
+      nativeId={item.id}
       icon={item.icon}
       packId={item.contentPack}
       detailLabel={`查看${item.name}装备详情`}
       onOpen={() => openDetail("equipment", item.id)}
       pin={{ pinned, onPin: () => togglePin(item.id) }}
+      tags={
+        showKind ? (
+          <Text
+            className={styles.tag}
+            aria-label={`装备分类：${kindLabel(item.kind)}`}
+            data-equipment-kind={item.kind}
+          >
+            {kindLabel(item.kind)}
+          </Text>
+        ) : undefined
+      }
+      metric={
+        rating ? (
+          <View
+            className={equipmentStyles.ratingMetric}
+            aria-label="武器参考评分"
+          >
+            <Text className={equipmentStyles.ratingCaption}>参考评分</Text>
+            <Text className={equipmentStyles.ratingValue}>
+              {rating.score}
+              <Text className={equipmentStyles.ratingUnit}>/100</Text>
+            </Text>
+          </View>
+        ) : undefined
+      }
       footer={<Text>{summary}</Text>}
     />
   );
@@ -62,31 +103,31 @@ export default function EquipmentListPage() {
     ensureEquipment,
     retryEquipment,
     preferences,
+    queries,
     updateEquipmentQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  const [limit, setLimit] = useState(pageSize);
+  const showMore = useCallback(() => setLimit((count) => count + pageSize), []);
+  function updateQuery(changes: Parameters<typeof updateEquipmentQuery>[0]) {
+    updateEquipmentQuery(changes);
+    setLimit(pageSize);
+  }
+  useListSession(() => {
     ensureEquipment(loadEquipmentData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateQuery({ ...defaultsEquipmentQuery, kind: "all" });
   });
   const results = useMemo(
     () =>
       equipmentProfile
         ? queryEquipment(
             equipmentProfile,
-            preferences.equipmentQuery,
+            queries.equipmentQuery,
             preferences.pinnedIds,
           )
         : null,
-    [equipmentProfile, preferences.equipmentQuery, preferences.pinnedIds],
+    [equipmentProfile, queries.equipmentQuery, preferences.pinnedIds],
   );
   return (
     <Page detail>
@@ -97,94 +138,54 @@ export default function EquipmentListPage() {
           className={styles.searchInput}
           placeholder="搜索中文名、英文名或原生物品 ID"
           aria-label="搜索装备"
-          value={preferences.equipmentQuery.search}
-          onInput={(event) =>
-            updateEquipmentQuery({ search: event.detail.value })
-          }
+          value={queries.equipmentQuery.search}
+          onInput={(event) => updateQuery({ search: event.detail.value })}
           confirmType="search"
         />
-        {preferences.equipmentQuery.search && (
+        {queries.equipmentQuery.search && (
           <Button
             className={styles.clearButton}
             aria-label="清除装备搜索"
-            onClick={() => updateEquipmentQuery({ search: "" })}
+            onClick={() => updateQuery({ search: "" })}
           >
             清除
           </Button>
         )}
       </View>
-      <View className={equipmentStyles.tabs} role="group" aria-label="装备分类">
-        {equipmentKinds.map((kind) => (
-          <Button
-            key={kind.value}
-            className={
-              equipmentStyles.tab +
-              " " +
-              (preferences.equipmentQuery.kind === kind.value
-                ? equipmentStyles.active
-                : "")
-            }
-            aria-label={"筛选" + kind.label + "装备"}
-            aria-pressed={preferences.equipmentQuery.kind === kind.value}
-            onClick={() => updateEquipmentQuery({ kind: kind.value })}
-          >
-            {kind.label}
-          </Button>
-        ))}
-        <Button
-          className={
-            equipmentStyles.tab +
-            " " +
-            (preferences.equipmentQuery.kind === "all"
-              ? equipmentStyles.active
-              : "")
-          }
-          aria-label="筛选全部装备"
-          aria-pressed={preferences.equipmentQuery.kind === "all"}
-          onClick={() => updateEquipmentQuery({ kind: "all" })}
-        >
-          全部
-        </Button>
-      </View>
-      <View className={styles.conditionBar}>
-        <Text>
-          {modSelectionLabel(preferences.selectedMods)} ·{" "}
-          {kindLabel(preferences.equipmentQuery.kind)}
-        </Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={expanded ? "收起装备筛选" : "展开装备筛选"}
-          onClick={() => {
-            const next = !expanded;
-            session.expanded = next;
-            setExpanded(next);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && equipmentProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label="装备内容来源"
-            value={preferences.equipmentQuery.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...equipmentProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateEquipmentQuery({ contentPack })}
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="装备分类"
+          value={queries.equipmentQuery.kind}
+          options={[
+            { value: "all" as const, label: "全部装备" },
+            ...equipmentKinds,
+          ]}
+          onChange={(kind) => updateQuery({ kind })}
+        />
+        {equipmentProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-equipment"
+            packs={catalogueSourcePacks(
+              equipmentProfile.contentPacks,
+              equipmentProfile.items.filter(({ kind }) => kind !== "trinket"),
+            )}
+            value={queries.equipmentQuery.contentPack}
+            onApply={(contentPack) => updateQuery({ contentPack })}
           />
-          <Choice
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar
+        count={results?.total ?? 0}
+        sortControl={
+          <SortCycle
             label="装备结果排序"
-            value={preferences.equipmentQuery.sort}
+            value={queries.equipmentQuery.sort}
             options={equipmentSorts}
-            onChange={(sort) => updateEquipmentQuery({ sort })}
+            onChange={(sort) => updateQuery({ sort })}
           />
-        </View>
-      )}
+        }
+      />
       {storageError && <Notice>{storageError}</Notice>}
       {!equipmentProfile && !equipmentError && (
         <EmptyState
@@ -210,31 +211,35 @@ export default function EquipmentListPage() {
                 note={results.pinned.length + " 件"}
               />
               <View role="list" aria-label="置顶装备">
-                {results.pinned.map((item) => (
+                {results.pinned.slice(0, limit).map((item) => (
                   <EquipmentRow
                     key={item.id}
                     item={item}
                     pinned
                     togglePin={togglePin}
+                    showKind={queries.equipmentQuery.kind === "all"}
                   />
                 ))}
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其它装备" : "装备列表"}
-            note={"找到 " + results.total + " 件"}
-          />
           <View role="list" aria-label="装备查询结果">
-            {results.others.map((item) => (
-              <EquipmentRow
-                key={item.id}
-                item={item}
-                pinned={false}
-                togglePin={togglePin}
-              />
-            ))}
+            {results.others
+              .slice(0, Math.max(0, limit - results.pinned.length))
+              .map((item) => (
+                <EquipmentRow
+                  key={item.id}
+                  item={item}
+                  pinned={false}
+                  togglePin={togglePin}
+                  showKind={queries.equipmentQuery.kind === "all"}
+                />
+              ))}
           </View>
+          <ListContinuation
+            remaining={results.total - limit}
+            onContinue={showMore}
+          />
           {results.total === 0 && (
             <View className={styles.card}>
               <EmptyState
@@ -245,7 +250,7 @@ export default function EquipmentListPage() {
                 className={styles.linkButton}
                 aria-label="清空装备搜索与筛选"
                 onClick={() =>
-                  updateEquipmentQuery({
+                  updateQuery({
                     search: "",
                     kind: "all",
                     contentPack: "all",

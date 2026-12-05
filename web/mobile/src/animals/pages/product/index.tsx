@@ -19,8 +19,8 @@ import {
   SectionTitle,
 } from "../../../ui/components";
 import { QualityTable } from "../../../ui/quality-table";
-import common from "../../../ui/mobile.module.scss";
 import styles from "../../../ui/animals.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
 
 export default function AnimalProductPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function AnimalProductPage() {
   const product = animalsProfile
     ? getAnimalProduct(animalsProfile, id)
     : undefined;
-  if (animalsError)
+  if (animalsError) {
     return (
       <Page detail>
         <EmptyState
@@ -49,7 +49,8 @@ export default function AnimalProductPage() {
         />
       </Page>
     );
-  if (!animalsProfile)
+  }
+  if (!animalsProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -60,7 +61,8 @@ export default function AnimalProductPage() {
         />
       </Page>
     );
-  if (!product)
+  }
+  if (!product) {
     return (
       <Page detail>
         <EmptyState
@@ -69,6 +71,7 @@ export default function AnimalProductPage() {
         />
       </Page>
     );
+  }
   const conditions = {
     professions: preferences.professions,
     bearKnowledge: preferences.bearKnowledge,
@@ -92,6 +95,7 @@ export default function AnimalProductPage() {
         <AnimalHero
           name={value.name}
           english={product.en}
+          nativeId={product.id}
           icon={product.icon}
           packId={product.contentPack}
           pinned={preferences.pinnedIds.includes(product.id)}
@@ -128,9 +132,6 @@ export default function AnimalProductPage() {
             : []),
         ]}
       />
-      {value.restoration === null && (
-        <Text className={styles.note}>不可食用，能量与生命恢复不适用。</Text>
-      )}
       {value.buffs.length > 0 && (
         <>
           <SectionTitle title="食用增益" />
@@ -196,7 +197,7 @@ export default function AnimalProductPage() {
           </View>
         </>
       )}
-      <Text className={common.code}>原生物品 ID · {product.id}</Text>
+      <DataNotes code={product.id} />
     </Page>
   );
 }

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "crop.harvest",
+  "gameVersion": "1.6.15.24356",
+  "source": {
+    "id": "StardewValley",
+    "assembly": "Stardew Valley.dll",
+    "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+    "capturedAt": "2026-11-07T18:19:34.990865+00:00",
+    "captureMethod": "Complete native method IL using installed SMAPI Mono.Cecil; game not executed",
+    "snapshotUpgraded": false
+  },
+  "consumers": [
+    "pipeline/src/stardew_guide/domain/crops/harvest.py",
+    "pipeline/src/stardew_guide/data/mobile_crops.py"
+  ],
+  "purpose": "Manual ordinary-crop farming experience, native scythe branch and sunflower seed transformation",
+  "methodId": "System.Boolean StardewValley.Crop::harvest(System.Int32,System.Int32,StardewValley.TerrainFeatures.HoeDirt,StardewValley.Characters.JunimoHarvester,System.Boolean)"
+}

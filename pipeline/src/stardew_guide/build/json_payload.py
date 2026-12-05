@@ -13,16 +13,18 @@ def encode_json_payload(data: dict, *, format: str) -> str:
     fields, interprets IDs, or calculates domain values.
     """
     if not isinstance(data, dict):
-        raise TypeError('JSON payload must be an object')
+        raise TypeError("JSON payload must be an object")
     if not isinstance(format, str) or not format or format != format.strip():
-        raise ValueError('JSON payload requires an explicit format identity')
-    text = json.dumps(data, ensure_ascii=False, separators=(',', ':'),
-                      allow_nan=False).replace('<', '\\u003c')
-    raw = text.encode('utf-8')
+        raise ValueError("JSON payload requires an explicit format identity")
+    text = json.dumps(
+        data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).replace("<", "\\u003c")
+    raw = text.encode("utf-8")
     wrapper = {
-        'format': format,
-        'bytes': len(raw),
-        'data': base64.b64encode(gzip.compress(raw, mtime=0)).decode('ascii'),
+        "format": format,
+        "bytes": len(raw),
+        "data": base64.b64encode(gzip.compress(raw, mtime=0)).decode("ascii"),
     }
-    return json.dumps(wrapper, ensure_ascii=False, separators=(',', ':'),
-                      allow_nan=False).replace('<', '\\u003c')
+    return json.dumps(
+        wrapper, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).replace("<", "\\u003c")

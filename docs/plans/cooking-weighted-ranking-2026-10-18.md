@@ -52,7 +52,7 @@ PC与手机同一目标配置原生dialog，提供目标复选和对应权重输
 
 独立业务gate14.328秒通过，26独立破坏性负例全部拒绝，全部54模型、18报告及12非料理完整页原字节相同。其他脚本、样式、DOM与外壳保护；仅允许6个料理完整脚本宿主、料理样式、搭配section／帮助和新增目标dialog声明边界，完整当前渲染另按冻结源绑定。初次gate只因负例错误假设mobile脚本独立成宿主而停止；改为实际完整compound宿主后完成，同一候选不变。
 
-上述功能数字和首败修正保留本历史批次身份。该批4份专属机器结果在本轮同用途记录接替后退出，不作为历史计划长期读取依赖，按[页面收敛计划](cooking-query-simplification-2026-10-18.md)统一清理；实际替代与删除状态由新计划记账，不另存归档。滚动的受影响检查（当时输出：`outputs/checks/current/check-run.json`）、实际料理产物（当时输出：`outputs/checks/current/cooking-artifacts.json`）与浏览器验收（当时输出已退出：`outputs/checks/current/browser-validation.json`）只代表各自所标当前执行，不用于追认该批新测。
+上述功能数字和首败修正保留本历史批次身份。该批4份专属机器结果在本轮同用途记录接替后退出，不作为历史计划长期读取依赖，按[页面收敛计划](cooking-query-simplification-2026-10-18.md)统一清理；实际替代与删除状态由新计划记账，不另存归档。滚动的受影响检查（当时输出：`outputs/checks/current/check-run.json`）、实际料理产物（旧结果已退出，当时输出 `outputs/checks/current/cooking-artifacts.json`）与浏览器验收（当时输出已退出：`outputs/checks/current/browser-validation.json`）只代表各自所标当前执行，不用于追认该批新测。
 
 
 ## 正式产物与视觉

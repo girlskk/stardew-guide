@@ -53,10 +53,23 @@ export interface SeedOffer {
   readonly contentPacks: readonly string[];
   readonly sourceRefs: readonly string[];
 }
+export interface SeedMethodMaterialCost {
+  readonly id: string;
+  readonly name: string;
+  /** Material units per seed produced. */
+  readonly amount: number;
+  readonly profession: {
+    readonly id: string;
+    readonly name: string;
+    readonly amount: number;
+  };
+}
+
 export interface SeedMethod {
   readonly id: string;
   readonly label: string;
   readonly notes: readonly string[];
+  readonly materialCost: SeedMethodMaterialCost | null;
   readonly contentPacks: readonly string[];
   readonly sourceRefs: readonly string[];
 }
@@ -74,6 +87,8 @@ export interface CropSeed {
   readonly contentPack: string;
   readonly icon: string | null;
   readonly description: string;
+  /** Ordinary seed object sale value, gold per seed, or null if unknown. */
+  readonly salePrice: number | null;
   readonly acquisition: SeedAcquisition;
   readonly sourceRefs: readonly string[];
 }
@@ -90,11 +105,13 @@ export interface CropPlanting {
   /** All current speed conditions and explicit Python-owned applied effects. */
   readonly growth: CropGrowth;
   readonly regrowDays: number | null;
+  /** Harvestable normal/silver/gold/iridium bits (1/2/4/8); null is unverified. */
+  readonly qualityMask: number | null;
   /** Farming XP per successful manual harvest; null is an unverified path. */
   readonly harvestExperience: number | null;
   readonly sickle: boolean;
   readonly trellis: boolean;
-  /** Cultivation conditions only; no fruit yield/bonus-seed presentation. */
+  /** Cultivation conditions and practical harvest choices stated once per rule. */
   readonly cultivationNotes: readonly string[];
   readonly sourceRefs: readonly string[];
 }
@@ -144,8 +161,12 @@ export interface MobileCropProfile {
   readonly fertilizers: readonly CropFertilizer[];
 }
 export interface MobileCropData {
-  readonly schemaVersion: 4;
   readonly profiles: Readonly<Record<CropProfileId, MobileCropProfile>>;
+  /** Vanilla harvests removed by a confirmed native patch in the full Mod profile. */
+  readonly cropAlternatives: readonly {
+    readonly withoutPack: string;
+    readonly crop: Crop;
+  }[];
 }
 export interface SeedDetail {
   readonly seed: CropSeed;
@@ -156,10 +177,11 @@ export interface SeedDetail {
   }[];
 }
 export interface CropQuery {
+  readonly harvestType: "all" | "single" | "repeat";
   readonly search: string;
   readonly season: "all" | CropSeason | "special";
   readonly contentPack: string;
-  readonly sort: "name" | "price-desc" | "price-asc";
+  readonly sort: "price-desc" | "growth-asc";
 }
 export interface CropConditions {
   readonly tiller: boolean;

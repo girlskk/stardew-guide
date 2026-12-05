@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "cooking.semantic-rules",
+  "capturedAt": "2026-10-17T19:52:59.2082575+00:00",
+  "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence",
+  "assemblies": [
+    {
+      "id": "game",
+      "assembly": "Stardew Valley.dll",
+      "assemblyVersion": "1.6.15.24356",
+      "methodIds": [
+        "System.Boolean StardewValley.CraftingRecipe::ItemMatchesForCrafting(StardewValley.Item,System.String)",
+        "System.Void StardewValley.Farmer::doneEating()",
+        "System.Void StardewValley.Item::ModifyItemBuffs(StardewValley.Buffs.BuffEffects)",
+        "System.Int32 StardewValley.Item::healthRecoveredOnConsumption()",
+        "System.Int32 StardewValley.Item::staminaRecoveredOnConsumption()",
+        "System.Collections.Generic.IEnumerable`1<StardewValley.Buff> StardewValley.Item::GetFoodOrDrinkBuffs()",
+        "System.Boolean StardewValley.ItemContextTagManager::DoesTagQueryMatch(System.String,System.Collections.Generic.HashSet`1<System.String>)",
+        "System.Nullable`1<Microsoft.Xna.Framework.Color> StardewValley.ItemContextTagManager::GetColorFromTags(StardewValley.Item)",
+        "System.Void StardewValley.Object::MonsterMusk(StardewValley.Farmer)",
+        "System.Void StardewValley.Object::ModifyItemBuffs(StardewValley.Buffs.BuffEffects)",
+        "System.Int32 StardewValley.Object::healthRecoveredOnConsumption()",
+        "System.Int32 StardewValley.Object::staminaRecoveredOnConsumption()",
+        "System.Collections.Generic.IEnumerable`1<StardewValley.Buff> StardewValley.Object::GetFoodOrDrinkBuffs()",
+        "System.Collections.Generic.IEnumerable`1<StardewValley.Buff> StardewValley.Object::TryCreateBuffsFromData(StardewValley.GameData.Objects.ObjectData,System.String,System.String,System.Single,System.Action`1<StardewValley.Buffs.BuffEffects>)",
+        "System.Single StardewValley.Object::getPriceAfterMultipliers(System.Single,System.Int64)",
+        "System.Boolean StardewValley.Objects.Cask::IsValidCaskLocation()",
+        "StardewValley.Item StardewValley.Objects.Cask::OutputCask(StardewValley.Object,StardewValley.Item,System.Boolean,StardewValley.GameData.Machines.MachineItemOutput,StardewValley.Farmer,System.Nullable`1<System.Int32>&)",
+        "System.Void StardewValley.Objects.Cask::DayUpdate()",
+        "System.Single StardewValley.Objects.Cask::GetDaysForQuality(System.Int32)",
+        "System.Int32 StardewValley.Objects.Cask::GetNextQuality(System.Int32)",
+        "System.Void StardewValley.Objects.Cask::checkForMaturity()",
+        "System.Void StardewValley.Objects.ColoredObject::drawInMenu(Microsoft.Xna.Framework.Graphics.SpriteBatch,Microsoft.Xna.Framework.Vector2,System.Single,System.Single,System.Single,StardewValley.StackDrawType,Microsoft.Xna.Framework.Color,System.Boolean)",
+        "System.Nullable`1<Microsoft.Xna.Framework.Color> StardewValley.Menus.TailoringMenu::GetDyeColor(StardewValley.Item)",
+        "StardewValley.Buffs.BuffEffects StardewValley.Buffs.BuffManager::GetValues()",
+        "System.Void StardewValley.Buffs.BuffManager::Apply(StardewValley.Buff)"
+      ]
+    },
+    {
+      "id": "SpaceCore",
+      "assembly": "Mods/SpaceCore/SpaceCore.dll",
+      "assemblyVersion": "1.28.4.0",
+      "methodIds": [
+        "System.Void SpaceCore.CustomCraftingRecipe::.cctor()",
+        "System.Void SpaceCore.Skills/SkillBuff::OnAdded()",
+        "System.Void SpaceCore.Skills/SkillBuff::OnRemoved()",
+        "StardewValley.CraftingRecipe SpaceCore.Patches.CraftingRecipePatcher::RedirectedCreateRecipe(System.String,System.Boolean)"
+      ]
+    },
+    {
+      "id": "ExtraMachineConfig",
+      "assembly": "Mods/ExtraMachineConfig/ExtraMachineConfig.dll",
+      "assemblyVersion": "1.0.0.0",
+      "methodIds": [
+        "System.Collections.Generic.IList`1<StardewValley.Item> Selph.StardewMods.ExtraMachineConfig.ExtraMachineConfigApi::GetFuelsForThisRecipe(StardewValley.GameData.Machines.MachineItemOutput,StardewValley.Item,StardewValley.Inventories.IInventory)",
+        "System.Collections.Generic.List`1<StardewValley.Item> Selph.StardewMods.ExtraMachineConfig.CraftingHarmonyPatcher::getUsedIngredients(System.Collections.Generic.List`1<StardewValley.Inventories.IInventory>,System.Collections.Generic.List`1<StardewValley.Inventories.IInventory>)",
+        "System.Void Selph.StardewMods.ExtraMachineConfig.MachineHarmonyPatcher::.cctor()",
+        "System.Int32 Selph.StardewMods.ExtraMachineConfig.Utils::getItemCountInListByTags(System.Collections.Generic.IList`1<StardewValley.Item>,System.String)",
+        "System.Collections.Generic.IList`1<Selph.StardewMods.ExtraMachineConfig.Utils/AdditionalFuelSettings> Selph.StardewMods.ExtraMachineConfig.Utils::GetExtraRequirementsImpl(StardewValley.GameData.Machines.MachineItemOutput,System.Boolean)",
+        "StardewValley.Item Selph.StardewMods.ExtraMachineConfig.Utils::applyCraftingChanges(StardewValley.Item,System.Collections.Generic.IList`1<StardewValley.Item>,Selph.StardewMods.ExtraMachineConfig.ExtraCraftingConfig)",
+        "System.Collections.Generic.IList`1<System.ValueTuple`2<StardewValley.Item,Selph.StardewMods.ExtraMachineConfig.Utils/AdditionalFuelSettings>> Selph.StardewMods.ExtraMachineConfig.Utils::GetFuelsForThisRecipe(StardewValley.GameData.Machines.MachineItemOutput,StardewValley.Item,StardewValley.Inventories.IInventory)",
+        "System.Boolean Selph.StardewMods.ExtraMachineConfig.Utils/<>c__DisplayClass11_0::<applyCraftingChanges>b__0(Selph.StardewMods.ExtraMachineConfig.IngredientConfig)"
+      ]
+    },
+    {
+      "id": "SnS",
+      "assembly": "Mods/Sword & Sorcery/[SMAPI] Sword & Sorcery/SwordandSorcery.dll",
+      "assemblyVersion": "2.3.9.0",
+      "methodIds": []
+    }
+  ]
+}

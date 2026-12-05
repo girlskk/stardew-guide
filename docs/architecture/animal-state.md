@@ -14,15 +14,15 @@
 
 猪与其他动物共用计算天数；猪另输入`planning.pigForageDaysPerSeason`，类型为0–28的有限小数，单位是全年平均后的天／季。其含义为全年预计可觅食天数÷4，领域按`计算天数÷28×平均单季觅食天数`计算本周期有效觅食日。季节选择和旧`pigDays`退出，不保留别名、旧键或冬季强制归零分支。用户可以为特殊天气、Mod及实际放养情况输入自己的估计，产品不读取当前存档来裁剪查询。
 
-数据适配`data/pig_planning.py`只从独立`data_sources/pig-planning-2026-10-28`包的明确ID读取当前原版证据，调用纯`domain/animals/planning.py`计算天气参考，投影为动物事实`D.pigPlanning`。领域不读取文件、安装目录、环境、DOM或存储。证据包记录1.6.15.24356原生资产、必要方法、来源与真实消费者；其他有效语义证据按[维护清单](maintenance-inventory.md)及manifest保留，不升级旧快照。
+数据适配`data/pig_planning.py`从`data_sources/evidence.json`的`animal-weather`集合读取1.6.15.24356版证据。`pig-planning.vanilla.weather-assets`指向`data_sources/facts/weather.json`，`pig-planning.native.methods`指向`data_sources/semantics/animal-weather.json`。适配层调用纯`domain/animals/planning.py`计算天气参考，投影为动物事实`D.pigPlanning`。领域不读取文件、安装目录、环境、DOM或存储。来源、版本与消费者由公共清单登记，保留范围见[维护清单](maintenance-inventory.md)。
 
-`D.pigPlanning`当前合同为schema1、稳定身份`Pig:annual-average-foraging`，`animalId`固定使用原生`Pig`。`seasonDays=28`、`seasonsPerYear=4`为正整数；`defaultForageDaysPerSeason=17.3`为天／平均季，`referenceAnnualWeatherDays`、`firstYearAnnualWeatherDays`为天／年，`referenceWeatherDaysBySeason`按spring/summer/fall/winter原生季节ID给出天／季；`defaultTrufflesPerForageDay=3`为个／只／有效觅食日，`continuationFriendshipDivisor=1500`为原生好感续产分母。字段均必需且不接受null，`sourceRefs`为非空、唯一的稳定证据ID数组。
+`D.pigPlanning` 的稳定身份为 `Pig:annual-average-foraging`，`animalId` 固定使用原生 `Pig`。`seasonDays=28`、`seasonsPerYear=4`为正整数；`defaultForageDaysPerSeason=17.3`为天／平均季，`referenceAnnualWeatherDays`、`firstYearAnnualWeatherDays`为天／年，`referenceWeatherDaysBySeason`按spring/summer/fall/winter原生季节ID给出天／季；`defaultTrufflesPerForageDay=3`为个／只／有效觅食日，`continuationFriendshipDivisor=1500`为原生好感续产分母。字段均必需且不接受null，`sourceRefs`为非空、唯一的稳定证据ID数组。
 
 17.3是原版自然天气参考的一位小数近似：正常年春23.425、夏22.484、秋23.425、冬0，全年69.334÷4≈17.3；首年教程天气参考约69.066÷4≈17.3。计算包含月初、传统节日、夏13／26雷雨与绿雨覆盖；绿雨不设置IsRaining标志，原生猪觅食判定不将其当普通雨天。该参考不包含祈雨、婚礼、修改天气的Mod、关门／缺勤、幼年、饥饿、时间不足或场地堵塞，不能称为每季固定天数或所有场景的实测平均。
 
 `planning.truffles`继续是用户明确输入的非负有限小数。默认3只表示满好感、活动时间及空地充分，并把续产机会视为独立时的理想参考`1÷(1−1000÷1500)`；实际原生随机数还以猪ID、日期和时刻重新播种，同一时段的尝试可能相关，不能声称精确游戏日平均。原生0.2%松露蟹替代及放置失败不另伪造一个通用折扣。当前好感的同口径理想参考可以说明，不能偷偷覆盖用户输入。收集者的额外拾取仍独立乘1.2，品质与植物学家规则保持原负责人。
 
-应用缓存明确依赖平均单季天数，移除旧季节／pigDays依赖；筛选、产物加工及史莱姆不因猪参数改变而重算。PC即时提交与旧共同窄屏规划草稿共用相同字段、范围、重置和存储，视图只显示应用提供的有效日及参考说明。
+应用缓存明确依赖平均单季天数，移除旧季节／pigDays依赖；筛选、产物加工及史莱姆不因猪参数改变而重算。PC 即时提交合法参数，视图只显示应用提供的有效日及参考说明。
 
 猪规划的原实施边界与执行证据见[规划与设备验收](../review/planning-atlas-controls-2026-10-28.md)；本页维护当前规则，当前交付状态见[项目状态](../status.md)。
 
@@ -30,7 +30,7 @@
 
 `data/animal_data.py` 负责证据读取、稳定来源、名称及同批 `animal-data`；Python `domain/animals/routes.py` 负责该领域独立的机器路线规则。前端 `model.js` 是动物价格、品质、产量、燃料、工作量及史莱姆公式的唯一规则实现；`presenter.js` 只把显式结果格式化为显示字段；`application.js` 组合内容投影、规则、状态、筛选、排序、缓存和详情查询。应用输入为明确数据、规范偏好及全局条件，不读取 DOM、文件、环境或 localStorage。
 
-`state.js` 规范当前偏好及模型条件，`storage.js` 只处理注入式 I/O，`view.js` 组合唯一应用与 `GuidePageLifecycle`，维护真实控件、领域呈现草稿、行/列节点和临时详情。PC与旧共同窄屏消费相同应用和结果；独立手机按[手机合同](mobile-development.md)接入，不共享页面实例或端内状态。外壳统一维护职业、事件、煤价、干草价格和运气；动物偏好不保存这些条件副本。
+`state.js` 规范当前偏好及模型条件，`storage.js` 只处理注入式 I/O，`view.js` 组合唯一应用与 `GuidePageLifecycle`，维护真实控件、行/列节点和临时详情。独立手机按[手机合同](mobile-development.md)接入，不共享页面实例或端内状态。外壳统一维护职业、事件、煤价、干草价格和运气；动物偏好不保存这些条件副本。
 
 ## 当前数据与稳定身份
 
@@ -97,27 +97,27 @@
 
 松露品质保持游戏 1.6.15 build24356 的 game.farm-animal/game.game-location 证据：植物学家固定铱星，其余按 float32(等级/30) 金星、失败后 float32(等级/15) 银星，剩余普通；采集等级30时金星饱和，收集者额外拾取独立作用，运气不改变品质概率，金色动物饼干排除猪。所有职业下仍可维护合法等级，当前无影响不意味着裁掉功能。
 
-## 生命周期、旧共同窄屏草稿与详情
+## 生命周期、规划控件与详情
 
 `view.js` 直接复用 `GuidePageLifecycle.create`，不恢复已删除 animals/lifecycle.js。共同生命周期只有一次初始化/条件订阅和一个规范状态；revision/isCurrent 使过期绘制失效。公开 `GuidePage` 为 `init/activate/updateConditions/deactivate/dispose/isActive/isDisposed/current/registerCleanup/storageKey`，另有领域 `query(kind)`、`lookup(kind,id)` 和 `change(patch)`；不将共享内部 updatePreferences 错写为另一份领域公共业务状态。
 
 合法视图为 farming/products/slime/info，activate 拒绝隐藏 frame 或已释放页。外壳验证当前 ready 后显示并顺序发 conditions、route，子页消费上下文后单一激活；外壳隐藏前停用、淘汰前释放。当前导航消息只有 protocolVersion:1，全局条件使用独立 schemaVersion/revision，不能混用。非当前 ready、迟到路由和旧条件不复活隐藏页。同条件重复激活幂等；停用期间不画表、不保存新操作；BFCache pagehide停用/pageshow恢复，普通离开释放。
 
-旧共同窄屏配置使用 `GuideMobilePresentation.create`，移动同一真实控件组，不复制隐藏 PC 控件。领域 view 持有 query、planning、slime-filters、slime-planning 四组呈现草稿；begin 复制该组字段，控件操作暂存在草稿，apply 检查真实输入有效性并通过共同 change/State.patch 提交该组字段，cancel 删除草稿并同步已应用值。PC 控件即时提交，其他组状态不因面板操作被整份覆盖；草稿不保存为用户偏好。render 后 refresh，切换实际视图或停用调用 deactivate，释放调用 dispose。
+PC 视图通过公共控件分组呈现筛选与规划，直接提交合法条件。分组随可用性刷新，释放时解绑并恢复控件。
 
-详情保存 `{kind,id}` 临时引用，每次呈现通过 application.lookup 取得当前记录，按语义列和原 products/choices/route.steps 构建详情；记录不适用时有明确说明。关闭/停用恢复合法触发点焦点，弹框、备注、临时行选中及产品定位不进入偏好。释放取消全局订阅、事件、设备选择、移动呈现、列适配、尺寸观察及应用/视图缓存；外部保留旧节点和迟到事件不能绘制、保存或重新激活。
+详情保存 `{kind,id}` 临时引用，每次呈现通过 application.lookup 取得当前记录，按语义列和原 products/choices/route.steps 构建详情；记录不适用时有明确说明。关闭/停用恢复合法触发点焦点，弹框、备注、临时行选中及产品定位不进入偏好。释放时取消全局订阅、事件监听和尺寸观察，释放设备选择器、筛选与规划控件组、列适配器及应用和视图缓存。外部保留的旧节点和迟到事件不能绘制、保存或重新激活。
 
-## 语义列、原值与触摸操作
+## 语义列、原值与桌面表格设置
 
 `AnimalState.tableColumns` 是三表字段定义，提供 `id/label/kind/unit/width/defaultOrder/fixed/getValue/format`。getter 对结构化数值直接取原值，对显示字段明确读取 record.display，不从中文标题、表格列位置或格式化路径恢复计算。金额和数量先按原值排序后格式化。
 
 饲养表 interval 为日/次，units 为个/只/周期，raw/net/feed 为g/只/周期，daily 为g/只/日，work 为设备天/只/周期，buy 为g/只。产物表 raw/net/gain 为g/原料，work 为设备天/原料，batch 的排序值是明确 batchMinutes；史莱姆表 probability 为0–1，price 为g/蛋，gain 为g/100史莱姆，不能与日均卡片 gain 混同。
 
-`initSemanticTableColumns` 接完整顺序及可见列 getter/提交动作；PC与旧共同窄屏仅通过共同表格设置写同一 columns/visibleColumns，拖动和Alt移列已退出。固定name不能隐藏或移走；表内完整横向滚动不减少字段和详情能力。列显隐、上下移和内部恢复默认即时提交；外点/Escape/离页关闭，停用 close、释放 dispose，行/表头按稳定ID复用。纯列操作不重建数值结果或丢失当前焦点。
+`initSemanticTableColumns` 接完整顺序及可见列 getter/提交动作；PC 表格设置写入 columns/visibleColumns，拖动和Alt移列已退出。固定name不能隐藏或移走；表内完整横向滚动不减少字段和详情能力。列显隐、上下移和内部恢复默认即时提交；外点/Escape/离页关闭，停用 close、释放 dispose，行/表头按稳定ID复用。纯列操作不重建数值结果或丢失当前焦点。
 
 Python动物路线引擎保持四步遍历、完整状态防环及连续木桶去重；适配器只补名称、path和contentPacks。原生animalIds和choice.id完成关联与去重，同译名不合并。模型独立例子为：28天鸡蛋50g/个、每日饲料50g时直卖净值为0g；190g蛋黄酱路线净值为3920g、日均140g，例子不取代完整产物检查。
 
-原阶段决策与历史功能／性能数字见[历史架构计划](../plans/architecture-remediation-2026-10-12.md)。当前PC检查范围由[检查指南](../development/testing.md)维护；独立手机范围见[手机合同](mobile-development.md)，不将旧共同窄屏专项套到新手机或继续增加其验收。
+原阶段决策与历史功能／性能数字见[历史架构计划](../plans/architecture-remediation-2026-10-12.md)。当前 PC 检查范围见[检查指南](../development/testing.md)，独立 H5 和微信的范围见[手机合同](mobile-development.md)。旧共同窄屏专项仅保留原批次验收身份。
 
 ## 成品售价展示
 
@@ -125,3 +125,5 @@ Python动物路线引擎保持四步遍历、完整状态防环及连续木桶�
 
 
 公共物品同口味的合法品质合并对照，动物提供者保留完整候选及实际获取事实；不以普通品质售价冒充其他品质。口味选择、精确引用、首次默认与无匹配处理统一遵守[公共详情](entity-details.md)，不在动物合同维护另一套变体选择规则。
+
+动物产物表的名称打开原产物详情，使用原生物品 ID、该行品质和明确的原味引用。加工路线详情与加工成品入口继续各自提供实际路线或口味变体。

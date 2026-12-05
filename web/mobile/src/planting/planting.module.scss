@@ -1,0 +1,46 @@
+.dates {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.dateRow {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: 108px minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+.deadlineRow {
+  grid-template-columns: 108px minmax(0, 1fr);
+}
+.dateRow > * {
+  min-width: 0;
+}
+.filterActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.filterActions > * {
+  min-width: 0;
+}
+.label {
+  color: #415c4b;
+  font-size: 24px;
+  font-weight: 600;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 12px 0;
+}
+.summary > * {
+  margin: 0;
+}
+
+.profitPart {
+  display: inline-block;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}

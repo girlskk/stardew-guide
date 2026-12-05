@@ -1,0 +1,50 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Override the shared sheet height regardless of stylesheet loading order.
+.compact.compact {
+  height: 50%;
+  max-height: 680px;
+}
+
+.trigger {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.trigger::after {
+  border: 0;
+}
+
+.title {
+  flex-shrink: 0;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summary {
+  min-width: 0;
+  overflow: hidden;
+  color: #58715e;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

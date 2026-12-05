@@ -1,3 +1,4 @@
+import { formatNumber } from "../../../../core/shared/format-number.mjs";
 import type {
   ArtisanCase,
   ArtisanReference,
@@ -5,7 +6,7 @@ import type {
   ArtisanQuality,
 } from "../../../../core/domains/artisan/contracts";
 export function numberText(value: number): string {
-  return value.toLocaleString("zh-CN", { maximumFractionDigits: 4 });
+  return formatNumber(value, 4);
 }
 export function qualityLabel(value: ArtisanQuality | null): string {
   return value === 0
@@ -40,12 +41,20 @@ export function rangeText(
 }
 export function timeText(time: ArtisanCase["time"]): string {
   const parts: string[] = [];
-  if (time.minutes !== null) parts.push(numberText(time.minutes) + " 游戏分钟");
-  if (time.calendarDays !== null)
+  if (time.minutes !== null) {
+    parts.push(numberText(time.minutes) + " 游戏分钟");
+  }
+  if (time.calendarDays !== null) {
     parts.push(numberText(time.calendarDays) + " 日历日");
-  if (time.agingDays !== null)
+  }
+  if (time.agingDays !== null) {
     parts.push("熟成 " + numberText(time.agingDays) + " 日历日");
-  if (time.onlyOvernight) parts.push("仅夜间完成");
-  if (time.pausedDuring.length) parts.push(time.pausedDuring.join("、"));
+  }
+  if (time.onlyOvernight) {
+    parts.push("仅夜间完成");
+  }
+  if (time.pausedDuring.length) {
+    parts.push(time.pausedDuring.join("、"));
+  }
   return parts.join("；") || "尚未核实";
 }

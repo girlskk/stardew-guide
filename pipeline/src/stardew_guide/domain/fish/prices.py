@@ -5,10 +5,10 @@ normal/silver/gold/iridium. Smoked matrices first index no artisan/artisan.
 The adapter supplies Rivera eligibility; this module does not inspect owners,
 items, environments or user preferences. Float32 stages follow game arithmetic.
 """
+
 import math
 import struct
 from typing import TypedDict
-
 
 _QUALITIES = (1, 1.25, 1.5, 2)
 _PROFESSIONS = (1, 1.25, 1.5)
@@ -22,20 +22,22 @@ class ProcessingPrices(TypedDict):
 
 def _validate_base(base: int) -> None:
     if type(base) is not int:
-        raise TypeError('Fish base price must be an integer in g')
+        raise TypeError("Fish base price must be an integer in g")
     if base < 0:
-        raise ValueError('Fish base price must be nonnegative')
+        raise ValueError("Fish base price must be nonnegative")
 
 
 def _f32(value):
-    return struct.unpack('f', struct.pack('f', value))[0]
+    return struct.unpack("f", struct.pack("f", value))[0]
 
 
 def raw_prices(base: int) -> list[list[int]]:
     """Return the 3 profession by 4 quality raw-fish sale prices in g."""
     _validate_base(base)
-    return [[math.floor(math.floor(base * quality) * profession)
-             for quality in _QUALITIES] for profession in _PROFESSIONS]
+    return [
+        [math.floor(math.floor(base * quality) * profession) for quality in _QUALITIES]
+        for profession in _PROFESSIONS
+    ]
 
 
 def _smoked_price(base, quality, profession, artisan, secret):
@@ -45,9 +47,16 @@ def _smoked_price(base, quality, profession, artisan, secret):
 
 
 def _smoked_prices(base: int, *, secret: bool) -> list[list[list[int]]]:
-    return [[[_smoked_price(base, quality, profession, artisan, secret)
-              for quality in _QUALITIES] for profession in _PROFESSIONS]
-            for artisan in (False, True)]
+    return [
+        [
+            [
+                _smoked_price(base, quality, profession, artisan, secret)
+                for quality in _QUALITIES
+            ]
+            for profession in _PROFESSIONS
+        ]
+        for artisan in (False, True)
+    ]
 
 
 def processing_prices(base: int, *, rivera: bool) -> ProcessingPrices:
@@ -61,10 +70,22 @@ def processing_prices(base: int, *, rivera: bool) -> ProcessingPrices:
     """
     _validate_base(base)
     if type(rivera) is not bool:
-        raise TypeError('Rivera eligibility must be bool')
+        raise TypeError("Rivera eligibility must be bool")
     smoked = _smoked_prices(base, secret=False)
-    rivera_prices = [[int(_f32(_f32(math.floor(base * quality) * profession) * 2))
-                      for quality in _QUALITIES] for profession in _PROFESSIONS] if rivera else raw_prices(base)
+    rivera_prices = (
+        [
+            [
+                int(_f32(_f32(math.floor(base * quality) * profession) * 2))
+                for quality in _QUALITIES
+            ]
+            for profession in _PROFESSIONS
+        ]
+        if rivera
+        else raw_prices(base)
+    )
     rivera_smoked = _smoked_prices(base, secret=True) if rivera else smoked
-    return {'smoked': smoked, 'riveraPrices': rivera_prices,
-            'riveraSmoked': rivera_smoked}
+    return {
+        "smoked": smoked,
+        "riveraPrices": rivera_prices,
+        "riveraSmoked": rivera_smoked,
+    }

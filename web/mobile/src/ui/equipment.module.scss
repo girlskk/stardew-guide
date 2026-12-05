@@ -30,6 +30,46 @@
   background: #456a4e;
   color: #fff;
 }
+.ratingMetric {
+  padding-top: 6px;
+  white-space: nowrap;
+}
+.ratingCaption {
+  display: block;
+  color: #7c8877;
+  font-size: 22px;
+}
+.ratingValue {
+  display: block;
+  color: #34563e;
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.ratingUnit {
+  margin-left: 4px;
+  color: #7c8877;
+  font-size: 22px;
+  font-weight: 400;
+}
+.ratingLabel {
+  display: flex;
+  align-items: flex-start;
+}
+.ratingInfo {
+  align-self: stretch;
+  width: 56px;
+  min-height: 42px;
+  margin: -10px 0 0;
+  padding: 0 4px;
+  background: transparent;
+  color: #456a4e;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.ratingInfo::after {
+  border: 0;
+}
 .priceCard {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -68,11 +108,4 @@
 }
 .block:last-child {
   border-bottom: 0;
-}
-.location {
-  display: block;
-  font-size: 28px;
-  color: #34563e;
-  font-weight: 600;
-  overflow-wrap: anywhere;
 }

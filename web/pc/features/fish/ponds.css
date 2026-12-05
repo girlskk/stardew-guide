@@ -1,5 +1,125 @@
-#ponds{margin-top:40px;scroll-margin-top:14px}#ponds .tools{align-items:end}#ponds .note{max-width:none}#pond-table,#pond-material-table{table-layout:auto;width:100%}#pond-table th,#pond-table td,#pond-material-table th,#pond-material-table td{vertical-align:top;font-variant-numeric:tabular-nums;white-space:normal}#pond-table td[data-key="income"]{color:#17603d;font-weight:700}#pond-table td p{margin:0 0 6px}#pond-table td button{border:0;padding:0;background:none;color:#1e6847;text-decoration:underline;cursor:pointer;font:inherit;text-align:left}#pond-table small{font-weight:400}#pond-dialog{width:min(1180px,94vw);max-height:90vh;overflow:auto;border:1px solid #bdd0bd;border-radius:14px;padding:24px;background:#fbfdf9;color:#203b2c}#pond-dialog::backdrop{background:#10261ccc}.pond-dialog-head{display:flex;justify-content:space-between;gap:16px}.pond-dialog-head h2{margin:0}#pond-detail{width:100%;min-width:800px;table-layout:fixed}#pond-detail th,#pond-detail td{position:static;width:auto;text-align:left;white-space:normal;font-weight:400;vertical-align:top}#pond-detail th{font-weight:700}#pond-detail th:first-child,#pond-detail td:first-child{width:230px}#pond-note{color:#805522}
+#ponds {
+  margin-top: 40px;
+  scroll-margin-top: 14px;
+}
 
-#pond-economy-panel[hidden],#pond-materials-panel[hidden]{display:none!important}
-#pond-material-table td button{border:0;padding:0;background:none;color:#1e6847;text-decoration:underline;cursor:pointer;font:inherit;text-align:left}
-#pond-material-table small{font-weight:400}
+#ponds .tools {
+  align-items: end;
+}
+
+#ponds .note {
+  max-width: none;
+}
+
+#pond-table,
+#pond-material-table {
+  table-layout: auto;
+  width: 100%;
+}
+
+#pond-table th,
+#pond-table td,
+#pond-material-table th,
+#pond-material-table td {
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+
+#pond-table td[data-key="income"] {
+  color: #17603d;
+  font-weight: 700;
+}
+
+#pond-table td p {
+  margin: 0 0 6px;
+}
+
+#pond-table td button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #1e6847;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+#pond-table small {
+  font-weight: 400;
+}
+
+#pond-dialog {
+  width: min(1180px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #bdd0bd;
+  border-radius: 14px;
+  padding: 24px;
+  background: #fbfdf9;
+  color: #203b2c;
+}
+
+#pond-dialog::backdrop {
+  background: #10261ccc;
+}
+
+.pond-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pond-dialog-head h2 {
+  margin: 0;
+}
+
+#pond-detail {
+  width: 100%;
+  min-width: 800px;
+  table-layout: fixed;
+}
+
+#pond-detail th,
+#pond-detail td {
+  position: static;
+  width: auto;
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+#pond-detail th {
+  font-weight: 700;
+}
+
+#pond-detail th:first-child,
+#pond-detail td:first-child {
+  width: 230px;
+}
+
+#pond-note {
+  color: #805522;
+}
+
+#pond-economy-panel[hidden],
+#pond-materials-panel[hidden] {
+  display: none !important;
+}
+
+#pond-material-table td button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #1e6847;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+#pond-material-table small {
+  font-weight: 400;
+}

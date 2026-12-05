@@ -12,8 +12,11 @@ const ids = catalogueGroups.flatMap((group) =>
     .map((category) => category.id),
 );
 const fixture = () => ({
-  schemaVersion: 1,
-  modIds: ["SVE", "RSV"],
+  contentPacks: [
+    { id: "SVE", label: "星露谷拓展" },
+    { id: "V", label: "原版" },
+    { id: "RSV", label: "里奇赛德村" },
+  ],
   categoryIds: ids,
   rows: Array.from({ length: 4 }, (_, mask) =>
     ids.map((_, column) => mask * 100 + column),
@@ -27,33 +30,44 @@ test("home counts select exact Mod sets independent of order duplicates and unkn
     selectCatalogueCounts(index, ["RSV", "SVE", "SVE", "unknown"]),
     selectCatalogueCounts(index, ["SVE", "RSV"]),
   );
-  assert.equal(Object.keys(selectCatalogueCounts(index, [])).length, 15);
+  assert.equal(Object.keys(selectCatalogueCounts(index, [])).length, 17);
   assert.equal(selectCatalogueCounts(index, []).herbs, undefined);
-  assert.equal(selectCatalogueCounts(index, []).cooking, undefined);
+  assert.equal(
+    selectCatalogueCounts(index, []).cooking,
+    ids.indexOf("cooking"),
+  );
 });
 test("home count boundary rejects missing categories Mod states and false zero placeholders", () => {
   for (const patch of [
-    { schemaVersion: 0 },
-    { modIds: ["V", "RSV"] },
-    { modIds: ["SVE", "SVE"] },
+    { obsolete: true },
+    { contentPacks: fixture().contentPacks.filter(({ id }) => id !== "V") },
+    { contentPacks: [...fixture().contentPacks, fixture().contentPacks[0]] },
+    { contentPacks: [{ id: "V", label: "" }] },
     { categoryIds: ids.slice(1) },
     { rows: fixture().rows.slice(1) },
     { rows: fixture().rows.map((row) => row.map(() => -1)) },
     { rows: fixture().rows.map((row) => row.map(() => 0.5)) },
-  ])
+  ]) {
     assert.throws(
       () => parseCatalogueCounts({ ...fixture(), ...patch }),
       /数量资料/,
     );
+  }
 });
 test("current cold-home metadata keeps actual vanilla and full Mod source counts", () => {
   const index = parseCatalogueCounts(
     JSON.parse(
-      readFileSync(".build/mobile/data/catalogue-counts.json", "utf8"),
+      readFileSync(
+        ".build/mobile/inputs/current/data/catalogue-counts.json",
+        "utf8",
+      ),
     ) as unknown,
   );
-  const vanilla = selectCatalogueCounts(index, []),
-    full = selectCatalogueCounts(index, index.modIds);
+  const vanilla = selectCatalogueCounts(index, []);
+  const full = selectCatalogueCounts(
+    index,
+    index.contentPacks.map(({ id }) => id).filter((id) => id !== "V"),
+  );
   assert.deepEqual(
     [
       vanilla.crops,
@@ -63,11 +77,18 @@ test("current cold-home metadata keeps actual vanilla and full Mod source counts
       vanilla.animals,
       vanilla["animal-products"],
       vanilla.devices,
+      vanilla.monsters,
     ],
-    [40, 46, 8, 7, 14, 17, 40],
+    [40, 46, 8, 7, 14, 17, 40, 49],
   );
   assert.deepEqual(
-    [full.honey, full.animals, full["animal-products"], full.devices],
-    [54, 21, 27, 53],
+    [
+      full.honey,
+      full.animals,
+      full["animal-products"],
+      full.devices,
+      full.monsters,
+    ],
+    [54, 21, 27, 53, 67],
   );
 });

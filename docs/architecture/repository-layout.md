@@ -2,21 +2,47 @@
 
 > 类型：目录说明；适用：全部现役源码与构建输出；状态：现役。
 
-产品源码按数据与静态产物生成、前端、维护工具和来源分开。`pipeline/` 与 `web/` 在根目录并列；PC 与手机分别消费纯 core，Python 不提供在线业务服务。当前目录已迁移，构建与验收状态由[项目状态](../status.md)维护。
+从下表选一个功能，再按要改的内容找文件。游戏事实和构建期计算主要在 `pipeline/`，浏览器和手机运行时的规则与界面在 `web/`。打开 PC 手册用根目录的 `index.html`，这个文件由构建生成。当前交付与验收见[项目状态](../status.md)。
+
+## 按功能找源码
+
+发现资料缺项时先看「数据入口」，数值、筛选或比较有误时看「计算或查询」。两端的页面分别维护，改措辞、布局和交互时直接进对应端的栏目。表中列的是可以着手阅读的文件，各功能的接口和规则见[领域合同索引](README.md#领域与公共合同索引)。
+
+| 功能 | 数据入口 | 计算或查询 | PC 界面 | 手机界面 |
+| --- | --- | --- | --- | --- |
+| 综合图鉴 | 各领域提供实体资料，PC 由[目录组合](../../web/pc/features/items/directory.js)合并 | [PC 目录筛选](../../web/pc/features/catalogue/model.js)、[手机分类入口](../../web/mobile/src/features/catalogue/categories.ts) | [综合图鉴](../../web/pc/features/catalogue/view.js) | [图鉴首页](../../web/mobile/src/pages/catalogue/index.tsx) |
+| 作物、种子与种植 | [PC 作物输入](../../pipeline/src/stardew_guide/render/crop_inputs.py)、[手机作物资料](../../pipeline/src/stardew_guide/data/mobile_crops.py) | [构建期收获规则](../../pipeline/src/stardew_guide/domain/crops/harvest.py)、[共享种植模型](../../web/core/domains/crops/planting-model.mjs)、[共享季历](../../web/core/domains/crops/season-calendar.mjs) | [作物页面生成](../../pipeline/src/stardew_guide/render/crop_page.py)、[作物交互](../../web/pc/features/crops/runtime.js) | [作物图鉴](../../web/mobile/src/crop/pages/crops/index.tsx)、[种子图鉴](../../web/mobile/src/crop/pages/seeds/index.tsx)、[种植规划](../../web/mobile/src/planting/pages/calendar/index.tsx)、[果树与灌木](../../web/mobile/src/planting/pages/woody/index.tsx)、[换季保肥](../../web/mobile/src/planting/pages/transition/index.tsx)、[蜂房花蜜](../../web/mobile/src/planting/pages/honey/index.tsx)、[木桶陈酿](../../web/mobile/src/planting/pages/aging/index.tsx) |
+| 花、树与灌木 | [PC 作物输入](../../pipeline/src/stardew_guide/render/crop_inputs.py)、[手机植物资料](../../pipeline/src/stardew_guide/data/mobile_plants.py) | [手机植物查询](../../web/core/domains/plants/catalogue.ts) | [木本种植模板](../../pipeline/src/stardew_guide/render/templates/crop-woody-embedded.html) | [植物目录](../../web/mobile/src/plants/pages/list/index.tsx) |
+| 采集品 | [手机出现地点与季节](../../pipeline/src/stardew_guide/data/mobile_forage_sources.py)、[手机采集资料](../../pipeline/src/stardew_guide/data/mobile_forage.py) | [手机采集品筛选](../../web/core/domains/forage/catalogue.ts) | [综合图鉴](../../web/pc/features/catalogue/view.js) | [采集品目录](../../web/mobile/src/forage/pages/list/index.tsx) |
+| 加工、工匠物品与设备 | [机器输入](../../pipeline/src/stardew_guide/data/machine_data.py)、[设备资料](../../pipeline/src/stardew_guide/data/processing_equipment.py) | [构建期加工记录](../../pipeline/src/stardew_guide/domain/processing/records.py)、[PC 加工查询](../../web/pc/features/processing/application.js)、[手机加工规划](../../web/core/domains/processing/planning.ts) | [加工页面生成](../../pipeline/src/stardew_guide/render/processing_page.py)、[加工交互](../../web/pc/features/processing/controls.js) | [工匠物品](../../web/mobile/src/artisan/pages/list/index.tsx)、[花蜜](../../web/mobile/src/artisan/pages/honey-list/index.tsx)、[设备](../../web/mobile/src/devices/pages/list/index.tsx)、[作物加工规划](../../web/mobile/src/processingplan/pages/routes/index.tsx) |
+| 鱼类图鉴 | [手机鱼类资料](../../pipeline/src/stardew_guide/data/mobile_fish.py) | [构建期售价矩阵](../../pipeline/src/stardew_guide/domain/fish/prices.py)、[共享售价选择](../../web/core/domains/fish/prices.ts) | [鱼类页面生成](../../pipeline/src/stardew_guide/render/fish_page.py)、[鱼类交互](../../web/pc/features/fish/runtime.js) | [鱼类列表](../../web/mobile/src/pages/fish-list/index.tsx)、[鱼类详情](../../web/mobile/src/pages/fish/index.tsx) |
+| 钓点、鱼塘与熏鱼 | [鱼塘数据生成](../../pipeline/src/stardew_guide/build/stages/fish_ponds.py)、[手机水域规划输入](../../pipeline/src/stardew_guide/data/mobile_planning_waters.py) | 共享的[钓点期望](../../web/core/domains/fish/sites.mjs)、[鱼塘收益与材料](../../web/core/domains/fish/pond.mjs)、[熏鱼收益](../../web/core/domains/fish/smoking.mjs) | [鱼类应用](../../web/pc/features/fish/application.js)、[鱼塘界面](../../web/pc/features/fish/ponds.js) | [钓点期望](../../web/mobile/src/waters/pages/sites/index.tsx)、[鱼塘赚钱](../../web/mobile/src/waters/pages/pond/index.tsx)、[鱼塘材料](../../web/mobile/src/waters/pages/pond-materials/index.tsx)、[熏鱼赚钱](../../web/mobile/src/waters/pages/smoking/index.tsx) |
+| 动物、畜产品与养殖 | [动物资料](../../pipeline/src/stardew_guide/data/animal_data.py)、[手机动物与畜产品](../../pipeline/src/stardew_guide/data/mobile_animals.py) | [共享养殖、加工与史莱姆规划](../../web/core/domains/animals/planning.js) | [动物界面](../../web/pc/features/animals/view.js) | [动物目录](../../web/mobile/src/animals/pages/list/index.tsx)、[畜产品目录](../../web/mobile/src/animals/pages/products/index.tsx)、[养殖规划](../../web/mobile/src/livestock/pages/farm/index.tsx)、[畜产品加工](../../web/mobile/src/processingplan/pages/animal/index.tsx) |
+| 料理、原料与配餐 | [料理载荷](../../pipeline/src/stardew_guide/render/cooking_model.py)、[手机料理资料](../../pipeline/src/stardew_guide/data/mobile_cooking.py) | [共享配餐计算](../../web/core/domains/meals/pairing.js) | [料理界面](../../web/pc/features/cooking/view.js) | [料理目录](../../web/mobile/src/cooking/pages/list/index.tsx)、[原料反查](../../web/mobile/src/cooking/pages/ingredients/index.tsx)、[配餐](../../web/mobile/src/meals/pages/pairing/index.tsx)、[恢复性价比](../../web/mobile/src/meals/pages/recovery/index.tsx) |
+| 装备、饰品与比较 | [装备原生事实](../../pipeline/src/stardew_guide/data/combat_equipment.py)、[手机装备资料](../../pipeline/src/stardew_guide/data/mobile_equipment.py) | [构建期装备属性换算](../../pipeline/src/stardew_guide/domain/combat/equipment_values.py)、[共享装备比较](../../web/core/domains/equipment/comparison.js) | [战斗界面](../../web/pc/features/combat/view.js) | [装备目录](../../web/mobile/src/equipment/pages/list/index.tsx)、[饰品目录](../../web/mobile/src/equipment/pages/trinkets/index.tsx)、[装备比较](../../web/mobile/src/equipment/pages/compare/index.tsx) |
+| 怪物、掉落与讨伐 | [原生战斗规则](../../pipeline/src/stardew_guide/data/combat_rules.py)、[手机怪物资料](../../pipeline/src/stardew_guide/data/mobile_monsters.py) | [PC 战斗查询](../../web/pc/features/combat/application.js)、[手机怪物查询](../../web/core/domains/monsters/catalogue.ts) | [战斗界面](../../web/pc/features/combat/view.js) | [怪物目录](../../web/mobile/src/monsters/pages/list/index.tsx)、[怪物详情](../../web/mobile/src/monsters/pages/item/index.tsx)、[掉落奖励详情](../../web/mobile/src/monsterrewards/pages/item/index.tsx) |
+
+手机的一级入口是图鉴、规划和我的，页面与分包统一登记在[路由配置](../../web/mobile/src/app.config.ts)。PC 的多领域页面进入和装载见[PC 运行时](pc-runtime.md)。
+
+## 目录职责
 
 ```text
 README.md / AGENTS.md                使用入口与执行约束
 package.json / package-lock.json     根 JavaScript 依赖与命令
-requirements-*.txt                   构建／采集依赖
-index.html                          正式 PC 单文件手册
+requirements-*.txt                   构建、采集和代码检查依赖
+.editorconfig / ruff.toml            编辑器约定和 Python 检查
+.prettier* / *.config.mjs            前端排版、脚本和样式检查
+index.html                          构建生成的正式 PC 单文件手册
+node_modules/                       本地安装的 JavaScript 依赖
 pipeline/src/stardew_guide/
   data/                             来源、事实与证据适配
   domain/                           显式输入的纯领域规则
-  render/templates/                 PC 页面模型与唯一 HTML 模板
+  render/                           PC 页面模型与渲染
+    templates/                     Python 渲染的 HTML 模板
   build/                            输入声明、组装与交付
     stages/                         在执行目录运行的数据／页面生产阶段
 web/
-  core/                             已共享的纯 TypeScript 合同与能力
+  core/                             纯领域合同、校验、查询及跨端共享规则
   pc/
     contracts/                      PC 条件、数据与消息合同
     features/                       PC 领域模型、状态、应用与视图
@@ -25,48 +51,60 @@ web/
     shell/                          PC 外壳与导航装载
   mobile/                           React / TypeScript / Taro 工程
     config/
-    src/{pages,features,ui,platform}/
-    src/crop/                       种子／作物列表与共用详情、独立资料装载
-    src/forage/                     采集品普通分包页面及独立资料装载
-    src/equipment/                  装备／饰品列表、唯一装备详情及共同资料装载
-    src/artisan/                    工匠列表／详情、唯一压缩载荷及端内解码
+    src/app.config.ts               主包、普通分包与底部导航的路由登记
+    src/pages/                      主包页面，包括图鉴、鱼类、规划与我的
+    src/{features,ui,platform}/     端内流程、共用组件与平台 I/O
+    src/<分包>/pages/                普通分包页面，具体路径见路由配置
 tools/                              构建、采集、导出、检查与清理命令
 tests/                              有效模型、集成、浏览器与辅助检查
 data_sources/                       原始来源、证据及明确清单
 .build/
   dependencies/                     仍有消费者的本地 pylibs 与 html-qa
-  core/                             共享核心的 PC 编译资源
-  mobile/                           手机数据、H5 与微信构建
-outputs/
-  reports/                          原版／Mod 独立报告
-  checks/current/                   同用途覆盖的检查结果和有效比较基准
-  exports/                          显式按需导出
+  pc/
+    browser-runtime/                PC 页面嵌入的浏览器编译资源
+    current/                        正式工作产物、两环境报告和同批验证
+    tmp/                            隔离的 PC 候选和复验明细
+    validation/                     构建尝试和检查摘要
+    release/                        线上发布回执
+    exports/                        按需导出的中文手册
+  mobile/
+    inputs/                         H5 与微信共用资料及导出暂存
+    h5/                             H5 正式产物、临时批次和验证
+    weapp/                          微信正式项目、临时批次和验证
+    validation/                     双端产物及共同检查结果
+  maintenance/                     文档审计、清理清单和结果
+  source-capture/                    已登记来源的采集暂存
+  tests/                            隔离检查夹具及测试临时目录
 ```
 
-## 找到真正的修改位置
+## 常见跨功能改动
 
 | 任务 | 主要入口与边界 |
 | --- | --- |
 | 读取新游戏字段或来源 | `pipeline/src/stardew_guide/data/`；登记稳定 ID、版本、单位、空值和消费者 |
-| 改价格、生长、产出等规则 | `domain/` 所属领域；纯规则只接显式事实，名称与来源读取留适配层 |
+| 改价格、生长、产出等规则 | 从上表定位构建期 `domain/` 或运行时 `web/core/domains/` 的实际规则。纯规则接收显式事实，名称与来源读取归数据适配层 |
 | 改 PC 生成内容或模板 | `render/`、`render/templates/`；同批更新构建声明 |
 | 改 PC 交互 | `web/pc/features/<领域>/` 的 application/state/view/runtime；不要把领域规则加入 shell |
 | 改共同实体详情 | `web/pc/features/items/` 组合各领域公开 facet；普通自身事实由 `data/item_details.py` 生产 |
-| 改手机界面 | `web/mobile/src/pages` 路由、`features` 流程、`ui` 组件；`platform` 处理端内 I/O |
-| 改已共享的鱼类查询 | `web/core/domains/fish/`；PC/手机消费范围分别由显式构建和导入决定 |
+| 改手机界面 | `web/mobile/src/pages/` 和各普通分包的 `pages/` 分别持有各自页面，`features/`、`ui/`、`platform/` 分别处理端内流程、共用组件与平台 I/O |
+| 改手机查询或跨端规则 | `web/core/domains/` 对应领域。具体共享范围由 PC 的资源声明和两端实际导入确定，见下节 |
 | 改构建与检查 | `tools/`、`tests/`；不会被产品运行时反向导入 |
 
 ## 当前入口与资源登记
 
 `pipeline/src/stardew_guide/build/inputs.py` 以仓库根为基准声明的生产输入及 `RESOURCE_FILES` 是 PC 构建复制依据。`prepare_execution` 在每个 profile 的独立执行目录中只复制声明内容，不能递归复制源码目录顺带带入工具、测试或旧报告。新增模块同时接入导入、实际消费者、构建与适用检查。
 
-`tools/build_core.cjs` 将鱼类价格和职业目录 TypeScript 分别编译为 `.build/core/fish-prices.js`、`.build/core/professions.js`，PC 构建显式消费；两端共同使用职业目录与合法父子选择，端内状态和存储独立。`tools/export_mobile.py` 分别生产 `.build/mobile/data/catalogue.json`、`crops.json`、`forage.json`、`equipment.json`、`artisan.json` 与原生图标；工匠另生成两端唯一交付的 `artisan.packed.json`，标准原文仅用于同批检查。领域合同与查询分别归对应 `web/core/domains/`，手机独立页面按需消费。`tools/mobile.mjs` 生成 H5、微信并提供预览和检查入口。
+[PC 浏览器资源构建](../../tools/build_core.cjs)把鱼类售价、职业目录、鱼类规划和作物规划使用的 TypeScript／ESM 入口编译到 `.build/pc/browser-runtime/`。PC 构建按[资源声明](../../pipeline/src/stardew_guide/build/inputs.py)把同批资源复制到各场景的执行目录，组装和复验读取对应快照。养殖、配餐及装备差异的共享 JavaScript 由 PC 作为源文件嵌入。手机直接导入 `web/core` 中使用的模块。两端各自持有运行状态和存储。
+
+[手机资料导出](../../tools/export_mobile.py)生成图鉴标准资料、原生图标及规划输入。领域合同与查询归对应的 `web/core/domains/`。[app.config.ts](../../web/mobile/src/app.config.ts)登记页面与普通分包，[planning-data.json](../../web/mobile/planning-data.json)登记规划载荷与分包映射，[datasets.json](../../web/mobile/datasets.json)统一声明领域版本、profile 结构和两端交付格式。构建输入预检、资源复制、运行时加载和统一检查读取同一资料登记。
+
+[计数与资料验证入口](../../tools/mobile-catalogue-counts.ts)在构建准备阶段校验全部登记资料的完整领域合同，核对标准资料与压缩内容，再生成轻量首页计数。[共用加载器](../../web/mobile/src/platform/delivered-data.ts)在运行时检查必要结构；压缩资料的解码边界见[手机压缩资料合同](mobile-development.md#手机压缩资料合同)。H5 从 `static/data/` 的固定路径按需读取资料，微信读取随附的主包或分包文件。鱼类两端交付 `catalogue.packed.json`，通用奖励独立装载。[手机构建入口](../../tools/mobile.mjs)提供 H5、微信构建和预览，实际路径、定向导出前置及检查命令见[手机开发指南](../development/mobile.md#检查与输出)。
 
 Python 模块按实际职责入包；`tools/build_unified.py`、`tools/fish_report.py` 仅引导包路径并调用公开入口，生产代码不反向导入工具。各生成阶段以显式执行目录作为当前工作目录，源码位置不决定 JSON 输出位置。每个 profile 下的执行 `work/` 仅表示隔离运行空间，不能当作已退出的仓库源码根。
 
 ## 数据、依赖与输出
 
-来源清单、依赖声明和有效代码由 Git 管理；原始游戏／Mod来源及本机依赖按实际用途管理。源码仓库不等于完整游戏数据分发包；普通构建缺来源明确失败，不解析旧 HTML 补齐事实。
+版本管理范围按[维护清单](maintenance-inventory.md#版本管理与文件分类)确认。原始游戏与 Mod 来源、本机依赖按[环境与数据准备](../development/setup.md)配置。普通构建要求明确声明的数据来源，缺失时报告错误。
 
 `.build/dependencies/pylibs`、`.build/dependencies/html-qa` 等仍有消费者的依赖，在替代环境通过实际验收前保留。当前运行准备见 [维护清单](maintenance-inventory.md)。`.build/dependencies/` 作为实际依赖受清理工具内置保护。证据数量与实际版本以现役 manifest 为准，目录文档不复制每批数量。
 

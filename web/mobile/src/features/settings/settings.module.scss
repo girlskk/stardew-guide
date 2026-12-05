@@ -30,9 +30,63 @@
   overflow-wrap: anywhere;
 }
 
-.emptySelection {
-  font-size: 27px;
-  color: #74836f;
+.summaryCard {
+  margin-top: 28px;
+}
+
+.summaryEntry {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 104px;
+  margin: 0;
+  padding: 18px 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #233d2d;
+  font-size: 28px;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.summaryEntry::after {
+  border: 0;
+}
+
+.summaryEntry + .summaryEntry {
+  border-top: 1px solid #e0e7de;
+}
+
+.summaryTitle {
+  font-weight: 650;
+}
+
+.summaryBody {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.summaryValue {
+  display: block;
+  color: #516551;
+}
+
+.summaryNote {
+  display: block;
+  margin-top: 4px;
+  color: #785224;
+  font-size: 24px;
+}
+
+.summaryArrow {
+  color: #607463;
+  font-size: 36px;
+  line-height: 1;
 }
 
 .add {
@@ -51,25 +105,39 @@
 }
 
 .professionRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: 76px repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 18px;
+  gap: 12px;
+  padding: 2px 16px;
+}
+
+.professionRow + .professionRow {
+  border-top: 1px solid #e9eee5;
+}
+
+.professionHeader {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  color: #61705f;
+  font-size: 23px;
+}
+
+.professionColumn,
+.skillLabel,
+.professionUnavailable {
+  padding-left: 10px;
 }
 
 .skillLabel {
-  width: 62px;
-  flex-shrink: 0;
   font-size: 28px;
   font-weight: 600;
   line-height: 1.5;
 }
 
-.skillChoices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  flex: 1;
-  min-width: 0;
-  gap: 14px;
+.professionUnavailable {
+  color: #61705f;
+  font-size: 26px;
 }
 
 .eventRow {

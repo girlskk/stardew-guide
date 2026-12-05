@@ -1,25 +1,160 @@
-.device-acquisition-link{display:inline;background:none;border:0;border-radius:0;padding:0!important;color:#356137;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#a7b99e;text-underline-offset:4px;white-space:normal}
-.device-acquisition-link:hover{color:#173e23;text-decoration-color:currentColor}
-.device-acquisition-link:focus-visible{outline:2px solid var(--guide-focus-ring);outline-offset:4px}
-#device-acquisition-dialog{width:min(640px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:24px;border:1px solid #bbcdb4;border-radius:12px;color:#253c2c;background:#fff}
-#device-acquisition-dialog::backdrop{background:#15291966}
-#device-acquisition-dialog h2{font-size:21px;line-height:1.4;margin:0 0 12px}
-#device-acquisition-dialog p{line-height:1.75;margin:10px 0;overflow-wrap:anywhere}
-#device-acquisition-dialog .device-acquisition-summary{font-weight:600;color:#355539}
-#processing-devices{padding:0 0 24px}
-.equipment-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
-.equipment-controls label{display:flex;flex-direction:column;gap:4px}
-.equipment-controls input[type=search]{min-width:220px;padding:7px 10px;border:1px solid var(--guide-border,#bcccb6);border-radius:6px;background:#fff;color:inherit;font:inherit}
-#equipment-table{min-width:1320px}
-#equipment-table td{white-space:normal;max-width:380px}
-.equipment-detail-link{border:0;background:none;color:#356137;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
-.equipment-detail-link:focus-visible{outline:2px solid var(--guide-focus-ring);outline-offset:4px}
-.equipment-detail-dialog{width:min(760px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:24px;border:1px solid #bbcdb4;border-radius:12px;color:#253c2c;background:#fff}
-.equipment-detail-dialog::backdrop{background:#15291966}
-.equipment-detail-dialog h2{margin:0 0 14px;font-size:22px}
-.equipment-detail-dialog h3{margin:0 0 10px;font-size:17px}
-.equipment-detail-dialog section{margin:18px 0;padding-top:14px;border-top:1px solid #dbe5d5}
-.equipment-detail-dialog p,.equipment-detail-dialog li{line-height:1.7;overflow-wrap:anywhere}
-.equipment-detail-dialog ul{padding-left:22px}
-.equipment-detail-dialog details{margin:10px 0;font-size:13px}
-.equipment-detail-dialog details summary{cursor:pointer}
+.device-acquisition-link {
+  display: inline;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 !important;
+  color: #356137;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #a7b99e;
+  text-underline-offset: 4px;
+  white-space: normal;
+}
+
+.device-acquisition-link:hover {
+  color: #173e23;
+  text-decoration-color: currentColor;
+}
+
+.device-acquisition-link:focus-visible {
+  outline: 2px solid var(--guide-focus-ring);
+  outline-offset: 4px;
+}
+
+#device-acquisition-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: 80vh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #bbcdb4;
+  border-radius: 12px;
+  color: #253c2c;
+  background: #fff;
+}
+
+#device-acquisition-dialog::backdrop {
+  background: #15291966;
+}
+
+.equipment-detail-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+}
+
+#device-acquisition-dialog h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+
+.equipment-detail-dialog p,
+.equipment-detail-dialog li {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#device-acquisition-dialog p {
+  line-height: 1.75;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+#device-acquisition-dialog .device-acquisition-summary {
+  font-weight: 600;
+  color: #355539;
+}
+
+#processing-devices {
+  padding: 0 0 24px;
+}
+
+.equipment-controls {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.equipment-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equipment-controls input[type="search"] {
+  min-width: 220px;
+  padding: 7px 10px;
+  border: 1px solid var(--guide-border, #bcccb6);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+#equipment-table {
+  min-width: 1320px;
+}
+
+#equipment-table td {
+  white-space: normal;
+  max-width: 380px;
+}
+
+.equipment-detail-link {
+  border: 0;
+  background: none;
+  color: #356137;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.equipment-detail-link:focus-visible {
+  outline: 2px solid var(--guide-focus-ring);
+  outline-offset: 4px;
+}
+
+.equipment-detail-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #bbcdb4;
+  border-radius: 12px;
+  color: #253c2c;
+  background: #fff;
+}
+
+.equipment-detail-dialog::backdrop {
+  background: #15291966;
+}
+
+.equipment-detail-dialog h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.equipment-detail-dialog section {
+  margin: 18px 0;
+  padding-top: 14px;
+  border-top: 1px solid #dbe5d5;
+}
+
+.equipment-detail-dialog ul {
+  padding-left: 22px;
+}
+
+.equipment-detail-dialog details {
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.equipment-detail-dialog details summary {
+  cursor: pointer;
+}

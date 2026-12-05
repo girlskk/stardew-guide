@@ -30,7 +30,7 @@
 
 `CropPage.objectSeason(view)`与`setObjectSeason(view,season)`供季节控件查询和更新；控制器通过共同生命周期恢复、绘制和释放。旧`GuideCropObjectSeasons`及restore入口退出。`web/pc/features/crops/season-filters.js`提供种植／加工／木本的季节导航和三个对象视图的就地查询，所有监听均可释放；停用不绘制。查询不重算季净利，也不把温室作物限制成只能在室外适生季种植。
 
-`GuideCropSeasonFilters.mount({bar,kind,view,read,onChange,isActive})` 是唯一当前控件入口。kind为route时view只取planting／woody／processing，kind为object时只取year-round／honey／aging；返回refresh／navigate／dispose。真实领域控制器明确提供读写回调，PC直接提交或导航，手机仅修改该组呈现草稿，应用后才提交；共享季节控件不查询移动后的DOM恢复业务值。返回的dispose撤销监听并移除自身节点，停用拒绝操作。
+`GuideCropSeasonFilters.mount({bar,kind,view,read,onChange,isActive})` 是唯一当前控件入口。kind为route时view只取planting／woody／processing，kind为object时只取year-round／honey／aging；返回refresh／navigate／dispose。领域控制器提供显式读写回调。PC 修改路由季节时直接导航，修改对象季节时就地提交偏好。控件从回调读取当前值，不从 DOM 反推业务状态。停用时拒绝操作，`dispose` 撤销监听并移除自身节点。
 
 嵌入页先建立runtime，再安装transition和panels参与者，随后安装作物controls；当前面板先决定可见表，controls才建立查询记录、排序和列交互。`mountSeasonTransition(host,season)`只在该季换季面板首次可见时解析数据并建立表，之后复用原表和当前筛选。动态表与静态表共用列、季节及释放接口，不预先为五季建立换季DOM。独立报告保留完整直接表格，不依赖嵌入面板来提供查询内容。
 

@@ -61,12 +61,16 @@ function array<T>(
     : invalid(path);
 }
 function unique(values: readonly string[], path: string): void {
-  if (new Set(values).size !== values.length) invalid(path + ".duplicate");
+  if (new Set(values).size !== values.length) {
+    invalid(path + ".duplicate");
+  }
 }
 function ids(value: unknown, path: string, required = false): string[] {
   const result = array(value, path, id);
   unique(result, path);
-  if (required && !result.length) invalid(path);
+  if (required && !result.length) {
+    invalid(path);
+  }
   return result;
 }
 function choice<T extends string>(
@@ -112,12 +116,13 @@ function trinket(
   entityId: string,
   kind: EquipmentKind,
 ): TrinketDetails | null {
-  if (kind !== "trinket")
+  if (kind !== "trinket") {
     return value === null && !entityId.startsWith("(TR)")
       ? null
       : invalid(path + ".unexpected");
-  const input = object(value, path),
-    reforge = object(input.reforge, path + ".reforge");
+  }
+  const input = object(value, path);
+  const reforge = object(input.reforge, path + ".reforge");
   const slot = choice(input.slot, path + ".slot", [
     "trinket",
     "weapon-keychain",
@@ -125,16 +130,18 @@ function trinket(
   if (
     (slot === "trinket" && !entityId.startsWith("(TR)")) ||
     (slot === "weapon-keychain" && !entityId.startsWith("(O)"))
-  )
+  ) {
     invalid(path + ".slotIdentity");
+  }
   const status = choice(reforge.status, path + ".status", [
     "eligible",
     "conditional",
     "ineligible",
     "unknown",
   ]);
-  if (slot === "weapon-keychain" && status !== "ineligible")
+  if (slot === "weapon-keychain" && status !== "ineligible") {
     invalid(path + ".keychainStatus");
+  }
   const parameterColumns = array(
     reforge.parameterColumns,
     path + ".columns",
@@ -152,16 +159,18 @@ function trinket(
     reforge.outcomes,
     path + ".outcomes",
     (value, at) => {
-      const row = object(value, at),
-        parameters = object(row.parameters, at + ".parameters");
+      const row = object(value, at);
+      const parameters = object(row.parameters, at + ".parameters");
       if (
         JSON.stringify(Object.keys(parameters).sort()) !==
         JSON.stringify(columns)
-      )
+      ) {
         invalid(at + ".columns");
+      }
       const probability = nullable(row.probability, at + ".probability");
-      if (probability !== null && (probability < 0 || probability > 1))
+      if (probability !== null && (probability < 0 || probability > 1)) {
         invalid(at + ".probability");
+      }
       const outcomeId = id(row.id, at + ".id");
       let parts: unknown;
       try {
@@ -187,8 +196,9 @@ function trinket(
                 part >= 0
               ),
           )
-      )
+      ) {
         invalid(at + ".nativeIdentity");
+      }
       return {
         id: outcomeId,
         name: id(row.name, at + ".name"),
@@ -209,10 +219,11 @@ function trinket(
   );
   const knownOutcomes = new Set(outcomes.map((outcome) => outcome.id));
   const groups = array(reforge.groups, path + ".groups", (value, at) => {
-    const row = object(value, at),
-      outcomeIds = ids(row.outcomeIds, at + ".outcomeIds", true);
-    if (outcomeIds.some((outcome) => !knownOutcomes.has(outcome)))
+    const row = object(value, at);
+    const outcomeIds = ids(row.outcomeIds, at + ".outcomeIds", true);
+    if (outcomeIds.some((outcome) => !knownOutcomes.has(outcome))) {
       invalid(at + ".outcomeReference");
+    }
     const groupId = id(row.id, at);
     let parts: unknown;
     try {
@@ -238,8 +249,9 @@ function trinket(
               part >= 0
             ),
         )
-    )
+    ) {
       invalid(at + ".nativeIdentity");
+    }
     const members = outcomes.filter((outcome) =>
       outcomeIds.includes(outcome.id),
     );
@@ -251,8 +263,9 @@ function trinket(
           0,
         ) - 1,
       ) > 1e-9
-    )
+    ) {
       invalid(at + ".probabilityTotal");
+    }
     return {
       id: groupId,
       conditionText: text(row.conditionText, at),
@@ -269,18 +282,21 @@ function trinket(
     (grouped.size !== outcomes.length ||
       groups.reduce((total, group) => total + group.outcomeIds.length, 0) !==
         outcomes.length)
-  )
+  ) {
     invalid(path + ".ungroupedOutcome");
+  }
   if (
     status === "ineligible" &&
     (outcomes.length || groups.length || parameterColumns.length)
-  )
+  ) {
     invalid(path + ".ineligibleOutcomes");
+  }
   let levelEffects: TrinketDetails["levelEffects"] = null;
   if (input.levelEffects !== null) {
     const levels = object(input.levelEffects, path + ".levelEffects");
-    if (entityId !== "(TR)ParrotEgg" || levels.kind !== "parrot")
+    if (entityId !== "(TR)ParrotEgg" || levels.kind !== "parrot") {
       invalid(path + ".levelEffects.kind");
+    }
     const rows = array(
       levels.rows,
       path + ".levelEffects.rows",
@@ -300,8 +316,9 @@ function trinket(
           coinContinuationProbability > 1 ||
           expectedCoins < 0 ||
           (expectedGold !== null && expectedGold < 0)
-        )
+        ) {
           invalid(at);
+        }
         const rowId = id(row.id, at);
         let identity: unknown;
         try {
@@ -317,8 +334,9 @@ function trinket(
           identity[1] !== entityId ||
           identity[2] !== "TrinketEffect.OnDamageMonster" ||
           identity[3] !== level
-        )
+        ) {
           invalid(at + ".nativeIdentity");
+        }
         return {
           id: rowId,
           level,
@@ -332,11 +350,13 @@ function trinket(
       rows.map((row) => row.id),
       path + ".levelEffects.rows",
     );
-    if (JSON.stringify(rows.map((row) => row.level).sort()) !== "[1,2,3,4]")
+    if (JSON.stringify(rows.map((row) => row.level).sort()) !== "[1,2,3,4]") {
       invalid(path + ".levelEffects.levels");
+    }
     const coinValueGold = nullable(levels.coinValueGold, path);
-    if (coinValueGold !== null && coinValueGold < 0)
+    if (coinValueGold !== null && coinValueGold < 0) {
       invalid(path + ".levelEffects.coinValueGold");
+    }
     levelEffects = {
       kind: "parrot",
       rows,
@@ -345,20 +365,24 @@ function trinket(
       noteText: text(levels.noteText, path),
       sourceRefs: ids(levels.sourceRefs, path, true),
     };
-  } else if (entityId === "(TR)ParrotEgg")
+  } else if (entityId === "(TR)ParrotEgg") {
     invalid(path + ".levelEffects.missing");
+  }
   const usage = array(input.usage, path + ".usage", (value, at) => {
     const row = object(value, at);
     const usageId = id(row.id, at + ".id");
-    if (!usageId.startsWith(entityId + ":usage:"))
+    if (!usageId.startsWith(entityId + ":usage:")) {
       invalid(at + ".nativeIdentity");
+    }
     return {
       id: usageId,
       text: id(row.text, at + ".text"),
       sourceRefs: ids(row.sourceRefs, at + ".sourceRefs", true),
     };
   });
-  if (!usage.length) invalid(path + ".usage.missing");
+  if (!usage.length) {
+    invalid(path + ".usage.missing");
+  }
   unique(
     usage.map((row) => row.id),
     path + ".usage",
@@ -380,11 +404,11 @@ function trinket(
   };
 }
 function item(value: unknown, path: string): Equipment {
-  const input = object(value, path),
-    raw = object(input.stats, path),
-    sale = object(input.sale, path),
-    acq = object(input.acquisition, path),
-    display = object(input.displayStats, path);
+  const input = object(value, path);
+  const raw = object(input.stats, path);
+  const sale = object(input.sale, path);
+  const acq = object(input.acquisition, path);
+  const display = object(input.displayStats, path);
   const stats: EquipmentStats = {
     minDamage: nullable(raw.minDamage, path),
     maxDamage: nullable(raw.maxDamage, path),
@@ -401,13 +425,15 @@ function item(value: unknown, path: string): Equipment {
     (stats.minDamage !== null &&
       stats.maxDamage !== null &&
       (stats.minDamage < 0 || stats.minDamage > stats.maxDamage))
-  )
+  ) {
     invalid(path + ".damage");
+  }
   if (
     stats.critChance !== null &&
     (stats.critChance < 0 || stats.critChance > 1)
-  )
+  ) {
     invalid(path + ".critChance");
+  }
   const displayStats: EquipmentDisplayStats = {
     speed: nullable(display.speed, path),
     weight: nullable(display.weight, path),
@@ -420,16 +446,18 @@ function item(value: unknown, path: string): Equipment {
     "unknown",
   ]);
   const price = nullable(sale.price, path, true);
-  if ((status === "known") !== (price !== null)) invalid(path + ".sale");
+  if ((status === "known") !== (price !== null)) {
+    invalid(path + ".sale");
+  }
   const icon = input.icon === null ? null : id(input.icon, path);
   if (
     icon !== null &&
-    (!/^equipment\/(vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(icon) ||
-      icon.includes(".."))
-  )
+    !/^equipment\/(vanilla|modded)\/[A-Za-z0-9_-]+\.png$/.test(icon)
+  ) {
     invalid(path + ".icon");
-  const effects = array(input.effects, path, effect),
-    entries = array(acq.entries, path, acquisition);
+  }
+  const effects = array(input.effects, path, effect);
+  const entries = array(acq.entries, path, acquisition);
   unique(
     effects.map((row) => row.id),
     path,
@@ -473,10 +501,12 @@ function profile(
   expected: "vanilla" | "modded",
   path: string,
 ): MobileEquipmentProfile {
-  const input = object(value, path),
-    provenance = object(input.provenance, path),
-    coverage = object(input.coverage, path);
-  if (input.profile !== expected) invalid(path);
+  const input = object(value, path);
+  const provenance = object(input.provenance, path);
+  const coverage = object(input.coverage, path);
+  if (input.profile !== expected) {
+    invalid(path);
+  }
   const contentPacks = array(input.contentPacks, path, (entry, at) => {
     const pack = object(entry, at);
     return { id: id(pack.id, at), label: id(pack.label, at) };
@@ -486,21 +516,28 @@ function profile(
     path,
   );
   const allowed = new Set(contentPacks.map((pack) => pack.id));
-  if (!allowed.has("V")) invalid(path);
+  if (!allowed.has("V")) {
+    invalid(path);
+  }
   const items = array(input.items, path, item);
   unique(
     items.map((row) => row.id),
     path,
   );
   for (const row of items) {
-    if (!allowed.has(row.contentPack)) invalid(path);
+    if (!allowed.has(row.contentPack)) {
+      invalid(path);
+    }
     for (const dependency of [
       ...row.requires,
       ...row.modifiedBy,
       ...row.effects.flatMap((effect) => effect.requires),
       ...row.acquisition.entries.flatMap((entry) => entry.requires),
-    ])
-      if (!allowed.has(dependency)) invalid(path);
+    ]) {
+      if (!allowed.has(dependency)) {
+        invalid(path);
+      }
+    }
   }
   return {
     profile: expected,
@@ -518,11 +555,12 @@ function profile(
   };
 }
 export function parseMobileEquipmentData(value: unknown): MobileEquipmentData {
-  const input = object(value, "data"),
-    profiles = object(input.profiles, "profiles");
-  if (input.schemaVersion !== 3) invalid("schemaVersion");
+  const input = object(value, "data");
+  const profiles = object(input.profiles, "profiles");
+  if (Object.keys(input).length !== 1) {
+    invalid("data");
+  }
   return {
-    schemaVersion: 3,
     profiles: {
       vanilla: profile(profiles.vanilla, "vanilla", "vanilla"),
       modded: profile(profiles.modded, "modded", "modded"),

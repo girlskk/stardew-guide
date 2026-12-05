@@ -1,1 +1,30 @@
-<section class="priority-section" id="priority-${season}" aria-label="${season_label}作物加工图鉴" data-season="${season}" data-view="processing"><p class="guide-table-intro">查询每份原料的加工售价、增值、配方与单批耗时。</p><div class="priority-controls">${device_picker}<label>比较依据 <select class="priority-criterion"><option value="sale">成品售价（默认）</option><option value="gain">加工增值</option><option value="efficiency">每设备日增值</option></select></label><label>晾晒架 <select class="priority-rack"><option value="outdoors">室外（不计雨天）</option><option value="indoors">室内（时间翻倍）</option></select></label><input type="search" class="priority-search" aria-label="搜索${season_label}加工原料" placeholder="搜索作物、种苗"><label><input type="checkbox" class="priority-best-only">仅推荐</label></div><output class="priority-status" aria-live="polite"></output>${table}</section>
+<section
+  class="priority-section"
+  id="priority-${season}"
+  aria-label="${season_label}作物加工图鉴"
+  data-season="${season}"
+  data-view="processing"
+>
+  <p class="guide-table-intro">查询每份原料的加工售价、增值、配方与单批耗时。</p>
+  <div class="priority-controls">
+    ${device_picker}
+    <label>比较依据 <select class="priority-criterion">
+        <option value="sale">成品售价（默认）</option>
+        <option value="gain">加工增值</option>
+        <option value="efficiency">每设备日增值</option>
+      </select></label>
+    <label>晾晒架 <select class="priority-rack">
+        <option value="outdoors">室外（不计雨天）</option>
+        <option value="indoors">室内（时间翻倍）</option>
+      </select></label>
+    <input
+      type="search"
+      class="priority-search"
+      aria-label="搜索${season_label}加工原料"
+      placeholder="搜索作物、种苗"
+    >
+    <label><input type="checkbox" class="priority-best-only">仅推荐</label>
+  </div>
+  <output class="priority-status" aria-live="polite"></output>
+  ${table}
+</section>

@@ -1,12 +1,12 @@
 import { catalogueCountsFor } from "../../platform/catalogue-counts";
 import { Button, Image, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
+import { useMemo, useState } from "react";
+import Taro, { useDidShow } from "@tarojs/taro";
 import {
   catalogueGroups,
   type CatalogueCategory,
 } from "../../features/catalogue/categories";
-import { useMobile } from "../../platform/state";
+import { useCatalogueNavigation } from "../../platform/state";
 import { assetUrl } from "../../platform/data";
 import { ModSelectionEntry } from "../../features/settings/selection-entry";
 import {
@@ -17,8 +17,6 @@ import {
   SectionTitle,
 } from "../../ui/components";
 import styles from "../../ui/mobile.module.scss";
-
-const session = { search: "", scrollTop: 0 };
 
 function CategoryCard({
   category,
@@ -49,8 +47,9 @@ function CategoryCard({
       </Text>
     </>
   );
-  if (!category.route)
+  if (!category.route) {
     return <View className={styles.categoryCard}>{content}</View>;
+  }
   const route = category.route;
   return (
     <Button
@@ -68,17 +67,11 @@ function CategoryCard({
 }
 
 export default function CataloguePage() {
-  const { profile, error, loading, retry, preferences, storageError } =
-    useMobile();
-  const [search, setSearch] = useState(session.search);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
+  const { selectedMods, storageError } = useCatalogueNavigation();
+  const [search, setSearch] = useState("");
   useDidShow(() => {
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    setSearch("");
+    void Taro.pageScrollTo({ scrollTop: 0, duration: 0 });
   });
   const groups = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase("zh-CN");
@@ -94,8 +87,8 @@ export default function CataloguePage() {
       .filter((group) => group.categories.length > 0);
   }, [search]);
   const counts = useMemo(
-    () => catalogueCountsFor(preferences.selectedMods),
-    [preferences.selectedMods],
+    () => catalogueCountsFor(selectedMods),
+    [selectedMods],
   );
   return (
     <Page>
@@ -107,7 +100,6 @@ export default function CataloguePage() {
           placeholder="搜索分类名称或说明"
           value={search}
           onInput={(event) => {
-            session.search = event.detail.value;
             setSearch(event.detail.value);
           }}
           confirmType="search"
@@ -117,7 +109,6 @@ export default function CataloguePage() {
           <Button
             className={styles.clearButton}
             onClick={() => {
-              session.search = "";
               setSearch("");
             }}
           >
@@ -125,12 +116,8 @@ export default function CataloguePage() {
           </Button>
         )}
       </View>
-      <ModSelectionEntry />
+      <ModSelectionEntry selectedMods={selectedMods} />
       {storageError && <Notice>{storageError}</Notice>}
-      {loading && !profile && <Notice>正在读取当前分类资料…</Notice>}
-      {error && (
-        <EmptyState title="资料加载失败" description={error} retry={retry} />
-      )}
       {groups.map((group) => (
         <View key={group.id}>
           <SectionTitle title={group.label} />

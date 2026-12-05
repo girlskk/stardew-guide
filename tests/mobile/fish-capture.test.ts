@@ -5,18 +5,77 @@ import type { Habitat } from "../../web/core/domains/fish/contracts";
 import { parseMobileFishData } from "../../web/core/domains/fish/validation";
 import { selectContentProfile } from "../../web/core/domains/fish/content";
 import {
+  defaultsFishQuery,
+  defaultsSiteQuery,
+  queryFish,
+  queryFishingSites,
+} from "../../web/core/domains/fish/catalogue";
+import {
   captureFacts,
+  captureRuleGroups,
   presentCapture,
 } from "../../web/mobile/src/features/fish/capture";
 
 const data = parseMobileFishData(
-  JSON.parse(readFileSync(".build/mobile/data/catalogue.json", "utf8")),
+  JSON.parse(
+    readFileSync(".build/mobile/inputs/current/data/catalogue.json", "utf8"),
+  ),
 );
 const nativeFish = (id: string) => {
   const fish = data.profiles.vanilla.fish.find((entry) => entry.id === id);
   assert(fish, `Current native fish ${id}`);
   return fish;
 };
+
+test("legend filters partition fish and fishing sites match season and capture method in one habitat", () => {
+  const profile = data.profiles.vanilla;
+  const conditions = { profession: "none", rivera: false } as const;
+  const all = queryFish(profile, defaultsFishQuery, conditions, []);
+  const legends = queryFish(
+    profile,
+    { ...defaultsFishQuery, legend: "legendary" },
+    conditions,
+    [],
+  );
+  const ordinary = queryFish(
+    profile,
+    { ...defaultsFishQuery, legend: "normal" },
+    conditions,
+    [],
+  );
+  assert.equal(all.total, legends.total + ordinary.total);
+  assert(legends.total > 0 && ordinary.total > 0);
+  assert(legends.others.every(({ fish }) => fish.legendary));
+  assert(ordinary.others.every(({ fish }) => !fish.legendary));
+  const selected = {
+    ...defaultsSiteQuery,
+    season: "spring",
+    legend: "legendary",
+    method: "rod",
+  } as const;
+  const sites = queryFishingSites(profile, selected);
+  assert(sites.length > 0);
+  for (const { site, count } of sites) {
+    const expected = profile.fish.filter(
+      (fish) =>
+        fish.legendary &&
+        site.fishIds.includes(fish.id) &&
+        fish.habitats.some(
+          (habitat) =>
+            habitat.siteIds.includes(site.id) &&
+            !habitat.magic &&
+            habitat.seasons.includes("spring") &&
+            habitat.capture.method === "rod",
+        ),
+    );
+    assert.equal(count, expected.length);
+    assert(count > 0);
+  }
+  assert.equal(
+    queryFishingSites(profile, { ...selected, method: "trap" }).length,
+    0,
+  );
+});
 
 test("native legend exports catch characteristics, encounter level and quality restoration", () => {
   const legend = nativeFish("163");
@@ -31,6 +90,17 @@ test("native legend exports catch characteristics, encounter level and quality r
     (habitat) => habitat.locationId === "Mountain",
   );
   assert.equal(mountain?.context.minimumFishingLevel, 10);
+});
+
+test("Highlands Cavern stonefish displays equivalent conditions once", () => {
+  const fish = data.profiles.modded.fish.find((entry) => entry.id === "158");
+  assert(fish);
+  const habitats = fish.habitats.filter(
+    (entry) => entry.locationId === "Custom_HighlandsCavern",
+  );
+  assert.equal(habitats.length, 2);
+  assert.notEqual(habitats[0]?.context.ruleKey, habitats[1]?.context.ruleKey);
+  assert.deepEqual(captureRuleGroups(habitats), [habitats]);
 });
 
 test("tuna shares time/weather but keeps mainland and island seasons bound to their locations", () => {
@@ -64,12 +134,13 @@ test("tuna shares time/weather but keeps mainland and island seasons bound to th
     "IslandSouthEast",
     "IslandSouthEastCave",
     "IslandWest",
-  ])
+  ]) {
     assert(
       result.locations.some((location) =>
         location.habitats.some((habitat) => habitat.locationId === locationId),
       ),
     );
+  }
   assert(
     result.locations.some((location) =>
       location.habitats.some(
@@ -242,7 +313,7 @@ test("every projected source record appears exactly once and hidden Mod places s
         new Set(result.locations.map((location) => location.id)).size,
         result.locations.length,
       );
-      for (const location of result.locations)
+      for (const location of result.locations) {
         assert(
           location.habitats.every(
             (habitat) =>
@@ -250,6 +321,7 @@ test("every projected source record appears exactly once and hidden Mod places s
               location.id,
           ),
         );
+      }
       assert.deepEqual(
         shown.map((habitat) => habitat.id).sort(),
         fish.habitats.map((habitat) => habitat.id).sort(),
@@ -263,12 +335,7 @@ test("every projected source record appears exactly once and hidden Mod places s
   }
 });
 
-test("schema3 requires typed context and rejects old or inconsistent capture metadata", () => {
-  const old = structuredClone(data);
-  assert.throws(
-    () => parseMobileFishData({ ...old, schemaVersion: 2 }),
-    /schemaVersion/,
-  );
+test("capture data requires typed context and rejects inconsistent metadata", () => {
   const bad = structuredClone(data) as unknown as {
     profiles: { vanilla: { fish: { habitats: { context?: unknown }[] }[] } };
   };

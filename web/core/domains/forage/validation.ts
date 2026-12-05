@@ -62,11 +62,15 @@ function choice<T extends string>(
   return choices.find((entry) => entry === value) ?? invalid(path);
 }
 function unique(values: readonly string[], path: string): void {
-  if (new Set(values).size !== values.length) invalid(`${path}.duplicate`);
+  if (new Set(values).size !== values.length) {
+    invalid(`${path}.duplicate`);
+  }
 }
 function refs(value: unknown, path: string): string[] {
   const result = array(value, path, id);
-  if (!result.length) invalid(path);
+  if (!result.length) {
+    invalid(path);
+  }
   return result;
 }
 function four(
@@ -75,7 +79,9 @@ function four(
   signed = false,
 ): ForageQualityValues {
   const result = array(value, path, signed ? integer : natural);
-  if (result.length !== 4) invalid(path);
+  if (result.length !== 4) {
+    invalid(path);
+  }
   return result as [number, number, number, number];
 }
 function native(value: unknown, path: string): string {
@@ -117,9 +123,9 @@ function use(value: unknown, path: string): ForageUse {
   };
 }
 function buff(value: unknown, path: string): ForageBuff {
-  const input = object(value, path),
-    raw = object(input.attributes, path),
-    time = object(input.duration, path);
+  const input = object(value, path);
+  const raw = object(input.attributes, path);
+  const time = object(input.duration, path);
   const attributes = Object.fromEntries(
     Object.entries(raw).map(([key, amount]) => [
       id(key, path),
@@ -133,8 +139,9 @@ function buff(value: unknown, path: string): ForageBuff {
     kind === "timed"
       ? milliseconds === null || milliseconds === 0
       : milliseconds !== null
-  )
+  ) {
     invalid(path);
+  }
   return {
     id: id(input.id, path),
     attributes,
@@ -142,8 +149,8 @@ function buff(value: unknown, path: string): ForageBuff {
   };
 }
 function item(value: unknown, path: string): Forage {
-  const input = object(value, path),
-    prices = object(input.prices, path);
+  const input = object(value, path);
+  const prices = object(input.prices, path);
   let restoration: Forage["restoration"] = null;
   if (input.restoration !== null) {
     const raw = object(input.restoration, path);
@@ -152,9 +159,11 @@ function item(value: unknown, path: string): Forage {
       health: four(raw.health, path, true),
     };
   }
-  const sources = array(input.sources, path, source),
-    uses = array(input.uses, path, use);
-  if (!sources.length) invalid(path);
+  const sources = array(input.sources, path, source);
+  const uses = array(input.uses, path, use);
+  if (!sources.length) {
+    invalid(path);
+  }
   unique(
     sources.map((row) => row.id),
     path,
@@ -168,8 +177,9 @@ function item(value: unknown, path: string): Forage {
     icon !== null &&
     (!/^forage\/(vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(icon) ||
       icon.includes(".."))
-  )
+  ) {
     invalid(`${path}.icon`);
+  }
   return {
     id: native(input.id, path),
     name: id(input.name, path),
@@ -198,10 +208,12 @@ function profile(
   expected: "vanilla" | "modded",
   path: string,
 ): MobileForageProfile {
-  const input = object(value, path),
-    provenance = object(input.provenance, path),
-    coverage = object(input.coverage, path);
-  if (input.profile !== expected) invalid(path);
+  const input = object(value, path);
+  const provenance = object(input.provenance, path);
+  const coverage = object(input.coverage, path);
+  if (input.profile !== expected) {
+    invalid(path);
+  }
   const contentPacks = array(input.contentPacks, path, (entry, at) => {
     const pack = object(entry, at);
     return { id: id(pack.id, at), label: id(pack.label, at) };
@@ -211,18 +223,25 @@ function profile(
     path,
   );
   const allowed = new Set(contentPacks.map((pack) => pack.id));
-  if (!allowed.has("V")) invalid(path);
+  if (!allowed.has("V")) {
+    invalid(path);
+  }
   const items = array(input.items, path, item);
   unique(
     items.map((row) => row.id),
     path,
   );
   for (const row of items) {
-    if (!allowed.has(row.contentPack)) invalid(path);
+    if (!allowed.has(row.contentPack)) {
+      invalid(path);
+    }
     for (const dependency of [...row.sources, ...row.uses].flatMap(
       (entry) => entry.contentPacks,
-    ))
-      if (!allowed.has(dependency)) invalid(path);
+    )) {
+      if (!allowed.has(dependency)) {
+        invalid(path);
+      }
+    }
   }
   return {
     profile: expected,
@@ -239,11 +258,12 @@ function profile(
   };
 }
 export function parseMobileForageData(value: unknown): MobileForageData {
-  const input = object(value, "data"),
-    profiles = object(input.profiles, "profiles");
-  if (input.schemaVersion !== 1) invalid("schemaVersion");
+  const input = object(value, "data");
+  const profiles = object(input.profiles, "profiles");
+  if (Object.keys(input).length !== 1) {
+    invalid("data");
+  }
   return {
-    schemaVersion: 1,
     profiles: {
       vanilla: profile(profiles.vanilla, "vanilla", "vanilla"),
       modded: profile(profiles.modded, "modded", "modded"),

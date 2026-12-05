@@ -3,10 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import {
+  formatNumber,
+  formatPercent,
+} from "../../web/core/shared/format-number.mjs";
 import "./fish-capture.test";
 import "./equipment.test";
 import "./trinkets.test";
 import "./devices.test";
+import "./cooking.test";
+import "./recovery.test";
+import "./monsters.test";
 import "./animals.test";
 import "./honey.test";
 import { fixtureFertilizers, growthFixture } from "./crop-growth.fixture";
@@ -18,6 +25,7 @@ import {
   professionIndex,
   queryFish,
   selectPrice,
+  riveraAffects,
 } from "../../web/core/domains/fish/catalogue";
 import { parseMobileFishData } from "../../web/core/domains/fish/validation";
 import type {
@@ -44,6 +52,7 @@ import type {
 } from "../../web/core/domains/crops/contracts";
 import {
   cropConditions,
+  cropQualityCells,
   cropEntityId,
   defaultsCropQuery,
   getCrop,
@@ -56,6 +65,25 @@ import {
   selectCropPrices,
 } from "../../web/core/domains/crops/catalogue";
 import { selectCropProfile } from "../../web/core/domains/crops/content";
+
+test("shared number formatting groups, rounds and preserves missing values", () => {
+  assert.equal(formatNumber(null), "-");
+  assert.equal(formatNumber(undefined), "-");
+  assert.equal(formatNumber(NaN), "-");
+  assert.equal(formatNumber(Infinity), "-");
+  assert.equal(formatNumber(0), "0");
+  assert.equal(formatNumber(1234.5), "1,234.5");
+  assert.equal(formatNumber(999.995), "1,000");
+  assert.equal(formatNumber(-1.005), "-1.01");
+  assert.equal(formatNumber(1234.5, 0), "1,235");
+  assert.equal(formatNumber(0.000001, 6), "0.000001");
+  assert.equal(formatNumber(1.23456, 3), "1.235");
+  assert.equal(formatNumber(1.23456, 4), "1.2346");
+  assert.equal(formatPercent(null), "-");
+  assert.equal(formatPercent(0), "0%");
+  assert.equal(formatPercent(0.00035), "0.04%");
+  assert.equal(formatPercent(1.5e-8, 6), "0.000002%");
+});
 
 test("native profession catalogue covers the five skills and all thirty game IDs", () => {
   assert.deepEqual(
@@ -84,12 +112,14 @@ test("profession inputs reject cross-skill, orphaned and non-string identities",
     mining: { level5: "18", level10: "23" },
     combat: { level5: "25", level10: "29" },
   });
-  for (const id of ["farming", "foraging", "fishing"] as const)
+  for (const id of ["farming", "foraging", "fishing"] as const) {
     assert.deepEqual(value[id], { level5: null, level10: null });
+  }
   assert.deepEqual(value.mining, { level5: "18", level10: null });
   assert.deepEqual(value.combat, { level5: "25", level10: "29" });
-  for (const input of [null, [], false, "职业"])
+  for (const input of [null, [], false, "职业"]) {
     assert.deepEqual(normalizeProfessions(input), normalizeProfessions({}));
+  }
 });
 
 test("profession parent changes clear only incompatible children without mutating input", () => {
@@ -280,16 +310,22 @@ function modSelectionFixture(): MobileFishData {
     fish: [{ ...baseFish, habitats: [town] }],
     sites: [{ ...townSite, fishIds: ["128"] }],
   };
-  return { schemaVersion: 3, profiles: { vanilla, modded } };
+  return { profiles: { vanilla, modded } };
 }
 
 test("Mod selection is catalogued, deduplicated and empty selection uses vanilla facts", () => {
   const data = modSelectionFixture();
   assert.deepEqual(
-    normalizeSelectedMods(["RSV", "SVE", "RSV", "V", "unknown", 1], data),
+    normalizeSelectedMods(
+      ["RSV", "SVE", "RSV", "V", "unknown", 1],
+      data.profiles.modded.contentPacks,
+    ),
     ["SVE", "RSV"],
   );
-  assert.deepEqual(normalizeSelectedMods(null, data), []);
+  assert.deepEqual(
+    normalizeSelectedMods(null, data.profiles.modded.contentPacks),
+    [],
+  );
   assert.strictEqual(selectContentProfile(data, []), data.profiles.vanilla);
   assert.strictEqual(
     selectContentProfile(data, ["V", "unrecorded"]),
@@ -418,6 +454,19 @@ test("capture summary keeps distinct native areas even when their display names 
   assert.deepEqual(selected.habitatSeasons, ["spring", "summer"]);
   assert.equal(selected.habitatLocationText, "同名地点；同名地点");
 });
+test("Rivera label applies only to active event prices that differ for this fish", () => {
+  const eligible = fish("128");
+  const unaffected = { ...eligible, riveraPrices: eligible.prices };
+  for (const profession of ["none", "fisher", "angler"] as const) {
+    assert.equal(riveraAffects(eligible, { profession, rivera: false }), false);
+    assert.equal(riveraAffects(eligible, { profession, rivera: true }), true);
+    assert.equal(
+      riveraAffects(unaffected, { profession, rivera: true }),
+      false,
+    );
+  }
+});
+
 test("current professional matrices preserve exact native rounding and quality stages", () => {
   assert.equal(
     selectFishPrice(facts, { profession: 1, rivera: false }, 1),
@@ -428,13 +477,14 @@ test("current professional matrices preserve exact native rounding and quality s
     selectPrice(fish("128"), { profession: "pirate", rivera: false }, 1),
     116,
   );
-  for (const role of ["none", "trapper", "mariner", "luremaster"] as const)
+  for (const role of ["none", "trapper", "mariner", "luremaster"] as const) {
     assert.equal(professionIndex(role), 0);
+  }
   assert.equal(professionIndex("angler"), 2);
 });
 test("pins share native identity across profiles, obey filters and never duplicate", () => {
-  const before = JSON.stringify(profile),
-    pinned = [entityId(fish("128")), entityId(fish("mod.fish"))];
+  const before = JSON.stringify(profile);
+  const pinned = [entityId(fish("128")), entityId(fish("mod.fish"))];
   const all = queryFish(
     profile,
     defaultsFishQuery,
@@ -510,13 +560,12 @@ test("site and season conditions must match the same capture context", () => {
 });
 test("current-contract boundary rejects invalid numeric facts, identities and links", () => {
   const valid = {
-    schemaVersion: 3,
     profiles: { vanilla: { ...profile, profile: "vanilla" }, modded: profile },
   };
   assert.equal(parseMobileFishData(valid).profiles.modded.fish.length, 2);
   assert.throws(
-    () => parseMobileFishData({ ...valid, schemaVersion: 0 }),
-    /schemaVersion/,
+    () => parseMobileFishData({ ...valid, obsolete: true }),
+    /鱼类资料合同不合法/,
   );
   const damaged = structuredClone(valid);
   damaged.profiles.modded.fish = [fish("128"), fish("128")];
@@ -541,7 +590,6 @@ test("current-contract boundary rejects invalid numeric facts, identities and li
 });
 test("fish metadata boundary preserves zero, inedible and signed four-quality restoration", () => {
   const input = (entry: Fish | object) => ({
-    schemaVersion: 3,
     profiles: {
       vanilla: { ...profile, profile: "vanilla" },
       modded: { ...profile, fish: [entry, ...profile.fish.slice(1)] },
@@ -609,7 +657,7 @@ test("fish metadata boundary preserves zero, inedible and signed four-quality re
   );
 });
 test("fresh exported profiles satisfy current contract and known vanilla price evidence", () => {
-  const file = path.resolve(".build/mobile/data/catalogue.json");
+  const file = path.resolve(".build/mobile/inputs/current/data/catalogue.json");
   const data = parseMobileFishData(
     JSON.parse(readFileSync(file, "utf8")) as unknown,
   );
@@ -632,7 +680,10 @@ test("fresh exported profiles satisfy current contract and known vanilla price e
 test("all current independent Mod selections keep native membership and capture links coherent", () => {
   const data = parseMobileFishData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/catalogue.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/catalogue.json"),
+        "utf8",
+      ),
     ) as unknown,
   );
   const before = JSON.stringify(data);
@@ -663,12 +714,13 @@ test("all current independent Mod selections keep native membership and capture 
     }
     for (const site of projected.sites) {
       assert(allowed.has(site.contentPack));
-      for (const fishId of site.fishIds)
+      for (const fishId of site.fishIds) {
         assert(
           fishById
             .get(fishId)
             ?.habitats.some((habitat) => habitat.siteIds.includes(site.id)),
         );
+      }
     }
   }
   const all = selectContentProfile(data, modIds);
@@ -690,6 +742,7 @@ const cropPlantingFixture = (
     en: "Seed",
     contentPack,
     icon: null,
+    salePrice: 0,
     acquisition: { coverage: "unknown", offers: [], methods: [] },
     description: "原生种子说明",
     sourceRefs: ["native-objects:" + seedId],
@@ -699,6 +752,7 @@ const cropPlantingFixture = (
   growthDays: 28,
   growth: growthFixture(),
   regrowDays: 7,
+  qualityMask: 15,
   harvestExperience: 38,
   sickle: false,
   trellis: false,
@@ -776,7 +830,7 @@ test("crop prices select the authoritative quality row and farming effects prese
     selectCropPrices(ancient, tillerProfessions),
     [605, 755, 907, 1210],
   );
-  for (const level10 of ["4", "5"])
+  for (const level10 of ["4", "5"]) {
     assert.deepEqual(
       selectCropPrices(
         ancient,
@@ -784,6 +838,7 @@ test("crop prices select the authoritative quality row and farming effects prese
       ),
       [605, 755, 907, 1210],
     );
+  }
   assert.deepEqual(
     selectCropPrices(
       ancient,
@@ -851,7 +906,13 @@ test("crop query uses native identities, one harvest per entity and genuine seas
   const data = cropProfileFixture("vanilla", [ancient, other, flower]);
   const before = JSON.stringify(data);
   assert.equal(
-    queryCrops(data, defaultsCropQuery, noCropProfessions, []).total,
+    queryCrops(
+      data,
+      defaultsCropQuery,
+      noCropProfessions,
+      [],
+      defaultsPlantingSettings,
+    ).total,
     2,
   );
   const winterResult = queryCrops(
@@ -859,6 +920,7 @@ test("crop query uses native identities, one harvest per entity and genuine seas
     { ...defaultsCropQuery, season: "winter" },
     noCropProfessions,
     [],
+    defaultsPlantingSettings,
   );
   assert.deepEqual(
     winterResult.others.map(({ crop }) => crop.id),
@@ -870,6 +932,7 @@ test("crop query uses native identities, one harvest per entity and genuine seas
       { ...defaultsCropQuery, season: "special" },
       noCropProfessions,
       [],
+      defaultsPlantingSettings,
     ).others.map(({ crop }) => crop.id),
     ["454"],
   );
@@ -880,12 +943,18 @@ test("crop query uses native identities, one harvest per entity and genuine seas
     "(O)499",
     "winter.seed",
     "ancient fruit",
-  ])
+  ]) {
     assert.equal(
-      queryCrops(data, { ...defaultsCropQuery, search }, noCropProfessions, [])
-        .total,
+      queryCrops(
+        data,
+        { ...defaultsCropQuery, search },
+        noCropProfessions,
+        [],
+        defaultsPlantingSettings,
+      ).total,
       search === "ancient fruit" ? 2 : 1,
     );
+  }
   assert.equal(getCrop(data, "591"), flower);
   assert.equal(getCrop(data, "(O)454"), undefined);
   assert.equal(JSON.stringify(data), before);
@@ -906,6 +975,7 @@ test("crop display and price ordering share conditions and filtered pins appear 
     { ...defaultsCropQuery, sort: "price-desc" },
     tillerProfessions,
     pins,
+    defaultsPlantingSettings,
   );
   assert.deepEqual(
     result.pinned.map(({ crop, price }) => [crop.id, price]),
@@ -916,17 +986,19 @@ test("crop display and price ordering share conditions and filtered pins appear 
   );
   assert.equal(result.others.length, 0);
   assert.equal(result.total, 2);
-  for (const entry of result.pinned)
+  for (const entry of result.pinned) {
     assert.equal(
       entry.price,
       selectCropPrices(entry.crop, tillerProfessions)[0],
     );
+  }
   assert.equal(
     queryCrops(
       data,
       { ...defaultsCropQuery, contentPack: "V" },
       tillerProfessions,
       pins,
+      defaultsPlantingSettings,
     ).total,
     1,
   );
@@ -936,6 +1008,7 @@ test("crop display and price ordering share conditions and filtered pins appear 
       { ...defaultsCropQuery, search: "不存在" },
       tillerProfessions,
       pins,
+      defaultsPlantingSettings,
     ).total,
     0,
   );
@@ -980,7 +1053,7 @@ test("crop Mod projection filters seed and use dependencies while retaining immu
     name: "名称很长的拓展作物，不用于任何身份判断",
   });
   const raw: MobileCropData = {
-    schemaVersion: 4,
+    cropAlternatives: [],
     profiles: {
       vanilla: cropProfileFixture("vanilla", [cropFixture("454")]),
       modded: cropProfileFixture("modded", [v, mod]),
@@ -1013,12 +1086,18 @@ test("crop Mod projection filters seed and use dependencies while retaining immu
       defaultsCropQuery,
       noCropProfessions,
       pins,
+      defaultsPlantingSettings,
     ).pinned.length,
     0,
   );
   assert.equal(
-    queryCrops(selected, defaultsCropQuery, noCropProfessions, pins).pinned
-      .length,
+    queryCrops(
+      selected,
+      defaultsCropQuery,
+      noCropProfessions,
+      pins,
+      defaultsPlantingSettings,
+    ).pinned.length,
     1,
   );
   assert.deepEqual(pins, [`(O)${modId}`]);
@@ -1027,7 +1106,7 @@ test("crop Mod projection filters seed and use dependencies while retaining immu
 
 test("crop boundary distinguishes inedible from signed restoration and rejects corrupt native facts", () => {
   const valid = {
-    schemaVersion: 4,
+    cropAlternatives: [],
     profiles: {
       vanilla: cropProfileFixture("vanilla", [cropFixture("454")]),
       modded: cropProfileFixture("modded", [
@@ -1041,8 +1120,8 @@ test("crop boundary distinguishes inedible from signed restoration and rejects c
   assert.equal(parsed.profiles.vanilla.crops[0]?.restoration, null);
   assert.equal(parsed.profiles.modded.crops[0]?.restoration?.energy[0], -5);
   assert.throws(
-    () => parseMobileCropData({ ...valid, schemaVersion: 0 }),
-    /schemaVersion/,
+    () => parseMobileCropData({ ...valid, obsolete: true }),
+    /作物资料合同不合法/,
   );
   const corruptions: readonly [Partial<Crop>, RegExp][] = [
     [{ id: "(O)454" }, /\.id/],
@@ -1118,7 +1197,10 @@ test("crop boundary distinguishes inedible from signed restoration and rejects c
 test("fresh crop payload keeps native Ancient Fruit quality, growth and independent Mod membership", () => {
   const data = parseMobileCropData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/crops.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/crops.json"),
+        "utf8",
+      ),
     ) as unknown,
   );
   const ancient = getCrop(data.profiles.vanilla, "454");
@@ -1181,7 +1263,7 @@ test("seed detail uses one native identity and retains all currently visible har
     plantings: [cropPlantingFixture("Mod.NativeCrop", "Mod.NativeSeed", "MC")],
   });
   const data: MobileCropData = {
-    schemaVersion: 4,
+    cropAlternatives: [],
     profiles: {
       vanilla: cropProfileFixture("vanilla", [first, second]),
       modded: cropProfileFixture("modded", [first, second, mod]),
@@ -1210,9 +1292,9 @@ test("seed detail uses one native identity and retains all currently visible har
   assert.equal(JSON.stringify(data), before);
 });
 
-test("seed source boundary rejects old crop payloads and conflicting repeated native seed facts", () => {
+test("seed source boundary rejects missing data and conflicting repeated native seed facts", () => {
   const data = {
-    schemaVersion: 4,
+    cropAlternatives: [],
     profiles: {
       vanilla: cropProfileFixture("vanilla", [
         cropFixture("454", "V", {
@@ -1226,15 +1308,16 @@ test("seed source boundary rejects old crop payloads and conflicting repeated na
       ]),
     },
   };
-  assert.throws(
-    () => parseMobileCropData({ ...data, schemaVersion: 1 }),
-    /schemaVersion/,
-  );
   const missing = structuredClone(data);
   const seed = missing.profiles.vanilla.crops[0]?.plantings[0]?.seed;
   assert.ok(seed);
   Object.assign(seed, { acquisition: undefined });
   assert.throws(() => parseMobileCropData(missing), /acquisition/);
+  const missingPrice = structuredClone(data);
+  Object.assign(missingPrice.profiles.vanilla.crops[0]?.plantings[0]?.seed, {
+    salePrice: undefined,
+  });
+  assert.throws(() => parseMobileCropData(missingPrice), /salePrice/);
   const extra = cropFixture("771", "V", {
     plantings: [cropPlantingFixture("771", "499")],
   });
@@ -1285,6 +1368,7 @@ test("seed purchase summary respects explicit gold/barter values and selected Mo
           id: "mod-event",
           label: "事件获取",
           notes: [],
+          materialCost: null,
           contentPacks: ["SVE"],
           sourceRefs: ["native-event:1"],
         },
@@ -1293,7 +1377,7 @@ test("seed purchase summary respects explicit gold/barter values and selected Mo
   };
   const crop = { ...source, plantings: [{ ...first, seed }] };
   const data: MobileCropData = {
-    schemaVersion: 4,
+    cropAlternatives: [],
     profiles: {
       vanilla: cropProfileFixture("vanilla", [source]),
       modded: cropProfileFixture("modded", [crop]),
@@ -1337,14 +1421,122 @@ test("seed purchase summary respects explicit gold/barter values and selected Mo
     null,
   );
   assert.equal(JSON.stringify(data), before);
+});
+test("the annual grape and its native offers follow independent Mod selections", () => {
+  const data = parseMobileCropData(
+    JSON.parse(
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/crops.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const vanilla = selectCropProfile(data, []);
+  const ridge = selectCropProfile(data, ["RSV"]);
+  const expanded = selectCropProfile(data, ["SVE", "ES"]);
+  const cornucopia = selectCropProfile(data, ["MC", "SVE"]);
+  const vanillaGrape = getCrop(vanilla, "398");
+  const ridgeGrape = getCrop(ridge, "398");
+  assert.ok(vanillaGrape && ridgeGrape);
+  assert.equal(ridgeGrape.plantings[0]?.growthDays, 10);
+  assert.equal(ridgeGrape.plantings[0]?.regrowDays, 3);
+  assert.ok(ridgeGrape.plantings[0]?.trellis);
+  assert.deepEqual(
+    getSeed(ridge, "301")
+      ?.seed.acquisition.offers.filter(({ shopId }) => shopId === "Joja")
+      .map(({ price }) => price)
+      .sort(),
+    [60, 75],
+  );
+  const expandedOffers =
+    getSeed(expanded, "301")?.seed.acquisition.offers ?? [];
+  assert.deepEqual(
+    [
+      ...new Set(
+        expandedOffers
+          .filter(({ shopId }) => shopId === "Joja")
+          .map(({ price }) => price),
+      ),
+    ].sort(),
+    [42, 54],
+  );
+  assert(
+    expandedOffers.some(
+      ({ shopId, price }) =>
+        shopId === "Lemurkat.EastScarp_JojaMetroMart" && price === 60,
+    ),
+  );
+  assert.equal(getCrop(cornucopia, "398"), undefined);
+  assert.equal(getSeed(cornucopia, "301"), undefined);
+  assert(
+    getSeed(ridge, "472")?.seed.acquisition.offers.some(
+      ({ shopId }) => shopId === "Joja",
+    ),
+  );
   assert.throws(
-    () => parseMobileCropData({ ...data, schemaVersion: 2 }),
-    /schemaVersion/,
+    () =>
+      parseMobileCropData({
+        ...data,
+        cropAlternatives: [{ ...data.cropAlternatives[0], withoutPack: "V" }],
+      }),
+    /cropAlternatives/,
   );
 });
+
+test("reconciled harvests show one experienced phase and a shared mung bean note", () => {
+  const data = parseMobileCropData(
+    JSON.parse(
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/crops.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const profile = selectCropProfile(data, ["MC"]);
+  const bean = getCrop(profile, "Cornucopia_BeanSprouts");
+  assert.ok(bean);
+  assert.deepEqual(
+    bean.plantings.map((row) => row.harvestExperience),
+    [5, 5],
+  );
+  assert.deepEqual(
+    bean.plantings[0]?.cultivationNotes,
+    bean.plantings[1]?.cultivationNotes,
+  );
+  assert.match(
+    bean.plantings[0]?.cultivationNotes[0] ?? "",
+    /成熟时还能收获可再次播种的绿豆/,
+  );
+  const colors = ["", "Green", "Orange", "Yellow"].map((color) =>
+    getCrop(profile, "Cornucopia_BellPepper" + color),
+  );
+  assert.equal(new Set(colors.map((crop) => crop?.name)).size, 4);
+  assert(colors.every((crop) => crop?.plantings[0]?.harvestExperience === 5));
+  assert.deepEqual(
+    colors.map((crop) => crop?.plantings[0]?.qualityMask),
+    [15, 1, 1, 1],
+  );
+  assert.deepEqual(
+    bean.plantings.map((row) => row.qualityMask),
+    [15, 1],
+  );
+  for (const id of ["771", "889", "797"]) {
+    const crop = getCrop(selectCropProfile(data, ["ES"]), id);
+    assert.ok(crop);
+    assert.deepEqual(
+      cropQualityCells(
+        crop.plantings,
+        selectCropPrices(crop, noCropProfessions),
+      ),
+      [crop.base, null, null, null],
+    );
+  }
+});
+
 import "./forage.test";
 import "./seed-catalogue.test";
 import "./artisan-packed.test";
 import "./artisan.test";
 import "./crop-growth.test";
 import "./plants.test";
+import "./livestock-meals-comparison.test";

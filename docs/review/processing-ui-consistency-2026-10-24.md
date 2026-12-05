@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/processing-ui-consistency-checks.json":{"/artifact/path":"work/.build/processing-ui-consistency/candidate2/index.html","/artifact/bytes":23555234,"status":"passed"},"../../outputs/checks/current/processing-ui-consistency-browser.json":{"batch":"processing-atlases-season-profit","startedAt":"2026-10-24T10:35:05.972Z","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\processing-ui-consistency\\candidate\\index.html","/artifact/bytes":23554152,"status":"passed"},"../../outputs/checks/current/processing-ui-consistency-validation.json":{"batch":"processing-ui-consistency-2026-10-24","updatedAt":"2026-10-24T10:58:00.823518+00:00","status":"passed"}} -->
 
 保留用途：加工表格、条件区域与说明页呈现统一验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -41,7 +40,7 @@
 - 最终非料理条件分组32／32、料理条件4／4通过；料理效果列4／4通过（21.569秒）。效果验收覆盖Mod的file／HTTP与PC／手机，实际样例、默认列位置、搜索、双向排序、显隐及v6重载恢复。上述最终操作均无page、console及request错误。
 - 前批已接受48组导航／240样本保持原产物、方法与执行身份。本批没有新性能测量或扩大性能承诺，原失败与复测证据仍由前批记录解释。
 
-PC验收范围为Windows Chrome；手机采用实际Chrome视口与触摸模拟，不新增真机或iOS兼容承诺。[当前机器结果见本批检查记录](../../outputs/checks/current/processing-ui-consistency-checks.json)、[浏览器记录](../../outputs/checks/current/processing-ui-consistency-browser.json)和最终输入检查（当时输出：`outputs/checks/current/processing-ui-consistency-input-final.json`）。
+PC验收范围为Windows Chrome；手机采用实际Chrome视口与触摸模拟，不新增真机或iOS兼容承诺。当前机器结果见本批检查记录（原回执 `outputs/checks/current/processing-ui-consistency-checks.json` 已退出）、浏览器记录（原回执 `outputs/checks/current/processing-ui-consistency-browser.json` 已退出）和最终输入检查（当时输出：`outputs/checks/current/processing-ui-consistency-input-final.json`）。
 
 ## 交付与清理
 
@@ -49,4 +48,4 @@ PC验收范围为Windows Chrome；手机采用实际Chrome视口与触摸模拟�
 
 唯一schema3原生入口完成Plan、独立全部范围before、一次Apply及预加载源码stdin独立after，全部成功：120缓存目标／1,363文件／656,576,366字节退出，50保留／65保护／excluded0，残留、错误及保留／保护缺失均0；无拒绝、重试或缓存外删除。.build物理精确保留build2的50份／38JSON，下一相关接受批次整组替换。
 
-删除后实际读回15正式输出、50保留输入、245现源／入口、22语义＋588料理证据、5公共definition与10正式展开页、两个基准及两个料理gzip真实解压，current90份有效文件可读。15候选及476冻结副本只在before实读并比较；after明确继承该证据，不虚读已删除文件。原始截图、诊断工具与两候选均退出，实际数字和仍有效用途保留于current同用途精简结果，[见主验收记录](../../outputs/checks/current/processing-ui-consistency-validation.json)和独立清理记录（当时输出：`outputs/checks/current/cleanup-verification.json`）。没有自动提交、推送或线上部署。
+删除后实际读回15正式输出、50保留输入、245现源／入口、22语义＋588料理证据、5公共definition与10正式展开页、两个基准及两个料理gzip真实解压，current90份有效文件可读。15候选及476冻结副本只在before实读并比较；after明确继承该证据，不虚读已删除文件。原始截图、诊断工具与两候选均退出，实际数字和仍有效用途保留于current同用途精简结果，见主验收记录（原回执 `outputs/checks/current/processing-ui-consistency-validation.json` 已退出）和独立清理记录（当时输出：`outputs/checks/current/cleanup-verification.json`）。没有自动提交、推送或线上部署。

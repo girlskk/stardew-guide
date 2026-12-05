@@ -11,7 +11,9 @@ import type {
 } from "../../web/core/domains/crops/contracts";
 import {
   getSeed,
+  defaultsCropQuery,
   parseMobileCropData,
+  queryCrops,
 } from "../../web/core/domains/crops/catalogue";
 import { selectCropProfile } from "../../web/core/domains/crops/content";
 import {
@@ -30,6 +32,42 @@ const agriculturist = normalizeProfessions({
 });
 const tiller = normalizeProfessions({ farming: { level5: "1", level10: "4" } });
 
+test("crop and seed harvest filtering matches the same native planting as the season", () => {
+  const first = seed("first");
+  const second = seed("second");
+  const data = profile([
+    crop("fruit", [
+      planting(first, "single-spring", ["spring"]),
+      { ...planting(second, "repeat-summer", ["summer"]), regrowDays: 4 },
+    ]),
+  ]);
+  for (const [season, harvestType, expected] of [
+    ["spring", "repeat", []],
+    ["summer", "single", []],
+    ["spring", "single", ["fruit"]],
+    ["summer", "repeat", ["fruit"]],
+  ] as const) {
+    assert.deepEqual(
+      queryCrops(
+        data,
+        { ...defaultsCropQuery, season, harvestType },
+        none,
+        [],
+        defaultsPlantingSettings,
+      ).others.map(({ crop }) => crop.id),
+      expected,
+    );
+    const result = querySeeds(
+      data,
+      { ...defaultsSeedQuery, season, harvestType },
+      none,
+      [],
+      defaultsPlantingSettings,
+    );
+    assert.equal(result.total, expected.length);
+  }
+});
+
 function offer(id: string, price: number | null, limited = false): SeedOffer {
   return {
     id,
@@ -46,7 +84,11 @@ function offer(id: string, price: number | null, limited = false): SeedOffer {
   };
 }
 
-function seed(id: string, offers: readonly SeedOffer[] = []): CropSeed {
+function seed(
+  id: string,
+  offers: readonly SeedOffer[] = [],
+  salePrice: number | null = null,
+): CropSeed {
   return {
     id,
     name: "同名种子",
@@ -54,6 +96,7 @@ function seed(id: string, offers: readonly SeedOffer[] = []): CropSeed {
     contentPack: "V",
     icon: null,
     description: "描述中的冬季不构成种植条件。",
+    salePrice,
     acquisition: { coverage: "partial", offers, methods: [] },
     sourceRefs: ["fixture:native-seed"],
   };
@@ -76,6 +119,7 @@ function planting(
     growthDays,
     growth: growthFixture(growthDays, agriculturistDays),
     regrowDays: null,
+    qualityMask: 15,
     harvestExperience: 12,
     sickle: false,
     trellis: false,
@@ -127,8 +171,9 @@ function rows(result: ReturnType<typeof querySeeds>) {
 }
 
 test("seed query normalizes independent current filters without using display text", () => {
-  for (const input of [null, [], 12, undefined])
+  for (const input of [null, [], 12, undefined]) {
     assert.deepEqual(normalizeSeedQuery(input), defaultsSeedQuery);
+  }
   assert.deepEqual(
     normalizeSeedQuery({
       search: null,
@@ -146,6 +191,7 @@ test("seed query normalizes independent current filters without using display te
       sort: "growth-asc",
     }),
     {
+      harvestType: "all",
       search: "上古",
       season: "special",
       contentPack: "SVE",
@@ -246,7 +292,12 @@ test("seed search and pins preserve distinct native identities across identical 
     ["native-1"],
   );
   assert.equal(result.total, 2);
-  for (const search of ["native-2", "(O)native-2", "harvest-2", "(O)harvest-2"])
+  for (const search of [
+    "native-2",
+    "(O)native-2",
+    "harvest-2",
+    "(O)harvest-2",
+  ]) {
     assert.deepEqual(
       rows(
         querySeeds(
@@ -259,6 +310,7 @@ test("seed search and pins preserve distinct native identities across identical 
       ).map(({ detail }) => detail.seed.id),
       ["native-2"],
     );
+  }
   assert.equal(
     querySeeds(
       source,
@@ -291,7 +343,7 @@ test("seed search and pins preserve distinct native identities across identical 
   );
 });
 
-test("purchase ordering uses fixed repeatable quote minima, keeping unknowns last in either direction", () => {
+test("seed sale ordering is independent of purchase and trade quotes, keeping unknowns last", () => {
   const barter: SeedOffer = {
     ...offer("trade", null),
     kind: "trade",
@@ -300,73 +352,80 @@ test("purchase ordering uses fixed repeatable quote minima, keeping unknowns las
   const source = profile([
     crop("cheap", [
       planting(
-        seed("cheap", [
-          offer("discount", 14),
-          offer("regular", 20),
-          offer("festival-limited", 2, true),
-        ]),
+        seed(
+          "cheap",
+          [
+            offer("discount", 14),
+            offer("regular", 20),
+            offer("festival-limited", 2, true),
+          ],
+          90,
+        ),
         "cheap-rule",
         ["spring"],
       ),
     ]),
     crop("dear", [
-      planting(seed("dear", [offer("known", 30)]), "dear-rule", ["spring"]),
+      planting(seed("dear", [offer("known", 30)], 12), "dear-rule", ["spring"]),
     ]),
     crop("free", [
-      planting(seed("free", [offer("genuine-zero", 0)]), "free-rule", [
+      planting(seed("free", [offer("genuine-zero", 0)], 0), "free-rule", [
         "spring",
       ]),
     ]),
     crop("trade-only", [
-      planting(seed("trade-only", [barter]), "trade-rule", ["spring"]),
+      planting(seed("trade-only", [barter], 60), "trade-rule", ["spring"]),
     ]),
     crop("unknown", [
+      planting(seed("unknown", [offer("unresolved", null)]), "unknown-rule", [
+        "spring",
+      ]),
+    ]),
+    crop("random-only", [
       planting(
-        seed("unknown", [
-          offer("unresolved", null),
-          { ...offer("random", null), priceRange: [1, 100] },
+        seed("random-only", [
+          { ...offer("random", null, true), priceRange: [1, 100] },
         ]),
-        "unknown-rule",
+        "random-rule",
         ["spring"],
       ),
     ]),
   ]);
-  const asc = querySeeds(
+  const descending = querySeeds(
     source,
-    { ...defaultsSeedQuery, sort: "price-asc" },
+    defaultsSeedQuery,
     tiller,
     [],
     defaultsPlantingSettings,
   );
-  const desc = querySeeds(
+  const withoutTiller = querySeeds(
     source,
-    { ...defaultsSeedQuery, sort: "price-desc" },
+    defaultsSeedQuery,
     none,
     [],
     defaultsPlantingSettings,
   );
   assert.deepEqual(
-    asc.others.map(({ detail }) => detail.seed.id),
-    ["free", "cheap", "dear", "trade-only", "unknown"],
+    descending.others.map(({ detail }) => detail.seed.id),
+    ["cheap", "trade-only", "dear", "free", "random-only", "unknown"],
   );
   assert.deepEqual(
-    desc.others.map(({ detail }) => detail.seed.id),
-    ["dear", "cheap", "free", "trade-only", "unknown"],
+    withoutTiller.others.map(({ detail }) => detail.seed.id),
+    descending.others.map(({ detail }) => detail.seed.id),
   );
-  assert.deepEqual(
-    asc.others.find(({ detail }) => detail.seed.id === "cheap")?.purchaseRange,
-    [14, 20],
-  );
-  assert.equal(
-    asc.others.find(({ detail }) => detail.seed.id === "unknown")
-      ?.purchaseRange,
-    null,
-  );
-  assert.equal(
-    asc.others.find(({ detail }) => detail.seed.id === "trade-only")
-      ?.purchaseRange,
-    null,
-  );
+  const cost = (id: string) =>
+    descending.others.find(({ detail }) => detail.seed.id === id)?.cost;
+  assert.deepEqual(cost("cheap"), { kind: "gold", range: [14, 20] });
+  assert.deepEqual(cost("random-only"), {
+    kind: "limited-gold",
+    range: [1, 100],
+  });
+  assert.equal(cost("unknown"), null);
+  assert.deepEqual(cost("trade-only"), {
+    kind: "material",
+    source: "trade",
+    materials: [{ id: "(O)390", name: "石头", range: [5, 5] }],
+  });
 });
 
 test("growth ordering selects current profession facts and preserves multi-rule ranges", () => {
@@ -401,12 +460,25 @@ test("growth ordering selects current profession facts and preserves multi-rule 
     querySeeds(source, query, tiller, [], defaultsPlantingSettings),
     plain,
   );
+  assert.deepEqual(
+    queryCrops(
+      source,
+      { ...defaultsCropQuery, sort: "growth-asc" },
+      agriculturist,
+      [],
+      defaultsPlantingSettings,
+    ).others.map(({ crop }) => crop.id),
+    ["slow", "normal"],
+  );
 });
 
 test("current Mod projection controls seed ownership, relationships and reference prices together", () => {
   const data = parseMobileCropData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/crops.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/crops.json"),
+        "utf8",
+      ),
     ),
   );
   const before = JSON.stringify(data);
@@ -426,8 +498,8 @@ test("current Mod projection controls seed ownership, relationships and referenc
   );
   const seed472 = (result: ReturnType<typeof querySeeds>) =>
     rows(result).find(({ detail }) => detail.seed.id === "472");
-  assert.deepEqual(seed472(vanilla)?.purchaseRange, [20, 25]);
-  assert.deepEqual(seed472(sve)?.purchaseRange, [14, 20]);
+  assert.deepEqual(seed472(vanilla)?.cost, { kind: "gold", range: [20, 25] });
+  assert.deepEqual(seed472(sve)?.cost, { kind: "gold", range: [14, 20] });
   const modSeed = sve.others.find(
     ({ detail }) => detail.seed.contentPack === "SVE",
   );
@@ -475,7 +547,10 @@ test("current Mod projection controls seed ownership, relationships and referenc
 test("fresh seed catalogue covers current annual and flower records and shares the existing detail output", () => {
   const data = parseMobileCropData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/crops.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/crops.json"),
+        "utf8",
+      ),
     ),
   );
   for (const [key, expectedCount] of [
@@ -495,14 +570,23 @@ test("fresh seed catalogue covers current annual and flower records and shares t
       new Set(rows(result).map(({ detail }) => detail.seed.id)).size,
       expectedCount,
     );
-    const nativeCrops = JSON.parse(
-      readFileSync(
-        path.resolve(
-          `data_sources/2026-10-02/${key === "vanilla" ? "vanilla" : "runtime"}/Data_Crops.json`,
-        ),
-        "utf8",
-      ),
-    ) as Record<string, unknown>;
+    const publicRoot = path.resolve("data_sources/assets");
+    const index = JSON.parse(
+      readFileSync(path.join(publicRoot, "manifest.json"), "utf8"),
+    ) as {
+      assets: Record<string, { game?: string; content?: string }>;
+      files: Record<string, unknown>;
+    };
+    const origin = key === "vanilla" ? "game" : "content";
+    const relative = index.assets["Data/Crops"]?.[origin];
+    assert(relative, "The native crop asset has an explicit public origin");
+    assert(Object.hasOwn(index.files, relative));
+    const nativePath = path.resolve(publicRoot, relative);
+    assert(nativePath.startsWith(publicRoot + path.sep));
+    const nativeCrops = JSON.parse(readFileSync(nativePath, "utf8")) as Record<
+      string,
+      unknown
+    >;
     assert.deepEqual(
       new Set(rows(result).map(({ detail }) => detail.seed.id)),
       new Set(
@@ -511,12 +595,87 @@ test("fresh seed catalogue covers current annual and flower records and shares t
         ),
       ),
     );
-    for (const entry of rows(result))
+    for (const entry of rows(result)) {
       assert.deepEqual(entry.detail, getSeed(source, entry.detail.seed.id));
+    }
     assert(
       result.others.some(({ detail }) =>
         detail.plantings.some(({ crop }) => crop.categoryId === -80),
       ),
     );
   }
+});
+
+test("all Sword & Sorcery seeds preserve per-seed material and profession costs", () => {
+  const data = parseMobileCropData(
+    JSON.parse(
+      readFileSync(
+        path.join(
+          process.cwd(),
+          ".build/mobile/inputs/current/data/crops.json",
+        ),
+        "utf8",
+      ),
+    ),
+  );
+  const profile = selectCropProfile(data, ["SNS"]);
+  const material = "DN.SnS_druidicessence";
+  const expected = {
+    "DN.SnS_ancientamaranth.seed": 4,
+    "DN.SnS_ancientazuredetura.seed": 4,
+    "DN.SnS_ancientbottlegourd.seed": 4,
+    "DN.SnS_ancientelderberry.seed": 6,
+    "DN.SnS_ancientepiphyticfern.seed": 6,
+    "DN.SnS_ancientgiantappleberry.seed": 6,
+    "DN.SnS_ancientwildfairyrose.seed": 6,
+    "DN.SnS_glowingpolyporemushrooms.seed": 6,
+    "DN.SnS_ancientsweettealeaves.seed": 10,
+  };
+  const rows = querySeeds(
+    profile,
+    {
+      ...defaultsSeedQuery,
+      contentPack: "SNS",
+      sort: "price-desc",
+    },
+    none,
+    [],
+    defaultsPlantingSettings,
+  ).others;
+  assert.equal(rows.length, 9);
+  for (const {
+    detail: { seed },
+    cost,
+  } of rows) {
+    const amount = expected[seed.id as keyof typeof expected];
+    assert(amount);
+    assert.deepEqual(cost, {
+      kind: "material",
+      source: "crafting",
+      materials: [
+        { id: material, name: "德鲁伊精华", range: [amount, amount] },
+      ],
+    });
+    assert.deepEqual(
+      seed.acquisition.methods.map(({ materialCost }) => materialCost),
+      [
+        {
+          id: material,
+          name: "德鲁伊精华",
+          amount,
+          profession: {
+            id: "-197421760",
+            name: "上古农业学家",
+            amount: amount - 1,
+          },
+        },
+      ],
+    );
+    assert.equal(seed.acquisition.offers.length, 0);
+  }
+  const salePrices = rows.map(({ detail }) => detail.seed.salePrice ?? -1);
+  assert.deepEqual(
+    salePrices,
+    [...salePrices].sort((a, b) => b - a),
+  );
 });

@@ -73,6 +73,7 @@ function variant(
     sourceCaseIds: [],
     sourceRefs: ["fixture:honey-values"],
     base: price,
+    priceOrigin: null,
     prices: {
       farming: {
         none: price,
@@ -116,8 +117,11 @@ function scenario(
       agingDays: null,
       onlyOvernight: false,
       pausedDuring: [],
+      seasons: ["spring", "summer", "fall", "winter"],
     },
+    nectarFlowerSeasons: null,
     extraInputs: [],
+    byproducts: [],
     conditions: ["环境条件保持明确"],
     notes: [],
     formulaText: "",
@@ -224,11 +228,17 @@ function fixture(): MobileArtisanProfile {
     branches: [
       branch("hive", "(O)340", [
         scenario("wild-case", null, "wild"),
-        scenario("flower-case", flower, "flower"),
-        scenario("other-case", other, "other"),
+        scenario("flower-case", flower, "flower", {
+          nectarFlowerSeasons: ["spring"],
+        }),
+        scenario("other-case", other, "other", {
+          nectarFlowerSeasons: ["fall"],
+        }),
       ]),
       branch("alternative-hive", "(O)340", [
-        scenario("alternative-flower-case", flower, "flower"),
+        scenario("alternative-flower-case", flower, "flower", {
+          nectarFlowerSeasons: ["summer"],
+        }),
       ]),
       branch(
         "special-machine",
@@ -250,6 +260,7 @@ function fixture(): MobileArtisanProfile {
               agingDays: null,
               onlyOvernight: false,
               pausedDuring: [],
+              seasons: ["spring", "summer", "fall", "winter"],
             },
           }),
         ],
@@ -284,16 +295,18 @@ test("honey identities keep flavors separate and reject noncanonical or nonnativ
     '["honey","(O)340","(W)62"]',
     '["honey", "(O)340", null]',
     honeyEntityId("(O)bad\nid", null),
-  ])
+  ]) {
     assert.equal(isHoneyIdentity(value), false, value);
+  }
   assert.deepEqual(normalizeHoneyQuery(null), defaultsHoneyQuery);
-  assert.deepEqual(
-    normalizeHoneyQuery({ search: "花", contentPack: "SVE", sort: "random" }),
-    { search: "花", contentPack: "SVE", sort: "name" },
-  );
+  assert.deepEqual(normalizeHoneyQuery({ search: "花", contentPack: "SVE" }), {
+    season: "all",
+    search: "花",
+    contentPack: "SVE",
+  });
   assert.deepEqual(
     normalizeHoneyQuery({ search: 1, contentPack: "", sort: "price-asc" }),
-    { search: "", contentPack: "all", sort: "price-asc" },
+    defaultsHoneyQuery,
   );
 });
 
@@ -301,6 +314,8 @@ test("honey membership and native preserves scope branches without name inferenc
   const source = fixture();
   const before = JSON.stringify(source);
   const entries = honeyEntries(source);
+  assert.equal(honeyEntries(source), entries);
+  assert.notEqual(honeyEntries(fixture()), entries);
   assert.equal(entries.length, 5);
   assert(!entries.some((entry) => entry.item.id === "(O)HoneyButter"));
   assert(entries.some((entry) => entry.item.id === "(O)special-food"));
@@ -310,6 +325,20 @@ test("honey membership and native preserves scope branches without name inferenc
     honeyEntityId("(O)340", "(O)native-flower"),
   );
   assert(wild && flower);
+  assert.equal(
+    flower,
+    entries.find((entry) => entry.id === flower.id),
+  );
+  const searched = queryHoney(
+    source,
+    { ...defaultsHoneyQuery, search: flower.preserve ?? "" },
+    conditions(),
+    [],
+  );
+  assert.equal(
+    searched.others.find((entry) => entry.id === flower.id)?.branches,
+    flower.branches,
+  );
   assert.equal(wild.name, "野蜂蜜");
   assert.equal(wild.en, "Honey");
   assert.equal(flower.en, null);
@@ -441,31 +470,43 @@ test("honey search source price ordering and pins respect distinct native flavor
     [],
   );
   assert.equal(native.total, 1);
-  for (const sort of ["price-asc", "price-desc"] as const) {
-    const ordered = queryHoney(
+  for (const [season, preserves] of [
+    ["spring", ["(O)native-flower"]],
+    ["summer", ["(O)native-flower"]],
+    ["fall", ["(O)other-flower"]],
+    ["winter", []],
+  ] as const) {
+    const result = queryHoney(
       source,
-      {
-        ...defaultsHoneyQuery,
-        sort,
-      },
+      { ...defaultsHoneyQuery, season },
       conditions(),
-      [],
-    ).others;
-    assert.equal(ordered.at(-1)?.item.id, "(O)unknown");
-    const prices = ordered.flatMap((entry) =>
-      entry.priceRange ? [entry.priceRange[sort === "price-desc" ? 1 : 0]] : [],
+      pins,
     );
     assert.deepEqual(
-      prices,
-      [...prices].sort((a, b) => (sort === "price-desc" ? b - a : a - b)),
+      [...result.pinned, ...result.others].map((entry) => entry.preserve),
+      preserves,
     );
   }
+  const ordered = queryHoney(
+    source,
+    defaultsHoneyQuery,
+    conditions(),
+    [],
+  ).others;
+  assert.equal(ordered.at(-1)?.item.id, "(O)unknown");
+  const prices = ordered.flatMap(({ priceRange }) =>
+    priceRange ? [priceRange[1]] : [],
+  );
+  assert.deepEqual(
+    prices,
+    [...prices].sort((a, b) => b - a),
+  );
 });
 
 test("current honey payload preserves all native flower flavors and the separate BF production exception", () => {
   const data = parseMobileArtisanData(
     JSON.parse(
-      readFileSync(".build/mobile/data/artisan.json", "utf8"),
+      readFileSync(".build/mobile/inputs/current/data/artisan.json", "utf8"),
     ) as unknown,
   );
   const vanilla = honeyEntries(data.profiles.vanilla);
@@ -487,6 +528,16 @@ test("current honey payload preserves all native flower flavors and the separate
     [],
   ).others[0];
   assert(rose);
+  const fall = queryHoney(
+    data.profiles.vanilla,
+    { ...defaultsHoneyQuery, season: "fall" },
+    conditions(),
+    [],
+  );
+  assert.deepEqual(
+    new Set(fall.others.map((entry) => entry.preserve)),
+    new Set(["(O)421", "(O)595"]),
+  );
   assert.deepEqual(rose.priceRange, [680, 680]);
   assert.equal(rose.en, null);
   const roseArtisan = queryHoney(

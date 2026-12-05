@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：独立 H5、微信产物及受影响 PC 鱼价；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/mobile-pc-fish-build.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\mobile\\pc-fish-y5x1oa76"}} -->
 
 保留用途：首批手机链路的实际构建、浏览器检查与微信未验收边界。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -40,7 +39,7 @@ PC独立数值检查：太阳鱼无职业普通30g，垂钓者铱星90g。当前
 
 实际H5首轮检查修复了空导航图标、按钮默认宽度挤压输入框、CJK字体／页面背景以及快速返回的路由动画时序；使用Taro公开的H5无动画配置，无DOM隐藏类补丁或延迟等待。微信分支保持自身导航。
 
-本批原机器结果位置及仍可核对的引用：统一检查（当时输出：`outputs/checks/current/mobile-check-run.json`）、H5 七组流程（当时输出：`outputs/checks/current/mobile-h5-browser.json`）、双端产物（当时输出：`outputs/checks/current/mobile-artifacts.json`）、工具链记录（当时输出：`outputs/checks/current/mobile-toolchain.json`）、[PC 鱼类构建](../../outputs/checks/current/mobile-pc-fish-build.json)、PC 鱼价四组合（当时输出：`outputs/checks/current/mobile-pc-fish-browser.json`）。同名文件被后续批次覆盖后，退出对应历史证据链接，保留本页原执行结果；微信运行尚未验收。
+本批原机器结果位置及仍可核对的引用：统一检查（当时输出：`outputs/checks/current/mobile-check-run.json`）、H5 七组流程（当时输出：`outputs/checks/current/mobile-h5-browser.json`）、双端产物（当时输出：`outputs/checks/current/mobile-artifacts.json`）、工具链记录（当时输出：`outputs/checks/current/mobile-toolchain.json`）、PC 鱼类构建（原回执 `outputs/checks/current/mobile-pc-fish-build.json` 已退出）、PC 鱼价四组合（当时输出：`outputs/checks/current/mobile-pc-fish-browser.json`）。同名文件被后续批次覆盖后，退出对应历史证据链接，保留本页原执行结果；微信运行尚未验收。
 
 统一手机检查与 H5 浏览器结果已被根目录迁移后的复验覆盖；双端产物、工具链记录及 PC 鱼价结果未保留足以单独核对本批运行／输入的身份，相关路径只作文字追溯，不再声明已核对同批归属。PC 鱼类构建仍绑定首批 work/.build/mobile/pc-fish-y5x1oa76；最新目录复验见[结构迁移记录](repository-layout-2026-11-07.md)。原验收数字和微信未运行边界保持不变。
 

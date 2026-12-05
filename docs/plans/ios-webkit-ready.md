@@ -4,7 +4,7 @@
 
 保留用途：WebKit 页面就绪通知修复的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
-2026-10-21。用户已明确要求修复并重新部署到个人 GitHub Pages。前置正式文件为 40,216,075 字节，当前比较输入为 `work/.build/mobile-code-simplification/build4` 的 75 份。此前 WebKit 30 实例与跨引擎 8 个最小用例已经定位问题，见 [排查记录](../review/page-startup-unification-2026-10-21.md)；本批不重新执行前置诊断。
+2026-10-21。用户已明确要求修复并重新部署到个人 GitHub Pages。前置正式文件为 40,216,075 字节，当时使用 `work/.build/mobile-code-simplification/build4` 的 75 份比较输入，该构建目录现已退出。此前 WebKit 30 实例与跨引擎 8 个最小用例已经定位问题，见 [排查记录](../review/page-startup-unification-2026-10-21.md)；本批不重新执行前置诊断。
 
 ## 范围与职责
 
@@ -31,16 +31,16 @@ Windows 上的 Playwright WebKit 是引擎级回归，不冒充用户实际iPhon
 
 8项不同登记检查通过（7项受影响检查及1项检查入口合同）。WebKit26.5手机视口／触摸与Windows Chrome155.0.8059.85桌面各30个实例，共60个实际同批候选实例全部通过：五种内部页面、三场景、file／HTTP；每个实例均检查真实ready来源、缓存同节点与条件同步、三类非法消息拒绝、明确失败后迟到ready拒绝、跨域可用与新实例重试。正常页面、控制台和请求错误均0。未使用源码覆盖或诊断重发作为通过依据。
 
-21正式输出index最后交付并逐项读回，功能基准及3gzip实际解压已推进。正式current-strict65.043秒、553个异常负例通过。该批精简根因、有限比较、发布与553门禁结论已合入current下`page-startup-unification-validation.json`的predecessor；原同用途结果由当前统一批次替代，不把当前96例frame-ready结果当成本计划60例原始结果。
+21正式输出index最后交付并逐项读回，功能基准及3gzip实际解压已推进。正式current-strict65.043秒、553个异常负例通过。本节保留该批有限比较和 553 个负例的执行结果。后续启动统一的 96 例浏览器验收与本批 60 例分别记录。
 
 ## 远端发布和清理
 
 已按用户授权只提交并发布正式index到个人`girlskk/stardew-guide`，提交`5c9b6e02995fd5fdf129c36b368a19ce0d4675b6`，GitHub Pages运行`39476622965`成功。规范网址与`?v=5c9b6e0`网址均HTTP200，完整40,216,840字节与本地、已提交文件一致。实际线上HTTPS另用WebKit26.5手机视口／触摸依次打开动物、种植、加工、鱼类、料理，5入口均正常激活且pageerror0；这是Windows引擎级线上测试，非iPhone真机。
 
-首次线上核对使用WebKit Inspector读取40MB响应体，因Inspector缓存淘汰而失败，尚未执行业务断言；改为独立HTTP完整字节核对，并让浏览器仅验证真实页面行为，随后通过。未改产品、未掩盖失败，精简事实已合入`page-startup-unification-validation.json`的predecessor.onlineVerification。
+首次线上核对使用WebKit Inspector读取40MB响应体，因Inspector缓存淘汰而失败，尚未执行业务断言；改为独立HTTP完整字节核对，并让浏览器仅验证真实页面行为，随后通过。这次核对方法调整未修改产品。
 
 原生PowerShell实际默认Restricted、五scope Undefined；唯一schema3入口Plan、独立全范围before、一次Apply及独立after均完成。161目标（159缓存、2份已合入总账的旧诊断／入口检查结果）、1,190文件、554,797,970字节删除；75保留、133保护、excluded0、内置6，残留、错误及缺失0。删除后.build精确75份／57JSON，18报告、2回执、3gzip真解压、正式index与已提交文件／基准，以及222项现役生产和入口输入重新读回完整。645冻结副本与21候选的比较继承删除前真实证据，不虚读已删除文件。
 
 ## 后续接管
 
-本计划数字保持前置修复的历史身份；启动实现与当前验收已由[统一计划](page-startup-unification.md)接管，根因和本计划发布身份合入current的page-startup-unification-validation.json。旧同用途机器文件与旧review在统一批次清理时退出，当前frame-ready结果对应96例统一版本，不再作为本计划60例原始结果引用。
+后续启动统一工作见[统一计划](page-startup-unification.md)及[验收记录](../review/page-startup-unification-2026-10-21.md)。统一批次当时曾在 `outputs/checks/current/page-startup-unification-validation.json` 的 `predecessor` 中记录本批根因、比较和发布结果。该总账已退出，本计划保留原批次的执行数字、发布身份与验收限制。

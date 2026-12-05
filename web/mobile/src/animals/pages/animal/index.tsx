@@ -2,6 +2,7 @@ import { Button, Text, View } from "@tarojs/components";
 import { useDidShow, useRouter } from "@tarojs/taro";
 import {
   animalEntityId,
+  animalProduceMinimumFriendship,
   getAnimal,
   getAnimalProduct,
   selectAnimalProductValue,
@@ -10,8 +11,10 @@ import { loadAnimalsData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import { AnimalHero } from "../../../features/animals/hero";
 import {
+  maturityLabel,
   money,
   probability,
+  productionCycleLabel,
   professionLabel,
 } from "../../../features/animals/presentation";
 import {
@@ -23,8 +26,9 @@ import {
   Page,
   SectionTitle,
 } from "../../../ui/components";
-import common from "../../../ui/mobile.module.scss";
 import styles from "../../../ui/animals.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
+import { AcquisitionSection } from "../../../ui/acquisition";
 
 const harvestLabels = {
   drop: "拾取产物",
@@ -47,7 +51,7 @@ export default function AnimalPage() {
   useDidShow(() => ensureAnimals(loadAnimalsData));
   const id = decodeEntityParam(router.params.id);
   const animal = animalsProfile ? getAnimal(animalsProfile, id) : undefined;
-  if (animalsError)
+  if (animalsError) {
     return (
       <Page detail>
         <EmptyState
@@ -57,7 +61,8 @@ export default function AnimalPage() {
         />
       </Page>
     );
-  if (!animalsProfile)
+  }
+  if (!animalsProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -68,7 +73,8 @@ export default function AnimalPage() {
         />
       </Page>
     );
-  if (!animal)
+  }
+  if (!animal) {
     return (
       <Page detail>
         <EmptyState
@@ -77,6 +83,7 @@ export default function AnimalPage() {
         />
       </Page>
     );
+  }
   const pinId = animalEntityId(animal.id);
   const conditions = {
     professions: preferences.professions,
@@ -95,37 +102,34 @@ export default function AnimalPage() {
         <AnimalHero
           name={animal.name}
           english={animal.en}
+          nativeId={animal.id}
           icon={animal.icon}
           iconFit="aspectFit"
           packId={animal.contentPack}
           pinned={preferences.pinnedIds.includes(pinId)}
           onPin={() => togglePin(pinId)}
         />
-        {animal.description && (
-          <Text className={styles.text}>{animal.description}</Text>
-        )}
       </View>
       {storageError && <Notice>{storageError}</Notice>}
       <SectionTitle title="饲养资料" />
       <View className={styles.section}>
         <Fact label="所需建筑">{animal.housing.label}</Fact>
-        <Fact label="成年时间">{animal.matureDays} 天</Fact>
-        <Fact label="产出周期">{animal.produceDays} 天（基础）</Fact>
+        <Fact label="成熟">{maturityLabel(animal.matureDays)}</Fact>
+        <Fact label="产出周期">{productionCycleLabel(animal.produceDays)}</Fact>
         <Fact label="收取方式">
           {harvestLabels[animal.harvest.kind]}
           {animal.harvest.tool ? ` · ${animal.harvest.tool}` : ""}
         </Fact>
         <Fact label="可怀孕">{animal.canGetPregnant ? "是" : "否"}</Fact>
-        <Fact label="食草需求">每次 {animal.grassEatAmount} 口青草</Fact>
+        <Fact label="放牧耗草">
+          {animal.grassEatAmount > 0
+            ? `每次 ${animal.grassEatAmount} 单位`
+            : "不外出吃草"}
+        </Fact>
         <Fact label="金色饼干">
           {animal.canEatGoldenCrackers ? "可喂食" : "不适用"}
         </Fact>
-        <Fact label="购买参考">
-          {animal.purchasePriceG === null
-            ? "依获取方式"
-            : money(animal.purchasePriceG) + " g"}
-        </Fact>
-        <Fact label="出售参考">
+        <Fact label="基础出售价">
           {animal.saleBaseG === null
             ? "尚未明确"
             : money(animal.saleBaseG) + " g"}
@@ -143,23 +147,35 @@ export default function AnimalPage() {
             {professionLabel(animal.qualityProfession)}
           </Fact>
         )}
-        <Fact label="特殊产物">
-          友谊至少 {animal.deluxeMinimumFriendship} 点
-        </Fact>
       </View>
-      <SectionTitle title="获取方式" />
-      <View className={styles.section}>
-        <Text className={styles.text}>
-          {animal.acquisition.detail || animal.acquisition.summary}
-        </Text>
-      </View>
+      <AcquisitionSection
+        label="动物获取方式"
+        groups={[
+          {
+            id: animal.id,
+            label: animal.acquisition.summary,
+            entries: [
+              {
+                id: animal.id,
+                cost:
+                  animal.purchasePriceG === null
+                    ? null
+                    : `${money(animal.purchasePriceG)} g`,
+                notes: animal.acquisition.detail
+                  ? [animal.acquisition.detail]
+                  : [],
+              },
+            ],
+          },
+        ]}
+      />
       <SectionTitle
         title="产物与产出条件"
         note={`${animal.produce.length} 条已收录规则`}
       />
-      <Text className={styles.note}>
-        实际产出还取决于动物状态与产物候选规则，额外随机条件的概率不等于每日产出概率。
-      </Text>
+      {animal.produce.some((rule) => rule.kind === "deluxe") && (
+        <Text className={styles.note}>特殊产物还受心情、友谊和运气影响。</Text>
+      )}
       {animal.produce.map((rule) => {
         const product = getAnimalProduct(animalsProfile, rule.productId);
         const productName = product
@@ -185,12 +201,16 @@ export default function AnimalPage() {
             ) : (
               <Text className={styles.text}>产物资料尚未收录</Text>
             )}
-            <Fact label="最低友谊">{rule.minimumFriendship} 点</Fact>
-            <Fact label="额外随机条件">
-              {rule.condition === null
-                ? "无"
-                : probability(rule.conditionProbability)}
-            </Fact>
+            {animalProduceMinimumFriendship(animal, rule) > 0 && (
+              <Fact label="最低友谊">
+                {animalProduceMinimumFriendship(animal, rule)} 点
+              </Fact>
+            )}
+            {rule.condition !== null && (
+              <Fact label="候选通过率">
+                {probability(rule.conditionProbability)}
+              </Fact>
+            )}
           </View>
         );
       })}
@@ -206,7 +226,7 @@ export default function AnimalPage() {
           </View>
         </>
       )}
-      <Text className={common.code}>原生动物 ID · {animal.id}</Text>
+      <DataNotes code={animal.id} />
     </Page>
   );
 }

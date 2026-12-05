@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "equipment.acquisition.semantic",
+  "assemblyVersion": "1.6.15.24356",
+  "referencedFieldInitialBytes": {
+    "<PrivateImplementationDetails>/__StaticArrayInitTypeSize=12 <PrivateImplementationDetails>::08B91D938FDC9748D5C1421B60641978397B757A74A1FA8865F6CAB2E82F0DB2": [
+      4,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0
+    ]
+  },
+  "methodIds": [
+    "System.Void StardewValley.Event/DefaultCommands::ItemAboveHead(StardewValley.Event,System.String[],StardewValley.EventContext)",
+    "System.Void StardewValley.Event/DefaultCommands::AddCraftingRecipe(StardewValley.Event,System.String[],StardewValley.EventContext)",
+    "System.Void StardewValley.Event/DefaultCommands::AwardFestivalPrize(StardewValley.Event,System.String[],StardewValley.EventContext)",
+    "System.Void StardewValley.Farmer::OnItemReceived(StardewValley.Item,System.Int32,StardewValley.Item,System.Boolean)",
+    "System.Int32 StardewValley.Farmer::GetUnmodifiedSkillLevel(System.Int32)",
+    "System.Void StardewValley.Game1::UpdateFarmPerfection()",
+    "System.Void StardewValley.Game1/<>c::<UpdateFarmPerfection>b__786_0()",
+    "System.Boolean StardewValley.Farm::checkAction(xTile.Dimensions.Location,xTile.Dimensions.Rectangle,StardewValley.Farmer)",
+    "System.Void StardewValley.Farm::grandpaStatueCallback(StardewValley.Item,StardewValley.Farmer)",
+    "System.Void StardewValley.GameLocation::ShowQiCat()",
+    "System.Void StardewValley.Menus.MasteryTrackerMenu::.ctor(System.Int32)",
+    "System.Void StardewValley.Menus.MasteryTrackerMenu::receiveLeftClick(System.Int32,System.Int32,System.Boolean)",
+    "System.Void StardewValley.Menus.MasteryTrackerMenu::claimReward()",
+    "System.Void StardewValley.Locations.FarmCave::setUpMushroomHouse()",
+    "System.Void StardewValley.Locations.FarmHouse::setMapForUpgradeLevel(System.Int32)",
+    "System.Void StardewValley.Locations.IslandFieldOffice::resetLocalState()",
+    "System.Void StardewValley.Locations.IslandFieldOffice::_StartFinaleEvent()",
+    "System.Boolean StardewValley.Locations.IslandFieldOffice::answerDialogueAction(System.String,System.String[])",
+    "System.Void StardewValley.Locations.Woods::ResetLostItemsShop()",
+    "StardewValley.Inventories.IInventory StardewValley.Locations.Woods::GetLostItemsShopInventory()",
+    "System.Boolean StardewValley.Locations.Woods/<>c__DisplayClass10_0::<ResetLostItemsShop>b__0(StardewValley.Item)",
+    "System.Int32 StardewValley.Internal.ShopBuilder::GetBasePrice(StardewValley.Internal.ItemQueryResult,StardewValley.GameData.Shops.ShopData,StardewValley.GameData.Shops.ShopItemData,StardewValley.ISalable,System.Boolean,System.Boolean)"
+  ]
+}

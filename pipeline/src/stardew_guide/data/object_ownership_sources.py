@@ -4,6 +4,7 @@ Layer: evidence adaptation. Reads only declared captured JSON patches and their
 own manifest UniqueID; passes native definitions to the pure ownership resolver.
 No generated catalogue, ID-prefix heuristic or installed Mod scan is used.
 """
+
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,44 +14,62 @@ from .source_json import read_source_json
 
 @lru_cache(None)
 def _evidence(source_root):
-    root = Path(source_root).resolve() / 'data_sources'
-    base = root / '2026-10-02'
-    base_manifest = read_source_json(base / 'manifest.json')
-    cooking = root / 'cooking-2026-10-18'
-    cooking_manifest = read_source_json(cooking / 'manifest.json')
-    packages = [(base, [path for path in base_manifest['files'] if path.startswith('mods/') and path.endswith('.json')]),
-                (cooking, [entry['path'] for entry in cooking_manifest['entries'] if entry['path'].startswith('mods/') and entry.get('format', 'json') == 'json'])]
+    base = Path(source_root).resolve()
+    base_manifest = read_source_json(base / "manifest.json")
+    packages = [
+        (
+            base,
+            [
+                path
+                for path in base_manifest["files"]
+                if path.startswith("mods/") and path.endswith(".json")
+            ],
+        )
+    ]
     definitions = []
     for package, files in packages:
         manifests = {}
         for relative in files:
-            if relative.endswith('/manifest.json'):
+            if relative.endswith("/manifest.json"):
                 definition = read_source_json(package / relative)
-                if isinstance(definition, dict) and isinstance(definition.get('UniqueID'), str):
-                    manifests[relative.rsplit('/', 1)[0]] = definition['UniqueID']
+                if isinstance(definition, dict) and isinstance(
+                    definition.get("UniqueID"), str
+                ):
+                    manifests[relative.rsplit("/", 1)[0]] = definition["UniqueID"]
         for relative in files:
-            if '/i18n/' in relative or relative.endswith(('/manifest.json', '/config.json')):
+            if "/i18n/" in relative or relative.endswith(
+                ("/manifest.json", "/config.json")
+            ):
                 continue
             # This is evidence selection, not ownership inference. The actual
             # native Target and complete Entries are validated below.
             path = package / relative
-            text = path.read_text('utf-8-sig')
-            if 'Objects' not in text:
+            text = path.read_text("utf-8-sig")
+            if "Objects" not in text:
                 continue
             raw = read_source_json(path)
-            containers = [(folder, uid) for folder, uid in manifests.items() if relative.startswith(folder + '/')]
+            containers = [
+                (folder, uid)
+                for folder, uid in manifests.items()
+                if relative.startswith(folder + "/")
+            ]
             if not containers or not isinstance(raw, dict):
                 continue
             _, creator = max(containers, key=lambda pair: len(pair[0]))
-            for change in raw.get('Changes', []):
-                if (isinstance(change, dict) and change.get('Action') == 'EditData'
-                        and str(change.get('Target', '')).replace('\\', '/') == 'Data/Objects'
-                        and not change.get('TargetField') and isinstance(change.get('Entries'), dict)):
-                    definitions.append((creator, change['Entries']))
-    internal_manifest = read_source_json(cooking / 'mods/ExtraMachineConfig/manifest.json')
-    if internal_manifest['UniqueID'] != 'selph.ExtraMachineConfig':
-        raise ValueError('Current internal object creator evidence required')
-    internal = ({'id': '(O)selph.ExtraMachineConfig.Holder', 'contentPack': 'EMC'},)
+            for change in raw.get("Changes", []):
+                if (
+                    isinstance(change, dict)
+                    and change.get("Action") == "EditData"
+                    and str(change.get("Target", "")).replace("\\", "/")
+                    == "Data/Objects"
+                    and not change.get("TargetField")
+                    and isinstance(change.get("Entries"), dict)
+                ):
+                    definitions.append((creator, change["Entries"]))
+    internal_manifest = read_source_json(base / "mods/ExtraMachineConfig/manifest.json")
+    if internal_manifest["UniqueID"] != "selph.ExtraMachineConfig":
+        raise ValueError("Current internal object creator evidence required")
+    internal = ({"id": "(O)selph.ExtraMachineConfig.Holder", "contentPack": "EMC"},)
     return declared_owners(base_manifest), definitions, internal
 
 

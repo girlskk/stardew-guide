@@ -1,4 +1,5 @@
 .card {
+  cursor: pointer;
   min-width: 0;
   margin-bottom: 16px;
   border: 1px solid #e1e8de;
@@ -41,6 +42,15 @@
 .info {
   flex: 1;
   min-width: 0;
+}
+
+.nameLine {
+  line-height: 1.65;
+}
+.nameLine .inlineName {
+  display: inline;
+  vertical-align: middle;
+  margin-right: 10px;
 }
 
 .end {

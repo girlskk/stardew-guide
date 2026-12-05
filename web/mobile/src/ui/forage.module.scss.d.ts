@@ -1,16 +1,14 @@
 declare const styles: {
   readonly block: string;
+  readonly sourceRule: string;
   readonly blockTitle: string;
-  readonly buffCaption: string;
   readonly detailNote: string;
   readonly fall: string;
   readonly locationName: string;
   readonly locationSeason: string;
   readonly reset: string;
-  readonly seasonActive: string;
-  readonly seasonButton: string;
+  readonly ruleDifference: string;
   readonly seasonChip: string;
-  readonly seasons: string;
   readonly seasonTags: string;
   readonly special: string;
   readonly spring: string;

@@ -7,11 +7,27 @@ import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeCatalogueIcons } from "./mobile-catalogue-icons.mjs";
+import { readPublicUiIcons } from "./public-icons.mjs";
+import {
+  h5TemporaryDirectory,
+  publishMobileProduct,
+  verifyWeappProject,
+  weappTemporaryDirectory,
+} from "./mobile-output.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = path.join(root, "web/mobile");
-const output = path.join(root, ".build/mobile");
-const [command, target] = process.argv.slice(2);
+const inputs = path.join(root, ".build/mobile/inputs/current");
+const [command, target, option, extra] = process.argv.slice(2);
+const planningNames = Object.keys(
+  JSON.parse(readFileSync(path.join(app, "planning-data.json"), "utf8")),
+);
+const planningCarriers = planningNames.map((name) => `${name}.packed.json`);
+const datasets = JSON.parse(
+  readFileSync(path.join(app, "datasets.json"), "utf8"),
+);
+const datasetFile = (name, format) =>
+  `${name}${format === "packed" ? ".packed" : ""}.json`;
 
 function run(binary, args, cwd = root, env = {}) {
   const result = spawnSync(binary, args, {
@@ -19,30 +35,59 @@ function run(binary, args, cwd = root, env = {}) {
     stdio: "inherit",
     env: { ...process.env, ...env },
   });
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
 }
 const node = (args, cwd = root, env = {}) =>
   run(process.execPath, args, cwd, env);
 
-if (command === "build") {
-  if (target !== "h5" && target !== "weapp")
-    throw new Error("Target must be h5 or weapp");
+function wechatProjectConfiguration() {
+  const source = path.join(app, "project.config.json");
+  const project = JSON.parse(readFileSync(source, "utf8"));
+  const validAppId = (value) =>
+    typeof value === "string" && /^wx[0-9a-fA-F]{16}$/.test(value);
   if (
-    ![
-      "catalogue.json",
-      "crops.json",
-      "forage.json",
-      "equipment.json",
-      "artisan.json",
-      "artisan.packed.json",
-      "plants.json",
-      "devices.json",
-      "animals.json",
-    ].every((file) => existsSync(path.join(output, "data", file)))
+    !project ||
+    typeof project !== "object" ||
+    Array.isArray(project) ||
+    !validAppId(project.appid) ||
+    typeof project.description !== "string" ||
+    !project.description.trim() ||
+    typeof project.projectname !== "string" ||
+    !project.projectname.trim() ||
+    project.compileType !== "miniprogram" ||
+    project.miniprogramRoot !== "./" ||
+    project.setting?.es6 !== false ||
+    project.setting?.minified !== false ||
+    project.setting?.urlCheck !== true
   ) {
+    throw new Error("Invalid WeChat source configuration: " + source);
+  }
+  const appid = process.env.WECHAT_APP_ID ?? project.appid;
+  if (!validAppId(appid)) {
+    throw new Error(
+      "WECHAT_APP_ID must be wx followed by 16 hexadecimal digits",
+    );
+  }
+  return { ...project, appid };
+}
+
+function requireBuildData() {
+  const files = Object.entries(datasets).flatMap(([name, definition]) => [
+    datasetFile(name, "json"),
+    datasetFile(name, definition.h5),
+    datasetFile(name, definition.weapp),
+  ]);
+  if (!files.every((file) => existsSync(path.join(inputs, "data", file)))) {
     throw new Error("Generate current facts first: npm run mobile:data");
   }
+}
+
+async function prepareMobile() {
   await writeCatalogueCounts(root);
   node([
     "node_modules/typescript/bin/tsc",
@@ -50,88 +95,161 @@ if (command === "build") {
     "web/mobile/tsconfig.json",
     "--noEmit",
   ]);
+}
+
+async function buildTarget(target, project, temporary = false) {
   const cli = path.join(root, "node_modules/@tarojs/cli/bin/taro");
-  node([cli, "build", "--type", target], app, { NODE_ENV: "production" });
-  await writeCatalogueIcons(root, path.join(output, target));
-  if (target === "h5") {
-    await mkdir(path.join(output, target, "static/data"), { recursive: true });
-    for (const file of [
-      "crops.json",
-      "forage.json",
-      "equipment.json",
-      "artisan.packed.json",
-      "plants.json",
-      "devices.json",
-      "animals.json",
-    ])
+  const h5 = target === "h5";
+  const id = randomUUID();
+  const directory = h5
+    ? h5TemporaryDirectory(root, id)
+    : weappTemporaryDirectory(root, id);
+  await mkdir(path.dirname(directory), { recursive: true });
+  await mkdir(directory);
+  node([cli, "build", "--type", target], app, {
+    NODE_ENV: "production",
+    STARDEW_MOBILE_BUILD_ID: id,
+  });
+  await writeCatalogueIcons(root, directory);
+  if (h5) {
+    const dataDirectory = path.join(directory, "static/data");
+    await mkdir(dataDirectory, { recursive: true });
+    for (const [name, definition] of Object.entries(datasets)) {
+      const file = datasetFile(name, definition.h5);
       await copyFile(
-        path.join(output, "data", file),
-        path.join(output, target, "static/data", file),
+        path.join(inputs, "data", file),
+        path.join(dataDirectory, file),
       );
+    }
+    await writeFile(
+      path.join(directory, "data-release.json"),
+      JSON.stringify({ id }),
+    );
   }
   // Copy only the native image paths declared by this build's data producer.
   const facts = JSON.parse(
-    readFileSync(path.join(output, "data/catalogue.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/catalogue.json"), "utf8"),
   );
   const crops = JSON.parse(
-    readFileSync(path.join(output, "data/crops.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/crops.json"), "utf8"),
   );
   const forage = JSON.parse(
-    readFileSync(path.join(output, "data/forage.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/forage.json"), "utf8"),
   );
   const equipment = JSON.parse(
-    readFileSync(path.join(output, "data/equipment.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/equipment.json"), "utf8"),
   );
   const artisan = JSON.parse(
-    readFileSync(path.join(output, "data/artisan.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/artisan.json"), "utf8"),
   );
   const plants = JSON.parse(
-    readFileSync(path.join(output, "data/plants.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/plants.json"), "utf8"),
   );
   const devices = JSON.parse(
-    readFileSync(path.join(output, "data/devices.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/devices.json"), "utf8"),
   );
   const animals = JSON.parse(
-    readFileSync(path.join(output, "data/animals.json"), "utf8"),
+    readFileSync(path.join(inputs, "data/animals.json"), "utf8"),
+  );
+  const cooking = JSON.parse(
+    readFileSync(path.join(inputs, "data/cooking.json"), "utf8"),
+  );
+  const monsters = JSON.parse(
+    readFileSync(path.join(inputs, "data/monsters.json"), "utf8"),
   );
   const icons = new Set(
     Object.values(facts.profiles).flatMap((profile) =>
       profile.fish.map((fish) => fish.icon),
     ),
   );
-  for (const profile of Object.values(crops.profiles)) {
-    for (const crop of profile.crops) {
-      if (crop.icon) icons.add(crop.icon);
-      for (const planting of crop.plantings)
-        if (planting.seed.icon) icons.add(planting.seed.icon);
+  const cropRecords = [
+    ...Object.values(crops.profiles).flatMap((profile) => profile.crops),
+    ...crops.cropAlternatives.map(({ crop }) => crop),
+  ];
+  for (const crop of cropRecords) {
+    if (crop.icon) {
+      icons.add(crop.icon);
+    }
+    for (const planting of crop.plantings) {
+      if (planting.seed.icon) {
+        icons.add(planting.seed.icon);
+      }
     }
   }
-  for (const profile of Object.values(forage.profiles))
-    for (const item of profile.items) if (item.icon) icons.add(item.icon);
-  for (const profile of Object.values(equipment.profiles))
-    for (const item of profile.items) if (item.icon) icons.add(item.icon);
-  for (const profile of Object.values(artisan.profiles)) {
-    for (const item of profile.items) if (item.icon) icons.add(item.icon);
-    for (const item of profile.references) if (item.icon) icons.add(item.icon);
+  for (const profile of Object.values(forage.profiles)) {
+    for (const item of profile.items) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
   }
-  for (const profile of Object.values(plants.profiles))
-    for (const item of [...profile.items, ...profile.plants])
-      if (item.icon) icons.add(item.icon);
-  for (const profile of Object.values(devices.profiles))
-    for (const device of profile.devices)
-      if (device.icon) icons.add(device.icon);
-  for (const profile of Object.values(animals.profiles))
-    for (const item of [...profile.animals, ...profile.products])
-      if (item.icon) icons.add(item.icon);
+  for (const profile of Object.values(equipment.profiles)) {
+    for (const item of profile.items) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+  }
+  for (const profile of Object.values(artisan.profiles)) {
+    for (const item of profile.items) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+    for (const item of profile.references) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+  }
+  for (const profile of Object.values(plants.profiles)) {
+    for (const item of [...profile.items, ...profile.plants]) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+  }
+  for (const profile of Object.values(devices.profiles)) {
+    for (const device of profile.devices) {
+      if (device.icon) {
+        icons.add(device.icon);
+      }
+    }
+  }
+  for (const profile of Object.values(animals.profiles)) {
+    for (const item of [...profile.animals, ...profile.products]) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+  }
+  for (const profile of Object.values(cooking.profiles)) {
+    for (const item of [...profile.items, ...profile.ingredients]) {
+      if (item.icon) {
+        icons.add(item.icon);
+      }
+    }
+  }
+  for (const item of monsters.items) {
+    if (item.icon) {
+      icons.add(item.icon);
+    }
+  }
   for (const icon of icons) {
     if (
       typeof icon !== "string" ||
-      !/^(fish|crops|forage|equipment|artisan|plants|devices|animals)\/(vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(
-        icon,
+      !(
+        /^(?:(?:equipment|devices|animals)\/(?:vanilla|modded)|(?:cooking|monsters)\/shared)\/[A-Za-z0-9_-]+\.png$/.test(
+          icon,
+        ) ||
+        /^(?:fish|crops|forage|artisan|plants)\/(?:vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(
+          icon,
+        )
       ) ||
       icon.includes("..")
-    )
+    ) {
       throw new Error("Invalid current image path");
+    }
     const domainRoot = icon.startsWith("crops/")
       ? "crop/"
       : icon.startsWith("forage/")
@@ -146,27 +264,21 @@ if (command === "build") {
                 ? "devices/"
                 : icon.startsWith("animals/")
                   ? "animals/"
-                  : "";
+                  : icon.startsWith("cooking/")
+                    ? "cooking/"
+                    : icon.startsWith("monsters/")
+                      ? "monsters/"
+                      : "";
     const assetRoot = `${target === "weapp" ? domainRoot : ""}static/assets`;
-    const destination = path.join(output, target, assetRoot, icon);
+    const destination = path.join(directory, assetRoot, icon);
     await mkdir(path.dirname(destination), { recursive: true });
-    await copyFile(path.join(output, "static/assets", icon), destination);
+    await copyFile(path.join(inputs, "assets", icon), destination);
   }
-  const codecLicense = path.join(
-    output,
-    target,
-    target === "weapp" ? "artisan" : "static/licenses",
-    "fflate.txt",
-  );
+  const codecLicense = path.join(directory, "static/licenses", "fflate.txt");
   await mkdir(path.dirname(codecLicense), { recursive: true });
   await copyFile(path.join(root, "node_modules/fflate/LICENSE"), codecLicense);
   // Details share these six evidenced UI sprites in the main package.
-  const detailIcons = JSON.parse(
-    readFileSync(
-      path.join(root, "data_sources/mobile-detail-icons-2026-11-08.json"),
-      "utf8",
-    ),
-  );
+  const detailIcons = { icons: readPublicUiIcons(root, "detail") };
   const detailSizes = {
     silver: 8,
     gold: 8,
@@ -176,13 +288,11 @@ if (command === "build") {
     health: 10,
   };
   if (
-    detailIcons.schemaVersion !== 1 ||
-    detailIcons.sourceId !== "mobile-detail-icons" ||
-    detailIcons.gameVersion !== "1.6.15.24356" ||
     Object.keys(detailIcons.icons).sort().join() !==
-      Object.keys(detailSizes).sort().join()
-  )
+    Object.keys(detailSizes).sort().join()
+  ) {
     throw new Error("Current native detail UI icon evidence required");
+  }
   for (const [identity, size] of Object.entries(detailSizes)) {
     const entry = detailIcons.icons[identity];
     if (
@@ -191,8 +301,9 @@ if (command === "build") {
       !entry.dataUrl.startsWith("data:image/png;base64,") ||
       entry.sourceRect[2] !== size ||
       entry.sourceRect[3] !== size
-    )
+    ) {
       throw new Error(`Invalid native detail icon: ${identity}`);
+    }
     const bytes = Buffer.from(
       entry.dataUrl.slice("data:image/png;base64,".length),
       "base64",
@@ -202,37 +313,42 @@ if (command === "build") {
       bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
       bytes.readUInt32BE(16) !== size ||
       bytes.readUInt32BE(20) !== size
-    )
+    ) {
       throw new Error(`Invalid native detail PNG: ${identity}`);
-    const destination = path.join(output, target, "static/assets", entry.icon);
+    }
+    const destination = path.join(directory, "static/assets", entry.icon);
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, bytes);
   }
   if (target === "weapp") {
     await writeFile(
-      path.join(output, "weapp/project.config.json"),
-      JSON.stringify(
-        {
-          description: "星露谷独立手机端",
-          projectname: "stardew-guide-mobile",
-          appid: process.env.WECHAT_APP_ID || "touristappid",
-          compileType: "miniprogram",
-          miniprogramRoot: "./",
-          setting: { es6: false, minified: false, urlCheck: true },
-        },
-        null,
-        2,
-      ),
+      path.join(directory, "project.config.json"),
+      JSON.stringify(project, null, 2),
+    );
+    await writeFile(
+      path.join(directory, "weapp-build.json"),
+      JSON.stringify({ id }) + "\n",
+      {
+        flag: "wx",
+      },
     );
   }
-} else if (command === "check") {
-  await writeCatalogueCounts(root);
-  node([
-    "node_modules/typescript/bin/tsc",
-    "-p",
-    "web/mobile/tsconfig.json",
-    "--noEmit",
-  ]);
+  if (h5) {
+    node([
+      "tests/integration/check-mobile-artifacts.cjs",
+      "--h5-temp-build",
+      id,
+    ]);
+  } else if (temporary) {
+    verifyWeappProject(directory);
+  }
+  const product = temporary
+    ? directory
+    : await publishMobileProduct(root, target, id);
+  console.log(`${h5 ? "Mobile H5" : "WeChat project"}: ${product}`);
+}
+
+async function checkMobile() {
   node([
     "node_modules/eslint/bin/eslint.js",
     "--config",
@@ -247,13 +363,15 @@ if (command === "build") {
     "web/core/**/*.ts",
     "web/mobile/**/*.{ts,tsx,scss,json}",
     "tools/mobile.mjs",
+    "tools/mobile-output.mjs",
     "tools/mobile-catalogue-icons.mjs",
+    "tools/public-icons.mjs",
     "tools/mobile-catalogue-counts.mjs",
     "tools/mobile-catalogue-counts.ts",
     "tools/mobile-eslint.config.mjs",
   ]);
   const { build } = await import("esbuild");
-  const tests = path.join(output, "tests/core.test.cjs");
+  const tests = path.join(root, ".build/tests/mobile/core.test.cjs");
   await build({
     entryPoints: [path.join(root, "tests/mobile/core.test.ts")],
     outfile: tests,
@@ -263,7 +381,10 @@ if (command === "build") {
   });
   node(["--test", tests]);
   node(["tests/model/check-mobile-preferences.cjs"]);
-  const receipt = path.join(root, "outputs/checks/current/mobile-quality.json");
+  const receipt = path.join(
+    root,
+    ".build/mobile/validation/mobile-quality.json",
+  );
   await mkdir(path.dirname(receipt), { recursive: true });
   await writeFile(
     receipt,
@@ -273,25 +394,58 @@ if (command === "build") {
         status: "passed",
         checks: ["typescript", "eslint", "prettier", "core", "preferences"],
         data: [
-          ".build/mobile/data/catalogue.json",
-          ".build/mobile/data/crops.json",
-          ".build/mobile/data/forage.json",
-          ".build/mobile/data/equipment.json",
-          ".build/mobile/data/artisan.json",
-          ".build/mobile/data/artisan.packed.json",
-          ".build/mobile/data/plants.json",
-          ".build/mobile/data/devices.json",
-          ".build/mobile/data/animals.json",
+          ".build/mobile/inputs/current/data/catalogue.json",
+          ".build/mobile/inputs/current/data/crops.json",
+          ".build/mobile/inputs/current/data/forage.json",
+          ".build/mobile/inputs/current/data/equipment.json",
+          ".build/mobile/inputs/current/data/equipment.packed.json",
+          ".build/mobile/inputs/current/data/artisan.json",
+          ".build/mobile/inputs/current/data/artisan.packed.json",
+          ".build/mobile/inputs/current/data/plants.json",
+          ".build/mobile/inputs/current/data/devices.json",
+          ".build/mobile/inputs/current/data/animals.json",
+          ".build/mobile/inputs/current/data/cooking.json",
+          ".build/mobile/inputs/current/data/monsters.json",
+          ".build/mobile/inputs/current/data/monsters.packed.json",
+          ".build/mobile/inputs/current/data/monster-rewards.json",
+          ".build/mobile/inputs/current/data/monster-rewards.packed.json",
+          ...planningCarriers.map(
+            (file) => `.build/mobile/inputs/current/data/${file}`,
+          ),
         ],
       },
       null,
       2,
     ),
   );
+}
+
+if (command === "build") {
+  if (target !== "h5" && target !== "weapp") {
+    throw new Error("Target must be h5 or weapp");
+  }
+  if (extra || (option && option !== "--tmp")) {
+    throw new Error("Expected build h5|weapp [--tmp]");
+  }
+  const project = target === "weapp" ? wechatProjectConfiguration() : null;
+  requireBuildData();
+  await prepareMobile();
+  await buildTarget(target, project, option === "--tmp");
+} else if (command === "batch") {
+  const project = wechatProjectConfiguration();
+  requireBuildData();
+  await prepareMobile();
+  await buildTarget("h5", null);
+  await buildTarget("weapp", project);
+  await checkMobile();
+} else if (command === "check") {
+  await prepareMobile();
+  await checkMobile();
 } else if (command === "preview") {
-  const base = path.join(output, "h5");
-  if (!existsSync(path.join(base, "index.html")))
+  const base = path.join(root, ".build/mobile/h5/current");
+  if (!existsSync(path.join(base, "index.html"))) {
     throw new Error("Build H5 before preview");
+  }
   const types = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript",
@@ -307,9 +461,12 @@ if (command === "build") {
         new URL(request.url ?? "/", "http://localhost").pathname,
       );
       file = path.resolve(base, "." + relative);
-      if (file !== base && !file.startsWith(base + path.sep))
+      if (file !== base && !file.startsWith(base + path.sep)) {
         throw new Error("outside root");
-      if (statSync(file).isDirectory()) file = path.join(file, "index.html");
+      }
+      if (statSync(file).isDirectory()) {
+        file = path.join(file, "index.html");
+      }
     } catch {
       response.writeHead(404).end("Not found");
       return;
@@ -327,9 +484,10 @@ if (command === "build") {
   );
 } else if (command === "versions") {
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-  await mkdir(path.join(root, "outputs/checks/current"), { recursive: true });
+  const validation = path.join(root, ".build/mobile/validation");
+  await mkdir(validation, { recursive: true });
   await writeFile(
-    path.join(root, "outputs/checks/current/mobile-toolchain.json"),
+    path.join(validation, "mobile-toolchain.json"),
     JSON.stringify(
       {
         node: process.version,
@@ -342,6 +500,7 @@ if (command === "build") {
   );
 } else {
   throw new Error(
-    "Usage: node tools/mobile.mjs build h5|weapp / check / preview / versions",
+    "Usage: node tools/mobile.mjs build h5|weapp [--tmp] / " +
+      "batch / check / preview / versions",
   );
 }

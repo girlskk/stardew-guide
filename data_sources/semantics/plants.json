@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "id": "plants.native",
+  "gameVersion": "1.6.15.24356",
+  "modVersions": {
+    "CustomBush": "1.5.2"
+  },
+  "capturedAt": "2026-11-08T02:44:31.573041+00:00",
+  "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+  "consumers": [
+    "pipeline/src/stardew_guide/data/mobile_plants.py",
+    "tools/sources/collect_mobile_plants_icons.py"
+  ],
+  "scope": "Native Data/WildTrees plus five separately declared complete authored additions; not a merged runtime or arbitrary CP replay",
+  "defaults": {
+    "Textures": null,
+    "SeedItemId": null,
+    "SeedPlantable": true,
+    "GrowthChance": 0.2,
+    "FertilizedGrowthChance": 1,
+    "SeedSpreadChance": 0.15,
+    "SeedOnShakeChance": 0.05,
+    "SeedOnChopChance": 0.75,
+    "DropWoodOnChop": true,
+    "DropHardwoodOnLumberChop": true,
+    "IsLeafy": true,
+    "IsLeafyInWinter": false,
+    "IsLeafyInFall": true,
+    "PlantableLocationRules": null,
+    "GrowsInWinter": false,
+    "IsStumpDuringWinter": false,
+    "AllowWoodpeckers": true,
+    "UseAlternateSpriteWhenNotShaken": false,
+    "UseAlternateSpriteWhenSeedReady": false,
+    "DebrisColor": null,
+    "SeedDropItems": null,
+    "ChopItems": null,
+    "TapItems": null,
+    "ShakeItems": null,
+    "CustomFields": null,
+    "GrowsMoss": false
+  },
+  "supplements": [
+    {
+      "nativeId": "FlashShifter.StardewValleyExpandedCP_Birch_Tree",
+      "definition": {
+        "Textures": [
+          {
+            "Condition": null,
+            "Season": "Summer",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/summer_Birch_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Fall",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/fall_Birch_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Winter",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/winter_Birch_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Spring",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/spring_Birch_Tree"
+          }
+        ],
+        "SeedItemId": "FlashShifter.StardewValleyExpandedCP_Birch_Seed",
+        "SeedPlantable": true,
+        "GrowthChance": 0.2,
+        "FertilizedGrowthChance": 1.0,
+        "SeedSpreadChance": 0.15,
+        "SeedOnShakeChance": 0.05,
+        "SeedOnChopChance": 0.75,
+        "DropWoodOnChop": true,
+        "DropHardwoodOnLumberChop": true,
+        "IsLeafy": true,
+        "IsLeafyInWinter": false,
+        "IsLeafyInFall": true,
+        "PlantableLocationRules": null,
+        "GrowsInWinter": false,
+        "IsStumpDuringWinter": false,
+        "AllowWoodpeckers": false,
+        "UseAlternateSpriteWhenNotShaken": false,
+        "UseAlternateSpriteWhenSeedReady": false,
+        "DebrisColor": null,
+        "SeedDropItems": null,
+        "ChopItems": [
+          {
+            "MinSize": null,
+            "MaxSize": null,
+            "ForStump": true,
+            "Season": null,
+            "Chance": 1.0,
+            "Condition": null,
+            "Id": "(O)92",
+            "ItemId": "(O)92",
+            "RandomItemId": null,
+            "MaxItems": null,
+            "MinStack": 1,
+            "MaxStack": -1,
+            "Quality": -1,
+            "ObjectInternalName": null,
+            "ObjectDisplayName": null,
+            "ToolUpgradeLevel": -1,
+            "IsRecipe": false,
+            "StackModifiers": null,
+            "StackModifierMode": "Stack",
+            "QualityModifiers": null,
+            "QualityModifierMode": "Stack",
+            "ModData": null,
+            "PerItemCondition": null
+          }
+        ],
+        "TapItems": [
+          {
+            "PreviousItemId": null,
+            "DaysUntilReady": 3,
+            "DaysUntilReadyModifiers": null,
+            "DaysUntilReadyModifierMode": "Stack",
+            "Season": null,
+            "Chance": 1.0,
+            "Condition": null,
+            "Id": "Default",
+            "ItemId": "FlashShifter.StardewValleyExpandedCP_Birch_Water",
+            "RandomItemId": null,
+            "MaxItems": null,
+            "MinStack": 1,
+            "MaxStack": -1,
+            "Quality": -1,
+            "ObjectInternalName": null,
+            "ObjectDisplayName": null,
+            "ToolUpgradeLevel": -1,
+            "IsRecipe": false,
+            "StackModifiers": null,
+            "StackModifierMode": "Stack",
+            "QualityModifiers": null,
+            "QualityModifierMode": "Stack",
+            "ModData": null,
+            "PerItemCondition": null
+          }
+        ],
+        "ShakeItems": null,
+        "CustomFields": null,
+        "GrowsMoss": false
+      },
+      "contentPack": "SVE",
+      "when": {},
+      "sourceRefs": [
+        "public-data:mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Trees/WildTrees.json"
+      ]
+    },
+    {
+      "nativeId": "FlashShifter.StardewValleyExpandedCP_Fir_Tree",
+      "definition": {
+        "Textures": [
+          {
+            "Condition": null,
+            "Season": "Summer",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/summer_Fir_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Fall",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/fall_Fir_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Winter",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/winter_Fir_Tree"
+          },
+          {
+            "Condition": null,
+            "Season": "Spring",
+            "Texture": "Mods\\FlashShifter.StardewValleyExpandedCP/spring_Fir_Tree"
+          }
+        ],
+        "SeedItemId": "FlashShifter.StardewValleyExpandedCP_Fir_Cone",
+        "SeedPlantable": true,
+        "GrowthChance": 0.2,
+        "FertilizedGrowthChance": 1.0,
+        "SeedSpreadChance": 0.15,
+        "SeedOnShakeChance": 0.05,
+        "SeedOnChopChance": 0.75,
+        "DropWoodOnChop": true,
+        "DropHardwoodOnLumberChop": true,
+        "IsLeafy": true,
+        "IsLeafyInWinter": true,
+        "IsLeafyInFall": true,
+        "PlantableLocationRules": null,
+        "GrowsInWinter": false,
+        "IsStumpDuringWinter": false,
+        "AllowWoodpeckers": true,
+        "UseAlternateSpriteWhenNotShaken": false,
+        "UseAlternateSpriteWhenSeedReady": false,
+        "DebrisColor": null,
+        "SeedDropItems": null,
+        "ChopItems": [
+          {
+            "MinSize": null,
+            "MaxSize": null,
+            "ForStump": true,
+            "Season": null,
+            "Chance": 1.0,
+            "Condition": null,
+            "Id": "(O)92",
+            "ItemId": "(O)92",
+            "RandomItemId": null,
+            "MaxItems": null,
+            "MinStack": 1,
+            "MaxStack": -1,
+            "Quality": -1,
+            "ObjectInternalName": null,
+            "ObjectDisplayName": null,
+            "ToolUpgradeLevel": -1,
+            "IsRecipe": false,
+            "StackModifiers": null,
+            "StackModifierMode": "Stack",
+            "QualityModifiers": null,
+            "QualityModifierMode": "Stack",
+            "ModData": null,
+            "PerItemCondition": null
+          }
+        ],
+        "TapItems": [
+          {
+            "PreviousItemId": null,
+            "DaysUntilReady": 11,
+            "DaysUntilReadyModifiers": null,
+            "DaysUntilReadyModifierMode": "Stack",
+            "Season": null,
+            "Chance": 1.0,
+            "Condition": null,
+            "Id": "Default",
+            "ItemId": "FlashShifter.StardewValleyExpandedCP_Fir_Wax",
+            "RandomItemId": null,
+            "MaxItems": null,
+            "MinStack": 1,
+            "MaxStack": -1,
+            "Quality": -1,
+            "ObjectInternalName": null,
+            "ObjectDisplayName": null,
+            "ToolUpgradeLevel": -1,
+            "IsRecipe": false,
+            "StackModifiers": null,
+            "StackModifierMode": "Stack",
+            "QualityModifiers": null,
+            "QualityModifierMode": "Stack",
+            "ModData": null,
+            "PerItemCondition": null
+          }
+        ],
+        "ShakeItems": null,
+        "CustomFields": null,
+        "GrowsMoss": false
+      },
+      "contentPack": "SVE",
+      "when": {},
+      "sourceRefs": [
+        "public-data:mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Trees/WildTrees.json"
+      ]
+    },
+    {
+      "nativeId": "Cornucopia_SapodillaSeed",
+      "definition": {
+        "Textures": [
+          {
+            "Texture": "Cornucopia.MoreCrops/treesapodilla_spring",
+            "Condition": "LOCATION_SEASON Here spring, !LOCATION_IS_INDOORS Here"
+          },
+          {
+            "Texture": "Cornucopia.MoreCrops/treesapodilla_summer",
+            "Condition": "ANY \"LOCATION_SEASON Here summer\" \"LOCATION_IS_INDOORS Here\""
+          },
+          {
+            "Texture": "Cornucopia.MoreCrops/treesapodilla_fall",
+            "Condition": "LOCATION_SEASON Here fall, !LOCATION_IS_INDOORS Here"
+          },
+          {
+            "Texture": "Cornucopia.MoreCrops/treesapodilla_winter",
+            "Condition": "LOCATION_SEASON Here winter, !LOCATION_IS_INDOORS Here"
+          }
+        ],
+        "SeedItemId": "(O)Cornucopia_SapodillaSeed",
+        "DebrisColor": 100004,
+        "IsLeafyInWinter": true,
+        "UseAlternateSpriteWhenNotShaken": true,
+        "ShakeItems": [
+          {
+            "ItemId": "(O)Cornucopia_Sapodilla",
+            "MinStack": 1,
+            "MaxStack": 1,
+            "Condition": "ANY \"LOCATION_SEASON Here summer\" \"LOCATION_IS_INDOORS Here\"",
+            "Chance": 1
+          }
+        ],
+        "TapItems": [
+          {
+            "ItemId": "(O)Cornucopia_ChicleRubber",
+            "DaysUntilReady": 5
+          }
+        ],
+        "CustomFields": {
+          "UIInfoSuite.ExtendedData/DisplayName": "{{i18n:Sapodilla_name}}"
+        }
+      },
+      "contentPack": "MC",
+      "when": {
+        "Enable Extended Trees Pack": true
+      },
+      "sourceRefs": [
+        "public-data:mods/[CP] Cornucopia More Crops/data/wildtrees.json"
+      ]
+    },
+    {
+      "nativeId": "Cornucopia_DatePalmSeed",
+      "definition": {
+        "Textures": [
+          {
+            "Texture": "Cornucopia.MoreCrops/treedate_empty",
+            "Condition": "LOCATION_SEASON Town spring summer winter, !LOCATION_IS_INDOORS Here"
+          },
+          {
+            "Texture": "Cornucopia.MoreCrops/treedate_fall",
+            "Condition": "ANY \"LOCATION_SEASON Town fall\" \"LOCATION_IS_INDOORS Here\""
+          }
+        ],
+        "SeedItemId": "(O)Cornucopia_DatePalmSeed",
+        "DebrisColor": 100004,
+        "IsLeafyInWinter": true,
+        "UseAlternateSpriteWhenSeedReady": true,
+        "SeedOnShakeChance": 0.35,
+        "SeedSpreadChance": 0,
+        "SeedOnChopChance": 1,
+        "AllowWoodpeckers": false,
+        "SeedDropItems": [
+          {
+            "ItemId": "(O)Cornucopia_Date",
+            "MinStack": 1,
+            "MaxStack": 1,
+            "Condition": "ANY \"LOCATION_SEASON Town fall\" \"LOCATION_IS_INDOORS Here\"",
+            "Chance": 1
+          },
+          {
+            "ItemId": "(O)Cornucopia_PalmNut",
+            "MinStack": 1,
+            "MaxStack": 1,
+            "Condition": "LOCATION_SEASON Town spring summer winter, !LOCATION_IS_INDOORS Here",
+            "Chance": 1
+          }
+        ],
+        "TapItems": [
+          {
+            "ItemId": "(O)245",
+            "DaysUntilReady": 10
+          }
+        ],
+        "CustomFields": {
+          "UIInfoSuite.ExtendedData/DisplayName": "{{i18n:Date_name}}"
+        }
+      },
+      "contentPack": "MC",
+      "when": {
+        "Enable Extended Trees Pack": true
+      },
+      "sourceRefs": [
+        "public-data:mods/[CP] Cornucopia More Crops/data/wildtrees.json"
+      ]
+    },
+    {
+      "nativeId": "Cornucopia_CorpseFlowerSeed",
+      "definition": {
+        "Textures": [
+          {
+            "Texture": "Cornucopia.MoreFlowers/treecorpseflower"
+          }
+        ],
+        "SeedItemId": "(O)Cornucopia_CorpseFlowerSeed",
+        "FertilizedGrowthChance": 0.5,
+        "SeedSpreadChance": 0.0,
+        "SeedOnShakeChance": 0.0,
+        "SeedOnChopChance": 0.0,
+        "DropWoodOnChop": false,
+        "DropHardwoodOnLumberChop": false,
+        "IsLeafy": true,
+        "IsLeafyInWinter": true,
+        "IsStumpDuringWinter": true,
+        "AllowWoodpeckers": false,
+        "UseAlternateSpriteWhenNotShaken": false,
+        "DebrisColor": "SeaGreen",
+        "ChopItems": [
+          {
+            "ID": "Petal",
+            "ItemId": "Cornucopia_CorpseFlowerPetal",
+            "MinStack": 1,
+            "MaxStack": 3,
+            "Condition": "ANY \"!LOCATION_SEASON Here winter\" \"LOCATION_IS_INDOORS Here\"",
+            "MinSize": "Tree",
+            "ForStump": false
+          },
+          {
+            "ID": "Seed",
+            "ItemId": "Cornucopia_CorpseFlowerSeed",
+            "MinStack": 1,
+            "MaxStack": 1,
+            "ForStump": true
+          }
+        ],
+        "PlantableLocationRules": [
+          {
+            "ID": "IsIndoorsOrIsland",
+            "Result": "Default",
+            "Condition": "ANY \"LOCATION_CONTEXT Here Island\" \"LOCATION_IS_INDOORS Here\""
+          },
+          {
+            "ID": "Default",
+            "Result": "Deny"
+          }
+        ],
+        "CustomFields": {
+          "UIInfoSuite.ExtendedData/DisplayName": "{{i18n:CorpseFlowerPetal_name}}"
+        }
+      },
+      "contentPack": "MF",
+      "when": {
+        "Enable Extended Flowers Pack": true
+      },
+      "sourceRefs": [
+        "public-data:mods/[CP] Cornucopia More Flowers/data/wildtrees.json"
+      ]
+    }
+  ],
+  "methodIds": [
+    "StardewValley.GameData.WildTrees.WildTreeData StardewValley.TerrainFeatures.Tree::GetData()",
+    "System.Int32 StardewValley.TerrainFeatures.Tree::GetMaxSizeHere(System.Boolean)",
+    "System.Collections.Generic.Dictionary`2<System.String,StardewValley.GameData.WildTrees.WildTreeData> StardewValley.TerrainFeatures.Tree::GetWildTreeDataDictionary()",
+    "System.Collections.Generic.Dictionary`2<System.String,System.Collections.Generic.List`1<System.String>> StardewValley.TerrainFeatures.Tree::GetWildTreeSeedLookup()",
+    "System.Boolean StardewValley.TerrainFeatures.Tree::IsGrowthBlockedByNearbyTree()",
+    "System.Boolean StardewValley.TerrainFeatures.Tree::IsInSeason()",
+    "System.String StardewValley.TerrainFeatures.Tree::ResolveTreeTypeFromSeed(System.String)",
+    "System.Boolean StardewValley.TerrainFeatures.Tree::TryGetData(System.String,StardewValley.GameData.WildTrees.WildTreeData&)",
+    "StardewValley.Item StardewValley.TerrainFeatures.Tree::TryGetDrop(StardewValley.GameData.WildTrees.WildTreeItemData,System.Random,StardewValley.Farmer,System.String,System.Func`2<System.String,System.String>,System.Nullable`1<System.Boolean>)",
+    "System.Boolean StardewValley.TerrainFeatures.Tree::TryGetTapperOutput(System.Collections.Generic.List`1<StardewValley.GameData.WildTrees.WildTreeTapItemData>,System.String,System.Random,System.Single,StardewValley.Object&,System.Int32&)",
+    "System.Void StardewValley.TerrainFeatures.Tree::UpdateTapperProduct(StardewValley.Object,StardewValley.Object,System.Boolean)",
+    "System.Void StardewValley.TerrainFeatures.Tree::_LoadWildTreeData()",
+    "System.Void StardewValley.TerrainFeatures.Tree::dayUpdate()",
+    "System.Boolean StardewValley.TerrainFeatures.Tree::fertilize()",
+    "System.Void StardewValley.TerrainFeatures.Bush::dayUpdate()",
+    "System.Boolean StardewValley.TerrainFeatures.Bush::inBloom()",
+    "System.Void LeFauxMods.CustomBush.ModEntry::OnDayStarted(System.Object,StardewModdingAPI.Events.DayStartedEventArgs)",
+    "System.Boolean LeFauxMods.CustomBush.ModEntry/<>c::<OnDayStarted>b__2_0(StardewValley.GameLocation)",
+    "StardewValley.TerrainFeatures.Bush LeFauxMods.CustomBush.ModEntry/<>c::<OnDayStarted>b__2_1(StardewValley.Objects.IndoorPot)",
+    "System.Boolean LeFauxMods.CustomBush.ModEntry/<>c::<OnDayStarted>b__2_2(StardewValley.TerrainFeatures.Bush)",
+    "System.Void LeFauxMods.CustomBush.ModEntry/<>c__DisplayClass2_1::<OnDayStarted>b__3(System.String,System.String)",
+    "System.Boolean LeFauxMods.CustomBush.Services.ModApi::IsInSeason(StardewValley.TerrainFeatures.Bush)",
+    "System.Boolean LeFauxMods.CustomBush.Services.ModApi::TryGetShakeOffItem(StardewValley.TerrainFeatures.Bush,StardewValley.Item&)",
+    "System.Boolean LeFauxMods.CustomBush.Services.ModApi/<>c__DisplayClass5_0::<IsInSeason>b__0(System.String)",
+    "System.Void LeFauxMods.CustomBush.Services.ModPatches::Bush_inBloom_postfix(StardewValley.TerrainFeatures.Bush,System.Boolean&)",
+    "StardewValley.Item LeFauxMods.CustomBush.Services.ModPatches::CreateBushItem(System.String,System.Int32,System.Int32,System.Boolean,StardewValley.TerrainFeatures.Bush)",
+    "System.Boolean LeFauxMods.CustomBush.Utilities.BushExtensions::TestCondition(StardewValley.TerrainFeatures.Bush,System.String)",
+    "System.Boolean LeFauxMods.CustomBush.Utilities.BushExtensions::TryGetCachedData(StardewValley.TerrainFeatures.Bush,System.Boolean,System.String&,System.Int32&,System.Int32&,System.String&)"
+  ],
+  "assetRefs": {
+    "vanilla": "Data/WildTrees"
+  }
+}

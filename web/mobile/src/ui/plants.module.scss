@@ -42,3 +42,36 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+.productionViewport {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.productionScroller {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  white-space: nowrap;
+}
+.productionTrack {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.productionCard {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 88%;
+  min-width: 0;
+  margin-right: 18px;
+  padding: 20px 24px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.productionCard:last-child {
+  margin-right: 0;
+}
+.singleCard {
+  flex-basis: 100%;
+  margin-right: 0;
+}

@@ -1,33 +1,598 @@
 /* Only combat structure; colors, controls, tables and dialogs use shared styles. */
-.combat-reforge-group-details>summary{cursor:pointer;padding:6px 0;line-height:1.6}.combat-reforge-group-details>div{min-width:0;margin-top:10px}.combat-reforge-group-details p{margin:6px 0}.combat-reforge-appearance{display:block;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;margin:4px 0 8px}.combat-reforge-appearance-note{color:var(--guide-status-text);font-size:12px}
-.combat-workshop-operation{border:1px solid var(--guide-control-border);border-radius:8px;background:var(--guide-page-bg);padding:18px 20px;margin:16px 0;min-width:0}.combat-workshop-operation>h2{font-size:20px;margin:0 0 14px}.combat-workshop-facts{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 16px;margin:0}.combat-workshop-facts dt{color:var(--guide-status-text)}.combat-workshop-facts dd{margin:0;min-width:0;white-space:pre-line;overflow-wrap:anywhere}.combat-workshop-group{margin-top:22px;min-width:0}.combat-workshop-group>h3{font-size:17px;margin:0 0 8px}.combat-workshop-group>p{margin:7px 0;white-space:pre-line}.combat-workshop-operation td>p{margin:6px 0;white-space:pre-line}.combat-workshop-warning{font-weight:600;border-left:3px solid currentColor;padding-left:9px}.combat-workshop-operation .combat-relation-scroll{max-width:100%}.combat-workshop-operation .combat-relation-table td{vertical-align:top}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.combat-workshop-operation{padding:14px 12px}.combat-workshop-facts{grid-template-columns:minmax(0,1fr);gap:4px}.combat-workshop-facts dd{margin-bottom:9px}.combat-workshop-operation>h2{font-size:18px}}
-.combat-controls{min-width:0;max-width:100%;width:100%}.combat-controls>label{min-width:0;max-width:100%}.combat-controls>label>select{width:280px;max-width:100%}
-.combat-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}.combat-controls>label{display:flex;align-items:center;gap:8px;white-space:nowrap}.combat-search{display:flex;align-items:center;min-width:0}.combat-item-icon{image-rendering:pixelated;object-fit:contain;vertical-align:middle;flex:none}.combat-name{display:inline-flex;align-items:center;gap:7px;max-width:100%}.combat-name>[data-guide-name-primary]{min-width:0}.combat-status{font-size:13px;color:var(--guide-status-text);margin:8px 0}.combat-table td{white-space:normal}.combat-table tbody tr:nth-child(even){background:var(--guide-row-even-bg)}.combat-detail-links{display:flex;flex-wrap:wrap;gap:8px 14px}.combat-detail-list{padding-left:22px}.combat-detail-list>li{margin:8px 0}.combat-detail-body dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:7px 14px}.combat-detail-body dt{color:var(--guide-status-text)}.combat-detail-body dd{margin:0;min-width:0;overflow-wrap:anywhere}.combat-detail-body h3{margin-top:18px}.combat-detail-body p{white-space:pre-line}.combat-detail-icon{float:right;image-rendering:pixelated;object-fit:contain;margin:0 0 12px 14px}.combat-dialog-heading{display:flex;align-items:center;gap:10px;min-width:0}.combat-dialog-heading h2{min-width:0;overflow-wrap:anywhere}.combat-detail-source{font-size:12px;color:var(--guide-status-text)}.combat-detail-group{margin:14px 0}.combat-detail-group>h4{margin:7px 0}.combat-detail-group ul{padding-left:22px}.combat-detail-group li{margin:7px 0}#combat-detail-dialog>.guide-dialog-scroll>header{color:inherit;z-index:20}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.combat-controls>label{white-space:normal;flex-wrap:wrap}.combat-detail-body dl{grid-template-columns:minmax(0,1fr);gap:4px}.combat-detail-body dd{margin-bottom:8px}.combat-dialog-heading{flex-wrap:wrap}.combat-dialog-heading h2{flex:1 1 180px}.guide-mobile-panel .combat-controls{flex-direction:column;align-items:stretch;gap:16px}.guide-mobile-panel .combat-controls>label>select{width:100%;max-width:100%}}
+.combat-skill-experience {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 25px;
+}
 
-.combat-relation-table th,.combat-relation-table td{vertical-align:top}.combat-relation-rule+.combat-relation-rule{border-top:1px solid var(--guide-control-border);margin-top:12px;padding-top:12px}.combat-relation-rule>strong{display:block;color:var(--guide-status-text);font-size:12px}.combat-relation-rule>p{margin:6px 0}
-#combat-detail-dialog:is(.combat-rewards-dialog,.combat-spawn-rules-dialog,.combat-reforge-dialog){width:min(1160px,96vw)}
-#combat-detail-dialog>.guide-dialog-scroll>header>.combat-dialog-heading{flex:1;min-width:0}#combat-detail-back,#combat-detail-close{flex:none;white-space:nowrap}
-.combat-spawn-rule-group{margin:20px 0}.combat-spawn-rule-group>h3{margin:0 0 8px}.combat-spawn-rule-card{border:1px solid var(--guide-control-border);border-radius:8px;margin:12px 0;padding:12px 14px}.combat-spawn-rule-card>h4{margin:0 0 8px}.combat-spawn-rule-card dl{margin:8px 0}.combat-spawn-extra{margin:10px 0}.combat-spawn-extra>summary{cursor:pointer}.combat-spawn-extra .combat-detail-group{margin:12px 0}
+.combat-workshop-group > h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
 
-.combat-relation-scroll{--combat-relation-name-width:180px;scroll-padding-inline-start:calc(var(--combat-relation-name-width) + 8px);scroll-padding-block-start:72px}.combat-relation-table :is(summary,button,a){scroll-margin:8px}.combat-relation-table summary{width:fit-content;max-width:100%;box-sizing:border-box}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.combat-relation-scroll{--combat-relation-name-width:110px}}
+.combat-detail-body h3 {
+  margin-top: 18px;
+}
 
-.combat-reward-cases>summary{cursor:pointer}.combat-reward-case-card{border:1px solid var(--guide-control-border);border-radius:8px;padding:10px 12px;margin:12px 0}.combat-reward-case-card+.combat-reward-case-card{padding:10px 12px}.combat-reward-case-card dl{grid-template-columns:48px minmax(0,1fr);gap:4px 10px;margin:8px 0}.combat-reward-case-card dd>p{margin:0}.combat-reward-case-card>strong{color:inherit}
+.combat-spawn-rule-group > h3 {
+  margin: 0 0 8px;
+}
+
+.combat-detail-body .combat-skill-experience > h3 {
+  font-size: 18px;
+  line-height: 26px;
+  margin: 24px 0 8px;
+}
+
+.combat-skill-experience > p {
+  margin: 0 0 16px;
+}
+
+.combat-experience-table {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.combat-experience-table th {
+  font-weight: 700;
+}
+
+.combat-table td {
+  white-space: normal;
+}
+
+.combat-relation-table th,
+.combat-relation-table td {
+  vertical-align: top;
+}
+
+.combat-workshop-operation .combat-relation-table td {
+  vertical-align: top;
+}
+
+#combat-detail-dialog .combat-experience-table th,
+#combat-detail-dialog .combat-experience-table td {
+  text-align: left !important;
+  padding: 8px 12px !important;
+}
+
+#combat-detail-dialog .combat-experience-table .combat-experience-number {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.combat-reforge-group-details p {
+  margin: 6px 0;
+}
+
+.combat-workshop-group > p {
+  margin: 7px 0;
+  white-space: pre-line;
+}
+
+.combat-detail-body p {
+  white-space: pre-line;
+}
+
+.combat-relation-rule > p {
+  margin: 6px 0;
+}
+
+.combat-skill-levels p {
+  margin: 5px 0;
+}
+
+.combat-skill-notes > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.combat-experience-table td > p {
+  margin: 0 0 4px;
+}
+
+.combat-workshop-operation td > p {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+
+.combat-reward-case-card dd > p {
+  margin: 0;
+}
+
+.combat-experience-table td > p:last-child {
+  margin-bottom: 0;
+}
+
+.combat-skill-experience .combat-detail-list > li > p {
+  margin: 4px 0 0;
+}
+
+.combat-reforge-group-details > summary {
+  cursor: pointer;
+  padding: 6px 0;
+  line-height: 1.6;
+}
+
+.combat-reforge-group-details > div {
+  min-width: 0;
+  margin-top: 10px;
+}
+
+.combat-reforge-appearance {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  margin: 4px 0 8px;
+}
+
+.combat-reforge-appearance-note {
+  color: var(--guide-status-text);
+  font-size: 12px;
+}
+
+.combat-workshop-operation {
+  border: 1px solid var(--guide-control-border);
+  border-radius: 8px;
+  background: var(--guide-page-bg);
+  padding: 18px 20px;
+  margin: 16px 0;
+  min-width: 0;
+}
+
+.combat-workshop-operation > h2 {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+
+.combat-workshop-facts {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 9px 16px;
+  margin: 0;
+}
+
+.combat-workshop-facts dt {
+  color: var(--guide-status-text);
+}
+
+.combat-workshop-facts dd {
+  margin: 0;
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.combat-workshop-group {
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.combat-workshop-warning {
+  font-weight: 600;
+  border-left: 3px solid currentColor;
+  padding-left: 9px;
+}
+
+.combat-relation-scroll {
+  --combat-relation-name-width: 180px;
+  scroll-padding-inline-start: calc(var(--combat-relation-name-width) + 8px);
+  scroll-padding-block-start: 72px;
+}
+
+.combat-workshop-operation .combat-relation-scroll {
+  max-width: 100%;
+}
+
+.combat-controls {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.combat-controls > label {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.combat-controls > label > select {
+  width: 280px;
+  max-width: 100%;
+}
+
+.combat-search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.combat-item-icon {
+  image-rendering: pixelated;
+  object-fit: contain;
+  vertical-align: middle;
+  flex: none;
+}
+
+.combat-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.combat-name > [data-guide-name-primary] {
+  min-width: 0;
+}
+
+.combat-status {
+  font-size: 13px;
+  color: var(--guide-status-text);
+  margin: 8px 0;
+}
+
+.combat-table tbody tr:nth-child(even) {
+  background: var(--guide-row-even-bg);
+}
+
+.combat-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.combat-detail-list {
+  padding-left: 22px;
+}
+
+.combat-detail-list > li {
+  margin: 8px 0;
+}
+
+.combat-detail-body dl {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 7px 14px;
+}
+
+.combat-detail-body dt {
+  color: var(--guide-status-text);
+}
+
+.combat-detail-body dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.combat-detail-icon {
+  float: right;
+  image-rendering: pixelated;
+  object-fit: contain;
+  margin: 0 0 12px 14px;
+}
+
+.combat-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.combat-dialog-heading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.combat-detail-source {
+  font-size: 12px;
+  color: var(--guide-status-text);
+}
+
+.combat-detail-group {
+  margin: 14px 0;
+}
+
+.combat-detail-group > h4 {
+  margin: 7px 0;
+}
+
+.combat-detail-group ul {
+  padding-left: 22px;
+}
+
+.combat-detail-group li {
+  margin: 7px 0;
+}
+
+#combat-detail-dialog > .guide-dialog-scroll > header {
+  color: inherit;
+  z-index: 20;
+}
+
+.combat-relation-rule + .combat-relation-rule {
+  border-top: 1px solid var(--guide-control-border);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.combat-relation-rule > strong {
+  display: block;
+  color: var(--guide-status-text);
+  font-size: 12px;
+}
+
+#combat-detail-dialog:is(
+  .combat-rewards-dialog,
+  .combat-spawn-rules-dialog,
+  .combat-reforge-dialog
+) {
+  width: min(1160px, 96vw);
+}
+
+#combat-detail-dialog > .guide-dialog-scroll > header > .combat-dialog-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+#combat-detail-back,
+#combat-detail-close {
+  flex: none;
+  white-space: nowrap;
+}
+
+.combat-spawn-rule-group {
+  margin: 20px 0;
+}
+
+.combat-spawn-rule-card {
+  border: 1px solid var(--guide-control-border);
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 12px 14px;
+}
+
+.combat-spawn-rule-card > h4 {
+  margin: 0 0 8px;
+}
+
+.combat-spawn-rule-card dl {
+  margin: 8px 0;
+}
+
+.combat-spawn-extra {
+  margin: 10px 0;
+}
+
+.combat-spawn-extra > summary {
+  cursor: pointer;
+}
+
+.combat-spawn-extra .combat-detail-group {
+  margin: 12px 0;
+}
+
+.combat-relation-table :is(summary, button, a) {
+  scroll-margin: 8px;
+}
+
+.combat-relation-table summary {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.combat-reward-cases > summary {
+  cursor: pointer;
+}
+
+.combat-reward-case-card {
+  border: 1px solid var(--guide-control-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+
+.combat-reward-case-card + .combat-reward-case-card {
+  padding: 10px 12px;
+}
+
+.combat-reward-case-card dl {
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 8px 0;
+}
+
+.combat-reward-case-card > strong {
+  color: inherit;
+}
 
 /* Comparison uses the same equipment table; the action and name columns stay visible. */
-.combat-compare-toggle{min-width:40px;min-height:44px;padding:3px;font-size:21px;line-height:1}.combat-compare-toggle[aria-pressed=true]{background:#dcebdc;color:#214a37}.combat-compare-toggle:disabled{opacity:.45;cursor:default}.combat-action-heading:disabled{opacity:1;color:inherit;cursor:default;padding:0!important;min-width:0!important}.combat-equipment-table :is(th,td)[data-column-id=comparison]{padding:4px}
-html body table.combat-equipment-table[data-guide-table-density] :is(th,td)[data-column-id=name][data-column-fixed="1"]{left:var(--combat-comparison-width)!important}
+.combat-compare-toggle {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 3px;
+  font-size: 21px;
+  line-height: 1;
+}
 
-#combat-detail-dialog.combat-skills-dialog{width:min(1100px,96vw)}.combat-skill-levels{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.combat-skill-levels>li{border:1px solid var(--guide-control-border);border-radius:6px;padding:10px 12px}.combat-skill-levels h4{margin:0 0 5px}.combat-skill-levels p{margin:5px 0}.combat-skill-notes{margin-top:20px}.combat-skill-notes>p{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){.combat-skill-levels{grid-template-columns:minmax(0,1fr)}}
+.combat-compare-toggle[aria-pressed="true"] {
+  background: #dcebdc;
+  color: #214a37;
+}
 
-.combat-equipment-table [data-combat-different=true]{background:#fff1cc!important;box-shadow:inset 0 0 0 1px #dfc57b}.combat-detail-query-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}.combat-detail-query-controls .guide-search-choice{min-width:0;max-width:100%}
+.combat-compare-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 
-.combat-reward-probabilities{list-style:none;padding:0;margin:0;display:grid;gap:5px}.combat-reward-entities{gap:6px 10px;justify-content:center}.combat-reward-entity-list>summary{cursor:pointer}.combat-reward-entity-list>.combat-detail-links{margin-top:8px}.combat-reward-cases>article>h4{margin:0 0 8px}
-.combat-detail-group[data-combat-selected-result=true]{border-left:3px solid var(--guide-control-border);padding-left:12px;scroll-margin-top:72px}
-.combat-profession-cell{vertical-align:top!important;white-space:normal;overflow-wrap:anywhere}.combat-profession-entry{display:grid;gap:7px;text-align:left;white-space:normal}.combat-profession-entry+ .combat-profession-entry{margin-top:12px;padding-top:12px;border-top:1px solid var(--guide-control-border)}.combat-profession-entry>strong{font-size:14px;font-weight:600}.combat-profession-entry>span{font-size:13px;line-height:1.65;white-space:pre-wrap}#combat-skills-catalogue-table td.combat-profession-cell{max-width:none}
+.combat-action-heading:disabled {
+  opacity: 1;
+  color: inherit;
+  cursor: default;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
 
-#combat-forging-overview{min-width:0;margin:12px 0 18px}#combat-forging-overview p{margin:6px 0;white-space:pre-line}.combat-forging-facilities{color:var(--guide-status-text)}.combat-forging-facilities>strong{font-weight:600}.combat-workshop-nav{margin:10px 0 16px}.combat-workshop-operation,.combat-workshop-group,[data-combat-workshop-choice]{scroll-margin-block:80px}.combat-workshop-operation:focus-visible,[data-combat-workshop-choice]:focus-visible{outline:2px solid var(--guide-control-border);outline-offset:3px}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px){main[data-combat-filter-controls=none] [data-guide-config=filters]{display:none}}
+.combat-equipment-table :is(th, td)[data-column-id="comparison"] {
+  padding: 4px;
+}
+
+html
+  body
+  table.combat-equipment-table[data-guide-table-columns]
+  :is(th, td)[data-column-id="name"][data-column-fixed="1"] {
+  left: var(--combat-comparison-width) !important;
+}
+
+#combat-detail-dialog.combat-skills-dialog {
+  width: min(1100px, 96vw);
+}
+
+.combat-skill-levels {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.combat-skill-levels > li {
+  border: 1px solid var(--guide-control-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.combat-skill-levels h4 {
+  margin: 0 0 5px;
+}
+
+.combat-skill-notes {
+  margin-top: 20px;
+}
+
+.combat-equipment-table [data-combat-different="true"] {
+  background: #fff1cc !important;
+  box-shadow: inset 0 0 0 1px #dfc57b;
+}
+
+.combat-detail-query-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 0 0 14px;
+}
+
+.combat-detail-query-controls .guide-search-choice {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.combat-reward-probabilities {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.combat-reward-entities {
+  gap: 6px 10px;
+  justify-content: center;
+}
+
+.combat-reward-entity-list > summary {
+  cursor: pointer;
+}
+
+.combat-reward-entity-list > .combat-detail-links {
+  margin-top: 8px;
+}
+
+.combat-reward-cases > article > h4 {
+  margin: 0 0 8px;
+}
+
+.combat-detail-group[data-combat-selected-result="true"] {
+  border-left: 3px solid var(--guide-control-border);
+  padding-left: 12px;
+  scroll-margin-top: 72px;
+}
+
+.combat-profession-cell {
+  vertical-align: top !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.combat-profession-entry {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  white-space: normal;
+}
+
+.combat-profession-entry + .combat-profession-entry {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--guide-control-border);
+}
+
+.combat-profession-entry > strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.combat-profession-entry > span {
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+#combat-skills-catalogue-table td.combat-profession-cell {
+  max-width: none;
+}
+
+#combat-forging-overview {
+  min-width: 0;
+  margin: 12px 0 18px;
+}
+
+#combat-forging-overview p {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+
+.combat-forging-facilities {
+  color: var(--guide-status-text);
+}
+
+.combat-forging-facilities > strong {
+  font-weight: 600;
+}
+
+.combat-workshop-nav {
+  margin: 10px 0 16px;
+}
+
+.combat-workshop-operation,
+.combat-workshop-group,
+[data-combat-workshop-choice] {
+  scroll-margin-block: 80px;
+}
+
+.combat-workshop-operation:focus-visible,
+[data-combat-workshop-choice]:focus-visible {
+  outline: 2px solid var(--guide-control-border);
+  outline-offset: 3px;
+}

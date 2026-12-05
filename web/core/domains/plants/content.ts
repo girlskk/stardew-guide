@@ -8,7 +8,9 @@ export function selectPlantsProfile(
   const active = source.contentPacks.filter(
     (pack) => pack.id !== "V" && selectedMods.includes(pack.id),
   );
-  if (!active.length) return data.profiles.vanilla;
+  if (!active.length) {
+    return data.profiles.vanilla;
+  }
   const allowed = new Set(["V", ...active.map((pack) => pack.id)]);
   const supports = (ids: readonly string[]) =>
     ids.every((id) => allowed.has(id));
@@ -22,6 +24,15 @@ export function selectPlantsProfile(
     )
     .map((plant) => ({
       ...plant,
+      acquisition: {
+        ...plant.acquisition,
+        offers: plant.acquisition.offers.filter((offer) =>
+          supports(offer.contentPacks),
+        ),
+        methods: plant.acquisition.methods.filter((method) =>
+          supports(method.contentPacks),
+        ),
+      },
       seedItemIds: plant.seedItemIds.filter((id) => itemIds.has(id)),
       production: plant.production
         .filter((rule) => supports(rule.requires))

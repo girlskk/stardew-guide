@@ -13,14 +13,14 @@ export type AnimalPriceMode =
   | "artisanBear";
 
 export interface AnimalQuery {
+  readonly housingId: string;
   readonly search: string;
   readonly contentPack: string;
-  readonly sort: "name" | "purchase-asc" | "maturity-asc";
 }
 export interface AnimalProductQuery {
+  readonly animalId: string;
   readonly search: string;
   readonly contentPack: string;
-  readonly sort: "name" | "price-asc" | "price-desc";
 }
 export interface Animal {
   /** Native Data/FarmAnimals key. Spaces belong to the asset identity. */
@@ -127,7 +127,6 @@ export interface MobileAnimalProfile {
   readonly products: readonly AnimalProduct[];
 }
 export interface MobileAnimalData {
-  readonly schemaVersion: 1;
   readonly profiles: Readonly<
     Record<"vanilla" | "modded", MobileAnimalProfile>
   >;

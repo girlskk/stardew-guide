@@ -25,7 +25,7 @@ export interface Skill {
 }
 
 const nativeSkillSourceRef =
-  "data_sources/equipment-acquisition-2026-11-01/semantic-rules.json#StardewValley.Farmer::GetUnmodifiedSkillLevel";
+  "evidence:equipment.acquisition.semantic#StardewValley.Farmer::GetUnmodifiedSkillLevel";
 
 export const skills: readonly Skill[] = [
   {
@@ -152,7 +152,9 @@ export const skills: readonly Skill[] = [
 
 for (const skill of skills) {
   for (const branch of skill.branches) {
-    for (const child of branch.children) Object.freeze(child);
+    for (const child of branch.children) {
+      Object.freeze(child);
+    }
     Object.freeze(branch.children);
     Object.freeze(branch);
   }

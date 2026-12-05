@@ -3,9 +3,13 @@ import Taro, { useDidShow, useRouter } from "@tarojs/taro";
 import { useEffect, useMemo } from "react";
 import {
   getPlantItem,
+  plantProductionForItem,
   selectPlantPrices,
 } from "../../../../../core/domains/plants/catalogue";
-import { summarizePlantingGrowth } from "../../../../../core/domains/crops/catalogue";
+import {
+  cropQualityCells,
+  summarizePlantingGrowth,
+} from "../../../../../core/domains/crops/catalogue";
 import { loadPlantsData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
@@ -26,9 +30,11 @@ import { growthSummaryText } from "../../../features/crops/labels";
 import { plantMembershipLabels } from "../../../features/plants/presentation";
 import styles from "../../../ui/mobile.module.scss";
 import plantStyles from "../../../ui/plants.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
 export default function PlantItemPage() {
-  const router = useRouter(),
-    id = decodeEntityParam(router.params.id);
+  const router = useRouter();
+  const id = decodeEntityParam(router.params.id);
   const {
     plantsProfile,
     plantsLoading,
@@ -54,7 +60,7 @@ export default function PlantItemPage() {
     ],
   );
   useEffect(() => {
-    if (item && item.detail.kind !== "plant-item")
+    if (item && item.detail.kind !== "plant-item") {
       void Taro.redirectTo({
         url:
           (item.detail.kind === "crop"
@@ -68,8 +74,9 @@ export default function PlantItemPage() {
           icon: "none",
         });
       });
+    }
   }, [item]);
-  if (!plantsProfile && !plantsError)
+  if (!plantsProfile && !plantsError) {
     return (
       <Page detail>
         <EmptyState
@@ -80,7 +87,8 @@ export default function PlantItemPage() {
         />
       </Page>
     );
-  if (plantsError)
+  }
+  if (plantsError) {
     return (
       <Page detail>
         <EmptyState
@@ -90,7 +98,8 @@ export default function PlantItemPage() {
         />
       </Page>
     );
-  if (!item || !plantsProfile)
+  }
+  if (!item || !plantsProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -99,7 +108,8 @@ export default function PlantItemPage() {
         />
       </Page>
     );
-  if (item.detail.kind !== "plant-item")
+  }
+  if (item.detail.kind !== "plant-item") {
     return (
       <Page detail>
         <EmptyState
@@ -108,6 +118,7 @@ export default function PlantItemPage() {
         />
       </Page>
     );
+  }
   const growth = item.annual
     ? summarizePlantingGrowth(
         item.annual.plantings,
@@ -120,6 +131,22 @@ export default function PlantItemPage() {
     const plant = plantsProfile.plants.find((plant) => plant.id === id);
     return plant ? [plant] : [];
   });
+  const productionRules = producers.flatMap((plant) =>
+    plantProductionForItem(plant, item.id),
+  );
+  const basePrices = selectPlantPrices(item, conditions);
+  const prices = productionRules.length
+    ? cropQualityCells(productionRules, basePrices)
+    : basePrices;
+  const hasUnknownQualityRules = productionRules.some(
+    (rule) => rule.qualityMask === null,
+  );
+  const productionState = (index: 0 | 1 | 2 | 3) =>
+    prices[index] !== null
+      ? "produced"
+      : hasUnknownQualityRules
+        ? "unknown"
+        : "not-produced";
   const plantedAs = plantsProfile.plants.filter((plant) =>
     plant.seedItemIds.includes(item.id),
   );
@@ -136,7 +163,11 @@ export default function PlantItemPage() {
             <Text className={styles.title + " " + styles.heroTitle}>
               {item.name}
             </Text>
-            {item.en && <Text className={styles.english}>{item.en}</Text>}
+            {displayEnglish(item.en, item.id) && (
+              <Text className={styles.english}>
+                {displayEnglish(item.en, item.id)}
+              </Text>
+            )}
             <View className={styles.tags}>
               {item.memberships.map((membership) => (
                 <Text key={membership.kind} className={styles.tag}>
@@ -162,13 +193,28 @@ export default function PlantItemPage() {
             <View className={styles.card + " " + styles.padded}>
               <Fact label="生长周期">{growthSummaryText(growth)}</Fact>
             </View>
-            <GrowthEffectTags effects={growth.effects} />
+            <GrowthEffectTags
+              effects={growth.effects}
+              fertilizer={plantsProfile.fertilizers.find(
+                (row) => row.id === preferences.plantingSettings.fertilizerId,
+              )}
+            />
           </>
         )}
         <QualityTable
           icon={item.icon}
-          prices={selectPlantPrices(item, conditions)}
+          prices={prices}
           restoration={item.restoration}
+          {...(productionRules.length
+            ? {
+                productionAvailability: [
+                  productionState(0),
+                  productionState(1),
+                  productionState(2),
+                  productionState(3),
+                ] as const,
+              }
+            : {})}
           professionIndicators={[
             {
               id: "farming:1",
@@ -258,7 +304,7 @@ export default function PlantItemPage() {
             {item.description || "当前未收录物品说明。"}
           </Text>
         </View>
-        <Text className={styles.code}>游戏物品 ID · {item.id}</Text>
+        <DataNotes code={item.id} />
       </View>
     </Page>
   );

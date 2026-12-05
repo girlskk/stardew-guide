@@ -2,17 +2,16 @@
 
 > 类型：验收记录；适用：PC 覆盖维护台账；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/entity-coverage-repairs-browser.json":{"batch":"entity-details","startedAt":"2026-11-01T11:39:17.325Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\build-accepted","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\candidate-accepted\\index.html","/artifact/bytes":27911828}} -->
 
 保留用途：覆盖合同演进、曾发现的归属与统计问题。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
 可点击机器结果已核对其批次或构建归属；同名结果被后续覆盖时，应退出相应历史证据链接并保留原执行数字。普通代码路径只记录当时输出位置，不用后来同名结果追认本批检查。
 
-2026-11-06。本页维护[完整实体覆盖清单](../plans/comprehensive-catalogue-coverage.md)与逐实体结果（当时输出：`outputs/checks/current/entity-coverage-inventory.json`）的当前执行身份。维护台账schema4、嵌套descriptor2已按`comprehensive-catalogue-2026-11-06`本地正式接受身份生成：index28,965,105字节、`work/.build/comprehensive-catalogue/build-accepted`，交付回执（当时输出：`outputs/checks/current/comprehensive-catalogue-delivery.json`）明确绑定。正式15输出、4基准已读回，接受集合52文件／40JSON／181,644,224字节；生成器只接受该回执、正式index与完整baseline的实际一致性。独立checker已由root在本次文档同步后统一执行通过，未沿用旧批结果。
+2026-11-06 批次维护台账为 schema4，嵌套 descriptor2。逐实体结果当时输出到 `outputs/checks/current/entity-coverage-inventory.json`，已由后续批次覆盖。该结果绑定 `comprehensive-catalogue-2026-11-06` 本地交付回执、28,965,105 字节的正式 index 及 `work/.build/comprehensive-catalogue/build-accepted`。15 份正式输出和 4 份基准已读回，接受集合为 52 文件／40JSON／181,644,224 字节。独立 checker 在该批文档同步后通过。现行核验流程见[完整实体覆盖清单](../plans/comprehensive-catalogue-coverage.md#更新方法)。
 
 本批产品构建、功能、视觉、性能与正式检查范围由[综合图鉴实现与同批资料修复](comprehensive-catalogue-2026-11-06.md)维护：最终C3已本地交付，七个一级入口、六iframe，实际综合48＋首页48共96功能、5幅实看图、共享详情40原预算与新目录40已登记预算、正式strict38模型／12页／12报告／26负例通过。本次维护台账刷新执行生成器与独立checker并均通过；台账操作没有重新执行产品构建、开发fixture、浏览器或性能，不与上述同批产品验收混计。综合图鉴UI已经实现；2026-11-02线上仍为`5f7ecb3`与当时28,042,650字节产物，本批仅本地交付，未提交、推送或部署。
 
-## 当前结果与真实边界
+## 2026-11-06 批次结果与边界
 
 - 覆盖身份原版1594、Mod3756；公开物品命名空间身份1385／3215、植物定义55／277。跨环境并集3757、交集1593，原版独有钓点`Backwoods|`。这些不是全游戏数量或完成率。
 - schema4按角色区分inventory-object1290／3110与world-object95／105，二者仍在公开内容集合中。普通O对象raw807／2442、public807／2441、inventory712／2336、world95／105、internal0／1；不再将整个O集合称为玩家背包物品。Holder继续为原生`(O)selph.ExtraMachineConfig.Holder`、EMC／technical-placeholder，单列证据，不进入公开实体；Type／Category两轴仍覆盖全部raw对象。
@@ -40,7 +39,7 @@
 
 前批catalogue-preparation-repairs的必要维护fixture25项通过，加入旧schema3拒绝、公开O对象的inventory／world分轴与场景角色语义检查；该开发结果保持原执行身份，本次台账刷新未重跑。descriptor2边界、植物双身份／brief、权威元数据、职业与钓点目标、怪物生成、设备证据等有效负例仍按真实消费者保留；本批产品开发和实际候选检查另见主review。
 
-当前接受身份的维护命令如下；生成器已执行，独立checker待文档同步后由root统一运行一次：
+以下是 2026-11-06 批次实际执行的维护命令。
 
 ```powershell
 py -3.12 -B -X utf8 work/tools/checks/entity_coverage_inventory.py --acceptance-receipt outputs/checks/current/comprehensive-catalogue-delivery.json --build-root work/.build/comprehensive-catalogue/build-accepted --index index.html --output outputs/checks/current/entity-coverage-inventory.json --audit-date 2026-11-06
@@ -67,6 +66,6 @@ py -3.12 -B -X utf8 work/tests/integration/check_entity_coverage_inventory.py --
 
 `catalogue-prerequisites-2026-11-01`于11-02本地接受index28,042,650及其52输入、72功能／6图／8组40性能／strict560源。彼时descriptor1 ready1564／3726、职业unavailable30／30、main1509／3449、植物linked55／277；positive1096／3014、unrecorded451／692，设备known31／44＋partial9／9，均保持当时身份；线上5f7ecb3仍使用该产物。
 
-`detail-links-repair`合同2曾绑定index27,919,130及其52输入，当时56功能／6图／40性能、38模型原字节相同及12项维护fixture保持身份。`entity-coverage-repairs`合同2绑定index27,911,828，[其80组归属／设备浏览器证据](../../outputs/checks/current/entity-coverage-repairs-browser.json)为76适用＋4不适用；原181项、内部对象与6／7设备修复见[原批记录](entity-coverage-repairs-2026-11-01.md)。最初合同1为index26,711,436，原1594／3757、并集3758、8归属分歧＋1未知和设备6／7待核，保留当时身份，不再作为当前输入。
+`detail-links-repair`合同2曾绑定index27,919,130及其52输入，当时56功能／6图／40性能、38模型原字节相同及12项维护fixture保持身份。`entity-coverage-repairs`合同2绑定index27,911,828，其80组归属／设备浏览器证据（原回执 `outputs/checks/current/entity-coverage-repairs-browser.json` 已退出）为76适用＋4不适用；原181项、内部对象与6／7设备修复见[原批记录](entity-coverage-repairs-2026-11-01.md)。最初合同1为index26,711,436，原1594／3757、并集3758、8归属分歧＋1未知和设备6／7待核，保留当时身份，不再作为当前输入。
 
 下一接受批次或覆盖定义变化时，指定新receipt覆盖同用途current；当前52由下一相关接受批次整组替换。临时比较器与原始缓存按唯一schema3清理退出，不新增备份、哈希、产品领域或自动发布。

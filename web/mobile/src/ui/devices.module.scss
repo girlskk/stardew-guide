@@ -67,3 +67,35 @@
   padding-top: 16px;
   border-top: 1px solid #e9eee5;
 }
+
+.recipeHeading {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 10px;
+}
+
+.recipeConditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.conditionButton {
+  width: auto;
+  min-height: 84px;
+  margin: 0;
+  padding: 8px 14px;
+  color: #778571;
+  border: 1px solid #dde5d7;
+  border-radius: 12px;
+  background: #f0f3eb;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+.conditionActive {
+  color: #345b3e;
+  border-color: #adc69a;
+  background: #e4efdb;
+}

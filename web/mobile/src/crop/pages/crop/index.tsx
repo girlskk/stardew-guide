@@ -20,10 +20,10 @@ import {
   Notice,
   Page,
   PinButton,
+  openCookingIngredient,
   openDetail,
   SectionTitle,
 } from "../../../ui/components";
-import { CropConditionSummary } from "../../../features/crops/conditions";
 import { maturityLabel, regrowLabel } from "../../../features/crops/labels";
 import {
   SeasonTags,
@@ -33,6 +33,8 @@ import {
 import styles from "../../../ui/mobile.module.scss";
 import cropStyles from "../../../ui/crops.module.scss";
 import { GrowthEffectTags } from "../../../features/crops/growth";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
 
 const useKinds: readonly { kind: CropUse["kind"]; label: string }[] = [
   { kind: "bundle", label: "收集包" },
@@ -53,12 +55,12 @@ function CropUses({ crop }: { crop: Crop }) {
       uses: crop.uses.filter((use) => use.kind === group.kind),
     }))
     .filter((group) => group.uses.length > 0);
+  if (groups.length === 0) {
+    return null;
+  }
   return (
     <>
-      <SectionTitle
-        title="用途与关联"
-        note={`${crop.uses.length} 条已收录关联`}
-      />
+      <SectionTitle title="用途与关联" />
       <View className={styles.card}>
         {groups.map((group) => (
           <View key={group.kind} className={cropStyles.block}>
@@ -68,19 +70,17 @@ function CropUses({ crop }: { crop: Crop }) {
                 {use.label}
               </Text>
             ))}
+            {group.kind === "cooking" && (
+              <Button
+                className={styles.linkButton}
+                onClick={() => openCookingIngredient(cropEntityId(crop))}
+              >
+                查看相关料理 →
+              </Button>
+            )}
           </View>
         ))}
-        {!groups.length && (
-          <View className={cropStyles.block}>
-            <Text className={styles.body}>
-              当前资料尚未收录这项作物的用途关联。
-            </Text>
-          </View>
-        )}
       </View>
-      <Text className={cropStyles.detailNote}>
-        用途资料尚未完整收录，未列出不代表不存在。相关分类开放前，以文字显示已有关系。
-      </Text>
     </>
   );
 }
@@ -100,7 +100,7 @@ export default function CropPage() {
   useDidShow(() => ensureCrops(loadCropData));
   const id = decodeEntityParam(router.params.id);
   const crop = cropProfile ? getCrop(cropProfile, id) : undefined;
-  if (!cropProfile && !cropError)
+  if (!cropProfile && !cropError) {
     return (
       <Page detail>
         <EmptyState
@@ -111,7 +111,8 @@ export default function CropPage() {
         />
       </Page>
     );
-  if (cropError)
+  }
+  if (cropError) {
     return (
       <Page detail>
         <EmptyState
@@ -121,7 +122,8 @@ export default function CropPage() {
         />
       </Page>
     );
-  if (!crop || !cropProfile)
+  }
+  if (!crop || !cropProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -130,11 +132,22 @@ export default function CropPage() {
         />
       </Page>
     );
+  }
   const pinned = preferences.pinnedIds.includes(cropEntityId(crop));
+  const english = displayEnglish(crop.en, crop.id);
+  const maturity = maturityLabel(
+    crop,
+    preferences.professions,
+    preferences.plantingSettings,
+    cropProfile.fertilizers,
+  );
   const seeds = [
     ...new Map(
       crop.plantings.map((planting) => [planting.seed.id, planting.seed]),
     ).values(),
+  ];
+  const plantingNotes = [
+    ...new Set(crop.plantings.flatMap((planting) => planting.cultivationNotes)),
   ];
   return (
     <Page detail>
@@ -144,7 +157,7 @@ export default function CropPage() {
           <Text className={`${styles.title} ${styles.heroTitle}`}>
             {crop.name}
           </Text>
-          <Text className={styles.english}>{crop.en}</Text>
+          {english && <Text className={styles.english}>{english}</Text>}
           <View className={styles.tags}>
             <Text className={`${styles.tag} ${styles.sourceTag}`}>
               {contentPackLabel(cropProfile, crop.contentPack)}
@@ -158,22 +171,23 @@ export default function CropPage() {
         />
       </View>
       {storageError && <Notice>{storageError}</Notice>}
-      <View className={`${styles.card} ${cropStyles.summary}`}>
+      <View
+        className={`${styles.card} ${cropStyles.summary}`}
+        aria-label="作物生长概览"
+      >
         <View className={cropStyles.summaryItem}>
-          <Text className={cropStyles.summaryValue}>{crop.categoryLabel}</Text>
-          <Text className={cropStyles.summaryLabel}>作物类型</Text>
+          <SeasonTags
+            centered
+            seasons={crop.plantings.flatMap((planting) => planting.seasons)}
+          />
+          <Text className={cropStyles.summaryLabel}>生长季节</Text>
         </View>
         <View className={cropStyles.summaryItem}>
           <Text
             className={cropStyles.summaryValue}
-            aria-label={`当前成熟天数 ${maturityLabel(crop, preferences.professions, preferences.plantingSettings, cropProfile.fertilizers)}`}
+            aria-label={`当前成熟天数 ${maturity}`}
           >
-            {maturityLabel(
-              crop,
-              preferences.professions,
-              preferences.plantingSettings,
-              cropProfile.fertilizers,
-            )}
+            {maturity}
           </Text>
           <Text className={cropStyles.summaryLabel}>当前成熟</Text>
         </View>
@@ -183,6 +197,9 @@ export default function CropPage() {
         </View>
       </View>
       <GrowthEffectTags
+        fertilizer={cropProfile.fertilizers.find(
+          (row) => row.id === preferences.plantingSettings.fertilizerId,
+        )}
         effects={
           summarizePlantingGrowth(
             crop.plantings,
@@ -193,11 +210,7 @@ export default function CropPage() {
         }
       />
       <View className={`${styles.card} ${styles.facts} ${styles.smallSpacing}`}>
-        <Fact label="生长季节">
-          <SeasonTags
-            seasons={crop.plantings.flatMap((planting) => planting.seasons)}
-          />
-        </Fact>
+        <Fact label="作物类型">{crop.categoryLabel}</Fact>
         <PlantingFact crop={crop} field="harvestExperience" label="收获经验" />
         <Fact label="种子">
           <View className={cropStyles.seedLinks}>
@@ -217,16 +230,19 @@ export default function CropPage() {
         <PlantingFact crop={crop} field="trellis" label="爬架" />
         {crop.description && <Fact label="描述">{crop.description}</Fact>}
       </View>
-      <Text className={cropStyles.detailNote}>
-        收获经验为手动收获的基础耕种经验；祝尼魔代收不授予该经验。
-      </Text>
-      <CropConditionSummary />
-      <QualityTable crop={crop} professions={preferences.professions} />
-      {!crop.restoration && (
-        <Text className={cropStyles.detailNote}>
-          不可食用，能量和生命恢复不适用，以横线表示。
-        </Text>
+      {plantingNotes.length > 0 && (
+        <>
+          <SectionTitle title="种植提示" />
+          <View className={`${styles.card} ${styles.padded}`}>
+            {plantingNotes.map((note) => (
+              <Text className={styles.body} key={note}>
+                {note}
+              </Text>
+            ))}
+          </View>
+        </>
       )}
+      <QualityTable crop={crop} professions={preferences.professions} />
       <CropUses crop={crop} />
       {crop.notes.length > 0 && (
         <>
@@ -240,7 +256,7 @@ export default function CropPage() {
           </View>
         </>
       )}
-      <Text className={styles.code}>游戏物品 ID · {cropEntityId(crop)}</Text>
+      <DataNotes code={cropEntityId(crop)} />
     </Page>
   );
 }

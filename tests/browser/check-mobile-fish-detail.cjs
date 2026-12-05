@@ -10,6 +10,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { listenHttp } = require("../helpers/listen-http.cjs");
+const { h5DataPath } = require("../helpers/mobile-h5-data.cjs");
 
 const args = {};
 for (let index = 2; index < process.argv.length; index += 2) {
@@ -21,16 +22,28 @@ for (let index = 2; index < process.argv.length; index += 2) {
   assert(process.argv[index + 1], `Missing value: ${name}`);
   args[name] = process.argv[index + 1];
 }
-const { chromium, selectors } = require(args["--playwright"] || "playwright");
+const { chromium, selectors, devices } = require(
+  args["--playwright"] || "playwright",
+);
+const handset = {
+  ...devices["iPhone 16"],
+  viewport: { width: 393, height: 852 },
+};
 // The attribute represents a real source record, including records grouped for reading.
 selectors.setTestIdAttribute("data-habitat-id");
 
 const root = path.resolve(__dirname, "../..");
-const product = path.join(root, ".build/mobile/h5");
-const dataFile = path.join(root, ".build/mobile/data/catalogue.json");
+const product = path.join(root, ".build/mobile/h5/current");
+const dataFile = path.join(
+  root,
+  ".build/mobile/inputs/current/data/catalogue.json",
+);
 const summaryPath =
   args["--output"] ||
-  path.join(root, "outputs/checks/current/mobile-fish-detail-browser.json");
+  path.join(
+    root,
+    ".build/mobile/h5/validation/mobile-fish-detail-browser.json",
+  );
 const chrome =
   args["--chrome"] ||
   process.env.CHROME_PATH ||
@@ -39,8 +52,10 @@ const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
   target: "built H5",
-  scope: "fish core facts, quality matrix and complete capture details",
-  artifact: ".build/mobile/h5/index.html",
+  scope:
+    "iPhone 16 fish core facts, quality matrix, concise notes and complete capture details",
+  viewport: handset.viewport,
+  artifact: ".build/mobile/h5/current/index.html",
   node: process.version,
   checks: [],
   errors: [],
@@ -179,11 +194,12 @@ async function expectCaptureSummary(
   const properties = region(page, "鱼类基础属性");
   await expectFact(properties, "出现时间", time);
   await expectFact(overview, "出现天气", weather);
-  if (expectedSeasons)
+  if (expectedSeasons) {
     await expectSeasonTags(
       overview.getByRole("group", { name: "季节", exact: true }),
       expectedSeasons,
     );
+  }
 }
 
 const qualities = ["普通品质", "银星品质", "金星品质", "铱星品质"];
@@ -198,13 +214,14 @@ async function qualityTable(page) {
     1,
     "One quality matrix on the active detail",
   );
-  for (const quality of qualities)
+  for (const quality of qualities) {
     assert.equal(
       await table
         .getByRole("columnheader", { name: quality, exact: true })
         .count(),
       1,
     );
+  }
   return table;
 }
 
@@ -388,15 +405,18 @@ async function expectQualityLayout(page) {
       "All four quality headers stay on the same row",
     );
     assert(header.width > 0);
-    if (index > 0)
+    if (index > 0) {
       assert(
         headers[index - 1].x + headers[index - 1].width <= header.x + 1,
         "Quality headers do not overlap",
       );
+    }
   }
   for (const row of await table.getByRole("row").all()) {
     const cells = await row.getByRole("cell").all();
-    if (!cells.length) continue;
+    if (!cells.length) {
+      continue;
+    }
     assert.equal(cells.length, 4);
     for (const [index, cell] of cells.entries()) {
       const cellBounds = await cell.boundingBox();
@@ -479,7 +499,7 @@ async function expectRecords(page, fish) {
     [...locations.keys()].sort(),
     "Each native location/area has exactly one card, including horizontally offscreen cards",
   );
-  for (const card of actualCards)
+  for (const card of actualCards) {
     assert.deepEqual(
       card.records,
       locations
@@ -487,6 +507,7 @@ async function expectRecords(page, fish) {
         .map((habitat) => habitat.id)
         .sort(),
     );
+  }
   for (const habitat of fish.habitats) {
     const record = capture.getByTestId(habitat.id);
     assert.equal(await record.getAttribute("role"), "group");
@@ -527,11 +548,12 @@ async function expectRecords(page, fish) {
       habitat.capture.weatherId === "unsupported" ? "待核实" : habitat.weather,
     );
     await expectFact(record, "捕获方式", habitat.method);
-    if (habitat.notes)
+    if (habitat.notes) {
       assert(
         compact(await record.innerText()).includes(compact(habitat.notes)),
         "Every original extra requirement remains with its own native rule",
       );
+    }
     const links = record.locator('[aria-label^="查看"][aria-label$="钓点"]');
     assert.equal(await links.count(), habitat.siteIds.length);
     for (const siteId of habitat.siteIds) {
@@ -551,22 +573,28 @@ async function expectRecords(page, fish) {
     }),
     nonMagicSeasons(fish),
   );
-  for (const oldRegion of ["普通捕获条件", "特殊捕获条件", "普通捕获共同条件"])
+  for (const oldRegion of [
+    "普通捕获条件",
+    "特殊捕获条件",
+    "普通捕获共同条件",
+  ]) {
     assert.equal(
       await region(page, oldRegion).count(),
       0,
       "The old split capture presentation has exited",
     );
+  }
   assert.equal(
     await capture.getByText("位置限定", { exact: true }).count(),
     0,
     "Position evidence remains without the old position badge",
   );
-  for (const oldTitle of ["捕获概览", "完整捕获条件", "关联钓点"])
+  for (const oldTitle of ["捕获概览", "完整捕获条件", "关联钓点"]) {
     assert.equal(
       await visible(page.getByText(oldTitle, { exact: true })).count(),
       0,
     );
+  }
   return {
     records: actual.length,
     ids: actual,
@@ -575,14 +603,16 @@ async function expectRecords(page, fish) {
 }
 
 async function readOnlyConditions(page) {
-  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"])
-    for (const level of [5, 10])
+  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"]) {
+    for (const level of [5, 10]) {
       assert.equal(
         await visible(
           page.getByLabel(`${skill}${level}级职业`, { exact: true }),
         ).count(),
         0,
       );
+    }
+  }
   assert.equal(
     await visible(page.getByLabel("里维拉鱼价事件", { exact: true })).count(),
     0,
@@ -651,6 +681,10 @@ async function openFish(page, fish) {
     "The opened route retains the native fish ID",
   );
   await readOnlyConditions(page);
+  const text = await visible(page.locator("body")).innerText();
+  assert(!text.includes("未选择钓鱼职业"));
+  assert(!text.includes("左右滑动查看各地点"));
+  assert(!text.includes("满足下列其中一条规则即可"));
 }
 
 async function openMy(page) {
@@ -736,11 +770,12 @@ async function expectSeparateLocations(page, fish, locationIds) {
         ),
       ),
     );
-  for (const habitat of required)
+  for (const habitat of required) {
     assert.equal(
       cards.filter((members) => members.includes(habitat.id)).length,
       1,
     );
+  }
   assert.equal(
     cards.filter((members) =>
       required.some((habitat) => members.includes(habitat.id)),
@@ -756,9 +791,11 @@ async function expectSeparateLocations(page, fish, locationIds) {
 
 async function expectLocationDisclosure(page, fish) {
   const expected = new Map();
-  for (const habitat of fish.habitats.filter((habitat) => !habitat.magic))
-    if (!expected.has(locationKey(habitat)))
+  for (const habitat of fish.habitats.filter((habitat) => !habitat.magic)) {
+    if (!expected.has(locationKey(habitat))) {
       expected.set(locationKey(habitat), habitat.location);
+    }
+  }
   const property = region(page, "鱼类基础属性").getByRole("group", {
     name: "出现地点",
     exact: true,
@@ -794,8 +831,9 @@ async function expectLocationDisclosure(page, fish) {
     actual.map((item) => item.identity).sort(),
     [...expected.keys()].sort(),
   );
-  for (const item of actual)
+  for (const item of actual) {
     assert(compact(item.text).includes(compact(expected.get(item.identity))));
+  }
   await collapse.click();
   assert.equal(await expand.getAttribute("aria-expanded"), "false");
   assert.equal(
@@ -870,11 +908,6 @@ async function main() {
   try {
     const indexFile = path.join(product, "index.html");
     const data = JSON.parse(fs.readFileSync(dataFile, "utf8"));
-    assert.equal(
-      data.schemaVersion,
-      3,
-      "The current catch characteristics, encounter level and restoration contract is required",
-    );
     const index = fs.readFileSync(indexFile, "utf8");
     const linkedResources = [
       ...index.matchAll(
@@ -891,7 +924,10 @@ async function main() {
     report.inputs = {
       product: fileInput(indexFile),
       linkedResources,
-      data: { ...fileInput(dataFile), schemaVersion: data.schemaVersion },
+      data: fileInput(dataFile),
+      deliveredData: fileInput(
+        path.join(product, h5DataPath("catalogue.packed.json")),
+      ),
       profiles: Object.fromEntries(
         Object.entries(data.profiles).map(([id, profile]) => [
           id,
@@ -915,7 +951,7 @@ async function main() {
     browser = await chromium.launch({ executablePath: chrome, headless: true });
     report.chrome = browser.version();
     context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      ...handset,
       isMobile: true,
       hasTouch: true,
       locale: "zh-CN",
@@ -927,20 +963,22 @@ async function main() {
       report.errors.push({ type: "pageerror", message: error.message }),
     );
     page.on("requestfailed", (request) => {
-      if (request.failure()?.errorText !== "net::ERR_ABORTED")
+      if (request.failure()?.errorText !== "net::ERR_ABORTED") {
         report.errors.push({
           type: "requestfailed",
           url: request.url(),
           message: request.failure()?.errorText,
         });
+      }
     });
     page.on("response", (response) => {
-      if (response.status() >= 400)
+      if (response.status() >= 400) {
         report.errors.push({
           type: "http",
           url: response.url(),
           status: response.status(),
         });
+      }
     });
     await page.goto(report.url, { waitUntil: "networkidle" });
     await visible(page.getByLabel("搜索图鉴分类", { exact: true })).waitFor();
@@ -1175,12 +1213,13 @@ async function main() {
               habitat.capture.times.length === 0,
           ),
         );
-        for (const habitat of fish.habitats)
+        for (const habitat of fish.habitats) {
           await expectFact(
             (await captureRegion(page)).getByTestId(habitat.id),
             "捕获方式",
             "蟹笼",
           );
+        }
         await expectCaptureSummary(page, {
           time: "蟹笼隔夜收取",
           weather: "不限",
@@ -1195,15 +1234,16 @@ async function main() {
             (habitat) => habitat.context.minimumFishingLevel === null,
           ),
         );
-        for (const label of ["难度", "行为", "钓鱼等级"])
+        for (const label of ["难度", "行为", "钓鱼等级"]) {
           await expectFact(properties, label, "不适用");
+        }
         assert.equal(fish.restoration, null, "Native lobster is inedible");
         await expectQualityValues(page, [120, 150, 180, 240], null);
         assert.equal(
           await visible(
             page.getByRole("note", { name: "食用状态", exact: true }),
-          ).innerText(),
-          "不可食用",
+          ).count(),
+          0,
         );
         assert.equal(await visible(page.getByLabel(/^查看.*钓点$/)).count(), 0);
         return {
@@ -1307,13 +1347,15 @@ async function main() {
             true,
             selection.level10 === 1,
           );
-          for (const [index, status] of statuses.entries())
-            if (status.active)
+          for (const [index, status] of statuses.entries()) {
+            if (status.active) {
               assert(
                 status.color !== inactive[index].color ||
                   status.background !== inactive[index].background,
                 "Selected profession labels visibly light up",
               );
+            }
+          }
           const previousUrl = page.url();
           await (
             await qualityTable(page)
@@ -1333,12 +1375,9 @@ async function main() {
             ...matrix,
           });
         }
-        // The largest formatted values also remain readable at the narrowest supported layout.
+        // Keep the current iPhone 16 layout readable with the largest formatted values.
         const layouts = [];
-        for (const viewport of [
-          { width: 320, height: 740 },
-          { width: 390, height: 844 },
-        ]) {
+        for (const viewport of [handset.viewport]) {
           await page.setViewportSize(viewport);
           layouts.push({ ...viewport, ...(await expectQualityLayout(page)) });
         }
@@ -1386,14 +1425,16 @@ async function main() {
         const pin = visible(
           page.getByLabel(`置顶${vanilla.name}`, { exact: true }),
         );
-        if (await pin.count()) await pin.click();
+        if (await pin.count()) {
+          await pin.click();
+        }
         await visible(
           page.getByLabel(`取消置顶${vanilla.name}`, { exact: true }),
         ).waitFor();
         await openMy(page);
         await selectMods(page, packs, ["ES"]);
         await openFishList(page);
-        assert.equal(await visibleInput(page).inputValue(), vanilla.name);
+        assert.equal(await visibleInput(page).inputValue(), "");
         await visible(
           page.getByLabel(`取消置顶${vanilla.name}`, { exact: true }),
         ).waitFor();
@@ -1454,7 +1495,7 @@ async function main() {
         await openMy(page);
         await selectMods(page, packs, []);
         await openFishList(page);
-        assert.equal(await visibleInput(page).inputValue(), vanilla.name);
+        assert.equal(await visibleInput(page).inputValue(), "");
         await openFish(page, vanilla);
         const restored = await expectRecords(page, vanilla);
         const vanillaDisclosure = await expectLocationDisclosure(page, vanilla);
@@ -1469,21 +1510,19 @@ async function main() {
           selectedDisclosure,
           vanillaDisclosure,
           siteReturnDisclosurePreserved: true,
-          searchRestored: true,
+          detailReturnSearchRestored: true,
+          freshListSearchReset: true,
           pinRestored: true,
         };
       },
     );
 
-    await check("capture-layout-at-320-and-390", async () => {
+    await check("capture-layout-at-iphone16", async () => {
       await openMy(page);
       await selectMods(page, packs, ["ES"]);
       const fish = fishById(data, "139", ["ES"]);
       const evidence = [];
-      for (const viewport of [
-        { width: 320, height: 740 },
-        { width: 390, height: 844 },
-      ]) {
+      for (const viewport of [handset.viewport]) {
         await page.setViewportSize(viewport);
         await openFish(page, fish);
         await expectRecords(page, fish);
@@ -1537,8 +1576,9 @@ async function main() {
       [
         "http-server",
         async () => {
-          if (server.listening)
+          if (server.listening) {
             await new Promise((resolve) => server.close(resolve));
+          }
         },
       ],
     ]) {

@@ -6,15 +6,15 @@
 
 ## 当前版本与生产入口
 
-现役组合事实为 schema13（domain/combat/catalogue.py、web/pc/features/combat/model.js），内部规则为 schema10（data/combat_rules.py），偏好为 schema11（web/pc/features/combat/state.js）及唯一 stardew-guide-combat-v11:<vanilla|modded>。原始采集包与装备中间结构各有独立版本，不能据产品 schema 升级证据快照。
+组合事实由 `domain/combat/catalogue.py` 生成，由 `web/pc/features/combat/model.js` 按当前字段和引用校验。内部规则和装备中间产物也按结构校验。原始采集包仍按来源合同验证，交付事实中的证据元数据保留来源身份、游戏与 Mod 版本及采集信息。偏好由 `web/pc/features/combat/state.js` 管理，以 schema11 保存在 `stardew-guide-combat-v11:<vanilla|modded>`。
 
 data/combat_equipment.build(package_root, profile) 提供 items、equipment、coverage；data/combat_rules.build(package_root, profile, itemFacts) 提供 monsters、locations、spawns、drops、operations、skills、slayerRewards、coverage。纯 catalogue 校验并组合 combat-data，只保留真实引用的基础物品闭包。
 
-事实 JSON 使用 stardew-combat-data-gzip-v1 承载，共享 decoder 在 runtime.prepare 解码并校验当前请求身份后进入唯一应用；完整业务字段不因压缩改变，没有明文或旧格式后备。启动、协议和重试见[PC 运行时](pc-runtime.md)。
+事实 JSON 以 `stardew-combat-data-gzip` 承载，`runtime.prepare` 调用共享解码器恢复完整 JSON，核对当前请求后交给应用。启动、协议和重试见 [PC 运行时](pc-runtime.md)。
 
 ## 事实与引用
 
-顶层为schemaVersion、profile、sources、evidence、items、equipment、monsters、locations、spawns、drops、operations、skills、slayerRewards、coverage。profile只接受vanilla／modded；sources为原版及现役内容包的id/name/version目录数组，evidence为正式包及采集场景元数据。业务数组按稳定id定位，重复身份明确失败。
+顶层字段为 `profile`、`sources`、`evidence`、`items`、`equipment`、`monsters`、`locations`、`spawns`、`drops`、`operations`、`skills`、`slayerRewards`、`coverage`。`profile` 只接受 `vanilla` 和 `modded`。`sources` 为原版及现役内容包的 `id`、`name`、`version` 目录数组，`evidence` 为正式包及采集场景元数据。业务数组按稳定 ID 定位，重复身份会触发校验错误。
 
 | 字段 | 类型／单位／空值 | 来源与场景 |
 | --- | --- | --- |
@@ -145,6 +145,16 @@ Model 生产共同设施、原生操作摘要及显式 search 的候选命中／
 
 Model.skillProgression 与 skill 实体 progression 提供逐级原生 level 复合 ID、parentId 树及未收录前置列表；不按中文名称或列位推测父关系。
 
+### 技能经验来源详情
+
+技能必需提供 `experienceDetails`，为 `null` 或含 `sources`、`exclusions` 数组的对象。`null` 表示尚未提供结构化经验明细，不能解释为该技能没有经验来源。当前法术之道提供完整现役施法、阅读和起步经验，其他技能继续消费各自 `levelingText` 摘要。增加此字段的原因是原摘要漏掉定位施法公共入口、技能书及起步经验，并把变形／放逐的施放奖励与成功奖励混为一条；影响限于 PC 技能查询，不改游戏规则、职业选择或偏好。
+
+`sources` 每项含 `id/kind/nativeId/name/experience/additionalExperience/conditionText/additionalConditionText/noteText/sourceRefs`。`kind` 仅为 `spell/book/initial`；`nativeId` 为原生法术 ID、qualified 书本 ID 或明确原生起步规则成员；`id` 为紧凑 JSON 数组 `['skill-experience',skillId,kind,nativeId]` 的字符串，不含显示名或数值。`experience`、`additionalExperience` 均为非负整数，单位 XP，不允许 null；前者为该动作的基础奖励，后者为满足额外条件时追加的奖励。追加值大于零时 `additionalConditionText` 必须非空，等于零时为空。`name` 仅展示；三个条件／备注字段为展示字符串，空字符串表示无该项说明。`sourceRefs` 为非空稳定来源引用数组，绑定同版法术注册、定位确认、成功效果及读书处理证据，不从说明文字推算数值。
+
+`exclusions` 每项含 `id/nativeId/name/text/sourceRefs`，以原生法术 ID 及 `['skill-experience-exclusion',skillId,nativeId]` 复合身份记录现役不授予本技能经验的动作；`text` 必须非空，说明零经验或经验归其他技能，不把停用的研究条目混入正常目录。领域与浏览器入口严格校验身份、非负整数、追加条件及来源引用；正式构建仅读取登记证据，不访问游戏安装。
+
+`Model.skillExperience(data,skillId)` 为唯一分组与合计投影，按明确 kind 提供施法、阅读／起步及排除项；成功合计只对同一次动作的基础和追加 XP 相加，不跨来源累计。Application 的技能实体公开此投影，技能搜索同时覆盖来源名称和完整条件。主表“经验获取方式”及完整技能详情均可进入私有 `skill-experience` 详情；沿用同技能原生 ID、现役返回历史、焦点／滚动恢复、停用与释放，不新增实体、全局路由或持久化字段。详情表的 XP 按数值语义右对齐并采用等宽数字，条件完整左对齐。适用验证包含原生证据与纯数据回归、严格错误输入、模型／视图以及 Windows Chrome 的 file／HTTP 实际产物和生命周期。
+
 ## 页面、偏好和比较
 
 公共角色 equipment、locations、forging、monsters、skills、info，category 独立于 season。CombatContent.resolve 提供明确有效事实与元数据；CombatApplication.create({input}) 公开 query、choices、comparison/changeComparison/endComparisons、item/monster/location/operation/skill、navigation/resolveRoute 与 dispose。itemFacet 是不消费表格偏好的只读查询。
@@ -153,7 +163,7 @@ Model.skillProgression 与 skill 实体 progression 提供逐级原生 level 复
 
 内容关闭后保存仍合法的偏好、应用有效回退：不可用护甲／盾或技能入口回 equipment/melee，不可用工坊回 forging/forge；消失的详情关闭并保留父上下文，不自动启用 Mod。未知 ID 明确未找到，零筛选结果保留分类。临时详情历史保存明确范围、折叠、页码、焦点与滚动，按生命周期释放，迟到结果不能复活。
 
-偏好 schema11 按 vanilla／modded 保存合法分类、各组筛选／搜索、排序及列设置。monsterId／rewardItemId、比较篮及 highlightDifferences 不持久化；skills 无 effect 字段，装备 comparison/name 为前两固定列且 comparison 不排序。PC 即时提交，表格设置即时提交；仍被现役代码使用的旧窄屏共享呈现见[PC 运行时](pc-runtime.md#共享呈现的现役约束)，不表示独立手机复用该 UI。
+偏好 schema11 按 vanilla／modded 保存合法分类、各组筛选／搜索、排序及列设置。monsterId／rewardItemId、比较篮及 highlightDifferences 不持久化；skills 无 effect 字段，装备 comparison/name 为前两固定列且 comparison 不排序。PC 即时提交，表格设置即时提交；桌面分组与列设置见[PC 运行时](pc-runtime.md#pc-公共呈现)，不表示独立手机复用该 UI。
 
 Application.comparison(category)与changeComparison({category,action,itemId})拥有临时2–4同类篮，action为add／remove／start／stop／clear；endComparisons结束模式保留同应用候选。query比较时从完整有效同类base取原生itemId，再沿原排序；退出恢复原筛选，移除不足2结束，环境重建或dispose清空。
 
@@ -163,4 +173,4 @@ Application.comparison(category)与changeComparison({category,action,itemId})拥
 
 ## 维护验证
 
-版本变更同批更新真实生产者、消费者、构建输入及有效检查，不留旧格式恢复。概率检查保留完整池、区域奖励、实际 pair、替换与独立判定；主表、来源和详情方向复用同一范围。工艺检查完整操作、候选、投入、覆盖及未生效状态，不能只验证单行显示。界面验收使用实际当前产物及激活／停用／恢复／取消路径，历史浏览器结果不能冒充新执行。
+结构变更同批更新真实生产者、消费者、构建输入及有效检查。概率检查保留完整池、区域奖励、实际 pair、替换与独立判定，主表、来源和详情方向复用同一范围。工艺检查完整操作、候选、投入、覆盖及未生效状态。界面验收使用实际当前产物，覆盖激活、停用、恢复、取消路径。

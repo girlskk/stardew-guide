@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-unified-rewards-performance-after.json":{"startedAt":"2026-10-25T17:45:03.244Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-unified-rewards\\candidate5\\index.html","/candidate/bytes":24575461},"../../outputs/checks/current/combat-unified-rewards-publication.json":{"batch":"combat-unified-rewards-2026-10-26","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-unified-rewards\\build5","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-unified-rewards\\candidate5\\index.html"}} -->
 
 保留用途：装备、怪物与地点的奖励查询统一的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -42,7 +41,7 @@ C2后测14组通过，两Mod地点约282–284ms超预算；来源表按展开�
 
 实际C4单次CDP采样定位到奖励名称validLink→Application.entity→Model.itemSources约88ms：只验证状态／名称却提前计算全局获取来源。C5将现有acquisition字段改同位置可枚举getter，原Model缓存仍唯一负责；来源、完整实体JSON、内容排除与释放后已返事实行为保持。该Profiler点击229.7ms包含采样开销，只作诊断；共享测宽约21ms、showModal约39ms没有被当作新规则重写。原trace／profile按明确退出条件随缓存清理，精简数字保留于本记录。
 
-[最终性能](../../outputs/checks/current/combat-unified-rewards-performance-after.json)16个受影响组均通过原预算：装备来源8组保持已通过C3身份，地点／怪物8组为C5；后测共40组／200数值，前置16组／80数值。C5Mod地点file106.4ms／HTTP106.2ms median、最高108.1ms，原版39.1–40.1ms；C5怪物奖励32.4–40.5ms median，最高41.5ms。预热仍按原ring→trinket→location→monster顺序，未选动作只作前置、不保留新计时；每组的执行cohort、前值和预算均明确。
+最终性能（原回执 `outputs/checks/current/combat-unified-rewards-performance-after.json` 已退出）16个受影响组均通过原预算：装备来源8组保持已通过C3身份，地点／怪物8组为C5；后测共40组／200数值，前置16组／80数值。C5Mod地点file106.4ms／HTTP106.2ms median、最高108.1ms，原版39.1–40.1ms；C5怪物奖励32.4–40.5ms median，最高41.5ms。预热仍按原ring→trinket→location→monster顺序，未选动作只作前置、不保留新计时；每组的执行cohort、前值和预算均明确。
 
 ## 完整差异与本地交付
 
@@ -50,7 +49,7 @@ C2后测14组通过，两Mod地点约282–284ms超预算；来源表按展开�
 
 C2只调整公开来源展示顺序，已知地点在前、未知在后，全部身份与概率不变；C3计数与C4延迟／pair优化均比较两环境567／775装备、49／67怪物及12／37地点完整奖励输出；C4另比较全部74＋339＝413原生pair详情及本地怪物行完整JSON，逐字段相等，无归一化。C5与C4的数据、Model、内容与概率源逐字节同一，应用契约（当时输出：`outputs/checks/current/combat-unified-rewards-c5-contract.json`）核对1126／1736物品的公开身份和键顺序，以及516、527、FrogEgg、W14完整获取来源相等。惰性仅改变真实消费时机。
 
-[本地交付](../../outputs/checks/current/combat-unified-rewards-publication.json)15输出index最后替换，完整基准index及两gzip真正解压等同两完整bundle，12页与料理／combat各两载荷读回完整。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）38模型／12页／12报告、26负控、518源码绑定通过。本批没有重新部署或重新核验线上；前置发布记录为e9f90ab。
+本地交付（原回执 `outputs/checks/current/combat-unified-rewards-publication.json` 已退出）15输出index最后替换，完整基准index及两gzip真正解压等同两完整bundle，12页与料理／combat各两载荷读回完整。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）38模型／12页／12报告、26负控、518源码绑定通过。本批没有重新部署或重新核验线上；前置发布记录为e9f90ab。
 
 ## 清理与保留
 

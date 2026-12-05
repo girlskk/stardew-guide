@@ -2,13 +2,12 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/catalogue-preparation-repairs-delivery.json":{"batch":"catalogue-preparation-repairs-2026-11-05","buildRoot":"work/.build/catalogue-preparation-repairs/build-accepted","candidate":"work/.build/catalogue-preparation-repairs/candidate-final/index.html","status":"passed"},"../../outputs/checks/current/catalogue-preparation-repairs-bounded.json":{"batch":"catalogue-preparation-repairs-2026-11-05","startedAt":"2026-11-05T14:38:50.654464+00:00","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\build-final","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\candidate-final\\index.html","status":"passed"},"../../outputs/checks/current/catalogue-preparation-data-contracts.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\build-final","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\candidate-final\\index.html","status":"passed"},"../../outputs/checks/current/catalogue-preparation-browser.json":{"batch":"entity-details","startedAt":"2026-11-05T14:44:09.994Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\build-final","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\candidate-final\\index.html","/artifact/bytes":28865912},"../../outputs/checks/current/catalogue-preparation-performance-after.json":{"batch":"entity-details-item-reference","startedAt":"2026-11-05T14:45:48.468Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\build-final","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\catalogue-preparation-repairs\\candidate-final\\index.html","/artifact/bytes":28865912,"status":"passed"}} -->
 
 保留用途：综合图鉴前置收口与详情局部试算的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
 可点击机器结果已核对其批次或构建归属；同名结果被后续覆盖时，应退出相应历史证据链接并保留原执行数字。普通代码路径只记录当时输出位置，不用后来同名结果追认本批检查。
 
-本批对应[实施计划](../plans/catalogue-preparation-repairs-2026-11-05.md)与[当前效果合同](../architecture/conditional-detail-controls.md)。六项审计修复与详情独立试算已完成本地交付，正式index **28,865,912字节**；[交付回执](../../outputs/checks/current/catalogue-preparation-repairs-delivery.json)记录15正式输出与4功能基准逐字节读回及正式同批strict通过。综合图鉴入口、全目录查询及20类新增内容后续建设。本批无Git提交、推送或部署，线上仍为5f7ecb3。
+本批对应[实施计划](../plans/catalogue-preparation-repairs-2026-11-05.md)与[当前效果合同](../architecture/conditional-detail-controls.md)。六项审计修复与详情独立试算已完成本地交付，正式index **28,865,912字节**；交付回执（原回执 `outputs/checks/current/catalogue-preparation-repairs-delivery.json` 已退出）记录15正式输出与4功能基准逐字节读回及正式同批strict通过。综合图鉴入口、全目录查询及20类新增内容后续建设。本批无Git提交、推送或部署，线上仍为5f7ecb3。
 
 ## 当前实现
 
@@ -30,15 +29,15 @@
 
 最终接受C2：从空目录按282生产输入／7入口、两环境24阶段统一构建。C1实际数据检查发现(O)107恐龙蛋generic品质label与动物／鱼类不一致，导致公共组合拒绝；最小修正仅料理通用变体label使用共同品质／口味标签，原生ID、变体ID、数值、口味、非通用料理显示保持。C2实际组合重验通过；严格C1→C2对照证明38模型、12独立报告字节不变，562冻结源字节不变，仅两环境料理application各一份资源的唯一行变更。
 
-[有限比较](../../outputs/checks/current/catalogue-preparation-repairs-bounded.json)完整核对38模型、12嵌入页、12报告、564冻结副本、7入口和19负例，6份Markdown原字节不变。正式严格读回（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核当前完整组装、38模型、12页、12报告和26负例。有限比较器的CRLF表达规则及岩盐矿点精确常量两次修正按测试层保留，未放宽业务变化边界。
+有限比较（原回执 `outputs/checks/current/catalogue-preparation-repairs-bounded.json` 已退出）完整核对38模型、12嵌入页、12报告、564冻结副本、7入口和19负例，6份Markdown原字节不变。正式严格读回（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核当前完整组装、38模型、12页、12报告和26负例。有限比较器的CRLF表达规则及岩盐矿点精确常量两次修正按测试层保留，未放宽业务变化边界。
 
-[实际数据专项](../../outputs/checks/current/catalogue-preparation-data-contracts.json)核对公共O集合807／2441、descriptor1594／3756、世界对象95／105及已证出现2／3。21事件物品的48相关合法条件、162次Mod品质组合查询按原生补丁独立重算，原版另有21基础对象69查询；19台设备的原版19、Mod44分支由两个公开接口核对。187／699完整原料来源及输入／全局／默认料理表不变。原版布料既有公共详情缺价格owner独立记baselineThinPrice=1，本批不冒称已经补齐；Mod事件涉及非食用对象则必须唯一完整价格表。实际料理29／29通过，C1古物点旧语言oracle的失败与27项续跑分别记录，C2是真正完整29执行。
+实际数据专项（原回执 `outputs/checks/current/catalogue-preparation-data-contracts.json` 已退出）核对公共O集合807／2441、descriptor1594／3756、世界对象95／105及已证出现2／3。21事件物品的48相关合法条件、162次Mod品质组合查询按原生补丁独立重算，原版另有21基础对象69查询；19台设备的原版19、Mod44分支由两个公开接口核对。187／699完整原料来源及输入／全局／默认料理表不变。原版布料既有公共详情缺价格owner独立记baselineThinPrice=1，本批不冒称已经补齐；Mod事件涉及非食用对象则必须唯一完整价格表。实际料理29／29通过，C1古物点旧语言oracle的失败与27项续跑分别记录，C2是真正完整29执行。
 
-[Chrome功能](../../outputs/checks/current/catalogue-preparation-browser.json)覆盖file/HTTP×原版/Mod×PC1366×900与390×844触摸八身份，32有效组全部通过、运行错误0。C2先28通过、4原版羊毛价格断言失败；确认价格由动物owner负责后只修改测试预期，保持四品质原生价格、唯一章节、非食用和全局不变断言，续跑4组通过，共36执行。C1的8次价格工具stdout缓冲失败另列，不冒称产品失败或有效功能通过。生长8组合、设备独立平衡与事件4组合、种苗关联返回、独立报告显式preview运输、关闭复位、价格事件作用域及重开复位均实际覆盖。未受唯一标签修正影响的9项现役检查按完整字节证明保留C1真实执行身份，C2重新执行input/payload/pages/shell与29项料理实际检查，详见编排回执（当时输出：`outputs/checks/current/catalogue-preparation-checks.json`）。
+Chrome功能（原回执 `outputs/checks/current/catalogue-preparation-browser.json` 已退出）覆盖file/HTTP×原版/Mod×PC1366×900与390×844触摸八身份，32有效组全部通过、运行错误0。C2先28通过、4原版羊毛价格断言失败；确认价格由动物owner负责后只修改测试预期，保持四品质原生价格、唯一章节、非食用和全局不变断言，续跑4组通过，共36执行。C1的8次价格工具stdout缓冲失败另列，不冒称产品失败或有效功能通过。生长8组合、设备独立平衡与事件4组合、种苗关联返回、独立报告显式preview运输、关闭复位、价格事件作用域及重开复位均实际覆盖。未受唯一标签修正影响的9项现役检查按完整字节证明保留C1真实执行身份，C2重新执行input/payload/pages/shell与29项料理实际检查，详见编排回执（当时输出：`outputs/checks/current/catalogue-preparation-checks.json`）。
 
 6张C2最终图片由root逐张实看接受：PC／手机各生长、设备、摩根／玛妮事件详情；肥料和农业学家当前成熟值、设备唯一当前配方、临时勾选与手机换行／滚动均可见。图片仅本批验收使用，结束后清理。
 
-Chrome156.0.8078.80、Playwright1.62.1、Node24.22.1。[性能](../../outputs/checks/current/catalogue-preparation-performance-after.json)由root在其它Chrome及重型I/O结束后独占40样本，shared-item-first-cached-v1方法、PC1366×768及8组原median/max预算保持，全部通过。file原版首次／缓存median452.8／182.9ms，Mod1232.7／399.8ms；HTTP原版451.6／183.0ms，Mod1232.5／399.7ms。before复用上一已接受批次真实40测量，不虚构修改前采样或普遍提速结论。
+Chrome156.0.8078.80、Playwright1.62.1、Node24.22.1。性能（原回执 `outputs/checks/current/catalogue-preparation-performance-after.json` 已退出）由root在其它Chrome及重型I/O结束后独占40样本，shared-item-first-cached-v1方法、PC1366×768及8组原median/max预算保持，全部通过。file原版首次／缓存median452.8／182.9ms，Mod1232.7／399.8ms；HTTP原版451.6／183.0ms，Mod1232.5／399.7ms。before复用上一已接受批次真实40测量，不虚构修改前采样或普遍提速结论。
 
 正式输出15份、功能基准4份完整读回，两个gzip实际解压等同批完整bundle；新接受树52文件／40JSON／181,590,882字节供下一相关批次比较后整组替换。[schema4覆盖清单](../plans/comprehensive-catalogue-coverage.md)已原位刷新，独立检查（当时输出：`outputs/checks/current/entity-coverage-validation.json`）通过：1594／3756实体全部describe ready；公共详情1539／3479、植物linked-fact55／277，物品命名空间1385／3215中inventory1290／3110、world95／105。空brief、归属与跨owner名称分歧均0；设备known40／53。世界对象只已证出现2／3，其余93／102仍not-assessed。完整资料覆盖和20类未知全集仍据实留缺口，不将ready冒称全游戏资料完整。
 

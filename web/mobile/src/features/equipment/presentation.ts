@@ -1,16 +1,23 @@
+import { formatNumber } from "../../../../core/shared/format-number.mjs";
 import type {
   Equipment,
   EquipmentQuery,
 } from "../../../../core/domains/equipment/contracts";
 import { equipmentKinds } from "../../../../core/domains/equipment/catalogue";
+import type { AcquisitionGroup } from "../../ui/acquisition";
+export const reforgeLabels = {
+  eligible: "可重铸",
+  conditional: "满足条件可重铸",
+  ineligible: "不可重铸",
+  unknown: "尚未明确",
+} as const;
 export const equipmentSorts: readonly {
   value: EquipmentQuery["sort"];
   label: string;
 }[] = [
-  { value: "level-asc", label: "等级从低到高" },
-  { value: "name", label: "按名称排序" },
-  { value: "damage-desc", label: "最高基础伤害从高到低" },
-  { value: "sale-desc", label: "基础出售参考从高到低" },
+  { value: "level-asc", label: "等级升序" },
+  { value: "name", label: "名称" },
+  { value: "damage-desc", label: "最高基础伤害降序" },
 ];
 export function kindLabel(kind: string): string {
   return kind === "all"
@@ -18,7 +25,7 @@ export function kindLabel(kind: string): string {
     : (equipmentKinds.find((item) => item.value === kind)?.label ?? kind);
 }
 export function numberText(value: number): string {
-  return value.toLocaleString("zh-CN", { maximumFractionDigits: 4 });
+  return formatNumber(value, 4);
 }
 export function signed(value: number): string {
   return (value > 0 ? "+" : "") + numberText(value);
@@ -51,10 +58,11 @@ export function purchaseText(item: Equipment): string {
   const values = item.acquisition.entries.flatMap((entry) =>
     entry.priceGold === null ? [] : [entry.priceGold],
   );
-  if (!values.length)
+  if (!values.length) {
     return item.acquisition.entries.length ? "依获取方式" : "尚未收录";
-  const min = Math.min(...values),
-    max = Math.max(...values);
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   return (
     (min === max ? numberText(min) : numberText(min) + "–" + numberText(max)) +
     " g"
@@ -66,15 +74,15 @@ export function attributes(
 ): readonly { key: string; label: string; value: number }[] {
   const fields = [
     { key: "speed", label: "速度", value: item.displayStats.speed },
-    { key: "weight", label: "重量（点）", value: item.displayStats.weight },
+    { key: "weight", label: "重量", value: item.displayStats.weight },
     {
       key: "critChanceBonus",
-      label: "暴击率加成（点）",
+      label: "暴击率加成",
       value: item.displayStats.critChanceBonus,
     },
     {
       key: "critPowerBonus",
-      label: "暴击威力加成（点）",
+      label: "暴击威力加成",
       value: item.displayStats.critPowerBonus,
     },
     { key: "defense", label: "防御", value: item.stats.defense },
@@ -92,16 +100,20 @@ export function attributeValueText(field: {
   return field.key === "weight" ? numberText(field.value) : signed(field.value);
 }
 export function rowMetric(item: Equipment): string {
-  if (["sword", "dagger", "club"].includes(item.kind))
+  if (["sword", "dagger", "club"].includes(item.kind)) {
     return "等级 " + levelText(item) + " · 攻击力 " + damageText(item);
-  if (item.kind === "slingshot") return "伤害依弹药与弹弓倍率";
-  if (item.kind === "boots")
+  }
+  if (item.kind === "slingshot") {
+    return "伤害依弹药与弹弓倍率";
+  }
+  if (item.kind === "boots") {
     return (
       "防御 " +
       (item.stats.defense === null ? "尚未明确" : signed(item.stats.defense)) +
       " · 免疫 " +
       (item.stats.immunity === null ? "尚未明确" : signed(item.stats.immunity))
     );
+  }
   return (
     item.effects[0]?.text ??
     (item.kind === "clothing" || item.kind === "hat"
@@ -125,4 +137,20 @@ export function rowAttributes(item: Equipment): string {
     : item.effects.length > 1
       ? "另有 " + (item.effects.length - 1) + " 项效果，见详情"
       : "";
+}
+export function equipmentAcquisition(item: Equipment): AcquisitionGroup[] {
+  return item.acquisition.entries.map((entry) => ({
+    id: entry.id,
+    label: entry.label,
+    attributes: { "data-equipment-acquisition-id": entry.id },
+    entries: [
+      {
+        id: entry.id,
+        cost: entry.costText,
+        notes: [entry.quantityText, entry.conditionText].filter(
+          (line): line is string => !!line,
+        ),
+      },
+    ],
+  }));
 }

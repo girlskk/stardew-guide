@@ -1,6 +1,7 @@
-import { Text, View } from "@tarojs/components";
-import { useDidShow, useRouter } from "@tarojs/taro";
+import { Button, Text, View } from "@tarojs/components";
+import Taro, { useDidShow, useRouter } from "@tarojs/taro";
 import { getEquipment } from "../../../../../core/domains/equipment/catalogue";
+import { weaponRating } from "../../../../../core/domains/equipment/rating";
 import { loadEquipmentData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
@@ -17,6 +18,7 @@ import {
   attributes,
   attributeValueText,
   damageText,
+  equipmentAcquisition,
   kindLabel,
   levelText,
   numberText,
@@ -26,6 +28,9 @@ import {
 import { TrinketDetailView } from "../../../features/equipment/trinket-detail";
 import styles from "../../../ui/mobile.module.scss";
 import equipmentStyles from "../../../ui/equipment.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
+import { AcquisitionSection } from "../../../ui/acquisition";
 export default function EquipmentItemPage() {
   const router = useRouter();
   const {
@@ -43,7 +48,7 @@ export default function EquipmentItemPage() {
   const item = equipmentProfile
     ? getEquipment(equipmentProfile, id)
     : undefined;
-  if (!equipmentProfile && !equipmentError)
+  if (!equipmentProfile && !equipmentError) {
     return (
       <Page detail>
         <EmptyState
@@ -56,7 +61,8 @@ export default function EquipmentItemPage() {
         />
       </Page>
     );
-  if (equipmentError)
+  }
+  if (equipmentError) {
     return (
       <Page detail>
         <EmptyState
@@ -66,7 +72,8 @@ export default function EquipmentItemPage() {
         />
       </Page>
     );
-  if (!item || !equipmentProfile)
+  }
+  if (!item || !equipmentProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -75,7 +82,8 @@ export default function EquipmentItemPage() {
         />
       </Page>
     );
-  if (item.kind === "trinket" && item.trinket)
+  }
+  if (item.kind === "trinket" && item.trinket) {
     return (
       <Page detail>
         <TrinketDetailView
@@ -89,10 +97,20 @@ export default function EquipmentItemPage() {
         />
       </Page>
     );
+  }
   const pack =
     equipmentProfile.contentPacks.find((pack) => pack.id === item.contentPack)
       ?.label ?? item.contentPack;
   const attributeRows = attributes(item);
+  const rating = weaponRating(item);
+  const melee =
+    item.kind === "sword" || item.kind === "dagger" || item.kind === "club";
+  const showLevel = melee || item.level !== null;
+  const showDamage =
+    melee || item.kind === "slingshot" || item.stats.minDamage !== null;
+  const showCrit = melee || item.stats.critChance !== null;
+  const showAttributes =
+    showLevel || showDamage || showCrit || attributeRows.length > 0;
   return (
     <Page detail>
       <View role="region" aria-label="装备详情" data-equipment-id={item.id}>
@@ -102,7 +120,11 @@ export default function EquipmentItemPage() {
             <Text className={styles.title + " " + styles.heroTitle}>
               {item.name}
             </Text>
-            {item.en && <Text className={styles.english}>{item.en}</Text>}
+            {displayEnglish(item.en, item.id) && (
+              <Text className={styles.english}>
+                {displayEnglish(item.en, item.id)}
+              </Text>
+            )}
             <View className={styles.tags}>
               <Text className={styles.tag}>{kindLabel(item.kind)}</Text>
               <Text className={styles.tag + " " + styles.sourceTag}>
@@ -117,6 +139,55 @@ export default function EquipmentItemPage() {
           />
         </View>
         {storageError && <Notice>{storageError}</Notice>}
+        {showAttributes && (
+          <View
+            className={styles.card + " " + styles.facts}
+            role="region"
+            aria-label="装备基础属性"
+          >
+            {rating && (
+              <View className={styles.fact}>
+                <View className={equipmentStyles.ratingLabel}>
+                  <Text className={styles.factLabel}>参考评分</Text>
+                  <Button
+                    className={equipmentStyles.ratingInfo}
+                    aria-label="查看评分说明"
+                    onClick={() => {
+                      void Taro.showModal({
+                        title: "参考评分说明",
+                        content: rating.methodology,
+                        showCancel: false,
+                        confirmText: "知道了",
+                      }).catch(() => {
+                        void Taro.showToast({
+                          title: "暂时无法打开说明，请重试",
+                          icon: "none",
+                        });
+                      });
+                    }}
+                  >
+                    ⓘ
+                  </Button>
+                </View>
+                <Text aria-label="武器参考评分">{rating.score}/100</Text>
+              </View>
+            )}
+            {showLevel && <Fact label="装备等级">{levelText(item)}</Fact>}
+            {showDamage && <Fact label="基础攻击力">{damageText(item)}</Fact>}
+            {showCrit && (
+              <Fact label="原始暴击率">
+                {item.stats.critChance === null
+                  ? "尚未明确"
+                  : numberText(item.stats.critChance * 100) + "%"}
+              </Fact>
+            )}
+            {attributeRows.map((field) => (
+              <Fact key={field.key} label={field.label}>
+                {attributeValueText(field)}
+              </Fact>
+            ))}
+          </View>
+        )}
         <View
           className={equipmentStyles.priceCard}
           role="region"
@@ -141,29 +212,6 @@ export default function EquipmentItemPage() {
             <Text className={equipmentStyles.caption}>基础出售参考</Text>
           </View>
         </View>
-        <View
-          className={styles.card + " " + styles.facts}
-          role="region"
-          aria-label="装备基础属性"
-        >
-          <Fact label="装备等级">{levelText(item)}</Fact>
-          <Fact label="基础攻击力">{damageText(item)}</Fact>
-          <Fact label="原始暴击率">
-            {item.stats.critChance === null
-              ? item.id.startsWith("(W)") && item.kind !== "slingshot"
-                ? "尚未明确"
-                : "不适用"
-              : numberText(item.stats.critChance * 100) + "%"}
-          </Fact>
-          {attributeRows.map((field) => (
-            <Fact key={field.key} label={field.label}>
-              {attributeValueText(field)}
-            </Fact>
-          ))}
-        </View>
-        <Text className={styles.scope}>
-          展示未强化的装备基础值。匕首类型调整、职业、附魔等会影响实际表现。
-        </Text>
         {item.effects.length > 0 && (
           <>
             <SectionTitle title="装备效果" />
@@ -179,38 +227,10 @@ export default function EquipmentItemPage() {
             </View>
           </>
         )}
-        <SectionTitle
-          title="获取来源"
-          note={item.acquisition.entries.length + " 条已收录渠道"}
+        <AcquisitionSection
+          label="装备获取渠道"
+          groups={equipmentAcquisition(item)}
         />
-        <View className={styles.card}>
-          {item.acquisition.entries.map((entry) => (
-            <View
-              className={equipmentStyles.block}
-              key={entry.id}
-              data-equipment-acquisition-id={entry.id}
-            >
-              <Text className={equipmentStyles.location}>{entry.label}</Text>
-              {entry.costText && (
-                <Text className={styles.body}>{entry.costText}</Text>
-              )}
-              {entry.quantityText && (
-                <Text className={styles.body}>{entry.quantityText}</Text>
-              )}
-              {entry.conditionText && (
-                <Text className={styles.body}>{entry.conditionText}</Text>
-              )}
-            </View>
-          ))}
-          {!item.acquisition.entries.length && (
-            <View className={equipmentStyles.block}>
-              <Text className={styles.body}>暂未收录这件装备的获取渠道。</Text>
-            </View>
-          )}
-        </View>
-        <Text className={styles.scope}>
-          未收录的渠道不代表不存在。基础出售参考按物品原生值计算，不代表商店收购。
-        </Text>
         <SectionTitle title="描述与详细信息" />
         <View className={styles.card + " " + styles.padded}>
           {item.description && (
@@ -225,10 +245,7 @@ export default function EquipmentItemPage() {
             <Text className={styles.body}>当前资料尚未收录补充说明。</Text>
           )}
         </View>
-        <SectionTitle title="物品编码" />
-        <View className={styles.card + " " + styles.padded}>
-          <Text className={styles.code}>{item.id}</Text>
-        </View>
+        <DataNotes code={item.id} />
       </View>
     </Page>
   );

@@ -12,16 +12,17 @@ import {
   PinButton,
   SectionTitle,
 } from "../../ui/components";
-import { numberText, saleText } from "./presentation";
+import {
+  equipmentAcquisition,
+  numberText,
+  saleText,
+  reforgeLabels,
+} from "./presentation";
 import styles from "../../ui/mobile.module.scss";
-import equipmentStyles from "../../ui/equipment.module.scss";
 import trinketStyles from "../../ui/trinkets.module.scss";
-const statusLabel = {
-  eligible: "可重铸",
-  conditional: "满足条件可重铸",
-  ineligible: "不可重铸",
-  unknown: "尚未明确",
-} as const;
+import { DataNotes } from "../../ui/data-notes";
+import { displayEnglish } from "../../ui/display-name";
+import { AcquisitionSection } from "../../ui/acquisition";
 export function TrinketDetailView({
   item,
   details,
@@ -39,6 +40,7 @@ export function TrinketDetailView({
 }) {
   const [sourcesExpanded, setSourcesExpanded] = useState(false);
   const reforge = details.reforge;
+  const english = displayEnglish(item.en, item.id);
   const pack =
     profile.contentPacks.find((pack) => pack.id === item.contentPack)?.label ??
     item.contentPack;
@@ -67,7 +69,7 @@ export function TrinketDetailView({
             <Text className={styles.title + " " + styles.heroTitle}>
               {item.name}
             </Text>
-            {item.en && <Text className={styles.english}>{item.en}</Text>}
+            {english && <Text className={styles.english}>{english}</Text>}
             <View className={styles.tags}>
               <Text className={styles.tag}>
                 {details.slot === "weapon-keychain" ? "武器钥饰" : "饰品"}
@@ -101,7 +103,7 @@ export function TrinketDetailView({
           <Fact label="装备槽">
             {details.slot === "weapon-keychain" ? "武器钥饰附件" : "饰品栏"}
           </Fact>
-          <Fact label="重铸">{statusLabel[reforge.status]}</Fact>
+          <Fact label="重铸">{reforgeLabels[reforge.status]}</Fact>
           {reforge.changesText && (
             <Fact label="重铸条目">{reforge.changesText}</Fact>
           )}
@@ -116,33 +118,10 @@ export function TrinketDetailView({
           </Button>
         )}
         {sourcesExpanded && (
-          <>
-            <SectionTitle title="获取条件" />
-            <View
-              className={styles.card}
-              role="region"
-              aria-label="饰品获取条件"
-            >
-              {item.acquisition.entries.map((entry) => (
-                <View
-                  className={equipmentStyles.block}
-                  key={entry.id}
-                  data-equipment-acquisition-id={entry.id}
-                >
-                  <Text className={equipmentStyles.location}>
-                    {entry.label}
-                  </Text>
-                  {[entry.conditionText, entry.costText, entry.quantityText]
-                    .filter(Boolean)
-                    .map((line) => (
-                      <Text className={styles.body} key={line}>
-                        {line}
-                      </Text>
-                    ))}
-                </View>
-              ))}
-            </View>
-          </>
+          <AcquisitionSection
+            label="饰品获取条件"
+            groups={equipmentAcquisition(item)}
+          />
         )}
         {details.levelEffects && (
           <>
@@ -152,12 +131,6 @@ export function TrinketDetailView({
               role="region"
               aria-label="饰品等级效果"
             >
-              <Text className={styles.body}>
-                击杀后的金币连续判定与重铸概率分别列出。
-              </Text>
-              <Text className={trinketStyles.caption} aria-label="表格滑动提示">
-                左右滑动查看完整表格
-              </Text>
               <ScrollView scrollX className={trinketStyles.tableScroll}>
                 <View
                   className={trinketStyles.table}
@@ -259,14 +232,6 @@ export function TrinketDetailView({
                     {group.conditionText}
                   </Text>
                 )}
-                {reforge.parameterColumns.length >= 2 && (
-                  <Text
-                    className={trinketStyles.caption}
-                    aria-label="表格滑动提示"
-                  >
-                    左右滑动查看完整表格
-                  </Text>
-                )}
                 <ScrollView scrollX className={trinketStyles.tableScroll}>
                   <View
                     className={trinketStyles.table}
@@ -298,7 +263,9 @@ export function TrinketDetailView({
                     </View>
                     {group.outcomeIds.map((id) => {
                       const row = outcomes.get(id);
-                      if (!row) return null;
+                      if (!row) {
+                        return null;
+                      }
                       return (
                         <View key={row.id} data-trinket-outcome-id={row.id}>
                           <View
@@ -355,13 +322,7 @@ export function TrinketDetailView({
             </Text>
           ))}
         </View>
-        <SectionTitle title="物品编码" />
-        <View className={styles.card + " " + styles.padded}>
-          <Text className={styles.code}>{item.id}</Text>
-        </View>
-        <Text className={styles.scope}>
-          未收录的获取渠道不代表不存在。基础出售参考不代表商店收购。
-        </Text>
+        <DataNotes code={item.id} />
       </View>
     </View>
   );

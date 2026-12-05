@@ -1,8 +1,79 @@
-<!doctype html><html lang="zh-CN" data-app-kind="combat" data-guide-profile="${profile}"><head><meta charset="utf-8"><style>${theme_style}</style>${head_assets}${global_assets}<style>${combat_style}</style></head><body><main>
-<nav id="combat-category-control" class="guide-view-tabs" aria-label="战斗分类"></nav>
-<div id="combat-control-groups"><div id="combat-filters" class="combat-controls"><div id="combat-source-picker"></div><div id="combat-reward-control" hidden></div><div id="combat-monster-control" hidden></div><label id="combat-weapon-type-control" for="combat-weapon-type" hidden>武器类型 <select id="combat-weapon-type"><option value="all">全部武器类型</option></select></label><label id="combat-slot-control" for="combat-slot" hidden>部位 <select id="combat-slot"><option value="all">全部部位</option></select></label><label id="combat-effect-control" for="combat-effect"><span id="combat-effect-label">效果</span> <select id="combat-effect"><option value="all">全部效果</option></select></label><label id="combat-location-control" for="combat-location">地点 <select id="combat-location"><option value="all">全部地点</option></select></label><label id="combat-target-control" for="combat-target">适用对象 <select id="combat-target"><option value="all">全部对象</option></select></label><label id="combat-search-control" class="combat-search" for="combat-search">搜索 <input id="combat-search" type="search" placeholder="搜索名称、效果、来源或条件" autocomplete="off"></label></div></div>
-<p id="combat-read-status" class="combat-status" role="status" hidden>战斗查询条件未能读取；首次使用采用默认值。</p><p id="combat-save-status" class="combat-status" role="status" hidden>战斗查询条件未能保存；本次页面仍使用当前选择。</p><p id="combat-route-status" class="combat-status" role="status" hidden></p><p id="combat-scope-note" class="combat-status">展示基础图鉴和完整条件规则。人物职业不覆盖基础数值；未解锁的资料仍可查询。</p>
-<div id="combat-tables"></div>${help}
-</main>
-<dialog data-guide-dialog-close="#combat-detail-close" id="combat-detail-dialog" class="atlas-detail-dialog" aria-labelledby="combat-detail-title"><header><div class="combat-dialog-heading"><button id="combat-detail-back" type="button" hidden>返回</button><h2 id="combat-detail-title"></h2></div><button id="combat-detail-close" type="button">关闭</button></header><div id="combat-detail-body" class="combat-detail-body"></div></dialog>
-<script id="combat-data" type="application/json">${data}</script>${controllers}${tail_assets}</body></html>
+<!doctype html>
+<html lang="zh-CN" data-app-kind="combat" data-guide-profile="${profile}">
+  <head>
+    <meta charset="utf-8">
+    <style>${theme_style}</style>${head_assets}
+    ${global_assets}
+    <style>${combat_style}</style>
+  </head>
+  <body>
+    <main>
+      <nav
+        id="combat-category-control"
+        class="guide-view-tabs"
+        aria-label="战斗分类"
+      ></nav>
+      <div id="combat-control-groups">
+        <div id="combat-filters" class="combat-controls">
+          <div id="combat-source-picker"></div>
+          <div id="combat-reward-control" hidden></div>
+          <div id="combat-monster-control" hidden></div>
+          <label
+            id="combat-weapon-type-control"
+            for="combat-weapon-type"
+            hidden
+          >武器类型 <select id="combat-weapon-type">
+              <option value="all">全部武器类型</option>
+            </select></label>
+          <label id="combat-slot-control" for="combat-slot" hidden>部位 <select id="combat-slot">
+              <option value="all">全部部位</option>
+            </select></label>
+          <label id="combat-effect-control" for="combat-effect"><span id="combat-effect-label">效果</span> <select id="combat-effect">
+              <option value="all">全部效果</option>
+            </select></label>
+          <label id="combat-location-control" for="combat-location">地点 <select id="combat-location">
+              <option value="all">全部地点</option>
+            </select></label>
+          <label id="combat-target-control" for="combat-target">适用对象 <select id="combat-target">
+              <option value="all">全部对象</option>
+            </select></label>
+          <label
+            id="combat-search-control"
+            class="combat-search"
+            for="combat-search"
+          >搜索 <input
+              id="combat-search"
+              type="search"
+              placeholder="搜索名称、效果、来源或条件"
+              autocomplete="off"
+            ></label>
+        </div>
+      </div>
+      <p id="combat-read-status" class="combat-status" role="status" hidden>战斗查询条件未能读取；首次使用采用默认值。</p>
+      <p id="combat-save-status" class="combat-status" role="status" hidden>战斗查询条件未能保存；本次页面仍使用当前选择。</p>
+      <p id="combat-route-status" class="combat-status" role="status" hidden></p>
+      <p id="combat-scope-note" class="combat-status">展示基础图鉴和完整条件规则。人物职业不覆盖基础数值；未解锁的资料仍可查询。</p>
+      <div id="combat-tables"></div>
+      ${help}
+    </main>
+
+    <dialog
+      data-guide-dialog-close="#combat-detail-close"
+      id="combat-detail-dialog"
+      class="atlas-detail-dialog"
+      aria-labelledby="combat-detail-title"
+    >
+      <header>
+        <div class="combat-dialog-heading">
+          <button id="combat-detail-back" type="button" hidden>返回</button>
+          <h2 id="combat-detail-title"></h2>
+        </div>
+        <button id="combat-detail-close" type="button">关闭</button>
+      </header>
+      <div id="combat-detail-body" class="combat-detail-body"></div>
+    </dialog>
+    <script id="combat-data" type="application/json">${data}</script>
+    ${controllers}
+    ${tail_assets}
+  </body>
+</html>

@@ -13,13 +13,19 @@ const seasons: readonly { id: SeasonId; label: string }[] = [
 export function SeasonTags({
   seasons: selected,
   label = "季节标签",
+  compact = false,
 }: {
   seasons: readonly SeasonId[];
   label?: string;
+  compact?: boolean;
 }) {
   const tags = seasons.filter((season) => selected.includes(season.id));
   return (
-    <View className={styles.tags} role="group" aria-label={label}>
+    <View
+      className={`${styles.tags} ${compact ? styles.compact : ""}`}
+      role="group"
+      aria-label={label}
+    >
       {tags.map((season) => (
         <Text
           className={`${styles.tag} ${styles[season.id]}`}

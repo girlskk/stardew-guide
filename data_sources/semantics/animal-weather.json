@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "1.6.15.24356",
+  "id": "pig-planning.native.methods",
+  "methodIds": [
+    "System.Void StardewValley.FarmAnimal::DigUpProduce(StardewValley.GameLocation,StardewValley.Object)",
+    "System.String StardewValley.Game1::getWeatherModificationsForDate(StardewValley.WorldDate,System.String)",
+    "System.Boolean StardewValley.GameStateQuery/DefaultResolvers::SYNCED_SUMMER_RAIN_RANDOM(System.String[],StardewValley.Delegates.GameStateQueryContext)",
+    "System.Boolean StardewValley.Utility::isGreenRainDay(System.Int32,StardewValley.Season)",
+    "System.Void StardewValley.Network.LocationWeather::UpdateDailyWeather(System.String,StardewValley.GameData.LocationContexts.LocationContextData,System.Random)"
+  ]
+}

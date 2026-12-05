@@ -1,3 +1,4 @@
+import { formatNumber } from "../../../../core/shared/format-number.mjs";
 import type {
   Crop,
   CropQuery,
@@ -14,20 +15,18 @@ import type { ProfessionSelections } from "../../../../core/domains/professions/
 export const seasons: readonly {
   value: CropQuery["season"];
   label: string;
-  mark: string;
 }[] = [
-  { value: "all", label: "全部", mark: "全" },
-  { value: "spring", label: "春季", mark: "春" },
-  { value: "summer", label: "夏季", mark: "夏" },
-  { value: "fall", label: "秋季", mark: "秋" },
-  { value: "winter", label: "冬季", mark: "冬" },
-  { value: "special", label: "种植限制", mark: "限" },
+  { value: "all", label: "全部季节" },
+  { value: "spring", label: "春季" },
+  { value: "summer", label: "夏季" },
+  { value: "fall", label: "秋季" },
+  { value: "winter", label: "冬季" },
+  { value: "special", label: "种植限制" },
 ];
 
 export const sorts: readonly { value: CropQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "price-desc", label: "售价从高到低" },
-  { value: "price-asc", label: "售价从低到高" },
+  { value: "price-desc", label: "售价降序" },
+  { value: "growth-asc", label: "生长天数升序" },
 ];
 
 export function seasonLabel(value: string): string {
@@ -35,7 +34,7 @@ export function seasonLabel(value: string): string {
 }
 
 export function money(value: number): string {
-  return value.toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+  return formatNumber(value, 0);
 }
 
 function dayRange(values: readonly number[]): string {
@@ -63,8 +62,12 @@ export function regrowLabel(crop: Crop): string {
   const regrow = crop.plantings
     .map((item) => item.regrowDays)
     .filter((value): value is number => value !== null);
-  if (!crop.plantings.length) return "未明确";
-  if (!regrow.length) return "单次收获";
+  if (!crop.plantings.length) {
+    return "未明确";
+  }
+  if (!regrow.length) {
+    return "单次收获";
+  }
   return regrow.length === crop.plantings.length
     ? `${dayRange(regrow)} 天`
     : "部分可复收";
@@ -72,10 +75,16 @@ export function regrowLabel(crop: Crop): string {
 
 /** Reading summaries only; filtering and price choice stay in the crop core. */
 export function growthSummaryText(summary: GrowthSummary): string {
-  if (!summary.days) return "种植资料未明确";
+  if (!summary.days) {
+    return "种植资料未明确";
+  }
   const maturity = `${dayRange(summary.days)} 天成熟`;
-  if (!summary.regrowDays) return `${maturity} · 单次收获`;
-  if (summary.partialRegrow) return `${maturity} · 部分种植可复收`;
+  if (!summary.regrowDays) {
+    return `${maturity} · 单次收获`;
+  }
+  if (summary.partialRegrow) {
+    return `${maturity} · 部分种植可复收`;
+  }
   return `${maturity} · 每 ${dayRange(summary.regrowDays)} 天复收`;
 }
 

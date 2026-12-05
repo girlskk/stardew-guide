@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-filter-monster-checks.json":{"batch":"combat-filter-monster-details-2026-10-25","status":"passed","/checks/4/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\candidate2\\index.html","/checks/4/buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\build2"},"../../outputs/checks/current/combat-filter-monster-performance-after.json":{"startedAt":"2026-10-25T11:22:09.015Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\candidate2\\index.html","/candidate/bytes":24480727},"../../outputs/checks/current/combat-filter-monster-delta.json":{"batch":"combat-filter-monster-details-2026-10-25","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\candidate2\\index.html"},"../../outputs/checks/current/combat-filter-monster-publication.json":{"batch":"combat-filter-monster-details-2026-10-25","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-filter-monster-details\\candidate2\\index.html"}} -->
 
 保留用途：装备筛选与怪物刷新／奖励子表验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -32,19 +31,19 @@ C2沿现役data-table-measure-width和同一媒体协议做局部显示适配：
 
 ## 实际检查与性能
 
-[检查总账](../../outputs/checks/current/combat-filter-monster-checks.json)为8个不同登记身份通过：C1七项源码／实际产物，C2仅受影响七项定点复核，另两个新登记契约方法通过；没有重跑无关完整suite。开发时旧combat-v2测试预期更新为当前3后通过，不属于产品兼容。新增脚本最初过长shell命令在Windows error206启动前失败，改apply_patch创建；没有绕过策略或文件拒绝。
+检查总账（原回执 `outputs/checks/current/combat-filter-monster-checks.json` 已退出）为8个不同登记身份通过：C1七项源码／实际产物，C2仅受影响七项定点复核，另两个新登记契约方法通过；没有重跑无关完整suite。开发时旧combat-v2测试预期更新为当前3后通过，不属于产品兼容。新增脚本最初过长shell命令在Windows error206启动前失败，改apply_patch创建；没有绕过策略或文件拒绝。
 
 实际浏览器（当时输出：`outputs/checks/current/combat-filter-monster-browser.json`）为Windows Chrome155.0.8059.85，file／HTTP×原版／Mod×PC1366／手机390触摸模拟，64不同身份、84实际执行、正常page／console／request错误0。C1首次56通过／8失败：4个原版衣帽误读option.isDisabled，原生disabled实际为true，改原生属性读取后4定点通过；另4手机历史真实遮挡由C2修复。C2只验手机两子表及历史12、PC横向历史4，其余保留C1实际候选身份。检查包含全部真实怪物关系／roll完整映射、每地点／物品行、当前怪物候选、非固定查询、条件／权重口径，以及组合筛选、排序、草稿、隐藏选择恢复、关联和释放。16自动截图中实际看图8张，原图随缓存退出。手机为约定视口／触摸模拟，没有新增真机或其他系统浏览器承诺。
 
-性能前（当时输出：`outputs/checks/current/combat-filter-monster-performance-before.json`）[／性能后](../../outputs/checks/current/combat-filter-monster-performance-after.json)共12有效组、每组5新context。4个原怪物激活组保持真实前后median前值＋max(50ms,25%)／max前值＋max(100ms,50%)预算；8个全新子表组采用实施前声明的现役300ms median／750ms max预算，没有伪造旧同功能基线。C1测12组60值；C2仅子表适配路径8组40值重测，全部通过。打开子表从真实click事件到实际table就绪与两帧，自动化前滚动等待不计；其他模块／首页不测。
+性能前（当时输出：`outputs/checks/current/combat-filter-monster-performance-before.json`）／性能后（原回执 `outputs/checks/current/combat-filter-monster-performance-after.json` 已退出）共12有效组、每组5新context。4个原怪物激活组保持真实前后median前值＋max(50ms,25%)／max前值＋max(100ms,50%)预算；8个全新子表组采用实施前声明的现役300ms median／750ms max预算，没有伪造旧同功能基线。C1测12组60值；C2仅子表适配路径8组40值重测，全部通过。打开子表从真实click事件到实际table就绪与两帧，自动化前滚动等待不计；其他模块／首页不测。
 
 旧有效combat-equipment-query与combat-module消费者已更新受影响期望：近战无stats可筛、衣帽聚合条件与0禁用、真实可用选项替代固定下标；仅node语法复核，不冒充其旧完整套件在本轮重跑。
 
 ## 完整保护及本地交付
 
-[有限差异](../../outputs/checks/current/combat-filter-monster-delta.json)确认38完整事实文件逐字节相等（含两环境combat-data），10完整旧域页面、12报告相等。两战斗页允许本批呈现变化，严格绑定当前完整模板／assembly与schema2载荷，542完整资源及510冻结生产副本等255当前输入，4损坏host负控拒绝。曾把跨批已改变战斗页传给仅用于同当前基准的strict，按其设计拒绝；未放松现役checker，采用一次性有限差异后推进新基准，旧调用不记通过，临时比较随清理退出。
+有限差异（原回执 `outputs/checks/current/combat-filter-monster-delta.json` 已退出）确认38完整事实文件逐字节相等（含两环境combat-data），10完整旧域页面、12报告相等。两战斗页允许本批呈现变化，严格绑定当前完整模板／assembly与schema2载荷，542完整资源及510冻结生产副本等255当前输入，4损坏host负控拒绝。曾把跨批已改变战斗页传给仅用于同当前基准的strict，按其设计拒绝；未放松现役checker，采用一次性有限差异后推进新基准，旧调用不记通过，临时比较随清理退出。
 
-[发布回执](../../outputs/checks/current/combat-filter-monster-publication.json)按index最后写入15输出、完整index／两个profile gzip基准已同步并真读回；料理／战斗各两载荷解码通过。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）已对正式index完成38模型／12内页／12报告与26负控。下一比较集为work/.build/combat-filter-monster-details/build2的52文件＝40JSON（含两完整bundle）＋12报告，下一明确接受批次整组替换，不进入产品。
+发布回执（原回执 `outputs/checks/current/combat-filter-monster-publication.json` 已退出）按index最后写入15输出、完整index／两个profile gzip基准已同步并真读回；料理／战斗各两载荷解码通过。当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）已对正式index完成38模型／12内页／12报告与26负控。下一比较集为work/.build/combat-filter-monster-details/build2的52文件＝40JSON（含两完整bundle）＋12报告，下一明确接受批次整组替换，不进入产品。
 
 <!-- cleanup-status -->
 固定原生Windows PowerShell5.1.26100.9711入口完成唯一schema3 Plan、独立全范围before、一次Apply和预加载stdin独立after，均exit0。实读effective Restricted、五scope Undefined，无安全设置更改、拒绝或重试。132目标（127缓存＋5已合并同用途结果）／1,392文件／656,529,392字节退出，52保留／183保护／内置7／excluded0；残留、错误及缺失均0。before核对148目录、8空／114单／10多目标及全部绝对范围、reparse、保护集合与Plan逐文件长度，实读510冻结生产副本。after实查.build恰52文件／40JSON、255现役输入、412正式证据引用闭合，正式index24,480,727字节、15输出／12内页、完整基准／两gzip及料理／战斗各2载荷真实读回。已删除候选和冻结副本只继承before真实绑定，不伪称删除后重读。当前52比较输入为combat-filter-monster-details/build2，下一明确接受批次整组替换。

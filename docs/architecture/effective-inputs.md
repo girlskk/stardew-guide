@@ -2,9 +2,9 @@
 
 > 类型：架构合同；适用：PC 手册及其公共数据与呈现；独立手机范围以手机合同为准；状态：现役。
 
-现役鱼类加工事实采用[schema3带原料名称合同](processing-atlases.md#鱼类加工带原料名称的显示合同)：物品名称来自objects原生ID映射，设备名称／归属／时间条件来自machines原生ID映射，步骤只保存本步骤的明确原生事实；鱼类领域生成稳定加工记录身份并消费这些事实。没有旧schema1／2读取、字段别名、通用补丁或从显示文字反查身份，页面及外壳不拥有解引用后的价格规则。当前事实与全部全局条件仍沿统一有效输入进入同一个领域应用。
+现役鱼类加工事实采用[鱼类加工带原料名称合同](processing-atlases.md#鱼类加工带原料名称的显示合同)：物品名称来自objects原生ID映射，设备名称／归属／时间条件来自machines原生ID映射，步骤只保存本步骤的明确原生事实；鱼类领域生成稳定加工记录身份并消费这些事实。页面及外壳按当前结构读取事实，价格规则由领域计算。当前事实与全部全局条件仍沿统一有效输入进入同一个领域应用。
 
-现役打包为 `stardew-guide-v7`，包含种植、加工、鱼类、动物、料理、战斗六份公共定义和 vanilla／modded 两环境。战斗职责见[战斗契约](combat-inputs.md)，原公共页面方案与验收按[历史计划](../plans/unified-effective-pages.md)追溯。目标是让界面、规则、环境事实和状态分别有明确入口。原版与已核实 Mod 组合保留各自的真实证据；每个模块只维护一个公共页面定义，环境提供明确输入。这里描述当前实现，不增加另一套补丁执行器或数据格式兼容路径。
+手册资料包含种植、加工、鱼类、动物、料理、战斗六份公共定义和 vanilla／modded 两环境。战斗职责见[战斗契约](combat-inputs.md)，原公共页面方案与验收按[历史计划](../plans/unified-effective-pages.md)追溯。目标是让界面、规则、环境事实和状态分别有明确入口。原版与已核实 Mod 组合保留各自的真实证据；每个模块只维护一个公共页面定义，环境提供明确输入。这里描述当前实现，不增加另一套补丁执行器或数据格式兼容路径。
 
 ## 四层与外壳
 
@@ -49,11 +49,10 @@ DOM 读取只在明确传输边界进行。普通 script JSON 保持来源原文
 
 ## 每模块唯一公共页面定义
 
-`render/page_assembly.py` 当前只接受 assembly schema2：
+`render/page_assembly.py` 校验以下 assembly 结构。
 
 ```text
-{schemaVersion:2,
- definition:{parts:[{literal}|{ref}|{input}],
+{definition:{parts:[{literal}|{ref}|{input}],
              fragments:{fN:{identity,kind,text}}},
  inputs:{stableSlotId:{kind,text}}}
 ```
@@ -64,7 +63,7 @@ DOM 读取只在明确传输边界进行。普通 script JSON 保持来源原文
 
 种植表按五季节和 seasonal/comparison/woody 角色分别声明 table 输入，另有全年、花蜜、陈酿 table；季节宿主、标签、控制器和控件保持公共。加工按季节分别声明设备选项与 table，延期行池为自己的明确输入。来源说明、适用范围和数据目录各有明确槽。不能把完整页面或整季正文装进一个输入来隐藏重复页面结构。
 
-打包采用 `stardew-guide-v7`：全站只有六个公共 definition，环境仅提供输入引用。相同槽身份、类型及完整文本的输入共享一个存储片段；不同事实继续分别保存。reader 绑定定义和输入并恢复完整文档，各 iframe 独立执行。独立报告和构建验收仍保留完整页，不引入旧格式读取。正式协议拒绝无用／未知片段，原版首开只需要当前原版输入。
+打包包含六个公共页面定义，各环境提供自己的输入引用。相同槽身份、类型及完整文本的输入共享一个存储片段；不同事实继续分别保存。reader 绑定定义和输入并恢复完整文档，各 iframe 独立执行。独立报告和构建验收仍保留完整页，不引入旧格式读取。正式协议拒绝无用／未知片段，原版首开只需要当前原版输入。
 
 ## 新增、修改与来源追溯
 
@@ -74,7 +73,7 @@ DOM 读取只在明确传输边界进行。普通 script JSON 保持来源原文
 
 以下真实来源示例说明所有者、修改者与获取渠道的区别；原有限比较的执行身份见[原环境事实比较](../plans/unified-effective-pages.md#原环境事实比较的保留身份)：
 
-- **修改原版实体。** 种苗 `301`、产物 `398` 的所属包仍为 `V`。`2026-10-02/mods/[CP] Cornucopia More Crops/manifest.json` 明确作者包 ID 为 `Cornucopia.MoreCrops`。其 `content.json` 显式 Include `data/objectreplacements.json` 和 `data/teabushes.json`；实际配置开启 Extended Crops、关闭 Disable Grape Bushes。`objectreplacements.json#/Changes/5/Fields/301` 将基础物品价改为 300，`#/Changes/6/Entries/301` 删除原版作物定义，`teabushes.json#/Changes/1/Entries/(O)301` 以 16 天成熟灌木产出 `(O)398`。原版 `Data_Crops.json#/301` 为 10 天、3 天复收。最终模型分别保留正确原版／Mod 事实，购买成本为 60／600g，不能与基础物品价 30／300g混为一项。
+- **修改原版实体。** 种苗 `301`、产物 `398` 的所属包仍为 `V`。`assets/mods/[CP] Cornucopia More Crops/manifest.json` 明确作者包 ID 为 `Cornucopia.MoreCrops`。其 `content.json` 显式 Include `data/objectreplacements.json` 和 `data/teabushes.json`；实际配置开启 Extended Crops、关闭 Disable Grape Bushes。`objectreplacements.json#/Changes/5/Fields/301` 将基础物品价改为 300，`#/Changes/6/Entries/301` 删除原版作物定义，`teabushes.json#/Changes/1/Entries/(O)301` 以 16 天成熟灌木产出 `(O)398`。原版 `Data_Crops.json#/301` 为 10 天、3 天复收。最终模型分别保留正确原版／Mod 事实，购买成本为 60／600g，不能与基础物品价 30／300g混为一项。
 - **新增实体。** 同一 `teabushes.json` 的原生 `(O)Cornucopia_WhiteGrapeSeeds` 产出 `(O)Cornucopia_WhiteGrape`。它在原版模型不存在，在 Mod 模型由 `MC` 所有；它与原版葡萄 `301/398` 是不同实体。
 - **为原版物品新增独立来源。** 原生 `(O)167` 保留同一物品身份。East Scarp 的 `assets/Data/Shops.json` 为原生商店 `Lemurkat.EastScarp_JojaMetroMart` 添加独立 offer，价格 75g；Bear Family 的 `Data/Shops.json` 为 `MadDog.HashtagBearFam_CellarVendingMachine` 添加 `MadDog.HashtagBearfam_JojaCola` offer，25g、`TIME 600 2400`、每日库存 6。作者 manifest、实际 `Changes` pointer、最终获取记录和 `sourceRefs` 在上述记录中逐项对应。增加商店来源不意味着增加另一个 Joja 可乐物品，也不能合并掉不同商店与条件。
 

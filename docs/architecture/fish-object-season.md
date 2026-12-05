@@ -6,13 +6,13 @@
 
 B32已验收的`habitats[].capture`契约1描述原始捕获方式、HHMM时间、稳定天气/事件/规则身份、继承及未支持补丁事实；来源适配继续核验同场景Locations、Fish定义和剧情证据，纯模型不从显示文字推断业务。该合同及钓点weatherId/issueCodes的完整字段、单位和空值见[鱼类、加工状态](fish-processing-state.md)。这次实施不改变下述`habitats[].seasons`对象季节来源、春夏秋冬排序或内容包/魔法鱼饵筛选口径；不把钓点持续收益的未建模原因当成删除对象季节的条件，也不按当前事件或个人进度缩减查询范围。
 
-对象季节使用当前FishState schema7及唯一v7键，合法暂隐藏偏好仍保存恢复；capture不是用户偏好版本，不新增迁移或旧字段恢复。B32实际产物、受影响Chrome与导航性能已通过，完整范围见[修复计划](../plans/architecture-remediation-2026-10-12.md)；下方R5数字继续保留其当时的验收身份。
+B32 当时使用 `FishState` 的 v7 偏好键，覆盖合法暂隐藏偏好的保存和恢复。B32 的实际产物、受影响的 Chrome 场景及导航性能已通过，完整范围见[修复计划](../plans/architecture-remediation-2026-10-12.md)。下方 R5 数字属于原验收。
 
 `web/pc/features/fish/season-query.js` 属于前端纯查询层。公开 `FishSeasonQuery.createIndex(fishRows, allowedPackIds)` 显式接收当前 `fish-data` 原始记录及允许的内容包稳定 ID 数组，返回稳定鱼 ID 到规范季节数组的索引；`seasonsFor(index, fishId)` 读取，`matches(seasons, season)` 判断。接口不读取 DOM、存储、全局条件或文件。鱼 ID 是当前 Data/Objects 稳定字符串，无单位；季节只能为 spring/summer/fall/winter，all 只用于查询且表示不筛选。来源是同批生成的 `habitats[].seasons:string[]`、`contentPack:string`、`magic:boolean`，适用于vanilla／modded两基础环境及有效事件条件；取允许内容包内非魔法鱼饵钓点的季节并集，按春夏秋冬排序。不使用未投影的完整 `habitatSeasons`，不再次调用具有竞争鱼池副作用的 `GuideFishContent.fish`。
 
 重复鱼 ID、缺少列表所引用鱼 ID、非法季节或缺失钓点字段属于当前输入错误，明确拒绝。已知鱼没有常规钓点季节时索引值为 `[]`，只在 all 保留，鱼类单元注明“未标注适用季节”；不猜成四季。四季鱼匹配每一个单季。季节与各视图现役的搜索、来源、材料目标及状态查询取交集。
 
-`web/pc/features/fish/ponds.js` 视图绑定 `pond-season`、`pond-material-season` 两个控件，二者始终同值。选择归纯 `FishState` 的 `pondSeason`，随唯一当前键 `stardew-guide-fish-v8:<profile>` 保存；schemaVersion为8，profile只能为vanilla/modded，苏珊与Mod共用偏好。5组筛选/排序及6张表列序同属这个契约，但对象季节不复制进pond-economy或pond-materials组，也不进入钓点经营条件。完整字段见[鱼类、加工状态](fish-processing-state.md)。
+`web/pc/features/fish/ponds.js` 视图绑定 `pond-season`、`pond-material-season` 两个控件，二者始终同值。选择归纯 `FishState` 的 `pondSeason`，随[当前鱼类偏好键](fish-processing-state.md)保存。`profile` 取 `vanilla` 或 `modded`，苏珊与 Mod 共用偏好。对象季节与筛选、排序和列设置由同一状态管理，只在 `pondSeason` 保存，作用于鱼塘对象查询。
 
 任一控件变化提交一次纯状态动作，统一保存、同步控件并将两个查询列表标脏；只在实际可见时绘制。缓存激活通过GuidePage读取当前偏好和最新全局条件，不回写过时值。读取I/O抛错保留最近规范化内存并显示读取失败，写入失败保留会话选择并显示未保存；实际缺失、JSON损坏、非法版本或非法pondSeason采用all。后续成功读取与成功写入分别解除对应异常。当前目录从完整原始同批fish/pond JSON构造，暂时隐藏内容不会擦除其合法偏好。旧对象季节独立键、领域分散键和restorePondControls已退出，不迁移或回退。
 

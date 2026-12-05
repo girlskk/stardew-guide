@@ -17,14 +17,14 @@ const seasonNames: Readonly<Record<Season, string>> = {
 /** The current data catalogue owns Mod identities and their display order. */
 export function normalizeSelectedMods(
   value: unknown,
-  data: MobileFishData,
+  contentPacks: MobileFishProfile["contentPacks"],
 ): readonly string[] {
   const selected = new Set(
     Array.isArray(value)
       ? value.filter((id): id is string => typeof id === "string")
       : [],
   );
-  return data.profiles.modded.contentPacks
+  return contentPacks
     .filter((pack) => pack.id !== "V" && selected.has(pack.id))
     .map((pack) => pack.id);
 }
@@ -38,12 +38,16 @@ function habitatSummary(habitats: readonly Habitat[]) {
   const locations = new Map<string, string>();
   for (const habitat of ordinary) {
     const timeId = JSON.stringify(habitat.capture.times);
-    if (!times.has(timeId)) times.set(timeId, habitat.time);
+    if (!times.has(timeId)) {
+      times.set(timeId, habitat.time);
+    }
     const locationId = JSON.stringify([
       habitat.locationId,
       habitat.locationAreaId,
     ]);
-    if (!locations.has(locationId)) locations.set(locationId, habitat.location);
+    if (!locations.has(locationId)) {
+      locations.set(locationId, habitat.location);
+    }
   }
   const timeLabels = [...times.values()];
   return {
@@ -71,8 +75,13 @@ export function selectContentProfile(
   data: MobileFishData,
   selectedMods: readonly string[],
 ): MobileFishProfile {
-  const selected = normalizeSelectedMods(selectedMods, data);
-  if (!selected.length) return data.profiles.vanilla;
+  const selected = normalizeSelectedMods(
+    selectedMods,
+    data.profiles.modded.contentPacks,
+  );
+  if (!selected.length) {
+    return data.profiles.vanilla;
+  }
 
   const source = data.profiles.modded;
   const allowed = new Set(["V", ...selected]);
@@ -100,13 +109,15 @@ export function selectContentProfile(
     }));
 
   const relationships = new Map<string, Set<string>>();
-  for (const entry of fish)
-    for (const habitat of entry.habitats)
+  for (const entry of fish) {
+    for (const habitat of entry.habitats) {
       for (const siteId of habitat.siteIds) {
         const members = relationships.get(siteId) ?? new Set<string>();
         members.add(entry.id);
         relationships.set(siteId, members);
       }
+    }
+  }
   const sites = candidateSites.flatMap((site) => {
     const members = relationships.get(site.id);
     const fishIds = site.fishIds.filter((id) => members?.has(id));

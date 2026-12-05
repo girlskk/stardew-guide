@@ -18,6 +18,5 @@ declare const styles: {
   readonly metricIcon: string;
   readonly coinIcon: string;
   readonly matrixValue: string;
-  readonly priceFootnote: string;
 };
 export default styles;

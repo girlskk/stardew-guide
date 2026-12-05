@@ -1,0 +1,80 @@
+.compactPicker {
+  flex: 1;
+  min-width: 0;
+}
+
+.compactSelect {
+  min-height: 84px;
+  height: 84px;
+  padding: 10px 14px;
+}
+
+.choiceText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sortCycle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: auto;
+  min-height: 84px;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  background: transparent;
+  border: 0;
+  color: #365c45;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.sortCycle::after {
+  border: 0;
+}
+
+.sortIcon {
+  flex: 0 0 28px;
+  height: 20px;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 28px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) left center / 20px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 12px 3px no-repeat;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin-top: 8px;
+  color: #728073;
+  font-size: 23px;
+  line-height: 1.6;
+}
+
+.season {
+  flex: 1;
+  min-width: 0;
+  min-height: 84px;
+  margin: 0;
+  padding: 10px 2px;
+  border: 1px solid #dce5d7;
+  border-radius: 16px;
+  background: #edf2e9;
+  color: #587447;
+  font-size: 23px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.seasonActive {
+  border-color: #456a4e;
+  background: #456a4e;
+  color: #fff;
+  font-weight: 650;
+}

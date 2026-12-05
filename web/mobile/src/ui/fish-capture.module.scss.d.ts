@@ -6,7 +6,6 @@ declare const styles: {
   readonly facts: string;
   readonly factValue: string;
   readonly general: string;
-  readonly hint: string;
   readonly location: string;
   readonly notes: string;
   readonly record: string;

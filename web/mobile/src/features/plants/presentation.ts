@@ -1,10 +1,10 @@
+import { formatNumber } from "../../../../core/shared/format-number.mjs";
 import type {
   PlantItem,
   PlantViewKind,
   WoodyPlant,
 } from "../../../../core/domains/plants/contracts";
 import type { PlantListEntry } from "../../../../core/domains/plants/catalogue";
-import { growthSummaryText } from "../crops/labels";
 import { openDetail } from "../../ui/components";
 export const plantLabels: Readonly<Record<PlantViewKind, string>> = {
   flower: "花",
@@ -26,8 +26,11 @@ export function openPlantItem(item: PlantItem): void {
   );
 }
 export function openPlantEntry(entry: PlantListEntry): void {
-  if (entry.item) openPlantItem(entry.item);
-  else if (entry.plant) openDetail("plant", entry.plant.id);
+  if (entry.item) {
+    openPlantItem(entry.item);
+  } else if (entry.plant) {
+    openDetail("plant", entry.plant.id);
+  }
 }
 export function rangeText(
   range: readonly [number, number] | null,
@@ -38,15 +41,17 @@ export function rangeText(
     : (range[0] === range[1] ? String(range[0]) : range[0] + "–" + range[1]) +
         unit;
 }
-export function entryGrowthText(entry: PlantListEntry): string {
-  const growth = entry.growth;
-  return growth.kind === "annual"
-    ? growthSummaryText(growth.summary)
-    : growth.kind === "fixed"
-      ? growth.days + " 天长成"
-      : growth.kind === "random"
-        ? "按阶段随机生长"
-        : "生长资料未明确";
+export function woodyGrowthText(
+  growth: Exclude<PlantListEntry["growth"], { kind: "annual" }>,
+): string {
+  switch (growth.kind) {
+    case "fixed":
+      return growth.days + " 天长成";
+    case "random":
+      return "按阶段随机生长";
+    case "unknown":
+      return "生长资料未明确";
+  }
 }
 export function woodyKindLabel(kind: WoodyPlant["kind"]): string {
   return kind === "wild-tree"
@@ -57,6 +62,14 @@ export function woodyKindLabel(kind: WoodyPlant["kind"]): string {
 }
 export function percentText(value: number | null): string {
   return value === null
-    ? "尚未核实"
-    : (value * 100).toLocaleString("zh-CN", { maximumFractionDigits: 4 }) + "%";
+    ? formatNumber(value)
+    : formatNumber(value * 100, 4) + "%";
+}
+
+export function harvestDatesText(dates: readonly number[]): string {
+  const days = [...new Set(dates)].sort((a, b) => a - b);
+  if (days.length === 28 && days.every((day, index) => day === index + 1)) {
+    return "每日";
+  }
+  return days.length ? days.join("、") + " 日" : "未列出当季日期";
 }

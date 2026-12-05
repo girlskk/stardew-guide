@@ -7,6 +7,8 @@ import type {
   MobileForageProfile,
 } from "./contracts";
 
+type ForageProfessions = Pick<ProfessionSelections, "farming" | "foraging">;
+
 export const forageSeasons: readonly ForageSeason[] = [
   "spring",
   "summer",
@@ -14,16 +16,21 @@ export const forageSeasons: readonly ForageSeason[] = [
   "winter",
 ];
 export const defaultsForageQuery: ForageQuery = Object.freeze({
+  locationId: "all",
   search: "",
   season: "all",
   contentPack: "all",
-  sort: "name",
 });
 export function normalizeForageQuery(value: unknown): ForageQuery {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ...defaultsForageQuery };
+  }
   const input = value as Record<string, unknown>;
   return {
+    locationId:
+      typeof input.locationId === "string" && input.locationId
+        ? input.locationId
+        : "all",
     search: typeof input.search === "string" ? input.search : "",
     season:
       input.season === "special"
@@ -33,16 +40,12 @@ export function normalizeForageQuery(value: unknown): ForageQuery {
       typeof input.contentPack === "string" && input.contentPack
         ? input.contentPack
         : "all",
-    sort:
-      input.sort === "price-desc" || input.sort === "price-asc"
-        ? input.sort
-        : "name",
   };
 }
 export function forageEntityId(item: Pick<Forage, "id">): string {
   return `(O)${item.id}`;
 }
-export function forageConditions(professions: ProfessionSelections): {
+export function forageConditions(professions: ForageProfessions): {
   tiller: boolean;
   botanist: boolean;
 } {
@@ -69,7 +72,7 @@ export function foragePrices(
 }
 export function selectForagePrices(
   item: Forage,
-  professions: ProfessionSelections,
+  professions: ForageProfessions,
   bearKnowledge = false,
 ): ForageQualityValues {
   return foragePrices(item, {
@@ -86,10 +89,23 @@ export interface ForageListResult {
   readonly others: readonly ForageListItem[];
   readonly total: number;
 }
+export function forageLocations(profile: MobileForageProfile) {
+  const locations = new Map<string, string>();
+  for (const item of profile.items) {
+    for (const source of item.sources) {
+      locations.set(source.locationId, source.location);
+    }
+  }
+  return Array.from(locations, ([value, label]) => ({ value, label })).sort(
+    (a, b) =>
+      a.label.localeCompare(b.label, "zh-CN") || a.value.localeCompare(b.value),
+  );
+}
+
 export function queryForage(
   profile: MobileForageProfile,
   query: ForageQuery,
-  professions: ProfessionSelections,
+  professions: ForageProfessions,
   pinnedIds: readonly string[],
   bearKnowledge = false,
 ): ForageListResult {
@@ -100,12 +116,15 @@ export function queryForage(
       (item) =>
         (query.contentPack === "all" ||
           item.contentPack === query.contentPack) &&
-        (query.season === "all" ||
-          item.sources.some((source) =>
-            query.season === "special"
-              ? source.special
-              : query.season !== "all" && source.seasons.includes(query.season),
-          )) &&
+        item.sources.some(
+          (source) =>
+            (query.locationId === "all" ||
+              source.locationId === query.locationId) &&
+            (query.season === "all" ||
+              (query.season === "special"
+                ? source.special
+                : source.seasons.includes(query.season))),
+        ) &&
         (!search ||
           [item.name, item.en, item.id, forageEntityId(item)].some((value) =>
             value.toLocaleLowerCase("zh-CN").includes(search),
@@ -117,11 +136,7 @@ export function queryForage(
     }));
   items.sort(
     (left, right) =>
-      (query.sort === "price-desc"
-        ? right.prices[0] - left.prices[0]
-        : query.sort === "price-asc"
-          ? left.prices[0] - right.prices[0]
-          : 0) ||
+      right.prices[0] - left.prices[0] ||
       left.item.name.localeCompare(right.item.name, "zh-CN") ||
       left.item.id.localeCompare(right.item.id),
   );

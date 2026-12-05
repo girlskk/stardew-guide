@@ -1,10 +1,10 @@
-import { Text, View } from "@tarojs/components";
+import { Button, Text, View } from "@tarojs/components";
 import type {
   Forage,
   ForageSeason,
   ForageUse,
 } from "../../../../core/domains/forage/contracts";
-import { SectionTitle } from "../../ui/components";
+import { openCookingIngredient, SectionTitle } from "../../ui/components";
 import { seasonLabel, seasonOrder } from "./labels";
 import styles from "../../ui/mobile.module.scss";
 import forageStyles from "../../ui/forage.module.scss";
@@ -31,12 +31,12 @@ export function ForageSeasonTags({
       {special && (
         <Text
           className={`${forageStyles.seasonChip} ${forageStyles.special}`}
-          data-season="special"
+          data-forage-extra-rule="true"
         >
-          特殊
+          有额外规则
         </Text>
       )}
-      {!unique.length && !special && <Text>季节未明确</Text>}
+      {!unique.length && <Text>季节未明确</Text>}
     </View>
   );
 }
@@ -50,6 +50,9 @@ const useKinds: readonly { kind: ForageUse["kind"]; label: string }[] = [
 ];
 
 export function ForageUses({ item }: { item: Forage }) {
+  if (!item.uses.length) {
+    return null;
+  }
   const groups = useKinds
     .map((group) => ({
       ...group,
@@ -71,19 +74,17 @@ export function ForageUses({ item }: { item: Forage }) {
                 {use.label}
               </Text>
             ))}
+            {group.kind === "cooking" && (
+              <Button
+                className={styles.linkButton}
+                onClick={() => openCookingIngredient(`(O)${item.id}`)}
+              >
+                查看相关料理 →
+              </Button>
+            )}
           </View>
         ))}
-        {!groups.length && (
-          <View className={forageStyles.block}>
-            <Text className={styles.body}>
-              当前资料尚未收录这项采集品的用途关联。
-            </Text>
-          </View>
-        )}
       </View>
-      <Text className={forageStyles.detailNote}>
-        用途资料尚未完整收录，未列出不代表不存在。相关分类开放前，以文字显示已有关系。
-      </Text>
     </>
   );
 }

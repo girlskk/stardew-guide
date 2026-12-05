@@ -1,0 +1,36 @@
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.items {
+  padding: 0 28px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.option {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  margin: 0;
+  padding: 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dce5d7;
+  border-radius: 14px;
+  background: #f7f9f5;
+  color: #355944;
+  font-size: 25px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.chosen {
+  border-color: #456a4e;
+  background: #456a4e;
+  color: #fff;
+}

@@ -2,13 +2,12 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/entity-contract-repairs-delivery.json":{"batch":"entity-contract-repairs-2026-11-04","buildRoot":"work/.build/entity-contract-repairs/build-accepted","candidate":"work/.build/entity-contract-repairs/candidate-mobile/index.html","status":"passed"},"../../outputs/checks/current/entity-contract-repairs-bounded.json":{"batch":"entity-contract-repairs-2026-11-04","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\build-mobile","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-mobile\\index.html","status":"passed"},"../../outputs/checks/current/entity-contract-repairs-checks.json":{"batch":"entity-contract-repairs-2026-11-04","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\build-mobile","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-mobile\\index.html","status":"passed"},"../../outputs/checks/current/entity-contract-repairs-check-reuse.json":{"batch":"entity-contract-repairs-2026-11-04","status":"complete","/from/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate\\index.html","/to/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-final\\index.html"},"../../outputs/checks/current/entity-contract-repairs-browser.json":{"batch":"entity-contract-repairs-2026-11-04","startedAt":"2026-11-04T17:08:15.618Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\build-mobile","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-mobile\\index.html","/artifact/bytes":28779331,"status":"passed"},"../../outputs/checks/current/entity-contract-repairs-reuse-binding.json":{"batch":"entity-contract-repairs-2026-11-04","status":"passed","/from/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-final\\index.html","/to/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-mobile\\index.html"},"../../outputs/checks/current/entity-contract-repairs-performance-after.json":{"batch":"entity-contract-repairs-2026-11-04","startedAt":"2026-11-04T17:12:32.366Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\build-mobile","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-contract-repairs\\candidate-mobile\\index.html","/artifact/bytes":28779331,"status":"passed"}} -->
 
 保留用途：当前实体契约与加工规则修复验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
 可点击机器结果已核对其批次或构建归属；同名结果被后续覆盖时，应退出相应历史证据链接并保留原执行数字。普通代码路径只记录当时输出位置，不用后来同名结果追认本批检查。
 
-批次`entity-contract-repairs-2026-11-04`，起始11月4日，实际执行至2026-11-05。已完成本地交付：正式index **28,779,331字节**，15正式输出与4份功能基准逐字节读回；[交付回执](../../outputs/checks/current/entity-contract-repairs-delivery.json)通过。范围见[计划](../plans/entity-contract-repairs-2026-11-04.md)、[加工合同](../architecture/processing-route-contract.md)及[实体合同补充](../architecture/entity-details.md#只读宿主准备与获取身份)。本批不实现综合图鉴，不建设20类延期内容；没有暂存、提交、推送或部署，线上仍为5f7ecb3。
+批次`entity-contract-repairs-2026-11-04`，起始11月4日，实际执行至2026-11-05。已完成本地交付：正式index **28,779,331字节**，15正式输出与4份功能基准逐字节读回；交付回执（原回执 `outputs/checks/current/entity-contract-repairs-delivery.json` 已退出）通过。范围见[计划](../plans/entity-contract-repairs-2026-11-04.md)、[加工合同](../architecture/processing-route-contract.md)及[实体合同补充](../architecture/entity-details.md#只读宿主准备与获取身份)。本批不实现综合图鉴，不建设20类延期内容；没有暂存、提交、推送或部署，线上仍为5f7ecb3。
 
 ## 修复结果与单一当前结构
 
@@ -26,11 +25,11 @@
 
 ## 实际产物与功能验收
 
-[有限比较](../../outputs/checks/current/entity-contract-repairs-bounded.json)通过：38完整模型（32保持原字节，六份仅接受明确原生身份／双身份／版本／归属及两条件链转换）、12完整页面、12报告（六MD原字节）、564冻结源及60负例。它在清理前真实读取源副本；正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另读正式index、当前52输入和12页／12报告，26负例通过，未冒称删除后重读源副本。
+有限比较（原回执 `outputs/checks/current/entity-contract-repairs-bounded.json` 已退出）通过：38完整模型（32保持原字节，六份仅接受明确原生身份／双身份／版本／归属及两条件链转换）、12完整页面、12报告（六MD原字节）、564冻结源及60负例。它在清理前真实读取源副本；正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另读正式index、当前52输入和12页／12报告，26负例通过，未冒称删除后重读源副本。
 
-[适用注册检查](../../outputs/checks/current/entity-contract-repairs-checks.json)12项通过：C3新5，C2新3，C1四项按明确闭包／完整页／模型字节证据复用，125项未选不记通过。[来源及检查复用边界](../../outputs/checks/current/entity-contract-repairs-check-reuse.json)分别登记。作物语义检查独立覆盖Mod及Vanilla，未以默认单环境执行冒充双环境。
+适用注册检查（原回执 `outputs/checks/current/entity-contract-repairs-checks.json` 已退出）12项通过：C3新5，C2新3，C1四项按明确闭包／完整页／模型字节证据复用，125项未选不记通过。来源及检查复用边界（原回执 `outputs/checks/current/entity-contract-repairs-check-reuse.json` 已退出）分别登记。作物语义检查独立覆盖Mod及Vanilla，未以默认单环境执行冒充双环境。
 
-[最终功能报告](../../outputs/checks/current/entity-contract-repairs-browser.json)32资格：**C3新8＋C2精确复用24**；file／HTTP、原版／Mod、PC1366×900／手机390×844触摸均覆盖。原生商品与口味内链、条件路线可查却不误荐、同offer去重与精确返回、全植物语义均通过，正常page／console／request错误0。[复用证明](../../outputs/checks/current/entity-contract-repairs-reuse-binding.json)确认C2→C3全部38模型原字节、12页raw inputs同，564源仅两环境App各一处呈现声明，其他10领域页全字节同。
+最终功能报告（原回执 `outputs/checks/current/entity-contract-repairs-browser.json` 已退出）32资格：**C3新8＋C2精确复用24**；file／HTTP、原版／Mod、PC1366×900／手机390×844触摸均覆盖。原生商品与口味内链、条件路线可查却不误荐、同offer去重与精确返回、全植物语义均通过，正常page／console／request错误0。复用证明（原回执 `outputs/checks/current/entity-contract-repairs-reuse-binding.json` 已退出）确认C2→C3全部38模型原字节、12页raw inputs同，564源仅两环境App各一处呈现声明，其他10领域页全字节同。
 
 真实HTTP／PC宿主准备超时与重试2／2于C2执行，实际等待20,068ms；撤旧宿主后的精确受控abort单列，正常错误0，重试与焦点返回通过。客户端、传输、报告正文及相关引用在C3范围相同，明确绑定复用，未记为C3重跑。
 
@@ -38,7 +37,7 @@
 
 ## 性能
 
-Windows Chrome156.0.8078.80、Playwright1.62.1、Node24.22.1；原PC1366×768、shared-item-first-cached-v1方法及计时终点保持。Chrome及重型I/O全部结束后由root独占运行40样本，八组原median／max预算不变，[结果](../../outputs/checks/current/entity-contract-repairs-performance-after.json)全部通过。file原版首次／缓存median436.8／182.8ms、Mod1184.9／383.2ms；HTTP原版435.6／183.0ms、Mod1214.8／383.5ms。before复用上一已接受28108786产物的真实40样本，原Chrome补丁版156.0.8078.74与本次实际版本分别保留，不宣称同机普遍提速或新造修改前数据。
+Windows Chrome156.0.8078.80、Playwright1.62.1、Node24.22.1；原PC1366×768、shared-item-first-cached-v1方法及计时终点保持。Chrome及重型I/O全部结束后由root独占运行40样本，八组原median／max预算不变，结果（原回执 `outputs/checks/current/entity-contract-repairs-performance-after.json` 已退出）全部通过。file原版首次／缓存median436.8／182.8ms、Mod1184.9／383.2ms；HTTP原版435.6／183.0ms、Mod1214.8／383.5ms。before复用上一已接受28108786产物的真实40样本，原Chrome补丁版156.0.8078.74与本次实际版本分别保留，不宣称同机普遍提速或新造修改前数据。
 
 ## 首败与定点续验
 

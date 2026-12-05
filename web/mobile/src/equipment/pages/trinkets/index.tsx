@@ -1,6 +1,14 @@
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsTrinketQuery } from "../../../../../core/domains/equipment/trinkets";
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
+import { useMemo } from "react";
+
 import { queryTrinkets } from "../../../../../core/domains/equipment/trinkets";
 import type { Equipment } from "../../../../../core/domains/equipment/contracts";
 import { loadEquipmentData } from "../../data";
@@ -9,7 +17,6 @@ import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
@@ -18,7 +25,6 @@ import {
 import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
 import { saleText } from "../../../features/equipment/presentation";
 import styles from "../../../ui/mobile.module.scss";
-const session = { scrollTop: 0, expanded: false };
 function TrinketCard({
   item,
   pinned,
@@ -38,6 +44,7 @@ function TrinketCard({
       data-trinket-id={item.id}
       name={item.name}
       english={item.en}
+      nativeId={item.id}
       icon={item.icon}
       packId={item.contentPack}
       detailLabel={`查看${item.name}饰品详情`}
@@ -62,31 +69,25 @@ export default function TrinketsPage() {
     ensureEquipment,
     retryEquipment,
     preferences,
+    queries,
     updateTrinketQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scroll = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scroll.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  useListSession(() => {
     ensureEquipment(loadEquipmentData);
-    if (scroll.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scroll.current, duration: 0 });
+    updateTrinketQuery({ ...defaultsTrinketQuery });
   });
   const results = useMemo(
     () =>
       equipmentProfile
         ? queryTrinkets(
             equipmentProfile,
-            preferences.trinketQuery,
+            queries.trinketQuery,
             preferences.pinnedIds,
           )
         : null,
-    [equipmentProfile, preferences.trinketQuery, preferences.pinnedIds],
+    [equipmentProfile, queries.trinketQuery, preferences.pinnedIds],
   );
   return (
     <Page detail>
@@ -97,13 +98,13 @@ export default function TrinketsPage() {
           className={styles.searchInput}
           aria-label="搜索饰品"
           placeholder="搜索中文名、英文名或原生物品 ID"
-          value={preferences.trinketQuery.search}
+          value={queries.trinketQuery.search}
           onInput={(event) =>
             updateTrinketQuery({ search: event.detail.value })
           }
           confirmType="search"
         />
-        {preferences.trinketQuery.search && (
+        {queries.trinketQuery.search && (
           <Button
             className={styles.clearButton}
             aria-label="清除饰品搜索"
@@ -113,44 +114,41 @@ export default function TrinketsPage() {
           </Button>
         )}
       </View>
-      <View className={styles.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)} · 饰品</Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={expanded ? "收起饰品筛选" : "展开饰品筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && equipmentProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label="饰品内容来源"
-            value={preferences.trinketQuery.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...equipmentProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateTrinketQuery({ contentPack })}
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="重铸条件"
+          value={queries.trinketQuery.reforge}
+          options={[
+            { value: "all" as const, label: "全部重铸条件" },
+            ...[
+              { value: "eligible" as const, label: "可重铸" },
+              { value: "conditional" as const, label: "满足条件可重铸" },
+              { value: "ineligible" as const, label: "不可重铸" },
+              { value: "unknown" as const, label: "尚未明确" },
+            ].filter((option) =>
+              equipmentProfile?.items.some(
+                (item) =>
+                  item.kind === "trinket" &&
+                  item.trinket?.reforge.status === option.value,
+              ),
+            ),
+          ]}
+          onChange={(reforge) => updateTrinketQuery({ reforge })}
+        />
+        {equipmentProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-trinkets"
+            packs={catalogueSourcePacks(
+              equipmentProfile.contentPacks,
+              equipmentProfile.items.filter(({ kind }) => kind === "trinket"),
+            )}
+            value={queries.trinketQuery.contentPack}
+            onApply={(contentPack) => updateTrinketQuery({ contentPack })}
           />
-          <Choice
-            label="饰品结果排序"
-            value={preferences.trinketQuery.sort}
-            options={[
-              { value: "name", label: "按名称排序" },
-              { value: "sale-desc", label: "基础出售参考从高到低" },
-            ]}
-            onChange={(sort) => updateTrinketQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!equipmentProfile && !equipmentError && (
         <EmptyState
@@ -187,10 +185,6 @@ export default function TrinketsPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其它饰品" : "饰品列表"}
-            note={"找到 " + results.total + " 件"}
-          />
           <View role="list" aria-label="饰品查询结果">
             {results.others.map((item) => (
               <TrinketCard
@@ -211,7 +205,9 @@ export default function TrinketsPage() {
                 className={styles.linkButton}
                 aria-label="清空饰品搜索与筛选"
                 onClick={() =>
-                  updateTrinketQuery({ search: "", contentPack: "all" })
+                  updateTrinketQuery({
+                    ...defaultsTrinketQuery,
+                  })
                 }
               >
                 清空搜索与筛选 →

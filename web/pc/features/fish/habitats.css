@@ -1,16 +1,191 @@
+#raw-fish-table,
+#smoking table {
+  min-width: 1430px;
+  width: 100%;
+  table-layout: fixed;
+}
 
-#raw-fish-table,#smoking table{min-width:1430px;width:100%;table-layout:fixed}
-#raw-fish-table th,#raw-fish-table td,#smoking table th,#smoking table td{width:95px;vertical-align:top;padding:11px 12px}
-#raw-fish-table th:nth-child(1),#raw-fish-table td:nth-child(1),#smoking th:nth-child(1),#smoking td:nth-child(1){width:205px}
-#raw-fish-table th:nth-child(2),#raw-fish-table td:nth-child(2),#smoking th:nth-child(2),#smoking td:nth-child(2){width:90px}
-#raw-fish-table th:nth-child(3),#raw-fish-table td:nth-child(3),#smoking th:nth-child(3),#smoking td:nth-child(3){width:90px;text-align:left;font-weight:400}
-#raw-fish-table th:nth-child(4),#raw-fish-table td:nth-child(4),#smoking th:nth-child(4),#smoking td:nth-child(4){width:155px;text-align:left}
-#raw-fish-table th:nth-child(5),#raw-fish-table td:nth-child(5),#smoking th:nth-child(5),#smoking td:nth-child(5){width:265px;text-align:left}
-#raw-fish-table th:nth-child(7),#raw-fish-table td:nth-child(7),#smoking th:nth-child(7),#smoking td:nth-child(7){text-align:right}
-#raw-fish-table th:nth-child(10),#raw-fish-table td:nth-child(10),#smoking th:nth-child(10),#smoking td:nth-child(10){width:130px;text-align:left}
-.habitat-open{display:inline-block;border:0;background:transparent;color:#1e6847;padding:4px 0 0;text-align:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
-.habitat-location-cell>span{display:block;font-size:13px}
-#habitat-dialog{width:min(1200px,95vw);max-height:90vh;border:1px solid #c6d6c8;border-radius:14px;padding:24px;color:#203b2c;background:#fbfdf9;overflow:auto}
-#habitat-dialog::backdrop{background:#10261ccc;backdrop-filter:blur(3px)}.habitat-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.habitat-dialog-head h2{margin:0;font-size:24px}.habitat-dialog-head p{margin:4px 0 16px;color:#657669}.habitat-detail-scroll{overflow:auto;max-height:54vh;border:1px solid #cedccd;border-radius:8px}
-table.habitat-detail{min-width:980px;width:100%;table-layout:fixed}table.habitat-detail th,table.habitat-detail td{text-align:left;vertical-align:top;position:static;width:auto;font-weight:400;white-space:normal}table.habitat-detail th{position:sticky;top:0;background:#e1ebe1;font-weight:600}table.habitat-detail th:first-child,table.habitat-detail td:first-child{width:210px}table.habitat-detail th:nth-child(2),table.habitat-detail td:nth-child(2){width:85px}table.habitat-detail th:nth-child(3),table.habitat-detail td:nth-child(3){width:170px}table.habitat-detail th:nth-child(4),table.habitat-detail td:nth-child(4){width:85px}table.habitat-detail th:nth-child(5),table.habitat-detail td:nth-child(5){width:70px}.habitat-footnote,#habitat-sources{font-size:12px;color:#647765;overflow-wrap:anywhere}
-@media(max-width:700px){#habitat-dialog{padding:15px}.habitat-dialog-head h2{font-size:20px}}
+table.habitat-detail th,
+table.habitat-detail td {
+  text-align: left;
+  vertical-align: top;
+  position: static;
+  width: auto;
+  font-weight: 400;
+  white-space: normal;
+}
+
+table.habitat-detail th {
+  position: sticky;
+  top: 0;
+  background: #e1ebe1;
+  font-weight: 600;
+}
+
+table.habitat-detail th:first-child,
+table.habitat-detail td:first-child {
+  width: 210px;
+}
+
+table.habitat-detail th:nth-child(2),
+table.habitat-detail td:nth-child(2) {
+  width: 85px;
+}
+
+table.habitat-detail th:nth-child(3),
+table.habitat-detail td:nth-child(3) {
+  width: 170px;
+}
+
+table.habitat-detail th:nth-child(4),
+table.habitat-detail td:nth-child(4) {
+  width: 85px;
+}
+
+table.habitat-detail th:nth-child(5),
+table.habitat-detail td:nth-child(5) {
+  width: 70px;
+}
+
+#raw-fish-table th,
+#raw-fish-table td,
+#smoking table th,
+#smoking table td {
+  width: 95px;
+  vertical-align: top;
+  padding: 11px 12px;
+}
+
+#raw-fish-table th:nth-child(1),
+#raw-fish-table td:nth-child(1),
+#smoking th:nth-child(1),
+#smoking td:nth-child(1) {
+  width: 205px;
+}
+
+#raw-fish-table th:nth-child(2),
+#raw-fish-table td:nth-child(2),
+#smoking th:nth-child(2),
+#smoking td:nth-child(2) {
+  width: 90px;
+}
+
+#raw-fish-table th:nth-child(3),
+#raw-fish-table td:nth-child(3),
+#smoking th:nth-child(3),
+#smoking td:nth-child(3) {
+  width: 90px;
+  text-align: left;
+  font-weight: 400;
+}
+
+#raw-fish-table th:nth-child(4),
+#raw-fish-table td:nth-child(4),
+#smoking th:nth-child(4),
+#smoking td:nth-child(4) {
+  width: 155px;
+  text-align: left;
+}
+
+#raw-fish-table th:nth-child(5),
+#raw-fish-table td:nth-child(5),
+#smoking th:nth-child(5),
+#smoking td:nth-child(5) {
+  width: 265px;
+  text-align: left;
+}
+
+#raw-fish-table th:nth-child(7),
+#raw-fish-table td:nth-child(7),
+#smoking th:nth-child(7),
+#smoking td:nth-child(7) {
+  text-align: right;
+}
+
+#raw-fish-table th:nth-child(10),
+#raw-fish-table td:nth-child(10),
+#smoking th:nth-child(10),
+#smoking td:nth-child(10) {
+  width: 130px;
+  text-align: left;
+}
+
+.habitat-open {
+  display: inline-block;
+  border: 0;
+  background: transparent;
+  color: #1e6847;
+  padding: 4px 0 0;
+  text-align: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.habitat-location-cell > span {
+  display: block;
+  font-size: 13px;
+}
+
+#habitat-dialog {
+  width: min(1200px, 95vw);
+  max-height: 90vh;
+  border: 1px solid #c6d6c8;
+  border-radius: 14px;
+  padding: 24px;
+  color: #203b2c;
+  background: #fbfdf9;
+  overflow: auto;
+}
+
+#habitat-dialog::backdrop {
+  background: #10261ccc;
+  backdrop-filter: blur(3px);
+}
+
+.habitat-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.habitat-dialog-head h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.habitat-dialog-head p {
+  margin: 4px 0 16px;
+  color: #657669;
+}
+
+.habitat-detail-scroll {
+  overflow: auto;
+  max-height: 54vh;
+  border: 1px solid #cedccd;
+  border-radius: 8px;
+}
+
+table.habitat-detail {
+  min-width: 980px;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.habitat-footnote,
+#habitat-sources {
+  font-size: 12px;
+  color: #647765;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  #habitat-dialog {
+    padding: 15px;
+  }
+
+  .habitat-dialog-head h2 {
+    font-size: 20px;
+  }
+}

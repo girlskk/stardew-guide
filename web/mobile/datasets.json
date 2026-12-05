@@ -1,0 +1,97 @@
+{
+  "catalogue": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "crops": {
+    "h5": "json",
+    "weapp": "json",
+    "profiles": true
+  },
+  "forage": {
+    "h5": "json",
+    "weapp": "json",
+    "profiles": true
+  },
+  "equipment": {
+    "h5": "json",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "artisan": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "plants": {
+    "h5": "json",
+    "weapp": "json",
+    "profiles": true
+  },
+  "devices": {
+    "h5": "json",
+    "weapp": "json",
+    "profiles": true
+  },
+  "animals": {
+    "h5": "json",
+    "weapp": "json",
+    "profiles": true
+  },
+  "cooking": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "monsters": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": false
+  },
+  "monster-rewards": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": false
+  },
+  "planting-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "planning-settings": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "waters-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "processing-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "livestock-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "meals-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "equipment-comparison": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "recovery-planning": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  }
+}

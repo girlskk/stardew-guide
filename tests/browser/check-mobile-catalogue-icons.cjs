@@ -1,5 +1,6 @@
 /* Read the shipped catalogue icons in a genuinely cold browser context. */
 "use strict";
+const { h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
 const { setSettingsSwitch } = require("../helpers/mobile-settings.cjs");
 
 const assert = require("node:assert/strict");
@@ -18,14 +19,21 @@ for (let index = 2; index < process.argv.length; index += 2) {
   assert(process.argv[index + 1]);
   args[process.argv[index]] = process.argv[index + 1];
 }
-const { chromium } = require(args["--playwright"] || "playwright");
+const { chromium, devices } = require(args["--playwright"] || "playwright");
+const {
+  currentWeappDirectory,
+  readWeappBuildId,
+} = require("../../tools/mobile-output.mjs");
+
 const root = path.resolve(__dirname, "../..");
-const product = path.join(root, ".build/mobile/h5");
-const weapp = path.join(root, ".build/mobile/weapp");
+const product = path.join(root, ".build/mobile/h5/current");
+const weapp = currentWeappDirectory(root);
 const output =
   args["--output"] ||
-  path.join(root, "outputs/checks/current/mobile-catalogue-icons-browser.json");
-const visual = path.join(root, ".build/mobile/visual");
+  path.join(
+    root,
+    ".build/mobile/h5/validation/mobile-catalogue-icons-browser.json",
+  );
 const chrome =
   args["--chrome"] ||
   process.env.CHROME_PATH ||
@@ -49,6 +57,15 @@ const categories = [
   "trinkets",
   "monsters",
 ];
+const wine = JSON.stringify(["(O)348", "game-flavor", "wine", "(O)268", 0]);
+const representatives = {
+  forage: "(O)18",
+  fish: "(O)900",
+  crops: "(O)24",
+  "artisan-goods": wine,
+  equipment: "(W)65",
+  monsters: "Mummy",
+};
 const groups = ["生产分类", "工艺分类", "探索分类"];
 const domainFiles = [
   "crops.json",
@@ -61,16 +78,25 @@ const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
   target: "built H5 and structural WeChat main-package resource readback",
-  artifact: ".build/mobile/h5/index.html",
+  artifact: ".build/mobile/h5/current/index.html",
+  weappArtifact: path
+    .relative(root, path.join(weapp, "app.json"))
+    .split(path.sep)
+    .join("/"),
+  weappArtifactBuildId: readWeappBuildId(weapp),
+  device: "iPhone 16",
+  viewport: { width: 393, height: 852 },
   scope:
-    "All 17 fixed native navigation icons, cold startup without other domain JSON, return and failed-domain isolation, Mod switches, category search and four-column layout at 320/390. No WeChat runtime or hardware-performance claim.",
+    "All 17 fixed navigation icons and six selected representatives, cold " +
+    "startup without other domain JSON, return and failed-domain " +
+    "isolation, Mod switches, category search and four-column layout. " +
+    "WeChat checks the packaged resources.",
   node: process.version,
   status: "running",
   checks: [],
   errors: [],
 };
 fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.mkdirSync(visual, { recursive: true });
 const save = () => fs.writeFileSync(output, JSON.stringify(report, null, 2));
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const visible = (locator) => locator.filter({ visible: true });
@@ -91,7 +117,9 @@ const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
-    if (pathname === "/favicon.ico") return void response.writeHead(204).end();
+    if (pathname === "/favicon.ico") {
+      return void response.writeHead(204).end();
+    }
     const file = path.resolve(
       product,
       "." + (pathname === "/" ? "/index.html" : pathname),
@@ -100,8 +128,9 @@ const server = http.createServer((request, response) => {
       !file.startsWith(product + path.sep) ||
       !fs.existsSync(file) ||
       !fs.statSync(file).isFile()
-    )
+    ) {
       return void response.writeHead(404).end("Not found");
+    }
     response.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
     });
@@ -121,22 +150,24 @@ function observe(page, expected503 = false) {
       !(
         expected503 &&
         response.status() === 503 &&
-        response.url().endsWith("/static/data/crops.json")
+        response.url().endsWith(h5DataRequest("crops.json"))
       )
-    )
+    ) {
       report.errors.push({
         type: "http",
         status: response.status(),
         url: response.url(),
       });
+    }
   });
   page.on("requestfailed", (request) => {
-    if (request.failure()?.errorText !== "net::ERR_ABORTED")
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") {
       report.errors.push({
         type: "requestfailed",
         url: request.url(),
         message: request.failure()?.errorText,
       });
+    }
   });
 }
 async function check(id, action) {
@@ -159,8 +190,11 @@ async function tab(page, name) {
   await visible(page.getByText(name, { exact: true }))
     .last()
     .click();
-  if (name === "图鉴") await homeReady(page);
-  else await visible(page.getByLabel("耕种5级职业", { exact: true })).waitFor();
+  if (name === "图鉴") {
+    await homeReady(page);
+  } else {
+    await visible(page.getByLabel("耕种5级职业", { exact: true })).waitFor();
+  }
 }
 async function back(page) {
   const before = page.url();
@@ -188,11 +222,12 @@ async function iconMap(page, expected = categories) {
     const values = [];
     for (const node of nodes) {
       const images = node.querySelectorAll("img");
-      if (images.length !== 1)
+      if (images.length !== 1) {
         throw new Error(
           "Each category needs exactly one native image: " +
             node.dataset.categoryId,
         );
+      }
       const image = images[0];
       await image.decode();
       values.push({
@@ -269,22 +304,24 @@ function walk(directory) {
 }
 const newContext = (browser) =>
   browser.newContext({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
+    ...devices[report.device],
+    viewport: report.viewport,
     locale: "zh-CN",
     timezoneId: "Asia/Shanghai",
   });
 async function main() {
-  let browser, primary;
+  let browser;
+  let primary;
   try {
     assert.equal(process.platform, "win32");
     assert(fs.existsSync(chrome));
-    const evidenceFile = path.join(
-      root,
-      "data_sources/mobile-catalogue-icons-2026-11-08.json",
-    );
-    const evidence = read(evidenceFile);
+    const evidenceFile = path.join(root, "data_sources/icons/manifest.json");
+    const { readPublicIcons } = require("../helpers/public-icons.cjs");
+    const nativeImages = readPublicIcons(root);
+    const evidence = {
+      ...nativeImages.document,
+      icons: nativeImages.ui("catalogue"),
+    };
     report.inputs = [path.join(product, "index.html"), evidenceFile].map(
       (file) => ({
         path: path.relative(root, file).split(path.sep).join("/"),
@@ -296,12 +333,16 @@ async function main() {
       "catalogue-native-icons-are-shipped-in-each-target-main-resources",
       async () => {
         assert.equal(evidence.schemaVersion, 1);
-        assert.equal(evidence.sourceId, "mobile-catalogue-icons");
+        assert.equal(evidence.sourceId, "native-icons");
         assert.equal(evidence.gameVersion, "1.6.15.24356");
         assert.deepEqual(
           Object.keys(evidence.icons).sort(),
           [...categories].sort(),
         );
+        for (const [id, identity] of Object.entries(representatives)) {
+          assert.equal(evidence.icons[id].nativeId, identity, id);
+        }
+        assert.equal(evidence.icons["artisan-goods"].derivedId, wine);
         for (const [id, row] of Object.entries(evidence.icons)) {
           assert(row.nativeId && row.sourceRefs.length);
           const expected = Buffer.from(row.dataUrl.split(",")[1], "base64");
@@ -316,11 +357,12 @@ async function main() {
         }
         const config = read(path.join(weapp, "app.json"));
         const subRoots = config.subPackages.map((pack) => pack.root + "/");
-        for (const sub of subRoots)
+        for (const sub of subRoots) {
           assert(
             !fs.existsSync(path.join(weapp, sub, "static/assets/ui/catalogue")),
             "Catalogue icons belong to the main package",
           );
+        }
         const mainFiles = walk(weapp).filter(
           (file) =>
             !subRoots.some((sub) =>
@@ -338,6 +380,7 @@ async function main() {
         assert(mainBytes < 2 * 1024 * 1024, String(mainBytes));
         return {
           categories: categories.length,
+          representatives,
           twoTargetsNativeBytesExact: true,
           mainPackageBytes: mainBytes,
           wechatRuntime: "not-run",
@@ -348,48 +391,34 @@ async function main() {
     browser = await chromium.launch({ executablePath: chrome, headless: true });
     report.chrome = browser.version();
     primary = await newContext(browser);
-    const page = await primary.newPage(),
-      requested = [];
+    const page = await primary.newPage();
+    const requested = [];
     observe(page);
     page.on("request", (request) => {
       const pathname = new URL(request.url()).pathname;
-      if (domainFiles.some((file) => pathname === "/static/data/" + file))
+      if (domainFiles.some((file) => pathname === h5DataRequest() + file)) {
         requested.push(pathname);
+      }
     });
     let original;
     await check(
       "catalogue-cold-start-has-all-17-icons-and-four-columns-with-no-domain-json",
       async () => {
-        const layouts = [];
-        for (const width of [390, 320]) {
-          const context = width === 390 ? primary : await newContext(browser);
-          const current = width === 390 ? page : await context.newPage();
-          const coldRequests = [];
-          if (width !== 390) observe(current);
-          current.on("request", (request) => {
-            const pathname = new URL(request.url()).pathname;
-            if (domainFiles.some((file) => pathname === "/static/data/" + file))
-              coldRequests.push(pathname);
-          });
-          await current.setViewportSize({ width, height: 844 });
-          await current.goto(report.url, { waitUntil: "networkidle" });
-          await homeReady(current);
-          const icons = await iconMap(current);
-          if (width === 390) original = icons;
-          assert.deepEqual(coldRequests, []);
-          layouts.push({
-            width,
-            icons: icons.length,
-            ...(await layout(current)),
-          });
-          await current.screenshot({
-            path: path.join(visual, "catalogue-icons-" + width + ".png"),
-            fullPage: true,
-          });
-          if (width !== 390) await context.close();
+        await page.goto(report.url, { waitUntil: "networkidle" });
+        await homeReady(page);
+        original = await iconMap(page);
+        for (const displayed of original) {
+          const [, , width, height] = evidence.icons[displayed.id].sourceRect;
+          assert.equal(displayed.naturalWidth, width, displayed.id);
+          assert.equal(displayed.naturalHeight, height, displayed.id);
         }
         assert.deepEqual(requested, []);
-        return { freshContexts: 2, layouts, domainJsonRequests: [] };
+        return {
+          freshContexts: 1,
+          icons: original.length,
+          layout: await layout(page),
+          domainJsonRequests: [],
+        };
       },
     );
     await check(
@@ -400,19 +429,22 @@ async function main() {
         await visible(page.locator("[data-seed-id]")).first().waitFor();
         await back(page);
         assert.deepEqual(await iconMap(page), original);
-        assert.deepEqual(requested, ["/static/data/crops.json"]);
-        const failedContext = await newContext(browser),
-          failed = await failedContext.newPage();
+        assert.deepEqual(requested, [h5DataRequest("crops.json")]);
+        const failedContext = await newContext(browser);
+        const failed = await failedContext.newPage();
         observe(failed, true);
         let failures = 0;
-        await failed.route("**/static/data/crops.json", (interception) => {
-          failures++;
-          return interception.fulfill({
-            status: 503,
-            contentType: "text/plain",
-            body: "Injected unavailable crop data",
-          });
-        });
+        await failed.route(
+          `**${h5DataRequest("crops.json")}`,
+          (interception) => {
+            failures++;
+            return interception.fulfill({
+              status: 503,
+              contentType: "text/plain",
+              body: "Injected unavailable crop data",
+            });
+          },
+        );
         await failed.goto(report.url, { waitUntil: "networkidle" });
         await homeReady(failed);
         const before = await iconMap(failed);
@@ -436,7 +468,9 @@ async function main() {
     await check(
       "catalogue-icons-stay-fixed-through-individual-mod-selection-and-category-search",
       async () => {
-        const data = read(path.join(root, ".build/mobile/data/catalogue.json"));
+        const data = read(
+          path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
+        );
         const sve = data.profiles.modded.contentPacks.find(
           (pack) => pack.id === "SVE",
         );
@@ -458,7 +492,7 @@ async function main() {
         );
         await visible(page.getByText("清除", { exact: true })).click();
         assert.deepEqual(await iconMap(page), original);
-        assert.deepEqual(requested, ["/static/data/crops.json"]);
+        assert.deepEqual(requested, [h5DataRequest("crops.json")]);
         return {
           individualMod: "SVE",
           states: ["on", "off"],
@@ -479,9 +513,15 @@ async function main() {
   } finally {
     report.completedAt = new Date().toISOString();
     save();
-    if (primary) await primary.close();
-    if (browser) await browser.close();
-    if (server.listening) await new Promise((resolve) => server.close(resolve));
+    if (primary) {
+      await primary.close();
+    }
+    if (browser) {
+      await browser.close();
+    }
+    if (server.listening) {
+      await new Promise((resolve) => server.close(resolve));
+    }
   }
 }
 void main();

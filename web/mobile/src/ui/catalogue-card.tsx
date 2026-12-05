@@ -1,17 +1,20 @@
+import { formatNumber } from "../../../core/shared/format-number.mjs";
 import { Button, Text, View } from "@tarojs/components";
 import type { ReactNode } from "react";
 import { ItemIcon } from "./components";
-import { ListSourcePin, SourceBadge } from "./source-badge";
+import { SourceBadge } from "./source-badge";
+import { PinButton } from "./components";
 import common from "./mobile.module.scss";
 import styles from "./catalogue-card.module.scss";
+import { displayEnglish } from "./display-name";
 
 export function CataloguePrice({
   range: [min, max],
 }: {
   range: readonly [number, number];
 }) {
-  const minText = min.toLocaleString("zh-CN");
-  const maxText = max.toLocaleString("zh-CN");
+  const minText = formatNumber(min, 3);
+  const maxText = formatNumber(max, 3);
   return (
     <Text
       className={common.price}
@@ -26,6 +29,7 @@ export function CataloguePrice({
 interface CatalogueCardProps {
   name: string;
   english?: string | null;
+  nativeId?: string;
   icon?: string | null;
   iconFit?: "aspectFit";
   packId: string;
@@ -41,6 +45,7 @@ interface CatalogueCardProps {
 export function CatalogueCard({
   name,
   english,
+  nativeId,
   icon,
   iconFit,
   packId,
@@ -56,38 +61,48 @@ export function CatalogueCard({
     <View
       className={`${styles.card} ${pin?.pinned ? styles.pinned : ""}`}
       role="listitem"
+      onClick={onOpen}
       {...identity}
     >
       <View className={styles.top}>
         <Button
           className={styles.main}
           aria-label={detailLabel}
-          onClick={onOpen}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
         >
           {icon !== undefined && (
             <ItemIcon path={icon} fit={iconFit ?? "scaleToFill"} />
           )}
           <View className={styles.info}>
-            <Text className={common.fishName}>{name}</Text>
-            {english && <Text className={common.english}>{english}</Text>}
+            <View className={styles.nameLine}>
+              <Text className={`${common.fishName} ${styles.inlineName}`}>
+                {name}
+              </Text>
+              <SourceBadge packId={packId} />
+            </View>
+            {displayEnglish(english, nativeId) && (
+              <Text className={common.english}>
+                {displayEnglish(english, nativeId)}
+              </Text>
+            )}
             {tags && <View className={common.tags}>{tags}</View>}
           </View>
         </Button>
         <View className={styles.end}>
           {pin ? (
-            <ListSourcePin packId={packId} name={name} {...pin} />
+            <PinButton name={name} pinned={pin.pinned} onClick={pin.onPin} />
           ) : (
             <View className={styles.navigation}>
-              <SourceBadge packId={packId} />
               <Text aria-hidden>›</Text>
             </View>
           )}
           {metric}
         </View>
       </View>
-      <View className={styles.footer} onClick={onOpen}>
-        {footer}
-      </View>
+      <View className={styles.footer}>{footer}</View>
     </View>
   );
 }

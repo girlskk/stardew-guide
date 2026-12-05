@@ -15,11 +15,11 @@ export const defaultsArtisanQuery: ArtisanQuery = Object.freeze({
   search: "",
   contentPack: "all",
   deviceId: "all",
-  sort: "name",
 });
 export function normalizeArtisanQuery(value: unknown): ArtisanQuery {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ...defaultsArtisanQuery };
+  }
   const input = value as Record<string, unknown>;
   return {
     search: typeof input.search === "string" ? input.search : "",
@@ -31,18 +31,15 @@ export function normalizeArtisanQuery(value: unknown): ArtisanQuery {
       typeof input.deviceId === "string" && input.deviceId
         ? input.deviceId
         : "all",
-    sort:
-      input.sort === "price-desc" || input.sort === "price-asc"
-        ? input.sort
-        : "name",
   };
 }
 export function artisanDevices(
   profile: MobileArtisanProfile,
 ): readonly { readonly id: string; readonly name: string }[] {
   const devices = new Map<string, string>();
-  for (const branch of profile.branches)
+  for (const branch of profile.branches) {
     devices.set(branch.machineId, branch.machineName);
+  }
   return [...devices].map(([id, name]) => ({ id, name }));
 }
 export function artisanEntityId(item: Pick<ArtisanItem, "id">): string {
@@ -51,8 +48,8 @@ export function artisanEntityId(item: Pick<ArtisanItem, "id">): string {
 export function effectiveArtisanEvents(
   conditions: ArtisanConditions,
 ): ArtisanEvents {
-  const selected = normalizeArtisanEvents(conditions.artisanEvents),
-    sve = conditions.selectedMods.includes("SVE");
+  const selected = normalizeArtisanEvents(conditions.artisanEvents);
+  const sve = conditions.selectedMods.includes("SVE");
   return {
     susan: sve && selected.susan,
     morganAnimalGoods: sve && selected.morganAnimalGoods,
@@ -98,6 +95,52 @@ export function selectArtisanPrice(
           : "none"
   ];
 }
+export interface ArtisanByproductSource {
+  readonly id: string;
+  readonly branch: ArtisanBranch;
+  readonly inputId: string | null;
+  readonly preserve: string | null;
+  readonly when: ArtisanCase["when"];
+  readonly output: ArtisanCase["byproducts"][number];
+}
+
+/** Side products share a production run with a different main item. */
+function byproductSources(branches: readonly ArtisanBranch[]) {
+  const results = new Map<string, Map<string, ArtisanByproductSource>>();
+  for (const branch of branches) {
+    for (const row of branch.cases) {
+      if (row.status === "unresolved") {
+        continue;
+      }
+      for (const output of row.byproducts) {
+        if (output.itemId === branch.itemId) {
+          continue;
+        }
+        const id = JSON.stringify([
+          branch.id,
+          row.input.itemId,
+          row.input.preserve,
+          row.when,
+          output.id,
+        ]);
+        const sources = results.get(output.itemId) ?? new Map();
+        if (!sources.has(id)) {
+          sources.set(id, {
+            id,
+            branch,
+            inputId: row.input.itemId,
+            preserve: row.input.preserve,
+            when: row.when,
+            output,
+          });
+        }
+        results.set(output.itemId, sources);
+      }
+    }
+  }
+  return results;
+}
+
 export function getArtisanDetail(
   profile: MobileArtisanProfile,
   id: string,
@@ -106,6 +149,7 @@ export function getArtisanDetail(
       readonly item: ArtisanItem;
       readonly variants: readonly ArtisanVariant[];
       readonly branches: readonly ArtisanBranch[];
+      readonly byproducts: readonly ArtisanByproductSource[];
     }
   | undefined {
   const item = profile.items.find((item) => item.id === id);
@@ -114,13 +158,17 @@ export function getArtisanDetail(
         item,
         variants: profile.variants.filter((row) => row.itemId === id),
         branches: profile.branches.filter((row) => row.itemId === id),
+        byproducts: [
+          ...(byproductSources(profile.branches).get(id)?.values() ?? []),
+        ],
       }
     : undefined;
 }
 export interface ArtisanListEntry {
   readonly item: ArtisanItem;
   readonly priceRange: readonly [number, number] | null;
-  readonly production: boolean;
+  readonly branches: readonly ArtisanBranch[];
+  readonly byproductMachines: readonly string[];
 }
 export function queryArtisan(
   profile: MobileArtisanProfile,
@@ -137,13 +185,19 @@ export function queryArtisan(
     (Object.keys(when) as (keyof ArtisanEvents)[]).every(
       (key) => when[key] === active[key],
     );
-  const selectedItems = new Set<string>(),
-    selectedCases = new Set<string>();
-  for (const branch of profile.branches)
+  const branchesByItem = new Map<string, ArtisanBranch[]>();
+  const selectedCases = new Set<string>();
+  for (const branch of profile.branches) {
     if (query.deviceId === "all" || branch.machineId === query.deviceId) {
-      selectedItems.add(branch.itemId);
-      for (const row of branch.cases) selectedCases.add(row.id);
+      const branches = branchesByItem.get(branch.itemId) ?? [];
+      branches.push(branch);
+      branchesByItem.set(branch.itemId, branches);
+      for (const row of branch.cases) {
+        selectedCases.add(row.id);
+      }
     }
+  }
+  const byproducts = byproductSources([...branchesByItem.values()].flat());
   type Bounds = {
     production: boolean;
     productionMin: number | null;
@@ -157,8 +211,9 @@ export function queryArtisan(
       query.deviceId !== "all" &&
       row.sourceKind === "production" &&
       !row.sourceCaseIds.some((id) => selectedCases.has(id))
-    )
+    ) {
       continue;
+    }
     const entry = bounds.get(row.itemId) ?? {
       production: false,
       productionMin: null,
@@ -166,7 +221,9 @@ export function queryArtisan(
       referenceMin: null,
       referenceMax: null,
     };
-    if (row.sourceKind === "production") entry.production = true;
+    if (row.sourceKind === "production") {
+      entry.production = true;
+    }
     if (matches(row.when)) {
       const price = selectArtisanPrice(row, conditions);
       if (price !== null) {
@@ -199,7 +256,9 @@ export function queryArtisan(
       (item) =>
         (query.contentPack === "all" ||
           item.contentPack === query.contentPack) &&
-        (query.deviceId === "all" || selectedItems.has(item.id)) &&
+        (query.deviceId === "all" ||
+          branchesByItem.has(item.id) ||
+          byproducts.has(item.id)) &&
         (!search ||
           [item.id, item.name, item.en].some((text) =>
             text?.toLocaleLowerCase("zh-CN").includes(search),
@@ -208,11 +267,19 @@ export function queryArtisan(
     .map((item) => {
       const values = bounds.get(item.id);
       const production = values?.production ?? false;
-      const min = production ? values?.productionMin : values?.referenceMin,
-        max = production ? values?.productionMax : values?.referenceMax;
+      const min = production ? values?.productionMin : values?.referenceMin;
+      const max = production ? values?.productionMax : values?.referenceMax;
       return {
         item,
-        production,
+        branches: branchesByItem.get(item.id) ?? [],
+        byproductMachines: [
+          ...new Set(
+            Array.from(
+              byproducts.get(item.id)?.values() ?? [],
+              ({ branch }) => branch.machineName,
+            ),
+          ),
+        ],
         priceRange:
           min === null || min === undefined || max === null || max === undefined
             ? null
@@ -220,22 +287,11 @@ export function queryArtisan(
       };
     });
   rows.sort((a, b) => {
-    const av = a.priceRange?.[query.sort === "price-desc" ? 1 : 0] ?? null,
-      bv = b.priceRange?.[query.sort === "price-desc" ? 1 : 0] ?? null;
-    const numeric =
-      query.sort === "name"
-        ? 0
-        : av === null
-          ? bv === null
-            ? 0
-            : 1
-          : bv === null
-            ? -1
-            : query.sort === "price-desc"
-              ? bv - av
-              : av - bv;
+    const leftPrice = a.priceRange?.[1] ?? null;
+    const rightPrice = b.priceRange?.[1] ?? null;
     return (
-      numeric ||
+      Number(leftPrice === null) - Number(rightPrice === null) ||
+      (rightPrice ?? 0) - (leftPrice ?? 0) ||
       a.item.name.localeCompare(b.item.name, "zh-CN") ||
       a.item.id.localeCompare(b.item.id)
     );
@@ -307,7 +363,9 @@ export interface ArtisanMatrix {
   ];
 }
 function four<T>(values: readonly T[]): readonly [T, T, T, T] {
-  if (values.length !== 4) throw new Error("Expected four native qualities");
+  if (values.length !== 4) {
+    throw new Error("Expected four native qualities");
+  }
   return [values[0] as T, values[1] as T, values[2] as T, values[3] as T];
 }
 /** A matrix is scoped to the chosen native input and input grade, with every matching condition case retained. */
@@ -319,22 +377,26 @@ export function artisanMatrix(
   referenceVariants: readonly ArtisanVariant[] = [],
 ): ArtisanMatrix {
   const all = new Map<string, ArtisanVariant>();
-  for (const row of cases)
+  for (const row of cases) {
     for (const id of row.variantIds) {
       const value = variants.get(id);
       if (
         value &&
         value.sourceKind === "production" &&
         artisanWhenMatches(value.when, conditions)
-      )
+      ) {
         all.set(id, value);
+      }
     }
-  for (const value of referenceVariants)
+  }
+  for (const value of referenceVariants) {
     if (
       value.sourceKind === "reference" &&
       artisanWhenMatches(value.when, conditions)
-    )
+    ) {
       all.set(value.id, value);
+    }
+  }
   const candidates = four(
     artisanQualities.map((quality) =>
       [...all.values()].filter((row) => row.quality === quality),
@@ -346,7 +408,9 @@ export function artisanMatrix(
       const chosen = quality === undefined ? undefined : selectedIds[quality];
       return (
         rows.find((row) => row.id === chosen) ??
-        (rows.length === 1 ? (rows[0] ?? null) : null)
+        (rows.length === 1 || rows.every((row) => row.priceOrigin !== null)
+          ? (rows[0] ?? null)
+          : null)
       );
     }),
   );
@@ -387,7 +451,7 @@ export function artisanInputOptions(
   branches: readonly ArtisanBranch[],
 ): readonly ArtisanInputOption[] {
   const map = new Map<string, ArtisanInputOption>();
-  for (const branch of branches)
+  for (const branch of branches) {
     for (const row of branch.cases) {
       const id = artisanInputId(branch, row);
       map.set(id, {
@@ -397,6 +461,7 @@ export function artisanInputOptions(
         preserve: row.input.preserve,
       });
     }
+  }
   return [...map.values()];
 }
 /** Wild honey is the native Bee House baseline; all other recorded inputs remain selectable. */
@@ -404,8 +469,8 @@ export function defaultArtisanInput(
   itemId: string,
   branches: readonly ArtisanBranch[],
 ): string {
-  if (itemId === "(O)340")
-    for (const branch of branches)
+  if (itemId === "(O)340") {
+    for (const branch of branches) {
       if (
         branch.machineId === "(BC)10" &&
         branch.inputRole === "nearby-flower"
@@ -413,8 +478,12 @@ export function defaultArtisanInput(
         const wild = branch.cases.find(
           (row) => row.input.itemId === null && row.input.preserve === null,
         );
-        if (wild) return artisanInputId(branch, wild);
+        if (wild) {
+          return artisanInputId(branch, wild);
+        }
       }
+    }
+  }
   return artisanInputOptions(branches)[0]?.id ?? "";
 }
 export function artisanInputQualities(
@@ -422,10 +491,13 @@ export function artisanInputQualities(
   inputId: string,
 ): readonly (ArtisanQuality | null)[] {
   const values = new Set<ArtisanQuality | null>();
-  for (const branch of branches)
-    for (const row of branch.cases)
-      if (artisanInputId(branch, row) === inputId)
+  for (const branch of branches) {
+    for (const row of branch.cases) {
+      if (artisanInputId(branch, row) === inputId) {
         values.add(row.input.quality);
+      }
+    }
+  }
   return [...artisanQualities, null].filter((value) => values.has(value));
 }
 export function artisanProductionGroups(

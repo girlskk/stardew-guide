@@ -12,37 +12,31 @@ import type {
 } from "./contracts";
 
 export const defaultsAnimalQuery: AnimalQuery = {
+  housingId: "all",
   search: "",
   contentPack: "all",
-  sort: "name",
 };
 export const defaultsAnimalProductQuery: AnimalProductQuery = {
+  animalId: "all",
   search: "",
   contentPack: "all",
-  sort: "name",
 };
 function queryFields(value: unknown) {
   const row =
     value !== null && typeof value === "object" && !Array.isArray(value)
       ? (value as Record<string, unknown>)
       : {};
-  return {
-    search: typeof row.search === "string" ? row.search : "",
-    contentPack:
-      typeof row.contentPack === "string" && row.contentPack
-        ? row.contentPack
-        : "all",
-    sort: row.sort,
-  };
+  return row;
+}
+function selectedId(value: unknown): string {
+  return typeof value === "string" && value ? value : "all";
 }
 export function normalizeAnimalQuery(value: unknown): AnimalQuery {
   const row = queryFields(value);
   return {
-    ...row,
-    sort:
-      row.sort === "purchase-asc" || row.sort === "maturity-asc"
-        ? row.sort
-        : "name",
+    search: typeof row.search === "string" ? row.search : "",
+    contentPack: selectedId(row.contentPack),
+    housingId: selectedId(row.housingId),
   };
 }
 export function normalizeAnimalProductQuery(
@@ -50,9 +44,9 @@ export function normalizeAnimalProductQuery(
 ): AnimalProductQuery {
   const row = queryFields(value);
   return {
-    ...row,
-    sort:
-      row.sort === "price-asc" || row.sort === "price-desc" ? row.sort : "name",
+    search: typeof row.search === "string" ? row.search : "",
+    contentPack: selectedId(row.contentPack),
+    animalId: selectedId(row.animalId),
   };
 }
 export function animalEntityId(id: string): string {
@@ -88,11 +82,22 @@ export function getAnimalProduct(
 ): AnimalProduct | undefined {
   return profile.products.find((product) => product.id === id);
 }
+/** The overnight deluxe choice must pass both the candidate and animal gates. */
+export function animalProduceMinimumFriendship(
+  animal: Pick<Animal, "deluxeMinimumFriendship">,
+  rule: Pick<Animal["produce"][number], "kind" | "minimumFriendship">,
+): number {
+  return rule.kind === "deluxe"
+    ? Math.max(animal.deluxeMinimumFriendship, rule.minimumFriendship)
+    : rule.minimumFriendship;
+}
 export function selectAnimalProductValue(
   product: AnimalProduct,
   conditions: AnimalProductConditions,
 ): AnimalProductValue {
-  if (!product.eventCases.length) return product;
+  if (!product.eventCases.length) {
+    return product;
+  }
   const events = effectiveArtisanEvents({ ...conditions, rivera: false });
   const matches = product.eventCases.filter((row) =>
     (Object.keys(row.when) as (keyof ArtisanEvents)[]).every(
@@ -100,8 +105,9 @@ export function selectAnimalProductValue(
     ),
   );
   const match = matches[0];
-  if (matches.length !== 1 || match === undefined)
+  if (matches.length !== 1 || match === undefined) {
     throw new Error("畜产品事件资料未覆盖当前合法条件");
+  }
   return match;
 }
 export function selectAnimalProductPrices(
@@ -139,6 +145,7 @@ export function queryAnimals(
   const needle = query.search.trim().toLocaleLowerCase("zh-CN");
   const rows = profile.animals.filter(
     (animal) =>
+      (query.housingId === "all" || animal.housing.id === query.housingId) &&
       (query.contentPack === "all" ||
         query.contentPack === animal.contentPack) &&
       (!needle ||
@@ -146,25 +153,11 @@ export function queryAnimals(
           value.toLocaleLowerCase("zh-CN").includes(needle),
         )),
   );
-  rows.sort((left, right) => {
-    const numeric =
-      query.sort === "maturity-asc"
-        ? left.matureDays - right.matureDays
-        : query.sort === "purchase-asc"
-          ? left.purchasePriceG === null
-            ? right.purchasePriceG === null
-              ? 0
-              : 1
-            : right.purchasePriceG === null
-              ? -1
-              : left.purchasePriceG - right.purchasePriceG
-          : 0;
-    return (
-      numeric ||
+  rows.sort(
+    (left, right) =>
       left.name.localeCompare(right.name, "zh-CN") ||
-      left.id.localeCompare(right.id)
-    );
-  });
+      left.id.localeCompare(right.id),
+  );
   const pins = new Set(pinnedIds);
   return {
     pinned: rows.filter((animal) => pins.has(animalEntityId(animal.id))),
@@ -187,8 +180,10 @@ export function queryAnimalProducts(
   const rows: AnimalProductListEntry[] = profile.products
     .filter(
       (product) =>
-        query.contentPack === "all" ||
-        query.contentPack === product.contentPack,
+        (query.contentPack === "all" ||
+          query.contentPack === product.contentPack) &&
+        (query.animalId === "all" ||
+          product.animalIds.includes(query.animalId)),
     )
     .map((product) => {
       const value = selectAnimalProductValue(product, conditions);
@@ -203,11 +198,7 @@ export function queryAnimalProducts(
     );
   rows.sort(
     (left, right) =>
-      (query.sort === "price-desc"
-        ? right.prices[0] - left.prices[0]
-        : query.sort === "price-asc"
-          ? left.prices[0] - right.prices[0]
-          : 0) ||
+      right.prices[0] - left.prices[0] ||
       left.value.name.localeCompare(right.value.name, "zh-CN") ||
       left.product.id.localeCompare(right.product.id),
   );

@@ -17,7 +17,7 @@
 | 已批准的代码、协作、UI 和文档规则 | docs/standards/ 或已有明确专项规范 | 明确适用平台；通用规则不复制进每份专项 |
 | 已确认但未完成的工作 | docs/plans/ | 目标、差距、实施顺序、完成条件及状态 |
 | 某批实际实施、检查、清理或发布事实 | docs/review/ | 日期、范围、结果、限制及仍需保留的独有证据 |
-| 自动产生的检查结果 | outputs/checks/current/ | 同用途覆盖；不复制机器流水到多份 Markdown |
+| 自动产生的检查结果 | `.build/` 下对应端的验证、发布或工作区维护目录 | 同用途覆盖；不复制机器流水到多份 Markdown |
 
 先搜索已有主题及引用，优先原位更新相应主文档。只有读者任务、接口职责或独立验收身份确实不同才新建文件。不得为一次小修改同时新建计划、review、状态报告和总结；普通文案、命令、链接修正可直接更新原文并在交付中说明检查。跨职责整理需要独立说明时只保留一份精简记录。
 
@@ -95,8 +95,8 @@ README与现役文档的PowerShell／Shell操作代码块默认为当前操作�
 机器引用的声明紧邻对应段落，路径相对当前文档；字段使用实际JSON字段或JSON pointer，数组索引也按pointer读取。例如：
 
 ```markdown
-[本批结果](../../outputs/checks/current/example.json)
-<!-- docs-evidence: {"../../outputs/checks/current/example.json":{"runId":"原执行身份","/checks/0/artifact":"原候选路径"}} -->
+[本批结果](../../.build/maintenance/example.json)
+<!-- docs-evidence: {"../../.build/maintenance/example.json":{"runId":"原执行身份","/checks/0/artifact":"原候选路径"}} -->
 ```
 
 身份须为非空字符串，或包含明确path的输入对象；null、空字符串、空容器和单独status／数量不构成身份。报告已有runId、recordedAt、startedAt、completedAt或validatedAt时，至少绑定其中一项；同时保留区别检查对象及输入的必要字段，不能故意只绑定宽泛批次。历史结果没有可单独核对的身份时保留原路径文字与执行摘要，不伪造绑定。
@@ -104,8 +104,8 @@ README与现役文档的PowerShell／Shell操作代码块默认为当前操作�
 当前状态或development操作指南中的“查看最新结果”入口使用以下声明，不用于证明历史执行：
 
 ```markdown
-[最新检查](../../outputs/checks/current/documentation-check.json)
-<!-- docs-latest: ["../../outputs/checks/current/documentation-check.json"] -->
+[最新检查](../../.build/maintenance/documentation-check.json)
+<!-- docs-latest: ["../../.build/maintenance/documentation-check.json"] -->
 ```
 
 检查器实时扫描引用并比较声明与结果。覆盖结果的任务在交付前处理不再匹配的旧引用：将链接改为普通历史路径并注明已覆盖，保留原执行数字和限制；当前状态引用新的实际接受结果。不能自动把旧review的批次或数字改成最新值来消除失败，不能以文件存在、日期相近或新结果通过追认旧执行。缺少可核对身份的文件不能继续标为“已核对本批归属”。同用途current覆盖仍保持，不为此保留每次原始日志、备份或哈希。

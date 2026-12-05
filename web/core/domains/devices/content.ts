@@ -11,7 +11,9 @@ export function selectDeviceProfile(
       .filter((pack) => selected.has(pack.id))
       .map((pack) => pack.id),
   ]);
-  if (allowed.size === 1) return data.profiles.vanilla;
+  if (allowed.size === 1) {
+    return data.profiles.vanilla;
+  }
   const visible = (requires: readonly string[]) =>
     requires.every((pack) => allowed.has(pack));
   const source = data.profiles.modded;
@@ -24,6 +26,12 @@ export function selectDeviceProfile(
       )
       .map((device) => ({
         ...device,
+        acquisition: {
+          ...device.acquisition,
+          channels: device.acquisition.channels.filter((channel) =>
+            visible(channel.requires),
+          ),
+        },
         recipes: device.recipes.filter(
           (recipe) =>
             visible(recipe.requires) &&

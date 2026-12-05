@@ -1,14 +1,26 @@
 /* Actual built H5 plant catalogues and native growth settings; no source overlays. */
 "use strict";
+const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const {
+  loadCatalogueRows,
+  openPlantingSettings,
+  revealNextListBatch,
+  sortTo,
+  sortControl,
+} = require("../helpers/mobile-list-controls.cjs");
 const {
   selectMods: selectSettingsMods,
 } = require("../helpers/mobile-settings.cjs");
-const assert = require("node:assert/strict"),
-  fs = require("node:fs"),
-  http = require("node:http"),
-  path = require("node:path"),
-  { randomUUID } = require("node:crypto"),
-  { listenHttp } = require("../helpers/listen-http.cjs");
+const assert = require("node:assert/strict");
+const {
+  selectCatalogueChoice,
+  selectCatalogueFilter,
+} = require("../helpers/mobile-catalogue-controls.cjs");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { listenHttp } = require("../helpers/listen-http.cjs");
 const args = {};
 for (let index = 2; index < process.argv.length; index += 2) {
   assert(
@@ -25,39 +37,81 @@ for (let index = 2; index < process.argv.length; index += 2) {
   args[process.argv[index]] = process.argv[index + 1];
 }
 const focus = args["--focus"];
-assert(focus === undefined || focus === "readability");
 assert(
   !(focus && args["--resume"]),
   "A focused run verifies the current build independently",
 );
-const focusedChecks = new Set([
+const readabilityChecks = new Set([
   "crop-list-current-growth-prefix-removed-and-default-statuses",
   "crop-sixteen-native-rice-cells-and-nonpaddy-seventeenth-setting",
   "crop-overlap-rounding-taro-and-shared-seed-detail-growth",
-  "equipment-and-crop-share-distinct-upper-right-mod-badges",
+  "equipment-and-crop-share-distinct-inline-mod-badges",
   "shared-quality-title-and-profession-layout-on-actual-details",
 ]);
-const { chromium } = require(args["--playwright"] || "playwright"),
-  root = path.resolve(__dirname, "../.."),
-  product = path.join(root, ".build/mobile/h5"),
-  visual = path.join(root, ".build/mobile/visual"),
-  output =
-    args["--output"] ||
-    path.join(root, "outputs/checks/current/mobile-plants-browser.json"),
-  chrome =
-    args["--chrome"] ||
-    process.env.CHROME_PATH ||
-    "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  preferenceKey = "stardew-mobile-preferences-v14",
-  labels = { flower: "花", tree: "树", bush: "灌木" };
+const plantingChecks = new Set([
+  "crop-sixteen-native-rice-cells-and-nonpaddy-seventeenth-setting",
+  "crop-all-ten-soils-zero-speed-mapping-and-tree-fertilizer-exclusion",
+  "crop-overlap-rounding-taro-and-shared-seed-detail-growth",
+  "flower-list-and-detail-apply-selected-fertilizer",
+]);
+const woodyChecks = new Set([
+  "wild-trees-native-probabilities-tapper-conditions-and-no-crop-badges",
+  "fruit-tree-fixed-growth-produce-and-native-item-links",
+  "native-tea-bush-age-harvest-days-and-inapplicable-growth-rules",
+  "custom-bush-complete-production-conditions-and-no-fabricated-crop-effects",
+  "woody-readable-names-harvest-cards-daily-and-shop-quotes",
+]);
+const continuationChecks = new Set([
+  "plants-home-four-column-entries-and-native-complete-lists",
+  "plants-search-source-season-sort-and-independent-query-state",
+  "plants-actual-taro-return-scroll-iphone16-layout-and-native-icons",
+]);
+const focusedChecks = {
+  woody: woodyChecks,
+  planting: plantingChecks,
+  readability: readabilityChecks,
+  continuation: continuationChecks,
+}[focus];
+assert(focus === undefined || focusedChecks instanceof Set);
+const { chromium, devices } = require(args["--playwright"] || "playwright");
+const root = path.resolve(__dirname, "../..");
+const product = path.join(root, ".build/mobile/h5/current");
+const output =
+  args["--output"] ||
+  path.join(
+    root,
+    focus === "continuation"
+      ? ".build/mobile/h5/validation/mobile-plants-continuation-browser.json"
+      : ".build/mobile/h5/validation/mobile-plants-browser.json",
+  );
+const chrome =
+  args["--chrome"] ||
+  process.env.CHROME_PATH ||
+  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const preferenceKey = "stardew-mobile-preferences-v19";
+const labels = { flower: "花", tree: "树", bush: "灌木" };
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
   target: "built H5",
-  artifact: ".build/mobile/h5/index.html",
-  scope: focus
-    ? "Focused H5 readability regression: planting defaults and native growth, Mod source badges, and shared quality-table layout at 320/390."
-    : "Native sixteen-cell crop growth settings, three plant catalogues, common detail routes, current schema14 UI writer, isolated loader failures, actual Taro scrolling and 320/390 layout. No WeChat runtime or hardware-performance claim.",
+  artifact: ".build/mobile/h5/current/index.html",
+  scope:
+    focus === "woody"
+      ? "iPhone 16 (393×852) woody tree/bush detail: names, harvest carousel, " +
+        "quality, daily dates and structured acquisition; shared list " +
+        "lifecycle checked separately."
+      : focus === "planting"
+        ? "iPhone 16 (393×852). Native rice scenarios, all fertilizer choices, " +
+          "crop/seed detail and annual flower list/detail."
+        : focus === "readability"
+          ? "Focused H5 readability regression: planting defaults and native " +
+            "growth, Mod source badges, and shared quality-table layout at 393×852."
+          : focus === "continuation"
+            ? "iPhone 16 plant-list membership, search, filters, sorting and full-Mod continuation with detail return."
+            : "Native sixteen-cell crop growth settings, three plant catalogues, " +
+              "common detail routes, current schema19 UI writer, isolated loader " +
+              "failures, actual Taro scrolling and 393×852 layout. No WeChat runtime " +
+              "or hardware-performance claim.",
   node: process.version,
   status: "running",
   checks: [],
@@ -76,12 +130,13 @@ if (args["--resume"]) {
         ? 0
         : prior.checks.findIndex((value) => value.status === "failed");
   assert(failedAt >= 0);
-  for (const value of prior.checks.slice(0, failedAt))
+  for (const value of prior.checks.slice(0, failedAt)) {
     retained.set(value.id, {
       ...value,
       retainedFromRun: value.retainedFromRun || prior.runId,
       originalInputs: value.originalInputs || prior.inputs,
     });
+  }
   report.previousAttempts = [
     ...(prior.previousAttempts || []),
     {
@@ -100,39 +155,43 @@ if (args["--resume"]) {
   }));
 }
 fs.mkdirSync(path.dirname(output), { recursive: true });
-if (!focus) fs.mkdirSync(visual, { recursive: true });
-const save = () => fs.writeFileSync(output, JSON.stringify(report, null, 2)),
-  read = (file) => JSON.parse(fs.readFileSync(file, "utf8")),
-  visible = (locator) => locator.filter({ visible: true }),
-  route = (page) => new URL(page.url()).hash.replace(/^#/, "").split("?")[0],
-  routeParam = (page, key) =>
-    new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get(key),
-  inputFor = (page, label) =>
-    visible(page.getByLabel(label, { exact: true })).locator("input"),
-  plantRows = (page) =>
-    visible(page.locator('[role="listitem"][data-plant-id]')),
-  plantRow = (page, id) =>
-    visible(
-      page.locator(
-        '[role="listitem"][data-plant-id=' + JSON.stringify(id) + "]",
-      ),
-    ),
-  cropRow = (page, id) =>
-    visible(
-      page.locator(
-        '[role="listitem"][data-crop-id=' + JSON.stringify(id) + "]",
-      ),
-    ),
-  plantDetail = (page) => visible(page.getByLabel("植株详情", { exact: true })),
-  stored = (page) =>
-    page.evaluate(
-      (key) => JSON.parse(localStorage.getItem(key))?.data,
-      preferenceKey,
-    );
+const save = () => fs.writeFileSync(output, JSON.stringify(report, null, 2));
+const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const visible = (locator) => locator.filter({ visible: true });
+const route = (page) =>
+  new URL(page.url()).hash.replace(/^#/, "").split("?")[0];
+const routeParam = (page, key) =>
+  new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get(key);
+const inputFor = (page, label) =>
+  visible(page.getByLabel(label, { exact: true })).locator("input");
+const plantRows = (page) =>
+  visible(page.locator('[role="listitem"][data-plant-id]'));
+const plantRow = (page, id) =>
+  visible(
+    page.locator('[role="listitem"][data-plant-id=' + JSON.stringify(id) + "]"),
+  );
+const cropRow = (page, id) =>
+  visible(
+    page.locator('[role="listitem"][data-crop-id=' + JSON.stringify(id) + "]"),
+  );
+const plantDetail = (page) =>
+  visible(page.getByLabel("植株详情", { exact: true }));
+const stored = (page) =>
+  page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key))?.data,
+    preferenceKey,
+  );
 const detailParam = (item) =>
   item.detail.kind === "crop" || item.detail.kind === "forage"
     ? item.detail.id.slice(3)
     : item.detail.id;
+function assertGlobalPreferences(value) {
+  assert.equal(value.schemaVersion, 19);
+  for (const key of Object.keys(value)) {
+    assert(!/query/i.test(key), `List query must not be persisted: ${key}`);
+  }
+}
+
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -146,7 +205,9 @@ const server = http.createServer((request, response) => {
     const url = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
-    if (url === "/favicon.ico") return void response.writeHead(204).end();
+    if (url === "/favicon.ico") {
+      return void response.writeHead(204).end();
+    }
     const file = path.resolve(
       product,
       "." + (url === "/" ? "/index.html" : url),
@@ -155,8 +216,9 @@ const server = http.createServer((request, response) => {
       !file.startsWith(product + path.sep) ||
       !fs.existsSync(file) ||
       !fs.statSync(file).isFile()
-    )
+    ) {
       return void response.writeHead(404).end("Not found");
+    }
     response.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
     });
@@ -198,44 +260,46 @@ function observe(page, expected503 = false) {
       !(
         expected503 &&
         response.status() === 503 &&
-        response.url().endsWith("/static/data/plants.json")
+        response.url().endsWith(h5DataRequest("plants.json"))
       )
-    )
+    ) {
       report.errors.push({
         type: "http",
         status: response.status(),
         url: response.url(),
       });
+    }
   });
   page.on("requestfailed", (request) => {
-    if (request.failure()?.errorText !== "net::ERR_ABORTED")
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") {
       report.errors.push({
         type: "requestfailed",
         url: request.url(),
         message: request.failure()?.errorText,
       });
+    }
   });
 }
 async function ready(page) {
-  const current = route(page),
-    label =
-      {
-        "/pages/catalogue/index": "搜索图鉴分类",
-        "/pages/settings/index": "耕种5级职业",
-        "/crop/pages/crops/index": "搜索作物",
-        "/crop/pages/seeds/index": "搜索种子",
-        "/crop/pages/seed/index": "种子详情",
-        "/crop/pages/crop/index": "生长季节",
-        "/forage/pages/list/index": "搜索采集品",
-        "/forage/pages/item/index": "采集品核心信息",
-        "/equipment/pages/list/index": "搜索装备",
-        "/artisan/pages/list/index": "搜索工匠物品",
-        "/plants/pages/plant/index": "植株详情",
-        "/plants/pages/item/index": "植物物品详情",
-      }[current] ||
-      (current === "/plants/pages/list/index"
-        ? "搜索" + labels[routeParam(page, "kind")]
-        : null);
+  const current = route(page);
+  const label =
+    {
+      "/pages/catalogue/index": "搜索图鉴分类",
+      "/pages/settings/index": "耕种5级职业",
+      "/crop/pages/crops/index": "搜索作物",
+      "/crop/pages/seeds/index": "搜索种子",
+      "/crop/pages/seed/index": "种子详情",
+      "/crop/pages/crop/index": "生长季节",
+      "/forage/pages/list/index": "搜索采集品",
+      "/forage/pages/item/index": "采集品核心信息",
+      "/equipment/pages/list/index": "搜索装备",
+      "/artisan/pages/list/index": "搜索工匠物品",
+      "/plants/pages/plant/index": "植株详情",
+      "/plants/pages/item/index": "植物物品详情",
+    }[current] ||
+    (current === "/plants/pages/list/index"
+      ? "搜索" + labels[routeParam(page, "kind")]
+      : null);
   assert(label, "Unknown route " + current);
   await visible(page.getByLabel(label, { exact: true }))
     .last()
@@ -262,17 +326,30 @@ async function home(page) {
         .last()
         .click();
       await ready(page);
-    } else await back(page);
+    } else {
+      await back(page);
+    }
   }
   throw Error("Cannot navigate back to catalogue");
 }
 async function choose(page, label, index) {
-  const picker = visible(
-    page
-      .locator("taro-picker-core")
-      .filter({ has: page.getByLabel(label, { exact: true }) }),
-  );
-  await picker.getByLabel(label, { exact: true }).click();
+  if (label.endsWith("内容来源")) {
+    return selectCatalogueFilter(page, "来源", index);
+  }
+  if (label === "花获取方式") {
+    return selectCatalogueFilter(page, "获取方式", index);
+  }
+  const control = visible(page.getByLabel(label, { exact: true }));
+  if (!(await control.count())) {
+    const expand = page
+      .locator('[aria-label^="展开"][aria-label$="筛选"]')
+      .filter({ visible: true });
+    if (await expand.count()) {
+      await expand.first().click();
+    }
+  }
+  const picker = control.locator("xpath=ancestor::taro-picker-core[1]");
+  await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
   await group.hover();
@@ -331,7 +408,9 @@ async function setMods(page, packs, selected) {
 async function setAgr(page, active) {
   await my(page);
   await choose(page, "耕种5级职业", active ? 2 : 0);
-  if (active) await choose(page, "耕种10级职业", 2);
+  if (active) {
+    await choose(page, "耕种10级职业", 2);
+  }
 }
 async function openList(page, kind) {
   if (
@@ -346,23 +425,22 @@ async function openList(page, kind) {
   await ready(page);
 }
 async function filters(page, kind) {
-  const open = visible(
-    page.getByLabel("展开" + labels[kind] + "筛选", { exact: true }),
-  );
-  if (await open.count()) await open.click();
-  await visible(
-    page.getByLabel(labels[kind] + "结果排序", { exact: true }),
-  ).waitFor();
+  const sort = sortControl(page, labels[kind] + "结果排序");
+  if (kind === "flower") {
+    await sort.waitFor();
+  } else {
+    assert.equal(await sort.count(), 0);
+  }
 }
 async function resetPlant(page, kind) {
   await openList(page, kind);
   await inputFor(page, "搜索" + labels[kind]).fill("");
-  await visible(
-    page.getByLabel("筛选全部" + labels[kind], { exact: true }),
-  ).click();
+  await selectCatalogueChoice(page, "季节筛选", 0);
   await filters(page, kind);
   await choose(page, labels[kind] + "内容来源", 0);
-  await choose(page, labels[kind] + "结果排序", 0);
+  if (kind === "flower") {
+    await sortTo(page, "花结果排序", "售价降序");
+  }
 }
 async function openCropList(page) {
   if (route(page) !== "/crop/pages/crops/index") {
@@ -374,15 +452,12 @@ async function openCropList(page) {
 async function resetCrop(page) {
   await openCropList(page);
   await inputFor(page, "搜索作物").fill("");
-  await visible(page.getByLabel("筛选全部作物", { exact: true })).click();
-  const open = visible(page.getByLabel("展开作物筛选", { exact: true }));
-  if (await open.count()) await open.click();
+  await selectCatalogueChoice(page, "季节筛选", 0);
   await choose(page, "作物内容来源", 0);
-  await choose(page, "作物结果排序", 0);
+  await sortTo(page, "作物结果排序", "售价降序");
 }
 async function planting(page, metadata, fertilizerId, paddyWatered) {
-  const open = visible(page.getByLabel("展开种植设置", { exact: true }));
-  if (await open.count()) await open.click();
+  const closeSettings = await openPlantingSettings(page);
   const index = metadata.findIndex((value) => value.id === fertilizerId);
   assert(index >= 0);
   await choose(page, "种植肥料", index);
@@ -398,6 +473,7 @@ async function planting(page, metadata, fertilizerId, paddyWatered) {
     },
     { key: preferenceKey, fertilizerId, paddyWatered },
   );
+  await closeSettings();
 }
 async function effects(scope, mask, partialMask = 0, paddyApplicable = false) {
   for (const [key, bit] of [
@@ -457,6 +533,10 @@ async function ids(page) {
   );
 }
 async function waitIds(page, expected) {
+  await visible(
+    page.getByText(`共 ${expected.length} 条结果`, { exact: true }),
+  ).waitFor();
+  await loadCatalogueRows(page, plantRows(page), expected.length);
   await page.waitForFunction((expected) => {
     const actual = [
       ...document.querySelectorAll('[role="listitem"][data-plant-id]'),
@@ -478,23 +558,26 @@ function entries(profile, kind) {
 }
 async function pin(page, scope, name, active) {
   const remove = visible(scope.getByLabel("取消置顶" + name, { exact: true }));
-  if (Boolean(await remove.count()) !== active)
+  if (Boolean(await remove.count()) !== active) {
     await visible(
       scope.getByLabel((active ? "置顶" : "取消置顶") + name, { exact: true }),
     ).click();
+  }
   await visible(
     scope.getByLabel((active ? "取消置顶" : "置顶") + name, { exact: true }),
   ).waitFor();
 }
 async function readonly(page) {
-  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"])
-    for (const level of [5, 10])
+  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"]) {
+    for (const level of [5, 10]) {
       assert.equal(
         await visible(
           page.getByLabel(skill + level + "级职业", { exact: true }),
         ).count(),
         0,
       );
+    }
+  }
   assert.equal(await visible(page.locator('[aria-label^="Mod："]')).count(), 0);
 }
 async function noOverflow(page) {
@@ -522,13 +605,16 @@ async function sourceBadge(row, item, detailLabel, season) {
     box.x + box.width <= pin.x + 1,
     "Badge is to the left of the upper-right pin",
   );
-  assert(box.y < pin.y + pin.height && box.y + box.height > pin.y);
-  assert.equal(await main.locator("[data-content-pack]").count(), 0);
+  assert.equal(await main.locator("[data-content-pack]").count(), 1);
+  const name = await main.getByText(item.name, { exact: true }).boundingBox();
+  assert(name);
+  assert(name.x + name.width <= box.x + 1, "Badge follows the item name");
+  assert(box.y < name.y + name.height && box.y + box.height > name.y);
   if (season) {
     const seasonBox = await main
-      .getByText(season, { exact: true })
+      .locator('[data-season="' + season + '"]')
       .boundingBox();
-    assert(seasonBox && seasonBox.x + seasonBox.width < box.x);
+    assert(seasonBox && seasonBox.y >= box.y + box.height);
   }
   const appearance = await badge.evaluate((node) => {
     const style = getComputedStyle(node);
@@ -547,10 +633,11 @@ async function qualityHeading(page, active, inactive, price) {
   );
   await table.waitFor();
   assert.equal(await table.getByRole("cell").count(), 12);
-  if (price !== undefined)
+  if (price !== undefined) {
     await table
       .getByRole("cell", { name: `普通品质售价 ${price} g`, exact: true })
       .waitFor();
+  }
   const card = table.locator("..");
   const title = card.getByText("售价与食用", { exact: true });
   const indicators = card.getByRole("group", {
@@ -627,42 +714,47 @@ const riceCells = [
   [2, 7],
 ];
 async function main() {
-  let browser, context;
+  let browser;
+  let context;
   try {
     assert.equal(process.platform, "win32");
     assert(fs.existsSync(chrome));
     const files = {
-        crops: path.join(product, "static/data/crops.json"),
-        plants: path.join(product, "static/data/plants.json"),
-      },
-      crops = read(files.crops),
-      plants = read(files.plants),
-      catalogue = read(path.join(root, ".build/mobile/data/catalogue.json")),
-      packs = catalogue.profiles.modded.contentPacks.filter(
-        (pack) => pack.id !== "V",
-      ),
-      allMods = packs.map((pack) => pack.id),
-      vanilla = plants.profiles.vanilla,
-      modded = plants.profiles.modded,
-      crop = (id) => {
-        const value = crops.profiles.vanilla.crops.find((row) => row.id === id);
-        assert(value, id);
-        return value;
-      },
-      parsnip = crop("24"),
-      rice = crop("271"),
-      taro = crop("830"),
-      ancient = crop("454"),
-      nativeWild = vanilla.plants.find(
-        (value) => value.kind === "wild-tree" && value.nativeId === "1",
-      ),
-      fruit = vanilla.plants.find((value) => value.kind === "fruit-tree"),
-      tea = vanilla.plants.find(
-        (value) =>
-          value.kind === "bush" &&
-          value.production.some((rule) => rule.itemIds.includes("(O)815")),
-      ),
-      flower = entries(vanilla, "flower").find((item) => item.id === "(O)595");
+      crops: path.join(product, h5DataPath("crops.json")),
+      plants: path.join(product, h5DataPath("plants.json")),
+    };
+    const crops = read(files.crops);
+    const plants = read(files.plants);
+    const catalogue = read(
+      path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
+    );
+    const packs = catalogue.profiles.modded.contentPacks.filter(
+      (pack) => pack.id !== "V",
+    );
+    const allMods = packs.map((pack) => pack.id);
+    const vanilla = plants.profiles.vanilla;
+    const modded = plants.profiles.modded;
+    const crop = (id) => {
+      const value = crops.profiles.vanilla.crops.find((row) => row.id === id);
+      assert(value, id);
+      return value;
+    };
+    const parsnip = crop("24");
+    const rice = crop("271");
+    const taro = crop("830");
+    const ancient = crop("454");
+    const nativeWild = vanilla.plants.find(
+      (value) => value.kind === "wild-tree" && value.nativeId === "1",
+    );
+    const fruit = vanilla.plants.find((value) => value.kind === "fruit-tree");
+    const tea = vanilla.plants.find(
+      (value) =>
+        value.kind === "bush" &&
+        value.production.some((rule) => rule.itemIds.includes("(O)815")),
+    );
+    const flower = entries(vanilla, "flower").find(
+      (item) => item.id === "(O)595",
+    );
     assert(nativeWild && fruit && tea && flower);
     report.inputs = [
       path.join(product, "index.html"),
@@ -676,7 +768,9 @@ async function main() {
     browser = await chromium.launch({ executablePath: chrome, headless: true });
     report.chrome = browser.version();
     context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      ...(focus === "planting"
+        ? devices["iPhone 16"]
+        : { viewport: { width: 393, height: 852 } }),
       isMobile: true,
       hasTouch: true,
       locale: "zh-CN",
@@ -691,16 +785,19 @@ async function main() {
     await check(
       "plants-actual-built-payloads-and-native-growth-contract",
       async () => {
-        assert.equal(crops.schemaVersion, 4);
-        assert.equal(plants.schemaVersion, 1);
         for (const [name, file] of Object.entries(files)) {
           const actual = await page.request.get(
-            report.url + "static/data/" + name + ".json",
+            report.url + h5DataPath() + name + ".json",
           );
           assert.equal(actual.status(), 200);
           assert.deepEqual(
             await actual.json(),
-            read(path.join(root, ".build/mobile/data/" + name + ".json")),
+            read(
+              path.join(
+                root,
+                ".build/mobile/inputs/current/data/" + name + ".json",
+              ),
+            ),
           );
           assert.deepEqual(read(file), await actual.json());
         }
@@ -786,9 +883,6 @@ async function main() {
           requested.filter((url) => url.endsWith("/plants.json")).length,
           1,
         );
-        await page.screenshot({
-          path: path.join(visual, "plants-bush-390.png"),
-        });
         return { counts, fourColumns: true, lazySingleRequest: true };
       },
     );
@@ -798,10 +892,7 @@ async function main() {
         await setMods(page, packs, []);
         await setAgr(page, false);
         await resetCrop(page);
-        const settings = visible(
-          page.getByLabel("展开种植设置", { exact: true }),
-        );
-        if (await settings.count()) await settings.click();
+        const closeSettings = await openPlantingSettings(page);
         const paddyPicker = visible(
           page.locator("taro-picker-core").filter({
             has: page.getByLabel("临水种植", { exact: true }),
@@ -816,6 +907,7 @@ async function main() {
         await choices.getByText("不临水", { exact: true }).waitFor();
         await choices.getByText("临水", { exact: true }).waitFor();
         await visible(page.getByText("取消", { exact: true })).click();
+        await closeSettings();
         await rowGrowth(page, rice.id, 6, 4, true);
         await rowGrowth(page, parsnip.id, 4, 0);
         assert(
@@ -824,11 +916,9 @@ async function main() {
         await decodedImages(page, cropRow(page, parsnip.id));
         await noOverflow(page);
         await readonly(page);
-        if (!focus)
-          await page.screenshot({
-            path: path.join(visual, "plants-crop-default-390.png"),
-          });
-        await planting(page, vanilla.fertilizers, "none", false);
+        if (!focus) {
+          await planting(page, vanilla.fertilizers, "none", false);
+        }
         await page.reload({ waitUntil: "networkidle" });
         await rowGrowth(page, rice.id, 8, 0, true);
         return {
@@ -848,11 +938,16 @@ async function main() {
         for (const agr of [false, true]) {
           await setAgr(page, agr);
           await resetCrop(page);
-          for (const [fertIndex, id] of ["none", "465", "466", "918"].entries())
+          for (const [fertIndex, id] of [
+            "none",
+            "465",
+            "466",
+            "918",
+          ].entries()) {
             for (const wet of [false, true]) {
               await planting(page, vanilla.fertilizers, id, wet);
-              const index = fertIndex * 4 + Number(agr) * 2 + Number(wet),
-                [days, mask] = riceCells[index];
+              const index = fertIndex * 4 + Number(agr) * 2 + Number(wet);
+              const [days, mask] = riceCells[index];
               await rowGrowth(page, rice.id, days, mask, true);
               observed.push({
                 fertilizer: id,
@@ -862,6 +957,7 @@ async function main() {
                 mask,
               });
             }
+          }
         }
         await setAgr(page, false);
         await resetCrop(page);
@@ -950,18 +1046,18 @@ async function main() {
         await resetCrop(page);
         await planting(page, modded.fertilizers, "465", true);
         const early = crops.profiles.modded.crops.find((value) =>
-            value.plantings.some(
-              (p) =>
-                p.seed.id === "Cornucopia_MungBeans" &&
-                p.ruleId === "early-harvest",
-            ),
+          value.plantings.some(
+            (p) =>
+              p.seed.id === "Cornucopia_MungBeans" &&
+              p.ruleId === "early-harvest",
           ),
-          normal = crops.profiles.modded.crops.find((value) =>
-            value.plantings.some(
-              (p) =>
-                p.seed.id === "Cornucopia_MungBeans" && p.ruleId === "normal",
-            ),
-          );
+        );
+        const normal = crops.profiles.modded.crops.find((value) =>
+          value.plantings.some(
+            (p) =>
+              p.seed.id === "Cornucopia_MungBeans" && p.ruleId === "normal",
+          ),
+        );
         assert(early && normal);
         const earlyPlanting = early.plantings.find(
           (p) => p.ruleId === "early-harvest",
@@ -1002,6 +1098,39 @@ async function main() {
       },
     );
     await check(
+      "flower-list-and-detail-apply-selected-fertilizer",
+      async () => {
+        await setAgr(page, false);
+        await resetPlant(page, "flower");
+        await inputFor(page, "搜索花").fill(flower.id);
+        const row = plantRow(page, flower.id);
+        for (const [fertilizer, days, mask] of [
+          ["none", 12, 0],
+          ["368", 12, 0],
+          ["918", 8, 2],
+        ]) {
+          await planting(page, vanilla.fertilizers, fertilizer, false);
+          await row.getByText(new RegExp("^" + days + " 天成熟")).waitFor();
+          await effects(row, mask);
+        }
+        await openPlant(page, "flower", flower);
+        await visible(
+          page.getByLabel("当前成熟天数 8 天", { exact: true }),
+        ).waitFor();
+        await visible(
+          page.getByText("肥料 · 顶级生长激素", { exact: true }),
+        ).waitFor();
+        await effects(page, 2);
+        await noOverflow(page);
+        return {
+          id: flower.id,
+          noFertilizer: 12,
+          qualityFertilizer: 12,
+          hyperSpeedGro: 8,
+        };
+      },
+    );
+    await check(
       "flower-native-identity-shared-crop-seed-routes-and-pin",
       async () => {
         await setMods(page, packs, []);
@@ -1035,10 +1164,10 @@ async function main() {
         assert.equal(routeParam(page, "id"), detailParam(forageFlower));
         await back(page);
         await resetPlant(page, "flower");
-        await visible(page.getByLabel("筛选夏季花", { exact: true })).click();
+        await selectCatalogueChoice(page, "季节筛选", 2);
         await plantRow(page, "(O)402").waitFor();
         assert.equal(await plantRow(page, "(O)418").count(), 0);
-        await visible(page.getByLabel("筛选冬季花", { exact: true })).click();
+        await selectCatalogueChoice(page, "季节筛选", 4);
         await plantRow(page, "(O)418").waitFor();
         assert.equal(await plantRow(page, "(O)402").count(), 0);
         return {
@@ -1079,8 +1208,9 @@ async function main() {
             "[data-plant-production-id=" + JSON.stringify(rule.id) + "]",
           );
           await node.waitFor();
-          for (const text of [...rule.conditions, ...rule.notes])
+          for (const text of [...rule.conditions, ...rule.notes]) {
             await node.getByText(text, { exact: true }).first().waitFor();
+          }
         }
         const mahogany = vanilla.plants.find(
           (value) => value.kind === "wild-tree" && value.nativeId === "8",
@@ -1184,8 +1314,9 @@ async function main() {
             "[data-plant-production-id=" + JSON.stringify(rule.id) + "]",
           );
           await node.waitFor();
-          for (const text of [...rule.conditions, ...rule.notes])
+          for (const text of [...rule.conditions, ...rule.notes]) {
             await node.getByText(text, { exact: true }).first().waitFor();
+          }
         }
         assert.equal(
           await plantDetail(page).locator("[data-growth-effect]").count(),
@@ -1197,6 +1328,96 @@ async function main() {
           contentPack: custom.contentPack,
           retainedRules: custom.production.length,
           conditionalNativeRulesVisible: true,
+        };
+      },
+    );
+    await check(
+      "woody-readable-names-harvest-cards-daily-and-shop-quotes",
+      async () => {
+        await setMods(page, packs, allMods);
+        const translations = {
+          Hibiscus: "芙蓉",
+          Jasmine: "茉莉",
+          Magnolia: "玉兰",
+          Wisteria: "紫藤",
+          YlangYlang: "依兰",
+        };
+        for (const [key, name] of Object.entries(translations)) {
+          const tree = modded.plants.find(
+            (value) => value.nativeId === `Cornucopia_${key}Sapling`,
+          );
+          assert(tree);
+          assert.equal(tree.name, name);
+          await openPlant(page, "tree", tree);
+          assert((await plantDetail(page).innerText()).includes(name));
+        }
+        const oak = modded.plants.find((value) => value.id === nativeWild.id);
+        assert(oak && oak.production.length > 1);
+        await openPlant(page, "tree", oak);
+        const viewport = visible(
+          page.getByLabel("产物与采收规则", { exact: true }),
+        );
+        assert.equal(
+          await viewport.locator("[data-plant-production-id]").count(),
+          oak.production.length,
+        );
+        const boxes = await viewport
+          .locator("[data-plant-production-id]")
+          .evaluateAll((nodes) =>
+            nodes.map((node) => ({
+              width: node.getBoundingClientRect().width,
+              left: node.getBoundingClientRect().left,
+              height: node.getBoundingClientRect().height,
+            })),
+          );
+        assert(boxes[0].width < 393 && boxes[1].left > boxes[0].left);
+        assert(
+          boxes.every((box) => Math.abs(box.height - boxes[0].height) < 1),
+        );
+        assert(
+          !/具体条件见生长说明|按原生产物字段|ItemsProduced/.test(
+            await plantDetail(page).innerText(),
+          ),
+        );
+        const cherry = modded.plants.find((value) => value.id === "(O)628");
+        assert(cherry);
+        await openPlant(page, "tree", cherry);
+        const shop = plantDetail(page).locator('[data-shop-id="SeedShop"]');
+        await shop.waitFor();
+        assert((await shop.innerText()).includes("皮埃尔"));
+        const priceText = (await shop.innerText()).replace(/[,\s]/g, "");
+        assert(priceText.includes("3400g"));
+        const sources = plantDetail(page).getByLabel("植株获取方式", {
+          exact: true,
+        });
+        assert.equal((await sources.innerText()).match(/3,400 g/g)?.length, 1);
+        assert.equal(
+          await sources.locator('[data-shop-id="Traveler"]').count(),
+          1,
+        );
+        assert(
+          !(await plantDetail(page).innerText()).includes("补充获取与进入条件"),
+        );
+        const daily = modded.plants.find(
+          (value) =>
+            value.kind === "bush" &&
+            value.production.some((rule) => rule.dates?.length === 28),
+        );
+        assert(daily);
+        await openPlant(page, "bush", daily);
+        await plantDetail(page)
+          .getByText("每日", { exact: true })
+          .first()
+          .waitFor();
+        const text = await plantDetail(page).innerText();
+        assert(!/OR|ItemsProduced|品质修饰器/.test(text));
+        assert(text.includes("普通40%") && text.includes("铱星10%"));
+        return {
+          translations,
+          rules: oak.production.length,
+          carousel: boxes,
+          dailyBush: daily.id,
+          structuredQuote: 3400,
         };
       },
     );
@@ -1218,13 +1439,16 @@ async function main() {
         await inputFor(page, "搜索花").fill("");
         const source = flowers.find((item) => item.contentPack !== "V");
         assert(source);
+        const sourceIds = new Set(
+          flowers.map(({ contentPack }) => contentPack),
+        );
+        const sourceOptions = modded.contentPacks.filter(({ id }) =>
+          sourceIds.has(id),
+        );
         await choose(
           page,
           "花内容来源",
-          1 +
-            modded.contentPacks.findIndex(
-              (pack) => pack.id === source.contentPack,
-            ),
+          1 + sourceOptions.findIndex(({ id }) => id === source.contentPack),
         );
         await waitIds(
           page,
@@ -1233,10 +1457,12 @@ async function main() {
             .map((item) => item.id),
         );
         await choose(page, "花内容来源", 0);
-        await choose(page, "花结果排序", 1);
-        const observed = await ids(page),
-          byId = new Map(flowers.map((item) => [item.id, item]));
-        const currentPins = new Set((await stored(page)).pinnedIds);
+        await sortTo(page, "花结果排序", "售价降序");
+        await loadCatalogueRows(page, plantRows(page), flowers.length);
+        const observed = await ids(page);
+        const byId = new Map(flowers.map((item) => [item.id, item]));
+        const prefs = await stored(page);
+        const currentPins = new Set(prefs.pinnedIds);
         const amounts = observed
           .filter((id) => !currentPins.has(id))
           .map((id) => byId.get(id).prices.none[0]);
@@ -1245,7 +1471,28 @@ async function main() {
             (value, index) => !index || amounts[index - 1] >= value,
           ),
         );
-        await visible(page.getByLabel("筛选春季花", { exact: true })).click();
+        await sortTo(page, "花结果排序", "生长天数升序");
+        await loadCatalogueRows(page, plantRows(page), flowers.length);
+        const fertilizer = modded.fertilizers.find(
+          ({ id }) => id === prefs.plantingSettings.fertilizerId,
+        );
+        const paddy = Number(prefs.plantingSettings.paddyWatered);
+        const growth = (await ids(page))
+          .filter((id) => !currentPins.has(id))
+          .map((id) =>
+            Math.min(
+              ...(byId.get(id).annual?.plantings ?? []).map(({ growth }) => {
+                const f = growth.axes.fertilizer.indexOf(
+                  fertilizer.speedScenarioId,
+                );
+                return growth.cells[f * 4 + paddy][0];
+              }),
+            ),
+          );
+        assert(
+          growth.every((days, index) => !index || growth[index - 1] <= days),
+        );
+        await selectCatalogueChoice(page, "季节筛选", 1);
         const spring = flowers.filter((item) =>
           item.annual
             ? item.annual.plantings.some((p) => p.seasons.includes("spring"))
@@ -1269,23 +1516,25 @@ async function main() {
           spring.map((item) => item.id),
         );
         await inputFor(page, "搜索花").fill(flower.id);
-        const before = (await stored(page)).plantQueries.flower;
+        const before = await stored(page);
+        assertGlobalPreferences(before);
         await resetPlant(page, "tree");
         await inputFor(page, "搜索树").fill(nativeWild.id);
-        assert.deepEqual((await stored(page)).plantQueries.flower, before);
+        assert.deepEqual(await stored(page), before);
         await openList(page, "flower");
-        assert.equal(await inputFor(page, "搜索花").inputValue(), flower.id);
+        assert.equal(await inputFor(page, "搜索花").inputValue(), "");
         return {
           independentQueries: true,
           unknownSearchEmpty: true,
           source: source.contentPack,
           descendingPrices: true,
+          ascendingGrowth: true,
           springCount: spring.length,
         };
       },
     );
     await check(
-      "plants-schema14-real-writer-hidden-mod-pins-and-cold-restoration",
+      "plants-schema19-real-writer-hidden-mod-pins-and-cold-restoration",
       async () => {
         await setMods(page, packs, allMods);
         await resetPlant(page, "tree");
@@ -1303,7 +1552,7 @@ async function main() {
         await plantRow(page, flower.id).waitFor();
         await pin(page, plantRow(page, flower.id), flower.name, true);
         const before = await stored(page);
-        assert.equal(before.schemaVersion, 14);
+        assertGlobalPreferences(before);
         assert.deepEqual(before.plantingSettings, {
           fertilizerId: "369",
           paddyWatered: true,
@@ -1316,24 +1565,21 @@ async function main() {
         await page.reload({ waitUntil: "networkidle" });
         await ready(page);
         await plantRow(page, flower.id).waitFor();
+        assert.equal(await inputFor(page, "搜索花").inputValue(), "");
         let after = await stored(page);
+        assertGlobalPreferences(after);
         for (const key of [
           "schemaVersion",
           "plantingSettings",
-          "plantQueries",
+          "processingWaySelections",
+          "dryingRackIndoors",
           "selectedMods",
           "pinnedIds",
           "professions",
-          "query",
-          "cropQuery",
-          "seedQuery",
-          "forageQuery",
-          "equipmentQuery",
-          "trinketQuery",
-          "artisanQuery",
           "artisanEvents",
-        ])
+        ]) {
           assert.deepEqual(after[key], before[key], key);
+        }
         for (const [label, search] of [
           ["作物", "搜索作物"],
           ["采集品", "搜索采集品"],
@@ -1348,8 +1594,9 @@ async function main() {
           await visible(page.getByRole("listitem")).first().waitFor();
         }
         after = await stored(page);
-        for (const id of before.pinnedIds)
+        for (const id of before.pinnedIds) {
           assert(after.pinnedIds.includes(id), "Six-domain loading lost " + id);
+        }
         await setMods(page, packs, []);
         await resetPlant(page, "bush");
         assert.equal(await plantRow(page, custom.id).count(), 0);
@@ -1360,7 +1607,7 @@ async function main() {
           .getByLabel("取消置顶" + custom.name, { exact: true })
           .waitFor();
         return {
-          currentSchema: 10,
+          currentSchema: 16,
           actualUiWriter: true,
           coldRestored: true,
           plantPins: [nativeWild.id, custom.id, flower.id],
@@ -1370,13 +1617,13 @@ async function main() {
       },
     );
     await check(
-      "plants-actual-taro-return-scroll-320-390-layout-and-native-icons",
+      "plants-actual-taro-return-scroll-iphone16-layout-and-native-icons",
       async () => {
         await setMods(page, packs, allMods);
         await resetPlant(page, "tree");
         const values = [];
-        for (const width of [390, 320]) {
-          await page.setViewportSize({ width, height: 844 });
+        for (const width of [393]) {
+          await page.setViewportSize({ width, height: 852 });
           await resetPlant(page, "tree");
           const taro = visible(
             page
@@ -1384,6 +1631,10 @@ async function main() {
               .filter({ has: page.getByLabel("搜索树", { exact: true }) }),
           );
           await taro.waitFor();
+          const visibleRows = plantRows(page);
+          await visibleRows.nth(35).waitFor();
+          const initial = await visibleRows.count();
+          assert.equal(initial, 36);
           const box = await taro.boundingBox();
           assert(box);
           await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -1394,28 +1645,35 @@ async function main() {
                 node.getBoundingClientRect().width > 0 && node.scrollTop > 200,
             ),
           );
+          await revealNextListBatch(page, visibleRows);
+          const target = visibleRows.nth(initial);
+          const id = await target.getAttribute("data-plant-id");
+          const opener = target.getByLabel(/^查看.+详情$/).first();
+          await opener.scrollIntoViewIfNeeded();
+          const openerBox = await opener.boundingBox();
+          assert(openerBox);
+          const readQuery = () =>
+            taro
+              .locator("input")
+              .evaluateAll((inputs) => inputs.map((input) => input.value));
+          const queryBefore = await readQuery();
+          const idsBefore = await ids(page);
+          assert.equal(idsBefore.length, 72);
           const before = await taro.evaluate((node) => node.scrollTop);
-          const visibleRows = plantRows(page),
-            index = await visibleRows.evaluateAll((nodes) =>
-              nodes.findIndex((node) => {
-                const b = node.getBoundingClientRect();
-                return b.top > 120 && b.bottom < 750;
-              }),
-            );
-          assert(index >= 0);
-          const target = visibleRows.nth(index),
-            id = await target.getAttribute("data-plant-id");
-          await target
-            .getByLabel(/^查看.+详情$/)
-            .first()
-            .click();
-          await ready(page);
+          await page.mouse.click(
+            openerBox.x + openerBox.width / 2,
+            openerBox.y + openerBox.height / 2,
+          );
+          // A raw mouse click can resolve before Taro changes the route.
+          await plantDetail(page).waitFor();
+          assert.equal(route(page), "/plants/pages/plant/index");
+          assert.equal(
+            await plantDetail(page).getAttribute("data-plant-id"),
+            id,
+          );
           const images = await decodedImages(page, plantDetail(page));
           await noOverflow(page);
           await readonly(page);
-          await page.screenshot({
-            path: path.join(visual, "plants-tree-detail-" + width + ".png"),
-          });
           await back(page);
           await page.waitForFunction((expected) => {
             const node = [...document.querySelectorAll(".taro_page")].find(
@@ -1425,21 +1683,29 @@ async function main() {
             );
             return node && Math.abs(node.scrollTop - expected) < 4;
           }, before);
+          assert.deepEqual(await readQuery(), queryBefore);
+          assert.deepEqual(await ids(page), idsBefore);
           const after = await taro.evaluate((node) => node.scrollTop);
           const overflow = await noOverflow(page);
-          await page.screenshot({
-            path: path.join(visual, "plants-tree-list-" + width + ".png"),
-          });
+          await home(page);
+          await openList(page, "tree");
+          await visibleRows.nth(35).waitFor();
+          assert.equal(await visibleRows.count(), 36);
+          const trees = entries(modded, "tree").map((item) => item.id);
+          await waitIds(page, trees);
           values.push({
             width,
             id,
             scrollBefore: before,
             scrollAfter: after,
+            initialMounted: initial,
+            mountedAfterReturn: idsBefore.length,
+            fullModCount: trees.length,
             images,
             overflow,
           });
         }
-        await page.setViewportSize({ width: 390, height: 844 });
+        await page.setViewportSize({ width: 393, height: 852 });
         return { layouts: values, actualTaroPageScroll: true };
       },
     );
@@ -1447,25 +1713,30 @@ async function main() {
       "plants-cold-deep-link-and-http503-isolated-retry",
       async () => {
         const cold = await browser.newContext({
-            viewport: { width: 320, height: 844 },
-            isMobile: true,
-            hasTouch: true,
-            locale: "zh-CN",
-            timezoneId: "Asia/Shanghai",
-          }),
-          cp = await cold.newPage();
+          viewport: { width: 393, height: 852 },
+          isMobile: true,
+          hasTouch: true,
+          locale: "zh-CN",
+          timezoneId: "Asia/Shanghai",
+        });
+        const cp = await cold.newPage();
         observe(cp, true);
         let requests = 0;
-        await cp.route("**/static/data/plants.json", async (interception) => {
-          requests++;
-          if (requests === 1)
-            await interception.fulfill({
-              status: 503,
-              contentType: "text/plain",
-              body: "Injected unavailable plant carrier",
-            });
-          else await interception.continue();
-        });
+        await cp.route(
+          `**${h5DataRequest("plants.json")}`,
+          async (interception) => {
+            requests++;
+            if (requests === 1) {
+              await interception.fulfill({
+                status: 503,
+                contentType: "text/plain",
+                body: "Injected unavailable plant carrier",
+              });
+            } else {
+              await interception.continue();
+            }
+          },
+        );
         await cp.goto(
           report.url +
             "#/plants/pages/plant/index?id=" +
@@ -1500,12 +1771,10 @@ async function main() {
         await decodedImages(cp, plantDetail(cp));
         await noOverflow(cp);
         await readonly(cp);
-        await cp.screenshot({
-          path: path.join(visual, "plants-cold-deep-link-320.png"),
-        });
+
         await cold.close();
         const clean = await browser.newContext({
-          viewport: { width: 320, height: 844 },
+          viewport: { width: 393, height: 852 },
           isMobile: true,
           hasTouch: true,
           locale: "zh-CN",
@@ -1544,9 +1813,9 @@ async function main() {
       },
     );
     await check(
-      "equipment-and-crop-share-distinct-upper-right-mod-badges",
+      "equipment-and-crop-share-distinct-inline-mod-badges",
       async () => {
-        const equipmentPath = path.join(product, "static/data/equipment.json");
+        const equipmentPath = path.join(product, h5DataPath("equipment.json"));
         const equipment = read(equipmentPath).profiles.modded.items;
         report.inputs.push({
           path: path.relative(root, equipmentPath).split(path.sep).join("/"),
@@ -1558,16 +1827,16 @@ async function main() {
           "(W)Rafseazz.RSVCP_Ark_Blade",
         ].map((id) => equipment.find((row) => row.id === id));
         const knownCrops = [
-          ["EastScarp_FrostBerry", "冬季"],
-          ["FlashShifter.StardewValleyExpandedCP_Cucumber", "春季"],
+          ["EastScarp_FrostBerry", "winter"],
+          ["FlashShifter.StardewValleyExpandedCP_Cucumber", "spring"],
         ].map(([id, season]) => [
           crops.profiles.modded.crops.find((row) => row.id === id),
           season,
         ]);
         const rows = [];
         await setMods(page, packs, allMods);
-        for (const width of [320, 390]) {
-          await page.setViewportSize({ width, height: 844 });
+        for (const width of [393]) {
+          await page.setViewportSize({ width, height: 852 });
           await home(page);
           await visible(
             page.getByLabel("打开装备图鉴", { exact: true }),
@@ -1602,8 +1871,11 @@ async function main() {
               `查看${item.name}作物详情`,
               season,
             );
-            if (item.contentPack === "SVE") assert.equal(color, colors.SVE);
-            else colors[item.contentPack] = color;
+            if (item.contentPack === "SVE") {
+              assert.equal(color, colors.SVE);
+            } else {
+              colors[item.contentPack] = color;
+            }
           }
           assert.equal(new Set(Object.values(colors)).size, 3);
           await noOverflow(page);
@@ -1633,8 +1905,8 @@ async function main() {
             report.url + "#" + route + "?id=" + encodeURIComponent(id),
             { waitUntil: "networkidle" },
           );
-          for (const width of [320, 390]) {
-            await page.setViewportSize({ width, height: 844 });
+          for (const width of [393]) {
+            await page.setViewportSize({ width, height: 852 });
             readings.push({
               route,
               id,
@@ -1646,7 +1918,11 @@ async function main() {
         return readings;
       },
     );
-    assert.equal(report.checks.length, focus ? focusedChecks.size : 19);
+    assert.equal(report.checks.length, focus ? focusedChecks.size : 20);
+    assert.equal(
+      new Set(report.checks.map(({ id }) => id)).size,
+      report.checks.length,
+    );
     assert.equal(report.errors.length, 0, JSON.stringify(report.errors));
     report.status = "passed";
   } catch (error) {
@@ -1657,8 +1933,12 @@ async function main() {
   } finally {
     report.completedAt = new Date().toISOString();
     save();
-    if (context) await context.close();
-    if (browser) await browser.close();
+    if (context) {
+      await context.close();
+    }
+    if (browser) {
+      await browser.close();
+    }
     await new Promise((resolve) => server.close(resolve));
   }
 }

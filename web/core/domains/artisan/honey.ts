@@ -1,3 +1,4 @@
+import type { CropSeason } from "../crops/contracts";
 import { artisanWhenMatches, selectArtisanPrice } from "./catalogue";
 import type {
   ArtisanBranch,
@@ -8,9 +9,9 @@ import type {
 } from "./contracts";
 
 export interface HoneyQuery {
+  readonly season: "all" | CropSeason;
   readonly search: string;
   readonly contentPack: string;
-  readonly sort: "name" | "price-asc" | "price-desc";
 }
 
 export interface HoneyEntry {
@@ -30,10 +31,18 @@ export interface HoneyListEntry extends HoneyEntry {
   readonly available: boolean;
 }
 
+interface HoneyIndex {
+  readonly entries: readonly HoneyEntry[];
+  readonly byId: ReadonlyMap<string, HoneyEntry>;
+  readonly searchTerms: ReadonlyMap<string, readonly string[]>;
+}
+
+const honeyIndexes = new WeakMap<MobileArtisanProfile, HoneyIndex>();
+
 export const defaultsHoneyQuery: HoneyQuery = Object.freeze({
+  season: "all",
   search: "",
   contentPack: "all",
-  sort: "name",
 });
 
 export function normalizeHoneyQuery(value: unknown): HoneyQuery {
@@ -42,13 +51,18 @@ export function normalizeHoneyQuery(value: unknown): HoneyQuery {
       ? (value as Record<string, unknown>)
       : {};
   return {
+    season:
+      row.season === "spring" ||
+      row.season === "summer" ||
+      row.season === "fall" ||
+      row.season === "winter"
+        ? row.season
+        : "all",
     search: typeof row.search === "string" ? row.search : "",
     contentPack:
       typeof row.contentPack === "string" && row.contentPack
         ? row.contentPack
         : "all",
-    sort:
-      row.sort === "price-asc" || row.sort === "price-desc" ? row.sort : "name",
   };
 }
 
@@ -87,14 +101,18 @@ export function isHoneyIdentity(value: string): boolean {
  * Derive flavor records from explicit honey membership and native output preserves.
  * Event-dependent production remains in the catalogue when its event is inactive.
  */
-export function honeyEntries(
-  profile: MobileArtisanProfile,
-): readonly HoneyEntry[] {
+function honeyIndex(profile: MobileArtisanProfile): HoneyIndex {
+  const cached = honeyIndexes.get(profile);
+  if (cached) {
+    return cached;
+  }
   const references = new Map(profile.references.map((row) => [row.id, row]));
   const items = new Map(profile.items.map((row) => [row.id, row]));
-  const result: HoneyEntry[] = [];
+  const entries: HoneyEntry[] = [];
   for (const item of profile.items) {
-    if (!item.honey) continue;
+    if (!item.honey) {
+      continue;
+    }
     const itemBranches = profile.branches.filter(
       (branch) => branch.itemId === item.id,
     );
@@ -102,11 +120,19 @@ export function honeyEntries(
       (variant) => variant.itemId === item.id,
     );
     const preserves = new Set<string | null>();
-    for (const branch of itemBranches)
-      for (const row of branch.cases) preserves.add(row.output.preserve);
-    for (const variant of itemVariants)
-      if (variant.sourceKind === "reference") preserves.add(variant.preserve);
-    if (!preserves.size) preserves.add(null);
+    for (const branch of itemBranches) {
+      for (const row of branch.cases) {
+        preserves.add(row.output.preserve);
+      }
+    }
+    for (const variant of itemVariants) {
+      if (variant.sourceKind === "reference") {
+        preserves.add(variant.preserve);
+      }
+    }
+    if (!preserves.size) {
+      preserves.add(null);
+    }
 
     for (const preserve of preserves) {
       const branches = itemBranches
@@ -134,7 +160,7 @@ export function honeyEntries(
         preserve === null
           ? null
           : (references.get(preserve) ?? items.get(preserve));
-      result.push({
+      entries.push({
         id: honeyEntityId(item.id, preserve),
         item,
         preserve,
@@ -151,16 +177,41 @@ export function honeyEntries(
       });
     }
   }
-  return result;
+  const index: HoneyIndex = {
+    entries,
+    byId: new Map(entries.map((entry) => [entry.id, entry])),
+    searchTerms: new Map(
+      entries.map((entry) => [
+        entry.id,
+        [
+          entry.id,
+          entry.item.id,
+          entry.item.name,
+          entry.name,
+          entry.en,
+          entry.preserve,
+          entry.preserve === null ? null : references.get(entry.preserve)?.name,
+        ].flatMap((value) =>
+          value == null ? [] : [value.toLocaleLowerCase("zh-CN")],
+        ),
+      ]),
+    ),
+  };
+  honeyIndexes.set(profile, index);
+  return index;
+}
+
+export function honeyEntries(
+  profile: MobileArtisanProfile,
+): readonly HoneyEntry[] {
+  return honeyIndex(profile).entries;
 }
 
 export function getHoneyDetail(
   profile: MobileArtisanProfile,
   id: string,
 ): HoneyEntry | undefined {
-  return isHoneyIdentity(id)
-    ? honeyEntries(profile).find((entry) => entry.id === id)
-    : undefined;
+  return isHoneyIdentity(id) ? honeyIndex(profile).byId.get(id) : undefined;
 }
 
 export function queryHoney(
@@ -173,27 +224,24 @@ export function queryHoney(
   readonly others: readonly HoneyListEntry[];
   readonly total: number;
 } {
-  const references = new Map(profile.references.map((row) => [row.id, row]));
+  const index = honeyIndex(profile);
+  const { season } = query;
   const search = query.search.trim().toLocaleLowerCase("zh-CN");
-  const rows = honeyEntries(profile)
+  const rows = index.entries
     .filter(
       (entry) =>
+        (season === "all" ||
+          entry.branches.some((branch) =>
+            branch.cases.some((row) =>
+              row.nectarFlowerSeasons?.includes(season),
+            ),
+          )) &&
         (query.contentPack === "all" ||
           entry.contentPack === query.contentPack) &&
         (!search ||
-          [
-            entry.id,
-            entry.item.id,
-            entry.item.name,
-            entry.name,
-            entry.en,
-            entry.preserve,
-            entry.preserve === null
-              ? null
-              : references.get(entry.preserve)?.name,
-          ].some((value) =>
-            value?.toLocaleLowerCase("zh-CN").includes(search),
-          )),
+          index.searchTerms
+            .get(entry.id)
+            ?.some((value) => value.includes(search))),
     )
     .map((entry): HoneyListEntry => {
       const activeCases = new Set(
@@ -238,23 +286,11 @@ export function queryHoney(
       };
     });
   rows.sort((left, right) => {
-    const index = query.sort === "price-desc" ? 1 : 0;
-    const leftPrice = left.priceRange?.[index] ?? null;
-    const rightPrice = right.priceRange?.[index] ?? null;
-    const numeric =
-      query.sort === "name"
-        ? 0
-        : leftPrice === null
-          ? rightPrice === null
-            ? 0
-            : 1
-          : rightPrice === null
-            ? -1
-            : query.sort === "price-desc"
-              ? rightPrice - leftPrice
-              : leftPrice - rightPrice;
+    const leftPrice = left.priceRange?.[1] ?? null;
+    const rightPrice = right.priceRange?.[1] ?? null;
     return (
-      numeric ||
+      Number(leftPrice === null) - Number(rightPrice === null) ||
+      (rightPrice ?? 0) - (leftPrice ?? 0) ||
       left.name.localeCompare(right.name, "zh-CN") ||
       left.id.localeCompare(right.id)
     );

@@ -1,0 +1,315 @@
+.guide-column-tools {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  color: #647460;
+  font-size: 12px;
+  display: flex;
+}
+
+.table-toolbar-right > .guide-column-tools {
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+html body table :is(th, td) {
+  text-align: center !important;
+}
+
+html body table :is(th, td) * {
+  text-align: inherit !important;
+}
+
+html body table[data-guide-table-columns] :is(th, td)[data-column-fixed="1"] {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 4;
+  background: var(--guide-fixed-row-bg, #fff) !important;
+  box-shadow: var(--guide-fixed-shadow, 2px 0 3px #24392518);
+}
+
+html
+  body
+  table[data-guide-table-columns]
+  tbody
+  tr:nth-child(even)
+  > td[data-column-fixed="1"] {
+  background: var(
+    --guide-fixed-even-bg,
+    var(--guide-row-even-bg, #f6f9f4)
+  ) !important;
+}
+
+html body table[data-guide-table-columns] th[data-column-fixed="1"] {
+  z-index: 12;
+  background: var(--guide-fixed-head-bg, #e7eee2) !important;
+}
+
+html
+  body
+  table[data-guide-table-columns]
+  th[data-column-fixed="1"]:is(
+    [aria-sort="ascending"],
+    [aria-sort="descending"]
+  ) {
+  background: var(--guide-fixed-sort-bg, #d3e5c8) !important;
+}
+
+@media print {
+  html body table[data-guide-table-columns] :is(th, td)[data-column-fixed="1"] {
+    position: static !important;
+    left: auto !important;
+    box-shadow: none;
+  }
+}
+
+/* The host arranges real groups; only each group draws a card. */
+html body .guide-control-groups {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px !important;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 12px 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  --guide-filter-height: 40px;
+  --guide-filter-border: var(--guide-control-border, #cbd7cc);
+  --guide-filter-radius: 7px;
+  --guide-filter-padding: 8px 10px;
+  --guide-filter-color: #243c2c;
+}
+
+.guide-control-group {
+  display: flex;
+  flex: 1 1 max-content;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px 16px 16px;
+  border: 1px solid #d8e3d2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px #24392504;
+}
+
+.guide-control-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 32px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e9eee5;
+}
+
+.guide-control-heading > strong {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #35563c;
+  font-weight: 650;
+}
+
+html body .guide-control-group .guide-control-heading > button {
+  box-sizing: border-box;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #55724d;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.guide-control-group .guide-control-heading > button:hover {
+  border-color: #d5e1ce;
+  background: #f3f7ef;
+  color: #35563c;
+}
+
+.guide-control-body {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  min-width: 0;
+}
+
+.guide-control-group .guide-control-body > label,
+.guide-control-group .guide-control-body > .cooking-controls > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #61745c;
+  white-space: normal;
+}
+
+.guide-control-group
+  .guide-control-body
+  label:has(> input:is([type="checkbox"], [type="radio"])) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: #35523a;
+  font-size: 14px;
+}
+
+.guide-control-group .guide-control-body > label > select,
+.guide-control-group .guide-control-body > .cooking-controls > label > select {
+  min-width: 130px;
+  max-width: 280px;
+}
+
+.guide-control-group
+  .guide-control-body
+  :is(select, input:not([type="checkbox"]):not([type="radio"])) {
+  box-sizing: border-box;
+  min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
+  border-color: var(--guide-control-border, #cbd7cc);
+  border-radius: 7px;
+  background: white;
+  color: #243c2c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.guide-control-group .guide-control-body input[type="number"] {
+  width: 110px;
+}
+
+.guide-control-group
+  .guide-control-body
+  :is(.machine-picker, .animal-settings-picker)
+  > summary {
+  box-sizing: border-box;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.guide-control-group .guide-control-body > .device-picker-filter > summary,
+.guide-control-group
+  .guide-control-body
+  > div
+  > .device-picker-filter
+  > summary,
+.guide-control-group
+  .guide-control-body
+  > .cooking-controls
+  > div
+  > .device-picker-filter
+  > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #61745c;
+}
+
+.guide-control-group .device-picker-filter-value {
+  min-height: 40px;
+  color: #243c2c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.guide-control-group .guide-control-body > details {
+  max-width: 100%;
+}
+
+.guide-control-group
+  .guide-control-body
+  > :is(
+    input,
+    [data-role="planting-search-host"],
+    .animal-filter-group,
+    .cooking-search-control
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.guide-control-group .guide-control-body > [data-role="planting-search-host"] {
+  flex: 0 1 280px;
+  width: 280px;
+}
+
+.guide-control-group
+  .guide-control-body
+  > [data-role="planting-search-host"]
+  > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.guide-control-group .guide-control-body > .cooking-controls {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.guide-control-group
+  .guide-control-body
+  > :is(.cooking-required-query, .cooking-query-panel) {
+  flex-basis: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.guide-control-group .guide-control-body > .site-time-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+html body .guide-control-groups[hidden],
+html body .guide-control-group[hidden] {
+  display: none !important;
+}
+
+.guide-control-group .guide-control-body > label:has(> #site-day) {
+  flex-direction: row;
+  align-items: center;
+  min-height: 40px;
+  color: #35523a;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.guide-column-tools[hidden] {
+  display: none;
+}

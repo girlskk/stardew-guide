@@ -1,7 +1,8 @@
+import { useListSession } from "../../platform/list-session";
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useEffect, useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
-import { useMobile } from "../../platform/state";
+import { useEffect, useMemo, useState } from "react";
+
+import { useFishCatalogue } from "../../platform/state";
 import {
   Choice,
   EmptyState,
@@ -10,53 +11,51 @@ import {
   Notice,
   openDetail,
   Page,
-  SectionTitle,
 } from "../../ui/components";
 import { CatalogueCard } from "../../ui/catalogue-card";
 import styles from "../../ui/mobile.module.scss";
-
-const session = { search: "", contentPack: "all", scrollTop: 0 };
+import {
+  CatalogueResultToolbar,
+  CatalogueFilterPanel,
+} from "../../features/catalogue/list-controls";
+import {
+  PlanningFilterGroup,
+  SourceFilterGroup,
+} from "../../features/planning/filter-group";
+import { seasons } from "../../features/fish/labels";
+import { fishLegendaryOptions } from "../../features/fish/legendary-options";
+import {
+  defaultsSiteQuery,
+  queryFishingSites,
+} from "../../../../core/domains/fish/catalogue";
+import { PlanningConditionRow } from "../../features/planning/condition-panel";
+import toolbarStyles from "../../ui/list-toolbar.module.scss";
 
 export default function SitesPage() {
   const { profile, error, loading, retry, preferences, storageError } =
-    useMobile();
-  const [search, setSearch] = useState(session.search);
-  const [source, setSource] = useState(session.contentPack);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
-  });
-  // A source may become unavailable after changing the content environment.
-  const contentPack = profile?.sites.some((site) => site.contentPack === source)
-    ? source
+    useFishCatalogue();
+  const [query, setQuery] = useState(defaultsSiteQuery);
+  const { search, season, legend, method } = query;
+  function update(patch: Partial<typeof query>) {
+    setQuery((current) => ({ ...current, ...patch }));
+  }
+  useListSession(() => setQuery(defaultsSiteQuery));
+  const contentPack = profile?.sites.some(
+    (site) => site.contentPack === query.contentPack,
+  )
+    ? query.contentPack
     : "all";
   useEffect(() => {
-    if (
-      profile &&
-      source !== "all" &&
-      !profile.sites.some((site) => site.contentPack === source)
-    ) {
-      session.contentPack = "all";
-      setSource("all");
+    if (profile && query.contentPack !== contentPack) {
+      setQuery((current) => ({ ...current, contentPack }));
     }
-  }, [profile, source]);
-  const sites = useMemo(() => {
-    const needle = search.trim().toLocaleLowerCase("zh-CN");
-    return (profile?.sites ?? [])
-      .filter(
-        (site) =>
-          (contentPack === "all" || site.contentPack === contentPack) &&
-          `${site.name} ${site.access.routeText} ${site.access.requirementsText}`
-            .toLocaleLowerCase("zh-CN")
-            .includes(needle),
-      )
-      .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
-  }, [profile, search, contentPack]);
+  }, [profile, query.contentPack, contentPack]);
+  const sites = useMemo(
+    () =>
+      profile ? queryFishingSites(profile, { ...query, contentPack }) : [],
+    [profile, query, contentPack],
+  );
+  const filteredFish = season !== "all" || legend !== "all" || method !== "all";
   const sources = [
     { value: "all", label: "全部来源" },
     ...[...new Set(profile?.sites.map((site) => site.contentPack) ?? [])].map(
@@ -78,8 +77,7 @@ export default function SitesPage() {
           placeholder="搜索钓点名称或到达说明"
           value={search}
           onInput={(event) => {
-            session.search = event.detail.value;
-            setSearch(event.detail.value);
+            update({ search: event.detail.value });
           }}
           confirmType="search"
           aria-label="搜索钓点"
@@ -88,29 +86,67 @@ export default function SitesPage() {
           <Button
             className={styles.clearButton}
             onClick={() => {
-              session.search = "";
-              setSearch("");
+              update({ search: "" });
             }}
           >
             清除
           </Button>
         )}
       </View>
-      <View className={styles.filters}>
+      <PlanningConditionRow>
         <Choice
-          label="钓点内容来源"
-          value={contentPack}
-          options={sources}
-          onChange={(value) => {
-            session.contentPack = value;
-            setSource(value);
-          }}
+          compact
+          label="钓点季节"
+          value={season}
+          options={seasons}
+          onChange={(season) => update({ season })}
         />
+        {profile && (
+          <CatalogueFilterPanel
+            id="catalogue-condition-sites"
+            value={{ contentPack, legend, method }}
+            defaults={{
+              contentPack: defaultsSiteQuery.contentPack,
+              legend: defaultsSiteQuery.legend,
+              method: defaultsSiteQuery.method,
+            }}
+            onApply={update}
+          >
+            {(draft, change) => (
+              <>
+                <SourceFilterGroup
+                  single
+                  label="钓点内容来源"
+                  options={sources}
+                  selected={draft.contentPack}
+                  onChange={(contentPack) => change({ contentPack })}
+                />
+                <PlanningFilterGroup
+                  single
+                  label="传说类别"
+                  options={fishLegendaryOptions}
+                  selected={draft.legend}
+                  onChange={(legend) => change({ legend })}
+                />
+                <PlanningFilterGroup
+                  single
+                  label="捕获方式"
+                  options={[
+                    { value: "all", label: "全部" },
+                    { value: "rod", label: "鱼竿" },
+                    { value: "trap", label: "蟹笼" },
+                  ]}
+                  selected={draft.method}
+                  onChange={(method) => change({ method })}
+                />
+              </>
+            )}
+          </CatalogueFilterPanel>
+        )}
+      </PlanningConditionRow>
+      <View className={toolbarStyles.summary}>
+        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
       </View>
-      <Text className={styles.directoryHint}>
-        {modSelectionLabel(preferences.selectedMods)} ·
-        钓点资料查询；各鱼类的捕获条件见详情。
-      </Text>
       {storageError && <Notice>{storageError}</Notice>}
       {loading && !profile && (
         <EmptyState title="正在准备钓点" description="读取水域与进入条件…" />
@@ -120,9 +156,9 @@ export default function SitesPage() {
       )}
       {profile && !error && (
         <>
-          <SectionTitle title="钓点列表" note={`找到 ${sites.length} 处`} />
+          <CatalogueResultToolbar count={sites.length} />
           <View role="list" aria-label="钓点查询结果">
-            {sites.map((site) => (
+            {sites.map(({ site, count }) => (
               <CatalogueCard
                 key={site.id}
                 data-site-id={site.id}
@@ -136,30 +172,39 @@ export default function SitesPage() {
                       <Text className={styles.tag}>原版</Text>
                     )}
                     <Text className={styles.tag}>
-                      {site.fishIds.length} 种关联鱼类
+                      {count} 种{filteredFish ? "匹配鱼类" : "关联鱼类"}
                     </Text>
                   </>
                 }
                 footer={
                   <>
                     <Text>
-                      {site.access.routeText || "到达路径尚未明确记录。"}
+                      {site.access.routeText || site.access.requirementsText}
                     </Text>
-                    {site.access.coverage !== "known" && (
-                      <Text className={styles.siteCoverage}>
-                        进入条件资料尚不完整
-                      </Text>
-                    )}
+                    {site.access.routeText &&
+                      site.access.coverage !== "known" && (
+                        <Text className={styles.siteCoverage}>
+                          进入条件资料尚不完整
+                        </Text>
+                      )}
                   </>
                 }
               />
             ))}
           </View>
           {!sites.length && (
-            <EmptyState
-              title="没有符合条件的钓点"
-              description="试试更短的关键词，或调整内容来源。"
-            />
+            <>
+              <EmptyState
+                title="没有符合条件的钓点"
+                description="试试更短的关键词，或调整季节、来源、传说类别和捕获方式。"
+              />
+              <Button
+                className={styles.linkButton}
+                onClick={() => setQuery(defaultsSiteQuery)}
+              >
+                清空搜索与筛选 →
+              </Button>
+            </>
           )}
         </>
       )}

@@ -1,32 +1,45 @@
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsArtisanQuery } from "../../../../../core/domains/artisan/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
+import { useCallback, useMemo, useState } from "react";
+
 import {
   artisanDevices,
   queryArtisan,
   type ArtisanListEntry,
 } from "../../../../../core/domains/artisan/catalogue";
 import { loadArtisanData } from "../../data";
+import { artisanProductionSummary } from "../../../features/artisan/list-summary";
 import { useMobile } from "../../../platform/state";
 import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
   SectionTitle,
 } from "../../../ui/components";
 import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
+import { ListContinuation } from "../../../ui/list-continuation";
 import styles from "../../../ui/mobile.module.scss";
-const session = { scrollTop: 0, expanded: false };
+
+const pageSize = 36;
+
 function ArtisanRow({
   entry,
+  names,
   pinned,
   togglePin,
 }: {
   entry: ArtisanListEntry;
+  names: ReadonlyMap<string, string>;
   pinned: boolean;
   togglePin: (id: string) => void;
 }) {
@@ -36,6 +49,7 @@ function ArtisanRow({
       data-artisan-id={item.id}
       name={item.name}
       english={item.en}
+      nativeId={item.id}
       icon={item.icon}
       packId={item.contentPack}
       detailLabel={`查看${item.name}工匠物品详情`}
@@ -49,10 +63,10 @@ function ArtisanRow({
         )
       }
       footer={
-        <Text>
-          {entry.production
-            ? "已知生产结果单价范围"
-            : "对象参考，不代表已证生产结果"}
+        <Text data-artisan-summary="true">
+          {entry.branches.length || !entry.byproductMachines.length
+            ? artisanProductionSummary(entry.branches, names)
+            : entry.byproductMachines.join("、") + "加工时可作为副产物获得。"}
         </Text>
       }
     />
@@ -66,20 +80,20 @@ export default function ArtisanListPage() {
     ensureArtisan,
     retryArtisan,
     preferences,
+    queries,
     updateArtisanQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scroll = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scroll.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  const [limit, setLimit] = useState(pageSize);
+  const showMore = useCallback(() => setLimit((count) => count + pageSize), []);
+  function updateQuery(changes: Parameters<typeof updateArtisanQuery>[0]) {
+    updateArtisanQuery(changes);
+    setLimit(pageSize);
+  }
+  useListSession(() => {
     ensureArtisan(loadArtisanData);
-    if (scroll.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scroll.current, duration: 0 });
+    updateQuery({ ...defaultsArtisanQuery });
   });
   const conditions = useMemo(
     () => ({
@@ -100,20 +114,25 @@ export default function ArtisanListPage() {
       artisanProfile
         ? queryArtisan(
             artisanProfile,
-            preferences.artisanQuery,
+            queries.artisanQuery,
             conditions,
             preferences.pinnedIds,
           )
         : null,
-    [
-      artisanProfile,
-      preferences.artisanQuery,
-      conditions,
-      preferences.pinnedIds,
-    ],
+    [artisanProfile, queries.artisanQuery, conditions, preferences.pinnedIds],
   );
   const devices = useMemo(
     () => (artisanProfile ? artisanDevices(artisanProfile) : []),
+    [artisanProfile],
+  );
+  const names = useMemo(
+    () =>
+      new Map(
+        [
+          ...(artisanProfile?.references ?? []),
+          ...(artisanProfile?.items ?? []),
+        ].map(({ id, name }) => [id, name]),
+      ),
     [artisanProfile],
   );
   return (
@@ -125,73 +144,47 @@ export default function ArtisanListPage() {
           className={styles.searchInput}
           placeholder="搜索中文名、英文名或原生物品 ID"
           aria-label="搜索工匠物品"
-          value={preferences.artisanQuery.search}
-          onInput={(event) =>
-            updateArtisanQuery({ search: event.detail.value })
-          }
+          value={queries.artisanQuery.search}
+          onInput={(event) => updateQuery({ search: event.detail.value })}
           confirmType="search"
         />
-        {preferences.artisanQuery.search && (
+        {queries.artisanQuery.search && (
           <Button
             className={styles.clearButton}
             aria-label="清除工匠物品搜索"
-            onClick={() => updateArtisanQuery({ search: "" })}
+            onClick={() => updateQuery({ search: "" })}
           >
             清除
           </Button>
         )}
       </View>
-      <View className={styles.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={expanded ? "收起工匠物品筛选" : "展开工匠物品筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && artisanProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label="工匠物品内容来源"
-            value={preferences.artisanQuery.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...artisanProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateArtisanQuery({ contentPack })}
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="工匠物品设备筛选"
+          value={queries.artisanQuery.deviceId}
+          options={[
+            { value: "all", label: "全部设备" },
+            ...devices.map((device) => ({
+              value: device.id,
+              label: device.name,
+            })),
+          ]}
+          onChange={(deviceId) => updateQuery({ deviceId })}
+        />
+        {artisanProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-artisan-goods"
+            packs={catalogueSourcePacks(
+              artisanProfile.contentPacks,
+              artisanProfile.items,
+            )}
+            value={queries.artisanQuery.contentPack}
+            onApply={(contentPack) => updateQuery({ contentPack })}
           />
-          <Choice
-            label="工匠物品设备筛选"
-            value={preferences.artisanQuery.deviceId}
-            options={[
-              { value: "all", label: "全部设备" },
-              ...devices.map((device) => ({
-                value: device.id,
-                label: device.name,
-              })),
-            ]}
-            onChange={(deviceId) => updateArtisanQuery({ deviceId })}
-          />
-          <Choice
-            label="工匠物品结果排序"
-            value={preferences.artisanQuery.sort}
-            options={[
-              { value: "name", label: "按名称排序" },
-              { value: "price-desc", label: "最高已知单价从高到低" },
-              { value: "price-asc", label: "最低已知单价从低到高" },
-            ]}
-            onChange={(sort) => updateArtisanQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!artisanProfile && !artisanError && (
         <EmptyState
@@ -219,10 +212,11 @@ export default function ArtisanListPage() {
                 note={results.pinned.length + " 种"}
               />
               <View role="list" aria-label="置顶工匠物品">
-                {results.pinned.map((entry) => (
+                {results.pinned.slice(0, limit).map((entry) => (
                   <ArtisanRow
                     key={entry.item.id}
                     entry={entry}
+                    names={names}
                     pinned
                     togglePin={togglePin}
                   />
@@ -230,20 +224,23 @@ export default function ArtisanListPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其它工匠物品" : "工匠物品列表"}
-            note={"找到 " + results.total + " 种"}
-          />
           <View role="list" aria-label="工匠物品查询结果">
-            {results.others.map((entry) => (
-              <ArtisanRow
-                key={entry.item.id}
-                entry={entry}
-                pinned={false}
-                togglePin={togglePin}
-              />
-            ))}
+            {results.others
+              .slice(0, Math.max(0, limit - results.pinned.length))
+              .map((entry) => (
+                <ArtisanRow
+                  key={entry.item.id}
+                  entry={entry}
+                  names={names}
+                  pinned={false}
+                  togglePin={togglePin}
+                />
+              ))}
           </View>
+          <ListContinuation
+            remaining={results.total - limit}
+            onContinue={showMore}
+          />
           {results.total === 0 && (
             <>
               <EmptyState
@@ -254,7 +251,7 @@ export default function ArtisanListPage() {
                 className={styles.linkButton}
                 aria-label="清空工匠物品搜索与筛选"
                 onClick={() =>
-                  updateArtisanQuery({
+                  updateQuery({
                     search: "",
                     contentPack: "all",
                     deviceId: "all",

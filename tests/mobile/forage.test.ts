@@ -25,6 +25,27 @@ const tiller = normalizeProfessions({ farming: { level5: "1", level10: "4" } });
 const botanist = normalizeProfessions({
   foraging: { level5: "13", level10: "16" },
 });
+
+test("forage season and location must match the same visible source rule", () => {
+  const profile = selectForageProfile(fixture(), []);
+  for (const [locationId, season, expected] of [
+    ["Town", "spring", 1],
+    ["Town", "winter", 0],
+    ["Beach", "spring", 0],
+    ["Beach", "winter", 1],
+    ["Custom_A", "fall", 0],
+  ] as const) {
+    assert.equal(
+      queryForage(
+        profile,
+        { ...defaultsForageQuery, locationId, season },
+        none,
+        [],
+      ).total,
+      expected,
+    );
+  }
+});
 const source = (
   id: string,
   locationId: string,
@@ -78,7 +99,6 @@ function fixture(): MobileForageData {
     notes: ["Partial by explicit input scope."],
   };
   return {
-    schemaVersion: 1,
     profiles: {
       vanilla: {
         profile: "vanilla",
@@ -137,7 +157,10 @@ function fixture(): MobileForageData {
 
 test("forage entry validation retains real payload native values and explicit source conditions", () => {
   const payload = JSON.parse(
-    readFileSync(path.resolve(".build/mobile/data/forage.json"), "utf8"),
+    readFileSync(
+      path.resolve(".build/mobile/inputs/current/data/forage.json"),
+      "utf8",
+    ),
   ) as unknown;
   const data = parseMobileForageData(payload);
   assert(data.profiles.vanilla.items.length > 0);
@@ -177,9 +200,9 @@ test("forage entry validation retains real payload native values and explicit so
   );
 });
 
-test("forage entry validation rejects wrong schema, native identity and invalid dependencies", () => {
+test("forage entry validation rejects unknown fields, bad identities and invalid dependencies", () => {
   const cases: readonly ((data: MobileForageData) => unknown)[] = [
-    (data) => ({ ...data, schemaVersion: 2 }),
+    (data) => ({ ...data, obsolete: true }),
     (data) => ({
       ...data,
       profiles: {
@@ -227,11 +250,12 @@ test("forage entry validation rejects wrong schema, native identity and invalid 
       },
     }),
   ];
-  for (const change of cases)
+  for (const change of cases) {
     assert.throws(
       () => parseMobileForageData(change(fixture())),
       /采集品资料合同不合法/,
     );
+  }
 });
 
 test("forage validation rejects duplicate entity/source/use IDs and invalid numerical values", () => {
@@ -266,7 +290,7 @@ test("forage validation rejects duplicate entity/source/use IDs and invalid nume
     () => parseMobileForageData(replace([{ ...item, uses: [use, use] }])),
     /duplicate/,
   );
-  for (const value of [NaN, Infinity, -Infinity, 1.5, -1])
+  for (const value of [NaN, Infinity, -Infinity, 1.5, -1]) {
     assert.throws(
       () =>
         parseMobileForageData(
@@ -276,6 +300,7 @@ test("forage validation rejects duplicate entity/source/use IDs and invalid nume
         ),
       /采集品资料合同不合法/,
     );
+  }
   assert.throws(
     () =>
       parseMobileForageData(

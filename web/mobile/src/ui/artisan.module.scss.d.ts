@@ -6,8 +6,24 @@ declare const styles: Readonly<
     | "caseHeading"
     | "condition"
     | "branch"
+    | "productionCard"
+    | "productionCase"
+    | "productionSummary"
+    | "summaryFact"
+    | "summaryLabel"
+    | "summaryValue"
+    | "productionNotes"
+    | "notesToggle"
     | "sourceLink"
-    | "effects",
+    | "inlineControl"
+    | "inlinePicker"
+    | "inlinePickerButton"
+    | "inputAmount"
+    | "quantity"
+    | "effects"
+    | "effectQualities"
+    | "effectQuality"
+    | "effectQualityActive",
     string
   >
 >;

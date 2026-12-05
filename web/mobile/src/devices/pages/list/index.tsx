@@ -1,15 +1,28 @@
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
-import { queryDevices } from "../../../../../core/domains/devices/catalogue";
-import type { Device } from "../../../../../core/domains/devices/contracts";
+import { useMemo } from "react";
+import {
+  defaultsDeviceQuery,
+  deviceMatchesUnlock,
+  queryDevices,
+} from "../../../../../core/domains/devices/catalogue";
+import type {
+  Device,
+  DeviceQuery,
+} from "../../../../../core/domains/devices/contracts";
+import { skills } from "../../../../../core/domains/professions/catalogue";
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
 import { useMobile } from "../../../platform/state";
 import { CatalogueCard } from "../../../ui/catalogue-card";
 import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
@@ -20,7 +33,14 @@ import deviceStyles from "../../../ui/devices.module.scss";
 import { deviceKindLabel } from "../../../features/devices/presentation";
 import { loadDevicesData } from "../../data";
 
-const session = { expanded: false, scrollTop: 0 };
+const unlockOptions: readonly {
+  value: DeviceQuery["unlock"];
+  label: string;
+}[] = [
+  { value: "all", label: "全部职业" },
+  ...skills.map(({ id, name }) => ({ value: id, label: name })),
+  { value: "other", label: "其他" },
+];
 
 function DeviceCard({
   device,
@@ -36,6 +56,7 @@ function DeviceCard({
       data-device-id={device.id}
       name={device.name}
       english={device.en}
+      nativeId={device.id}
       icon={device.icon}
       iconFit="aspectFit"
       packId={device.contentPack}
@@ -60,22 +81,27 @@ export default function DeviceListPage() {
     ensureDevices,
     retryDevices,
     preferences,
+    queries,
     updateDeviceQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  useListSession(() => {
     ensureDevices(loadDevicesData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateDeviceQuery({ ...defaultsDeviceQuery });
   });
-  const query = preferences.deviceQuery;
+  const query = queries.deviceQuery;
+  const unlockChoices = useMemo(
+    () =>
+      unlockOptions.filter(
+        ({ value }) =>
+          value === "all" ||
+          devicesProfile?.devices.some((device) =>
+            deviceMatchesUnlock(device, value),
+          ),
+      ),
+    [devicesProfile],
+  );
   const results = useMemo(
     () =>
       devicesProfile
@@ -107,44 +133,27 @@ export default function DeviceListPage() {
           </Button>
         )}
       </View>
-      <View className={styles.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={expanded ? "收起设备筛选" : "展开设备筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && devicesProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label="设备内容来源"
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="配方解锁职业"
+          value={query.unlock}
+          options={unlockChoices}
+          onChange={(unlock) => updateDeviceQuery({ unlock })}
+        />
+        {devicesProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-devices"
+            packs={catalogueSourcePacks(
+              devicesProfile.contentPacks,
+              devicesProfile.devices,
+            )}
             value={query.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...devicesProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateDeviceQuery({ contentPack })}
+            onApply={(contentPack) => updateDeviceQuery({ contentPack })}
           />
-          <Choice
-            label="设备结果排序"
-            value={query.sort}
-            options={[
-              { value: "name", label: "按名称升序" },
-              { value: "name-desc", label: "按名称降序" },
-            ]}
-            onChange={(sort) => updateDeviceQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!devicesProfile && !devicesError && (
         <EmptyState
@@ -183,10 +192,6 @@ export default function DeviceListPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其他设备" : "设备列表"}
-            note={`找到 ${results.total} 项`}
-          />
           <View role="list" aria-label="设备查询结果">
             {results.others.map((device) => (
               <DeviceCard
@@ -201,13 +206,11 @@ export default function DeviceListPage() {
             <>
               <EmptyState
                 title="没有符合条件的设备"
-                description="试试更短的关键词，或调整内容来源。"
+                description="试试更短的关键词，或调整配方解锁职业与来源。"
               />
               <Button
                 className={styles.linkButton}
-                onClick={() =>
-                  updateDeviceQuery({ search: "", contentPack: "all" })
-                }
+                onClick={() => updateDeviceQuery(defaultsDeviceQuery)}
               >
                 清空搜索与筛选 →
               </Button>

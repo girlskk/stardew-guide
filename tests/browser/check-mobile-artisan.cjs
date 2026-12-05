@@ -1,73 +1,160 @@
-/* Actual built H5 artisan journeys; source modules are never overlaid. */
 "use strict";
+const {
+  selectCatalogueSource,
+} = require("../helpers/mobile-catalogue-controls.cjs");
+/* Actual built H5 artisan journeys; source modules are never overlaid. */
+const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const { loadCatalogueRows } = require("../helpers/mobile-list-controls.cjs");
+function assertNoStoredQueries(value) {
+  for (const key of [
+    "query",
+    "cropQuery",
+    "seedQuery",
+    "forageQuery",
+    "equipmentQuery",
+    "trinketQuery",
+    "artisanQuery",
+    "honeyQuery",
+    "deviceQuery",
+    "animalQuery",
+    "animalProductQuery",
+    "plantQueries",
+  ]) {
+    assert(
+      !Object.hasOwn(value, key),
+      `Transient query leaked into preferences: ${key}`,
+    );
+  }
+}
+
 const {
   selectMods: selectSettingsMods,
   setSettingsSwitch,
 } = require("../helpers/mobile-settings.cjs");
-const assert = require("node:assert/strict"),
-  fs = require("node:fs"),
-  http = require("node:http"),
-  path = require("node:path"),
-  { randomUUID } = require("node:crypto"),
-  { gunzipSync } = require("node:zlib"),
-  { listenHttp } = require("../helpers/listen-http.cjs");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { gunzipSync } = require("node:zlib");
+const { listenHttp } = require("../helpers/listen-http.cjs");
 const args = {};
 for (let index = 2; index < process.argv.length; index += 2) {
   assert(
-    ["--chrome", "--playwright", "--output", "--run-id", "--resume"].includes(
-      process.argv[index],
-    ),
+    [
+      "--chrome",
+      "--playwright",
+      "--output",
+      "--run-id",
+      "--resume",
+      "--focus",
+    ].includes(process.argv[index]),
   );
   assert(process.argv[index + 1]);
   args[process.argv[index]] = process.argv[index + 1];
 }
-const { chromium } = require(args["--playwright"] || "playwright"),
-  root = path.resolve(__dirname, "../.."),
-  product = path.join(root, ".build/mobile/h5"),
-  visual = path.join(root, ".build/mobile/visual"),
-  output =
-    args["--output"] ||
-    path.join(root, "outputs/checks/current/mobile-artisan-browser.json"),
-  chrome =
-    args["--chrome"] ||
-    process.env.CHROME_PATH ||
-    "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const focus = args["--focus"];
+const refreshPreferences = focus === "preferences";
+const preferencesCheck =
+  "artisan-v19-real-writer-durable-pins-and-transient-domain-queries";
+const fullCheckCount = 20;
+assert(
+  focus === undefined ||
+    refreshPreferences ||
+    ["flavor-and-effects", "sources-and-prices", "continuation"].includes(
+      focus,
+    ),
+);
+assert(!focus || refreshPreferences === Boolean(args["--resume"]));
+const focusedChecks = new Set([
+  "artisan-built-carrier-independent-lossless-decode",
+  "artisan-native-independent-price-recovery-counts-and-qualities",
+  "artisan-finished-flavor-and-quality-buff-card",
+]);
+const continuationChecks = new Set([
+  "artisan-active-home-four-columns-and-complete-native-lists",
+  "artisan-real-search-source-device-and-price-sorting",
+]);
+const { chromium, devices } = require(args["--playwright"] || "playwright");
+const root = path.resolve(__dirname, "../..");
+const product = path.join(root, ".build/mobile/h5/current");
+const output =
+  args["--output"] ||
+  path.join(root, ".build/mobile/h5/validation/mobile-artisan-browser.json");
+const chrome =
+  args["--chrome"] ||
+  process.env.CHROME_PATH ||
+  "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const report = {
   runId: args["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
   target: "built H5",
-  artifact: ".build/mobile/h5/index.html",
+  artifact: ".build/mobile/h5/current/index.html",
   scope:
-    "artisan native processing, complete conditions, lossless gzip carrier, six-domain v10 preferences, isolated loading and actual Taro scrolling",
+    focus === "sources-and-prices"
+      ? "iPhone 16 portrait, audited byproduct sources and origin-sensitive aged prices"
+      : focus === "continuation"
+        ? "iPhone 16 portrait artisan first batch, exhaustive scroll " +
+          "continuation, search, source, device, and price ordering"
+        : focus && !refreshPreferences
+          ? "iPhone 16 portrait, finished flavor, output quality effects and shipped price and recovery facts"
+          : "iPhone 16 portrait artisan processing, row-level equipment, input and " +
+            "quality selection, lossless gzip carrier, isolated loading and actual " +
+            "Taro scrolling",
   node: process.version,
   checks: [],
   errors: [],
   expectedFailures: [],
   status: "running",
 };
+const handset = {
+  ...devices["iPhone 16"],
+  viewport: { width: 393, height: 852 },
+};
 const retained = new Map();
+let preferenceRefreshInputs;
 if (args["--resume"]) {
   const prior = JSON.parse(fs.readFileSync(args["--resume"], "utf8"));
   assert(["passed", "failed"].includes(prior.status));
+  if (refreshPreferences) {
+    assert.equal(prior.status, "passed");
+    assert.equal(prior.checks.length, fullCheckCount);
+    assert(prior.checks.every((value) => value.status === "passed"));
+    assert(prior.checks.some((value) => value.id === preferencesCheck));
+    preferenceRefreshInputs = prior.inputs;
+  }
+  const failedIndex = prior.checks.findIndex(
+    (value) => value.status === "failed",
+  );
   const failedAt =
-    prior.status === "passed"
+    prior.status === "passed" || failedIndex < 0
       ? prior.checks.length
-      : prior.checks.length === 0
-        ? 0
-        : prior.checks.findIndex((value) => value.status === "failed");
+      : failedIndex;
+  if (prior.status === "failed" && failedIndex < 0) {
+    assert.equal(
+      prior.errors.length,
+      0,
+      "A run with uncaught browser errors must be investigated before retention",
+    );
+  }
   assert(failedAt >= 0);
-  for (const value of prior.checks.slice(0, failedAt))
+  for (const value of prior.checks.slice(0, failedAt)) {
+    if (refreshPreferences && value.id === preferencesCheck) {
+      continue;
+    }
     retained.set(value.id, {
       ...value,
       retainedFromRun: value.retainedFromRun || prior.runId,
       originalInputs: value.originalInputs || prior.inputs,
     });
+  }
   report.previousAttempts = [
     ...(prior.previousAttempts || []),
     {
       runId: prior.runId,
       status: prior.status,
       completedAt: prior.completedAt,
+      rerunCheck: refreshPreferences ? preferencesCheck : undefined,
       failedCheck: prior.checks[failedAt]?.id,
       message: (prior.checks[failedAt]?.message ?? prior.message)?.split(
         "\n",
@@ -85,27 +172,33 @@ if (args["--resume"]) {
   }));
 }
 fs.mkdirSync(path.dirname(output), { recursive: true });
-const save = () => fs.writeFileSync(output, JSON.stringify(report, null, 2));
-const visible = (locator) => locator.filter({ visible: true }),
-  route = (page) => new URL(page.url()).hash.replace(/^#/, "").split("?")[0],
-  inputFor = (page, label) =>
-    visible(page.getByLabel(label, { exact: true })).locator("input"),
-  detail = (page) => visible(page.getByLabel("工匠物品详情", { exact: true })),
-  entries = (page) =>
-    visible(page.locator('[role="listitem"][data-artisan-id]')),
-  row = (page, id) =>
-    visible(
-      page.locator(
-        '[role="listitem"][data-artisan-id=' + JSON.stringify(id) + "]",
-      ),
+const save = () => {
+  if (refreshPreferences && report.status !== "passed") {
+    return;
+  }
+  fs.writeFileSync(output, JSON.stringify(report, null, 2));
+};
+const visible = (locator) => locator.filter({ visible: true });
+const route = (page) =>
+  new URL(page.url()).hash.replace(/^#/, "").split("?")[0];
+const inputFor = (page, label) =>
+  visible(page.getByLabel(label, { exact: true })).locator("input");
+const detail = (page) =>
+  visible(page.getByLabel("工匠物品详情", { exact: true }));
+const entries = (page) =>
+  visible(page.locator('[role="listitem"][data-artisan-id]'));
+const row = (page, id) =>
+  visible(
+    page.locator(
+      '[role="listitem"][data-artisan-id=' + JSON.stringify(id) + "]",
     ),
-  stored = (page) =>
-    page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
-          ?.data,
-    ),
-  read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+  );
+const stored = (page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))?.data,
+  );
+const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -119,7 +212,9 @@ const server = http.createServer((request, response) => {
     const url = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
-    if (url === "/favicon.ico") return void response.writeHead(204).end();
+    if (url === "/favicon.ico") {
+      return void response.writeHead(204).end();
+    }
     const file = path.resolve(
       product,
       "." + (url === "/" ? "/index.html" : url),
@@ -128,8 +223,9 @@ const server = http.createServer((request, response) => {
       !file.startsWith(product + path.sep) ||
       !fs.existsSync(file) ||
       !fs.statSync(file).isFile()
-    )
+    ) {
       return void response.writeHead(404).end("Not found");
+    }
     response.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
     });
@@ -139,6 +235,21 @@ const server = http.createServer((request, response) => {
   }
 });
 async function check(id, action) {
+  if (focus === "flavor-and-effects" && !focusedChecks.has(id)) {
+    return;
+  }
+  if (focus === "continuation" && !continuationChecks.has(id)) {
+    return;
+  }
+  if (
+    focus === "sources-and-prices" &&
+    ![
+      "artisan-built-carrier-independent-lossless-decode",
+      "artisan-audited-production-sources-and-prices",
+    ].includes(id)
+  ) {
+    return;
+  }
   if (retained.has(id)) {
     report.checks.push(retained.get(id));
     save();
@@ -157,11 +268,11 @@ async function check(id, action) {
   }
 }
 function decodeCarrier(value) {
-  assert.deepEqual(
-    Object.keys(value).sort(),
-    ["schemaVersion", "encoding", "jsonBytes", "data"].sort(),
-  );
-  assert.equal(value.schemaVersion, 1);
+  assert.deepEqual(Object.keys(value).sort(), [
+    "data",
+    "encoding",
+    "jsonBytes",
+  ]);
   assert.equal(value.encoding, "gzip-base64");
   assert(Number.isInteger(value.jsonBytes) && value.jsonBytes > 0);
   assert.equal(typeof value.data, "string");
@@ -180,22 +291,24 @@ async function observe(page, expected = false) {
       !(
         expected &&
         response.status() === 503 &&
-        response.url().endsWith("/static/data/artisan.packed.json")
+        response.url().endsWith(h5DataRequest("artisan.packed.json"))
       )
-    )
+    ) {
       report.errors.push({
         type: "http",
         status: response.status(),
         url: response.url(),
       });
+    }
   });
   page.on("requestfailed", (request) => {
-    if (request.failure()?.errorText !== "net::ERR_ABORTED")
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") {
       report.errors.push({
         type: "requestfailed",
         url: request.url(),
         message: request.failure()?.errorText,
       });
+    }
   });
 }
 async function home(page) {
@@ -211,7 +324,9 @@ async function home(page) {
         .last()
         .click();
       await visible(page.getByLabel("搜索图鉴分类", { exact: true })).waitFor();
-    } else await back(page);
+    } else {
+      await back(page);
+    }
   }
   throw Error("Cannot restore catalogue through visible navigation");
 }
@@ -225,18 +340,13 @@ async function openList(page) {
 async function search(page, text) {
   await inputFor(page, "搜索工匠物品").fill(text);
 }
-async function filters(page) {
-  const button = visible(page.getByLabel("展开工匠物品筛选", { exact: true }));
-  if (await button.count()) await button.click();
-  await visible(page.getByLabel("工匠物品结果排序", { exact: true })).waitFor();
-}
 async function choose(page, label, index) {
-  const picker = visible(
-    page
-      .locator("taro-picker-core")
-      .filter({ has: page.getByLabel(label, { exact: true }) }),
-  );
-  await picker.getByLabel(label, { exact: true }).click();
+  if (label.includes("内容来源")) {
+    return selectCatalogueSource(page, index);
+  }
+  const control = visible(page.getByLabel(label, { exact: true }));
+  const picker = control.locator("xpath=ancestor::taro-picker-core[1]");
+  await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
   await group.hover();
@@ -284,10 +394,10 @@ async function choose(page, label, index) {
 async function reset(page) {
   await openList(page);
   await search(page, "");
-  await filters(page);
-  await choose(page, "工匠物品内容来源", 0);
+  if (await visible(page.getByLabel("其他筛选", { exact: true })).count()) {
+    await choose(page, "工匠物品内容来源", 0);
+  }
   await choose(page, "工匠物品设备筛选", 0);
-  await choose(page, "工匠物品结果排序", 0);
 }
 async function openItem(page, item) {
   await reset(page);
@@ -338,14 +448,16 @@ async function mods(page, packs, selected) {
   await selectSettingsMods(page, packs, selected);
 }
 async function readonly(page) {
-  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"])
-    for (const level of [5, 10])
+  for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"]) {
+    for (const level of [5, 10]) {
       assert.equal(
         await visible(
           page.getByLabel(`${skill}${level}级职业`, { exact: true }),
         ).count(),
         0,
       );
+    }
+  }
   assert.equal(await visible(page.locator('[aria-label^="Mod："]')).count(), 0);
   for (const label of [
     "熊的知识",
@@ -355,13 +467,15 @@ async function readonly(page) {
     "摩根畜产品奖励（当前玩家）",
     "玛妮奶酪奖励",
     "蜂蜜加工邮件（Sig）",
-  ])
+  ]) {
     assert.equal(
       await visible(page.getByLabel(label, { exact: true })).count(),
       0,
     );
+  }
 }
 async function waitIds(page, expected) {
+  await loadCatalogueRows(page, entries(page), expected.length);
   await page.waitForFunction((expected) => {
     const actual = [
       ...document.querySelectorAll('[role="listitem"][data-artisan-id]'),
@@ -449,8 +563,9 @@ function nativeExpectations(data) {
   }
   const poison = productionVariants(profile, "(O)SmokedFish", "(O)128", 0);
   assert(poison.length);
-  for (const value of poison)
+  for (const value of poison) {
     assert.deepEqual(value.restoration, { energy: -100, health: 0 });
+  }
   const cases = (id, machine, input) =>
     profile.branches
       .filter((branch) => branch.itemId === id && branch.machineId === machine)
@@ -503,15 +618,16 @@ function nativeExpectations(data) {
     for (const [index, quality] of [1, 2, 4].entries()) {
       const rows = aged.filter(({ value }) => value.output.quality === quality);
       assert(rows.length);
-      for (const { value } of rows)
+      for (const { value } of rows) {
         assert.equal(value.time.agingDays, days[index]);
+      }
     }
   }
   const honey = profile.branches.filter(
     (branch) => branch.itemId === "(O)340" && branch.machineId === "(BC)10",
   );
   assert(honey.length);
-  for (const branch of honey)
+  for (const branch of honey) {
     for (const value of branch.cases) {
       assert.equal(branch.inputRole, "nearby-flower");
       assert(value.input.count === null || value.input.count === 0);
@@ -520,6 +636,7 @@ function nativeExpectations(data) {
       assert.equal(value.output.quality, 0);
       assert.equal(value.extraInputs.length, 0);
     }
+  }
   return {
     counts: { vanilla: 23, modded: 152 },
     values: evidence,
@@ -533,18 +650,23 @@ function nativeExpectations(data) {
 }
 
 function sourceProfile(data, selected = []) {
-  if (!selected.length) return data.profiles.vanilla;
-  const source = data.profiles.modded,
-    allowed = new Set(["V", ...selected]),
-    supports = (values) => values.every((value) => allowed.has(value));
+  if (!selected.length) {
+    return data.profiles.vanilla;
+  }
+  const source = data.profiles.modded;
+  const allowed = new Set(["V", ...selected]);
+  const supports = (values) => values.every((value) => allowed.has(value));
   const items = source.items.filter(
-      (item) => allowed.has(item.contentPack) && supports(item.requires),
-    ),
-    itemIds = new Set(items.map((item) => item.id)),
-    references = source.references.filter((item) =>
-      allowed.has(item.contentPack),
-    ),
-    referenceIds = new Set([...itemIds, ...references.map((item) => item.id)]);
+    (item) => allowed.has(item.contentPack) && supports(item.requires),
+  );
+  const itemIds = new Set(items.map((item) => item.id));
+  const references = source.references.filter((item) =>
+    allowed.has(item.contentPack),
+  );
+  const referenceIds = new Set([
+    ...itemIds,
+    ...references.map((item) => item.id),
+  ]);
   const branches = source.branches
     .filter(
       (branch) => itemIds.has(branch.itemId) && supports(branch.contentPacks),
@@ -585,6 +707,20 @@ const branchNode = (page, id) =>
   detail(page).locator("[data-artisan-branch-id=" + JSON.stringify(id) + "]");
 const caseNode = (page, id) =>
   detail(page).locator("[data-artisan-case-id=" + JSON.stringify(id) + "]");
+async function productionNotes(page, id) {
+  const scope = branchNode(page, id);
+  const toggle = scope.getByLabel(/展开生产说明|收起生产说明/);
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await toggle.click();
+  }
+  return scope.getByRole("region", { name: "生产说明", exact: true });
+}
+const productionInput = (page) =>
+  detail(page).locator("[data-artisan-machine-id]");
+const matchingInput = (branch, value, itemId, preserve, role) =>
+  branch.inputRole === role &&
+  value.input.itemId === itemId &&
+  value.input.preserve === preserve;
 async function selectInput(
   page,
   profile,
@@ -593,12 +729,42 @@ async function selectInput(
   quality = 0,
   preserve = null,
   role = "drop-in",
+  machineId,
 ) {
-  const branches = profile.branches.filter(
-      (branch) => branch.itemId === itemId,
-    ),
-    options = new Map();
-  for (const branch of branches)
+  const itemBranches = profile.branches.filter(
+    (branch) => branch.itemId === itemId,
+  );
+  const machines = [...new Set(itemBranches.map((branch) => branch.machineId))];
+  const currentMachine = await productionInput(page).getAttribute(
+    "data-artisan-machine-id",
+  );
+  const supportsInput = (id) =>
+    itemBranches.some(
+      (branch) =>
+        branch.machineId === id &&
+        branch.cases.some(
+          (value) =>
+            matchingInput(branch, value, inputItemId, preserve, role) &&
+            value.input.quality === quality,
+        ),
+    );
+  const targetMachine =
+    machineId ??
+    (supportsInput(currentMachine)
+      ? currentMachine
+      : machines.find(supportsInput));
+  const branches = itemBranches.filter(
+    (branch) => branch.machineId === targetMachine,
+  );
+  const options = new Map();
+  assert(
+    supportsInput(targetMachine),
+    "Input and quality are supported by the selected device",
+  );
+  if (targetMachine !== currentMachine) {
+    await choose(page, "切换加工设备", machines.indexOf(targetMachine));
+  }
+  for (const branch of branches) {
     for (const value of branch.cases) {
       const key = JSON.stringify([
         "artisan-input",
@@ -612,25 +778,29 @@ async function selectInput(
         preserve: value.input.preserve,
       });
     }
-  const ordered = [...options],
-    index = ordered.findIndex(
-      ([, value]) =>
-        value.role === role &&
-        value.itemId === inputItemId &&
-        value.preserve === preserve,
-    );
+  }
+  const ordered = [...options];
+  const index = ordered.findIndex(
+    ([, value]) =>
+      value.role === role &&
+      value.itemId === inputItemId &&
+      value.preserve === preserve,
+  );
   assert(
     index >= 0,
     `Missing native input ${itemId}: ${inputItemId} / ${preserve} / ${role}`,
   );
-  await choose(page, "原料变体", index);
+  const inputId = ordered[index][0];
+  if (
+    (await productionInput(page).getAttribute("data-artisan-input-id")) !==
+    inputId
+  ) {
+    await choose(page, "切换投入原料", index);
+  }
   const matches = branches.flatMap((branch) =>
     branch.cases
-      .filter(
-        (value) =>
-          branch.inputRole === role &&
-          value.input.itemId === inputItemId &&
-          value.input.preserve === preserve,
+      .filter((value) =>
+        matchingInput(branch, value, inputItemId, preserve, role),
       )
       .map((value) => ({ branch, value })),
   );
@@ -638,8 +808,20 @@ async function selectInput(
     matches.some(({ value }) => value.input.quality === q),
   );
   assert(supported.includes(quality));
-  if (supported.length > 1)
-    await choose(page, "投入品质", supported.indexOf(quality));
+  const qualityPicker = productionInput(page).getByLabel("切换投入品质", {
+    exact: true,
+  });
+  if (await qualityPicker.count()) {
+    if (
+      (await productionInput(page).getAttribute(
+        "data-artisan-input-quality",
+      )) !== String(quality)
+    ) {
+      await choose(page, "切换投入品质", supported.indexOf(quality));
+    }
+  } else {
+    quality = supported[0];
+  }
   const current = matches.filter(
     ({ value }) => value.input.quality === quality,
   );
@@ -653,6 +835,18 @@ async function selectInput(
     },
     current.map(({ value }) => value.id),
   );
+  assert.equal(
+    await productionInput(page).getAttribute("data-artisan-machine-id"),
+    targetMachine,
+  );
+  assert.equal(
+    await productionInput(page).getAttribute("data-artisan-input-id"),
+    inputId,
+  );
+  assert.equal(
+    await productionInput(page).getAttribute("data-artisan-input-quality"),
+    String(quality),
+  );
   return current;
 }
 async function matrix(scope, values, states) {
@@ -663,21 +857,24 @@ async function matrix(scope, values, states) {
   await table.waitFor();
   for (let index = 0; index < 4; index++) {
     const name = ["普通品质", "银星品质", "金星品质", "铱星品质"][index];
-    if (states)
+    if (states) {
       assert.equal(
         await table
           .getByRole("columnheader", { name, exact: true })
           .getAttribute("data-production-availability"),
         states[index],
       );
-    for (const [metric, expected] of Object.entries(values[index]))
-      await table
-        .getByRole("cell", {
-          name:
-            name + metric + " " + expected + (metric === "售价" ? " g" : ""),
-          exact: true,
-        })
-        .waitFor();
+    }
+    for (const [metric, expected] of Object.entries(values[index])) {
+      const cell = table.getByRole("cell", {
+        name: name + metric + " " + expected + (metric === "售价" ? " g" : ""),
+        exact: true,
+      });
+      await cell.waitFor();
+      if (expected === "未核实") {
+        assert.equal(await cell.innerText(), "-");
+      }
+    }
   }
 }
 const unproduced = {
@@ -718,16 +915,23 @@ async function shownIds(page) {
 }
 
 async function main() {
-  let browser, context, page;
+  let browser;
+  let context;
+  let page;
   try {
     assert.equal(process.platform, "win32");
     assert(fs.existsSync(chrome));
-    const canonicalPath = path.join(root, ".build/mobile/data/artisan.json"),
-      carrierPath = path.join(product, "static/data/artisan.packed.json"),
-      canonical = read(canonicalPath),
-      carrier = read(carrierPath),
-      data = decodeCarrier(carrier),
-      catalogue = read(path.join(root, ".build/mobile/data/catalogue.json"));
+    const canonicalPath = path.join(
+      root,
+      ".build/mobile/inputs/current/data/artisan.json",
+    );
+    const carrierPath = path.join(product, h5DataPath("artisan.packed.json"));
+    const canonical = read(canonicalPath);
+    const carrier = read(carrierPath);
+    const data = decodeCarrier(carrier);
+    const catalogue = read(
+      path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
+    );
     assert.deepEqual(data, canonical);
     report.inputs = [
       path.join(product, "index.html"),
@@ -738,13 +942,14 @@ async function main() {
       bytes: fs.statSync(file).size,
       modifiedAt: fs.statSync(file).mtime.toISOString(),
     }));
+    if (refreshPreferences) {
+      assert.deepEqual(report.inputs, preferenceRefreshInputs);
+    }
     report.url = `http://127.0.0.1:${await listenHttp(server, { startPort: 25000 })}/`;
     browser = await chromium.launch({ executablePath: chrome, headless: true });
     report.chrome = browser.version();
     context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
+      ...handset,
       locale: "zh-CN",
       timezoneId: "Asia/Shanghai",
     });
@@ -755,13 +960,12 @@ async function main() {
       "artisan-built-carrier-independent-lossless-decode",
       async () => {
         const actual = await page.request.get(
-          report.url + "static/data/artisan.packed.json",
+          report.url + h5DataPath("artisan.packed.json"),
         );
         assert.equal(actual.status(), 200);
         assert.deepEqual(decodeCarrier(await actual.json()), canonical);
-        assert(!fs.existsSync(path.join(product, "static/data/artisan.json")));
+        assert(!fs.existsSync(path.join(product, h5DataPath("artisan.json"))));
         return {
-          schemaVersion: data.schemaVersion,
           encoding: carrier.encoding,
           jsonBytes: carrier.jsonBytes,
           carrierBytes: fs.statSync(carrierPath).size,
@@ -773,16 +977,73 @@ async function main() {
       "artisan-native-independent-price-recovery-counts-and-qualities",
       async () => nativeExpectations(data),
     );
-    const vanilla = data.profiles.vanilla,
-      packs = catalogue.profiles.modded.contentPacks.filter(
-        (pack) => pack.id !== "V",
-      ),
-      allMods = packs.map((pack) => pack.id),
-      juice = itemById(vanilla, "(O)350"),
-      honey = itemById(vanilla, "(O)340"),
-      mayo = itemById(vanilla, "(O)306"),
-      smoke = itemById(vanilla, "(O)SmokedFish"),
-      wine = itemById(vanilla, "(O)348");
+    const vanilla = data.profiles.vanilla;
+    const packs = catalogue.profiles.modded.contentPacks.filter(
+      (pack) => pack.id !== "V",
+    );
+    const allMods = packs.map((pack) => pack.id);
+    const juice = itemById(vanilla, "(O)350");
+    const honey = itemById(vanilla, "(O)340");
+    const mayo = itemById(vanilla, "(O)306");
+    const smoke = itemById(vanilla, "(O)SmokedFish");
+    const wine = itemById(vanilla, "(O)348");
+    await check("artisan-audited-production-sources-and-prices", async () => {
+      const profile = data.profiles.modded;
+      await mods(page, packs, allMods);
+      const sources = [];
+      for (const [id, machine, probability] of [
+        ["(O)Cornucopia_RoyalJelly", "蜂房", "3%"],
+        ["(O)Cornucopia_Starmite", "小桶", "2%"],
+      ]) {
+        const item = itemById(profile, id);
+        await reset(page);
+        await search(page, id);
+        assert.match(
+          await row(page, id).locator("[data-artisan-summary]").innerText(),
+          /副产物/,
+        );
+        await row(page, id)
+          .getByLabel("查看" + item.name + "工匠物品详情", { exact: true })
+          .click();
+        const known = detail(page).getByLabel("副产物来源", { exact: true });
+        await known.waitFor();
+        assert((await known.innerText()).includes(probability));
+        assert(await known.getByLabel("查看" + machine + "设备详情").count());
+        sources.push(id);
+      }
+      const smoked = itemById(profile, "(O)Cornucopia_SmokedCheese");
+      await openItem(page, smoked);
+      const cases = await selectInput(
+        page,
+        profile,
+        smoked.id,
+        smoked.id,
+        0,
+        "(O)Cornucopia_NutCheese",
+        "drop-in",
+        "(BC)163",
+      );
+      const actualSilver = cases.find(
+        ({ value }) => value.output.quality === 1,
+      );
+      assert(actualSilver);
+      const scope = branchNode(page, actualSilver.branch.id);
+      const silver = actualSilver.value.variantIds.map((id) =>
+        profile.variants.find((row) => row.id === id),
+      );
+      assert.equal(silver.length, 14);
+      const soybean = silver.findIndex(
+        (row) => row.priceOrigin === "(O)Cornucopia_Soybeans",
+      );
+      assert(soybean >= 0);
+      await choose(page, "银星品质产出结果", soybean);
+      await scope
+        .getByRole("cell", { name: "银星品质售价 912 g", exact: true })
+        .waitFor();
+      assert(!(await scope.innerText()).includes("适用条件尚未核实"));
+      await mods(page, packs, []);
+      return { sources, silverOrigins: silver.length, soybeanSilverPrice: 912 };
+    });
     await check(
       "artisan-active-home-four-columns-and-complete-native-lists",
       async () => {
@@ -812,6 +1073,10 @@ async function main() {
         assert.equal(await entries(page).count(), 23);
         await mods(page, packs, allMods);
         await reset(page);
+        await visible(
+          page.getByText("共 152 条结果", { exact: true }),
+        ).waitFor();
+        assert.equal(await entries(page).count(), 36);
         await waitIds(
           page,
           data.profiles.modded.items.map((item) => item.id),
@@ -834,6 +1099,7 @@ async function main() {
           geometry,
           vanilla: 23,
           modded: 152,
+          initialModRows: 36,
           actualNativeImageDecoded: true,
         };
       },
@@ -865,10 +1131,24 @@ async function main() {
           page.getByText("没有符合条件的工匠物品", { exact: true }),
         ).waitFor();
         await search(page, "");
+        const summary = (id) => row(page, id).locator("[data-artisan-summary]");
+        assert.equal(
+          await summary("(O)428").innerText(),
+          "由湿透的报纸经回收机制成，或由动物毛经织布机制成。",
+        );
+        assert.match(
+          await summary("(O)SmokedFish").innerText(),
+          /煤炭.*熏鱼机/,
+        );
+        assert.match(
+          await summary("(O)340").innerText(),
+          /由蜂房产出.*附近的花/,
+        );
+        assert.match(await summary("(O)348").innerText(), /小桶.*木桶/);
         const devices = [
-            ...new Set(vanilla.branches.map((branch) => branch.machineId)),
-          ],
-          kegIndex = devices.indexOf("(BC)12");
+          ...new Set(vanilla.branches.map((branch) => branch.machineId)),
+        ];
+        const kegIndex = devices.indexOf("(BC)12");
         assert(kegIndex >= 0);
         await choose(page, "工匠物品设备筛选", kegIndex + 1);
         await waitIds(page, [
@@ -878,60 +1158,61 @@ async function main() {
               .map((branch) => branch.itemId),
           ),
         ]);
-        assert.equal((await stored(page)).artisanQuery.deviceId, "(BC)12");
+        assertNoStoredQueries(await stored(page));
+        assert.match(
+          await visible(
+            page.getByLabel("工匠物品设备筛选", { exact: true }),
+          ).innerText(),
+          /小桶/,
+        );
+        assert(!/木桶/.test(await summary("(O)348").innerText()));
         await choose(page, "工匠物品设备筛选", 0);
         const ranges = new Map();
         for (const item of vanilla.items) {
           const all = vanilla.variants.filter(
-              (value) => value.itemId === item.id,
-            ),
-            production = all.some((value) => value.sourceKind === "production"),
-            values = all
-              .filter(
-                (value) =>
-                  (value.sourceKind === "production") === production &&
-                  baseline(value.when),
-              )
-              .map((value) =>
-                value.prices.fishing
-                  ? value.prices.fishing.ordinary[0][0]
-                  : value.prices.farming.none,
-              )
-              .filter((value) => value !== null);
+            (value) => value.itemId === item.id,
+          );
+          const production = all.some(
+            (value) => value.sourceKind === "production",
+          );
+          const values = all
+            .filter(
+              (value) =>
+                (value.sourceKind === "production") === production &&
+                baseline(value.when),
+            )
+            .map((value) =>
+              value.prices.fishing
+                ? value.prices.fishing.ordinary[0][0]
+                : value.prices.farming.none,
+            )
+            .filter((value) => value !== null);
           ranges.set(
             item.id,
             values.length ? [Math.min(...values), Math.max(...values)] : null,
           );
         }
-        for (const [index, position, direction] of [
-          [1, 1, -1],
-          [2, 0, 1],
-        ]) {
-          await choose(page, "工匠物品结果排序", index);
-          const expected = [...vanilla.items]
-            .sort((a, b) => {
-              const av = ranges.get(a.id)?.[position] ?? null,
-                bv = ranges.get(b.id)?.[position] ?? null;
-              return (
-                (av === null
-                  ? bv === null
-                    ? 0
-                    : 1
-                  : bv === null
-                    ? -1
-                    : direction * (av - bv)) ||
-                a.name.localeCompare(b.name, "zh-CN") ||
-                a.id.localeCompare(b.id)
-              );
-            })
-            .map((item) => item.id);
-          await waitIds(page, expected);
-          assert.deepEqual(await shownIds(page), expected);
-        }
+        assert.equal(await page.getByLabel(/工匠物品结果排序/).count(), 0);
+        const expected = [...vanilla.items]
+          .sort((a, b) => {
+            const av = ranges.get(a.id)?.[1] ?? -Infinity;
+            const bv = ranges.get(b.id)?.[1] ?? -Infinity;
+            return (
+              bv - av ||
+              a.name.localeCompare(b.name, "zh-CN") ||
+              a.id.localeCompare(b.id)
+            );
+          })
+          .map((item) => item.id);
+        await waitIds(page, expected);
+        assert.deepEqual(await shownIds(page), expected);
         await mods(page, packs, allMods);
         await reset(page);
-        const modded = sourceProfile(data, allMods),
-          amIndex = modded.contentPacks.findIndex((pack) => pack.id === "AM");
+        const modded = sourceProfile(data, allMods);
+        const owners = new Set(modded.items.map((item) => item.contentPack));
+        const amIndex = modded.contentPacks
+          .filter(({ id }) => owners.has(id))
+          .findIndex((pack) => pack.id === "AM");
         assert(amIndex >= 0);
         await choose(page, "工匠物品内容来源", amIndex + 1);
         await waitIds(
@@ -953,10 +1234,7 @@ async function main() {
           "unknown",
         );
         assert(unknownInputs.length);
-        const unknownText = await caseNode(
-          page,
-          unknownInputs[0].value.id,
-        ).innerText();
+        const unknownText = await productionInput(page).innerText();
         assert(unknownText.includes("原料尚未核实"));
         assert(!/每批投入\s*无(?:\s|$)/.test(unknownText));
         await matrix(
@@ -973,7 +1251,7 @@ async function main() {
           nativeNameEnglishAndIdSearch: true,
           unknownSearchEmpty: true,
           nativeKegFilter: true,
-          twoPriceOrders: true,
+          fixedDescendingPrice: true,
           unknownPriceRows: [...ranges.values()].filter(
             (value) => value === null,
           ).length,
@@ -996,20 +1274,46 @@ async function main() {
             能量: energy,
             生命: health,
           });
-          for (const { value } of rows)
+          for (const { value } of rows) {
             assert(
               (await caseNode(page, value.id).innerText()).includes(
                 "6,000 游戏分钟",
               ),
             );
+          }
         }
-        const rows = await selectInput(page, vanilla, juice.id, "(O)24"),
-          source = vanilla.references.find((item) => item.id === "(O)24");
+        const rows = await selectInput(page, vanilla, juice.id, "(O)24");
+        const source = vanilla.references.find((item) => item.id === "(O)24");
         assert(source);
-        await caseNode(page, rows[0].value.id)
+        const inputLink = productionInput(page)
           .getByLabel(`查看原料${source.name}详情`, { exact: true })
-          .first()
-          .click();
+          .first();
+        const inlineAmount = await inputLink.evaluate((element) => {
+          const sibling = element.nextElementSibling;
+          if (!sibling) {
+            return false;
+          }
+          const name = element.getBoundingClientRect();
+          const amount = sibling.getBoundingClientRect();
+          return (
+            sibling.textContent.includes("× 1") &&
+            amount.left >= name.right &&
+            amount.top < name.bottom &&
+            amount.bottom > name.top
+          );
+        });
+        assert(inlineAmount, "Quantity is on the same line as the ingredient");
+        assert.match(
+          await productionInput(page).innerText(),
+          /投入品质不影响产物品质/,
+        );
+        assert.equal(
+          await detail(page)
+            .getByLabel("切换投入品质", { exact: true })
+            .count(),
+          0,
+        );
+        await inputLink.click();
         await visible(page.getByLabel("生长季节", { exact: true })).waitFor();
         assert.equal(route(page), "/crop/pages/crop/index");
         assert.equal(
@@ -1024,6 +1328,96 @@ async function main() {
           pumpkin: { price: 720, energy: 320, health: 144 },
           cropReference: "(O)24",
           restoredSelectedFlavor: true,
+        };
+      },
+    );
+    await check(
+      "artisan-result-first-hierarchy-cloth-description-and-local-disclosures",
+      async () => {
+        const cloth = itemById(vanilla, "(O)428");
+        await openItem(page, cloth);
+        const rows = await selectInput(page, vanilla, cloth.id, "(O)172", 0);
+        const active = branchNode(page, rows[0].branch.id);
+        const before = await stored(page);
+        const summary = active.getByRole("group", {
+          name: "生产结果",
+          exact: true,
+        });
+        await summary.first().waitFor();
+        assert.equal(
+          await summary.count(),
+          rows.filter(({ branch }) => branch.id === rows[0].branch.id).length,
+        );
+        const descriptions = detail(page).getByText(cloth.description, {
+          exact: true,
+        });
+        assert.equal(await descriptions.count(), 1);
+        assert.equal(
+          await detail(page).locator("[data-artisan-result-id]").count(),
+          0,
+        );
+        const toggle = active.getByLabel("展开生产说明", {
+          exact: true,
+        });
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+        assert.equal(
+          await active.getByText("售价公式", { exact: true }).count(),
+          0,
+        );
+        const order = await active.evaluate((element) => {
+          const result = element.querySelector('[role="table"]');
+          const control = element.querySelector('[aria-label="展开生产说明"]');
+          return (
+            !!result &&
+            !!control &&
+            !!(
+              result.compareDocumentPosition(control) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+            )
+          );
+        });
+        assert(order, "Sale and food values precede optional production rules");
+        const notes = await productionNotes(page, rows[0].branch.id);
+        for (const { branch, value } of rows.filter(
+          ({ branch }) => branch.id === rows[0].branch.id,
+        )) {
+          const note = notes.locator(
+            "[data-artisan-case-notes-id=" + JSON.stringify(value.id) + "]",
+          );
+          if (value.formulaText) {
+            assert((await note.innerText()).includes(value.formulaText));
+          }
+          for (const condition of value.conditions) {
+            assert((await note.innerText()).includes(condition));
+          }
+          assert.equal(branch.machineId, rows[0].branch.machineId);
+        }
+        await active
+          .getByLabel("收起生产说明", {
+            exact: true,
+          })
+          .click();
+        assert.equal(await notes.count(), 0);
+        const source = detail(page)
+          .getByText("资料信息", { exact: true })
+          .locator("xpath=ancestor::taro-button-core[1]");
+        assert.equal(await source.getAttribute("aria-expanded"), "false");
+        await source.click();
+        await detail(page)
+          .getByText("原生 ID · " + cloth.id, {
+            exact: true,
+          })
+          .waitFor();
+        await source.click();
+        assert.deepEqual(await stored(page), before);
+        await readonly(page);
+        return {
+          viewport: handset.viewport,
+          clothDescriptionShownOnce: true,
+          productionFactsGrouped: true,
+          pricesBeforeOptionalRules: true,
+          currentRulesRetained: rows.map(({ value }) => value.id),
+          disclosuresDoNotWriteGlobalPreferences: true,
         };
       },
     );
@@ -1050,12 +1444,15 @@ async function main() {
             生命: "不可食用",
           });
           const text = await caseNode(page, rows[0].value.id).innerText();
-          assert(text.includes("环境，不消耗"));
+          assert(
+            (await productionInput(page).innerText()).includes("环境，不消耗"),
+          );
           assert(text.includes("4 日历日"));
-          assert(text.includes("收取时"));
+          const notes = await productionNotes(page, rows[0].branch.id);
+          assert((await notes.innerText()).includes("收取时"));
           assert(!text.includes("6,100"));
           assert.equal(
-            await caseNode(page, rows[0].value.id)
+            await productionInput(page)
               .getByText("每批投入", { exact: true })
               .count(),
             0,
@@ -1106,6 +1503,12 @@ async function main() {
             outputQuality,
           );
           const text = await caseNode(page, rows[0].value.id).innerText();
+          assert.equal(
+            await productionInput(page)
+              .getByLabel("切换投入品质", { exact: true })
+              .count(),
+            input === "(O)289" ? 1 : 0,
+          );
           assert(new RegExp("每批产量\\s*" + count + " 个").test(text), text);
           assert(text.includes("180 游戏分钟"));
         }
@@ -1183,17 +1586,131 @@ async function main() {
               ),
             );
           }
-          assert((await detail(page).innerText()).includes("地窖"));
+          const notes = await productionNotes(page, rows[0].branch.id);
+          assert((await notes.innerText()).includes("地窖"));
           await readonly(page);
         }
+        await mods(page, packs, ["AM"]);
+        const am = sourceProfile(data, ["AM"]);
+        await openItem(page, itemById(am, juice.id));
+        for (const id of ["(BC)12", "(BC)Cornucopia_Juicer", "(BC)12"]) {
+          const rows = await selectInput(
+            page,
+            am,
+            juice.id,
+            "(O)24",
+            0,
+            null,
+            "drop-in",
+            id,
+          );
+          assert(rows.every(({ branch }) => branch.machineId === id));
+          assert.equal(
+            await detail(page).locator("[data-artisan-machine-id]").count(),
+            1,
+          );
+          assert.equal(
+            await productionInput(page)
+              .getByLabel("切换加工设备", { exact: true })
+              .count(),
+            1,
+          );
+          assert.equal(
+            await productionInput(page)
+              .getByLabel("切换投入品质", { exact: true })
+              .count(),
+            0,
+          );
+          await baseMatrix(page, rows, { 售价: 78, 能量: 50, 生命: 22 });
+        }
+        await mods(page, packs, []);
         return {
           wine: [14, 28, 56],
           cheese: [4, 7, 14],
           nativeOutputIdentitiesUnchanged: true,
           cellarConditionRetained: true,
+          juiceParsnipSwitch: ["(BC)12", "(BC)Cornucopia_Juicer", "(BC)12"],
         };
       },
     );
+    await check("artisan-finished-flavor-and-quality-buff-card", async () => {
+      await openItem(page, wine);
+      const rows = await selectInput(
+        page,
+        vanilla,
+        wine.id,
+        "(O)268",
+        0,
+        null,
+        "drop-in",
+        "(BC)12",
+      );
+      assert.match(
+        await productionInput(page).innerText(),
+        /每批投入\s*(?:切换 ⌄\s*)?杨桃\s*× 1\s*成品风味\s*杨桃果酒/,
+      );
+      assert.equal(
+        await branchNode(page, rows[0].branch.id)
+          .getByText("杨桃果酒", { exact: true })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await detail(page)
+          .getByText(/未产出仅指当前分支/)
+          .count(),
+        0,
+      );
+      await selectInput(
+        page,
+        vanilla,
+        wine.id,
+        wine.id,
+        0,
+        "(O)268",
+        "drop-in",
+        "(BC)163",
+      );
+      const constant = detail(page).getByRole("region", {
+        name: "食用增益",
+        exact: true,
+      });
+      assert.match(await constant.innerText(), /品质不影响增益效果/);
+      assert.equal(await constant.locator("taro-button-core").count(), 0);
+      await mods(page, packs, ["SNS"]);
+      const sns = sourceProfile(data, ["SNS"]);
+      const gingerBeer = itemById(sns, "(O)DN.SnS_blueberrygingerbeer");
+      await openItem(page, gingerBeer);
+      await selectInput(
+        page,
+        sns,
+        gingerBeer.id,
+        "(O)258",
+        0,
+        null,
+        "drop-in",
+        "(BC)DN.SnS_oldfashionedfermenter",
+      );
+      const effects = detail(page).getByRole("region", {
+        name: "食用增益",
+        exact: true,
+      });
+      const options = effects.getByRole("group", {
+        name: "成品品质增益",
+        exact: true,
+      });
+      const tabs = options.locator("taro-button-core");
+      assert.deepEqual(
+        await tabs.allTextContents(),
+        ["普通", "银星", "金星", "铱星"],
+        await effects.innerText(),
+      );
+      assert.match(await effects.innerText(), /3 分 30 秒/);
+      await tabs.filter({ hasText: "银星" }).click();
+      assert.match(await effects.innerText(), /5 分 15 秒/);
+      await mods(page, packs, []);
+      return { starfruitWine: true, constantBuff: true, varyingBuff: true };
+    });
     await check(
       "artisan-sve-events-current-player-implication-and-ordered-values",
       async () => {
@@ -1249,8 +1766,8 @@ async function main() {
       "artisan-rsv-smoked-price-rivera-and-profession-composition",
       async () => {
         await mods(page, packs, ["RSV"]);
-        const rsv = sourceProfile(data, ["RSV"]),
-          sturgeon = "(O)Rafseazz.RSVCP_Bladetail_Sturgeon";
+        const rsv = sourceProfile(data, ["RSV"]);
+        const sturgeon = "(O)Rafseazz.RSVCP_Bladetail_Sturgeon";
         const values = productionVariants(
           data.profiles.modded,
           smoke.id,
@@ -1339,13 +1856,13 @@ async function main() {
           .waitFor();
         assert.equal(await row(page, pinnedItem.id).count(), 1);
         await mods(page, packs, allMods);
-        const complete = sourceProfile(data, allMods),
-          referenceOwners = new Map(
-            complete.references.map((item) => [item.id, item.contentPack]),
-          ),
-          outputOwners = new Map(
-            complete.items.map((item) => [item.id, item.contentPack]),
-          );
+        const complete = sourceProfile(data, allMods);
+        const referenceOwners = new Map(
+          complete.references.map((item) => [item.id, item.contentPack]),
+        );
+        const outputOwners = new Map(
+          complete.items.map((item) => [item.id, item.contentPack]),
+        );
         const witness = complete.branches.flatMap((branch) =>
           branch.contentPacks.includes("AM") &&
           outputOwners.get(branch.itemId) === "V"
@@ -1379,6 +1896,7 @@ async function main() {
           witness.value.input.quality,
           witness.value.input.preserve,
           witness.branch.inputRole,
+          witness.branch.machineId,
         );
         await branchNode(page, witness.branch.id).waitFor();
         await mods(
@@ -1410,155 +1928,138 @@ async function main() {
         };
       },
     );
-    await check(
-      "artisan-v10-real-writer-loaded-five-of-six-domains-cold-refresh-and-independent-queries",
-      async () => {
-        const fishData = read(
-            path.join(root, ".build/mobile/data/catalogue.json"),
-          ),
-          cropData = read(path.join(product, "static/data/crops.json")),
-          forageData = read(path.join(product, "static/data/forage.json")),
-          equipmentData = read(
-            path.join(product, "static/data/equipment.json"),
-          ),
-          crop = cropData.profiles.vanilla.crops.find(
-            (item) => item.id === "24",
-          ),
-          seed = crop.plantings[0].seed,
-          fish = fishData.profiles.vanilla.fish.find(
-            (item) => item.id === "139",
-          ),
-          forage = forageData.profiles.vanilla.items.find(
-            (item) => item.id === "16",
-          ),
-          equipment = equipmentData.profiles.vanilla.items.find(
-            (item) => item.id === "(W)65",
-          );
-        const pins = [];
-        for (const [category, label, item, id] of [
-          ["鱼类", "搜索鱼类", fish, "(O)139"],
-          ["作物", "搜索作物", crop, "(O)24"],
-          ["种子", "搜索种子", seed, "(O)" + seed.id],
-          ["采集品", "搜索采集品", forage, "(O)16"],
-          ["装备", "搜索装备", equipment, equipment.id],
-        ]) {
-          await home(page);
-          await visible(
-            page.getByLabel(`打开${category}图鉴`, { exact: true }),
-          ).click();
-          await visible(page.getByLabel(label, { exact: true })).waitFor();
-          await inputFor(page, label).fill(item.name);
-          const current = visible(
-            page.getByRole("listitem").filter({
-              has: page.getByLabel(`置顶${item.name}`, { exact: true }),
-            }),
-          );
-          await current.getByLabel(`置顶${item.name}`, { exact: true }).click();
-          await visible(
-            page.getByLabel(`取消置顶${item.name}`, { exact: true }),
-          ).waitFor();
-          pins.push(id);
-        }
+    await check(preferencesCheck, async () => {
+      const fishData = read(
+        path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
+      );
+      const cropData = read(path.join(product, h5DataPath("crops.json")));
+      const forageData = read(path.join(product, h5DataPath("forage.json")));
+      const equipmentData = read(
+        path.join(product, h5DataPath("equipment.json")),
+      );
+      const crop = cropData.profiles.vanilla.crops.find(
+        (item) => item.id === "24",
+      );
+      const seed = crop.plantings[0].seed;
+      const fish = fishData.profiles.vanilla.fish.find(
+        (item) => item.id === "139",
+      );
+      const forage = forageData.profiles.vanilla.items.find(
+        (item) => item.id === "16",
+      );
+      const equipment = equipmentData.profiles.vanilla.items.find(
+        (item) => item.id === "(W)65",
+      );
+      const pins = [];
+      for (const [category, label, item, id] of [
+        ["鱼类", "搜索鱼类", fish, "(O)139"],
+        ["作物", "搜索作物", crop, "(O)24"],
+        ["种子", "搜索种子", seed, "(O)" + seed.id],
+        ["采集品", "搜索采集品", forage, "(O)16"],
+        ["装备", "搜索装备", equipment, equipment.id],
+      ]) {
         await home(page);
-        await visible(page.getByLabel("打开饰品图鉴", { exact: true })).click();
-        await inputFor(page, "搜索饰品").fill("Fairy Box");
-        await openItem(page, honey);
-        await pin(page, honey);
-        pins.push(honey.id);
-        await my(page);
-        await setSwitch(page, "摩根畜产品奖励（当前玩家）", true);
-        await reset(page);
-        const otherQueries = await stored(page);
-        await search(page, "Honey");
-        await choose(page, "工匠物品结果排序", 2);
-        const before = await stored(page);
-        assert.equal(before.schemaVersion, 14);
-        assert.equal(before.artisanQuery.search, "Honey");
-        assert.equal(before.artisanQuery.sort, "price-asc");
-        for (const key of [
-          "query",
-          "cropQuery",
-          "seedQuery",
-          "forageQuery",
-          "equipmentQuery",
-          "trinketQuery",
-        ])
-          assert.deepEqual(before[key], otherQueries[key]);
-        assert.equal(before.artisanEvents.morganAnimalGoodsCurrent, true);
-        assert.equal(before.artisanEvents.morganAnimalGoods, true);
-        for (const id of pins)
-          assert(before.pinnedIds.includes(id), `UI writer lost ${id}`);
-        await page.reload({ waitUntil: "networkidle" });
-        await row(page, honey.id).waitFor();
-        let after = await stored(page);
-        for (const key of [
-          "schemaVersion",
-          "plantingSettings",
-          "plantQueries",
-          "selectedMods",
-          "pinnedIds",
-          "professions",
-          "query",
-          "cropQuery",
-          "seedQuery",
-          "forageQuery",
-          "equipmentQuery",
-          "trinketQuery",
-          "artisanQuery",
-          "artisanEvents",
-        ])
-          assert.deepEqual(
-            after[key],
-            before[key],
-            `Cold current writer changed ${key}`,
-          );
-        // At this point artisan and the base fish catalogue have loaded. Other valid domain pins must survive.
-        for (const id of pins) assert(after.pinnedIds.includes(id));
-        for (const [category, label] of [
-          ["作物", "搜索作物"],
-          ["采集品", "搜索采集品"],
-          ["装备", "搜索装备"],
-        ]) {
-          await home(page);
-          await visible(
-            page.getByLabel(`打开${category}图鉴`, { exact: true }),
-          ).click();
-          await visible(page.getByLabel(label, { exact: true })).waitFor();
-          await visible(page.getByRole("listitem")).first().waitFor();
-        }
-        after = await stored(page);
-        assert.deepEqual(after.pinnedIds, before.pinnedIds);
-        await openItem(page, honey);
-        await readonly(page);
-        await my(page);
-        await setSwitch(page, "摩根畜产品奖励（任意玩家）", false);
-        await reset(page);
-        return {
-          currentSchema: 10,
-          actualUIWrittenPins: before.pinnedIds,
-          queries: Object.fromEntries(
-            [
-              "query",
-              "cropQuery",
-              "seedQuery",
-              "forageQuery",
-              "equipmentQuery",
-              "trinketQuery",
-              "artisanQuery",
-            ].map((key) => [key, before[key]]),
-          ),
-          coldBeforeAndAfterAllFiveSourcesPreservesPins: true,
-          legalMorganScopePersisted: true,
-        };
-      },
-    );
+        await visible(
+          page.getByLabel(`打开${category}图鉴`, { exact: true }),
+        ).click();
+        await visible(page.getByLabel(label, { exact: true })).waitFor();
+        await inputFor(page, label).fill(item.name);
+        const current = visible(
+          page.getByRole("listitem").filter({
+            has: page.getByLabel(`置顶${item.name}`, { exact: true }),
+          }),
+        );
+        await current.getByLabel(`置顶${item.name}`, { exact: true }).click();
+        await visible(
+          page.getByLabel(`取消置顶${item.name}`, { exact: true }),
+        ).waitFor();
+        pins.push(id);
+      }
+      await home(page);
+      await visible(page.getByLabel("打开饰品图鉴", { exact: true })).click();
+      await inputFor(page, "搜索饰品").fill("Fairy Box");
+      await openItem(page, honey);
+      await pin(page, honey);
+      pins.push(honey.id);
+      await my(page);
+      await setSwitch(page, "摩根畜产品奖励（当前玩家）", true);
+      await reset(page);
+      const otherQueries = await stored(page);
+      await search(page, "Honey");
+      const before = await stored(page);
+      assert.equal(before.schemaVersion, 19);
+      assertNoStoredQueries(before);
+      assert.equal(await inputFor(page, "搜索工匠物品").inputValue(), "Honey");
+      assert.equal(await page.getByLabel(/工匠物品结果排序/).count(), 0);
+      assertNoStoredQueries(otherQueries);
+      assert.deepEqual(before, otherQueries);
+      assert.equal(before.artisanEvents.morganAnimalGoodsCurrent, true);
+      assert.equal(before.artisanEvents.morganAnimalGoods, true);
+      for (const id of pins) {
+        assert(before.pinnedIds.includes(id), `UI writer lost ${id}`);
+      }
+      await page.reload({ waitUntil: "networkidle" });
+      await row(page, honey.id).waitFor();
+      let after = await stored(page);
+      for (const key of [
+        "schemaVersion",
+        "plantingSettings",
+        "processingWaySelections",
+        "dryingRackIndoors",
+        "selectedMods",
+        "pinnedIds",
+        "professions",
+        "rivera",
+        "bearKnowledge",
+        "artifactBook",
+        "artisanEvents",
+      ]) {
+        assert.deepEqual(
+          after[key],
+          before[key],
+          `Cold current writer changed ${key}`,
+        );
+      }
+      assertNoStoredQueries(after);
+      assert.equal(await inputFor(page, "搜索工匠物品").inputValue(), "");
+      // Other domain pins survive the cold artisan route before loading their catalogues.
+      for (const id of pins) {
+        assert(after.pinnedIds.includes(id));
+      }
+      for (const [category, label] of [
+        ["作物", "搜索作物"],
+        ["采集品", "搜索采集品"],
+        ["装备", "搜索装备"],
+      ]) {
+        await home(page);
+        await visible(
+          page.getByLabel(`打开${category}图鉴`, { exact: true }),
+        ).click();
+        await visible(page.getByLabel(label, { exact: true })).waitFor();
+        await visible(page.getByRole("listitem")).first().waitFor();
+      }
+      after = await stored(page);
+      assert.deepEqual(after.pinnedIds, before.pinnedIds);
+      await openItem(page, honey);
+      await readonly(page);
+      await my(page);
+      await setSwitch(page, "摩根畜产品奖励（任意玩家）", false);
+      await reset(page);
+      return {
+        currentSchema: before.schemaVersion,
+        actualUIWrittenPins: before.pinnedIds,
+        transientSearch: "Honey",
+        queryFieldsAbsentFromStorage: true,
+        coldSearchCleared: true,
+        coldBeforeAndAfterAllFiveSourcesPreservesPins: true,
+        legalMorganScopePersisted: true,
+      };
+    });
     await check(
       "artisan-cold-qualified-detail-default-honey-and-unknown-identity",
       async () => {
         const cold = await browser.newContext({
-          viewport: { width: 390, height: 844 },
-          isMobile: true,
-          hasTouch: true,
+          ...handset,
         });
         try {
           const p = await cold.newPage();
@@ -1619,25 +2120,25 @@ async function main() {
       "artisan-http-503-isolated-loader-visible-retry-and-recovery",
       async () => {
         const failed = await browser.newContext({
-          viewport: { width: 390, height: 844 },
-          isMobile: true,
-          hasTouch: true,
+          ...handset,
         });
         let attempts = 0;
         try {
           const p = await failed.newPage();
           await observe(p, true);
           await p.route(
-            "**/static/data/artisan.packed.json",
+            `**${h5DataRequest("artisan.packed.json")}`,
             async (request) => {
               attempts++;
-              if (attempts === 1)
+              if (attempts === 1) {
                 await request.fulfill({
                   status: 503,
                   contentType: "text/plain",
                   body: "Planned artisan carrier failure",
                 });
-              else await request.continue();
+              } else {
+                await request.continue();
+              }
             },
           );
           await p.goto(report.url, { waitUntil: "networkidle" });
@@ -1665,7 +2166,7 @@ async function main() {
           await failed.close();
         }
         report.expectedFailures.push({
-          path: "/static/data/artisan.packed.json",
+          path: h5DataRequest("artisan.packed.json"),
           status: 503,
           attempts,
           recovered: true,
@@ -1682,19 +2183,17 @@ async function main() {
       "artisan-corrupt-gzip-isolated-error-and-fresh-retry",
       async () => {
         const failed = await browser.newContext({
-          viewport: { width: 390, height: 844 },
-          isMobile: true,
-          hasTouch: true,
+          ...handset,
         });
         let attempts = 0;
         try {
           const p = await failed.newPage();
           await observe(p);
           await p.route(
-            "**/static/data/artisan.packed.json",
+            `**${h5DataRequest("artisan.packed.json")}`,
             async (request) => {
               attempts++;
-              if (attempts === 1)
+              if (attempts === 1) {
                 await request.fulfill({
                   status: 200,
                   contentType: "application/json",
@@ -1703,7 +2202,9 @@ async function main() {
                     data: Buffer.from("not a gzip frame").toString("base64"),
                   }),
                 });
-              else await request.continue();
+              } else {
+                await request.continue();
+              }
             },
           );
           await p.goto(
@@ -1736,7 +2237,7 @@ async function main() {
           await failed.close();
         }
         report.expectedFailures.push({
-          path: "/static/data/artisan.packed.json",
+          path: h5DataRequest("artisan.packed.json"),
           kind: "invalid gzip frame",
           attempts,
           recovered: true,
@@ -1750,7 +2251,7 @@ async function main() {
       },
     );
     await check(
-      "artisan-actual-taro-return-scroll-and-320-390-complete-layout",
+      "artisan-actual-taro-return-scroll-and-iphone-16-complete-layout",
       async () => {
         await reset(page);
         await waitIds(
@@ -1773,15 +2274,15 @@ async function main() {
               element.scrollTop > 650,
           ),
         );
-        const before = await scrolling.evaluate((element) => element.scrollTop),
-          target = await entries(page).evaluateAll((elements) =>
-            elements
-              .find((element) => {
-                const r = element.getBoundingClientRect();
-                return r.top >= 100 && r.top < innerHeight / 2;
-              })
-              ?.getAttribute("data-artisan-id"),
-          );
+        const before = await scrolling.evaluate((element) => element.scrollTop);
+        const target = await entries(page).evaluateAll((elements) =>
+          elements
+            .find((element) => {
+              const r = element.getBoundingClientRect();
+              return r.top >= 100 && r.top < innerHeight / 2;
+            })
+            ?.getAttribute("data-artisan-id"),
+        );
         assert(target);
         const item = itemById(vanilla, target);
         await row(page, target)
@@ -1797,20 +2298,11 @@ async function main() {
           );
           return element && Math.abs(element.scrollTop - value) < 5;
         }, before);
-        const after = await scrolling.evaluate((element) => element.scrollTop),
-          layouts = [];
-        fs.mkdirSync(visual, { recursive: true });
-        for (const viewport of [
-          { width: 320, height: 740 },
-          { width: 390, height: 844 },
-        ]) {
-          await page.setViewportSize(viewport);
-          await scrolling.evaluate((element) => element.scrollTo(0, 0));
-          layouts.push({ page: "list", ...(await noOverflow(page)) });
-          await page.screenshot({
-            path: path.join(visual, `artisan-list-${viewport.width}.png`),
-          });
-        }
+        const after = await scrolling.evaluate((element) => element.scrollTop);
+        const layouts = [];
+        const viewport = handset.viewport;
+        await scrolling.evaluate((element) => element.scrollTo(0, 0));
+        layouts.push({ page: "list", ...(await noOverflow(page)) });
         for (const [item, input, quality, role] of [
           [honey, "(O)595", null, "nearby-flower"],
           [juice, "(O)24", 0, "drop-in"],
@@ -1819,99 +2311,76 @@ async function main() {
         ]) {
           await openItem(page, item);
           const rows = await selectInput(
-              page,
-              vanilla,
-              item.id,
-              input,
-              quality,
-              null,
-              role,
-            ),
-            table = branchNode(page, rows[0].branch.id).getByRole("table", {
-              name: "售价与食用",
-              exact: true,
-            });
-          for (const viewport of [
-            { width: 320, height: 740 },
-            { width: 390, height: 844 },
-          ]) {
-            await page.setViewportSize(viewport);
-            await table.scrollIntoViewIfNeeded();
-            await noOverflow(page);
-            const geometry = await table.evaluate((element) => {
-              const bounds = element.getBoundingClientRect();
-              let local = element.parentElement;
-              while (
-                local &&
-                !local.classList.contains("taro_page") &&
-                !(
-                  local.scrollWidth > local.clientWidth + 1 &&
-                  /(auto|scroll)/.test(getComputedStyle(local).overflowX)
-                )
+            page,
+            vanilla,
+            item.id,
+            input,
+            quality,
+            null,
+            role,
+          );
+          const table = branchNode(page, rows[0].branch.id).getByRole("table", {
+            name: "售价与食用",
+            exact: true,
+          });
+          await table.scrollIntoViewIfNeeded();
+          await noOverflow(page);
+          const geometry = await table.evaluate((element) => {
+            const bounds = element.getBoundingClientRect();
+            let local = element.parentElement;
+            while (
+              local &&
+              !local.classList.contains("taro_page") &&
+              !(
+                local.scrollWidth > local.clientWidth + 1 &&
+                /(auto|scroll)/.test(getComputedStyle(local).overflowX)
               )
-                local = local.parentElement;
-              return {
-                x: bounds.x,
-                right: bounds.right,
-                width: bounds.width,
-                viewport: innerWidth,
-                local: !!local && !local.classList.contains("taro_page"),
-                fits: bounds.x >= -1 && bounds.right <= innerWidth + 1,
-              };
-            });
-            assert(geometry.fits || geometry.local, JSON.stringify(geometry));
-            if (geometry.local) {
-              const box = await table.boundingBox();
-              assert(box);
-              await page.mouse.move(
-                Math.max(
-                  1,
-                  Math.min(viewport.width - 1, box.x + box.width / 2),
-                ),
-                Math.max(1, Math.min(viewport.height - 1, box.y + 40)),
-              );
-              await page.mouse.wheel(400, 0);
+            ) {
+              local = local.parentElement;
             }
+            return {
+              x: bounds.x,
+              right: bounds.right,
+              width: bounds.width,
+              viewport: innerWidth,
+              local: !!local && !local.classList.contains("taro_page"),
+              fits: bounds.x >= -1 && bounds.right <= innerWidth + 1,
+            };
+          });
+          assert(geometry.fits || geometry.local, JSON.stringify(geometry));
+          if (geometry.local) {
+            const box = await table.boundingBox();
+            assert(box);
+            await page.mouse.move(
+              Math.max(1, Math.min(viewport.width - 1, box.x + box.width / 2)),
+              Math.max(1, Math.min(viewport.height - 1, box.y + 40)),
+            );
+            await page.mouse.wheel(400, 0);
+          }
+          await table
+            .locator("img")
+            .evaluateAll((images) =>
+              Promise.all(images.map((image) => image.decode())),
+            );
+          assert(
             await table
               .locator("img")
-              .evaluateAll((images) =>
-                Promise.all(images.map((image) => image.decode())),
-              );
-            assert(
-              await table
-                .locator("img")
-                .evaluateAll(
-                  (images) =>
-                    images.length > 0 &&
-                    images.every((image) => image.naturalWidth > 0),
-                ),
-            );
-            layouts.push({ page: item.id, width: viewport.width, ...geometry });
-            await page.screenshot({
-              path: path.join(
-                visual,
-                `artisan-matrix-${item.id.slice(3)}-${viewport.width}.png`,
+              .evaluateAll(
+                (images) =>
+                  images.length > 0 &&
+                  images.every((image) => image.naturalWidth > 0),
               ),
-            });
-          }
+          );
+          layouts.push({ page: item.id, width: viewport.width, ...geometry });
         }
         await mods(page, packs, allMods);
-        const modded = sourceProfile(data, allMods),
-          long = [...modded.items].sort(
-            (a, b) => b.name.length - a.name.length || a.id.localeCompare(b.id),
-          )[0];
+        const modded = sourceProfile(data, allMods);
+        const long = [...modded.items].sort(
+          (a, b) => b.name.length - a.name.length || a.id.localeCompare(b.id),
+        )[0];
         assert(long);
         await openItem(page, long);
-        for (const viewport of [
-          { width: 320, height: 740 },
-          { width: 390, height: 844 },
-        ]) {
-          await page.setViewportSize(viewport);
-          await noOverflow(page);
-          await page.screenshot({
-            path: path.join(visual, `artisan-long-${viewport.width}.png`),
-          });
-        }
+        await noOverflow(page);
         return {
           actualTaroScrollBefore: before,
           actualTaroScrollAfter: after,
@@ -1925,18 +2394,31 @@ async function main() {
     );
     assert.equal(
       report.checks.length,
-      17,
-      "The current artisan acceptance contract requires all 17 actual H5 groups",
+      focus === "sources-and-prices"
+        ? 2
+        : focus === "continuation"
+          ? continuationChecks.size
+          : focus && !refreshPreferences
+            ? focusedChecks.size
+            : fullCheckCount,
+      "The current artisan acceptance contract requires all selected actual H5 groups",
     );
     assert.equal(report.errors.length, 0, JSON.stringify(report.errors));
     report.status = "passed";
   } catch (error) {
     report.status = "failed";
     report.message = error.stack;
+    if (refreshPreferences) {
+      process.stderr.write(`${report.message}\n`);
+    }
     process.exitCode = 1;
   } finally {
-    if (context) await context.close();
-    if (browser) await browser.close();
+    if (context) {
+      await context.close();
+    }
+    if (browser) {
+      await browser.close();
+    }
     server.close();
     report.completedAt = new Date().toISOString();
     save();

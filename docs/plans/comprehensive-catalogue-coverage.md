@@ -6,7 +6,9 @@
 
 ## 覆盖依据
 
-以下类别数量与问题说明是 2026-11-07 现有实体详情批次的接受快照，用于解释后续工作；精确当前集合由 `outputs/checks/current/entity-coverage-inventory.json` 与对应 `entity-coverage-validation.json` 维护。构建身份和实际验收见[该批记录](../review/entity-detail-completeness-2026-11-07.md)。
+下文的类别数量与问题说明保留 2026-11-07 实体详情批次的接受快照，用于解释后续工作。构建身份和实际验收见[该批记录](../review/entity-detail-completeness-2026-11-07.md)。
+
+最近一次逐实体核对于 2026-12-05 使用正式接受的 PC 模型执行。原版核对 1,595 个实体，完整 Mod 核对 3,757 个实体，两环境并集为 3,758 个实体。当前独立核验见[项目状态](../status.md#公共来源与维护)。 [公共来源归并](../review/public-data-reorganization.md)
 
 未建立全集的类别仍以 `targetCount`／`missingIds=null` 表达未知。公共详情可打开不代表资料完备；未核实的额外用途和完整类别调查按下文优先级推进。
 
@@ -16,17 +18,17 @@
 - 来源只表示原版或具体Mod的内容归属。获取／出现单独表达；证据文件地址也不是产品“来源”。修改者与内容归属不得混为一谈。
 - 所有已支持实体在当前内容环境内完整列出，不受其他模块的季节、设备、搜索、页码、列显隐、比较或收益规划影响。全局职业／事件只更新适用条件和数值。
 - 原版与Mod环境分别核对。Mod环境包含原版，两个数量不能相加；某原版实体在Mod环境被替换或不出现时，保留各环境差异。
-- 当前已枚举**原版1595、Mod3757个覆盖身份，跨环境并集3758、交集1594**。其中公开物品命名空间身份为1386／3216，按角色分为inventory-object1291／3111及world-object95／105；其余包括植物定义、动物、地点／钓点、怪物、工艺、自定义技能、磨坊建筑和30个职业条目。Mod另有1个明确内部对象独立记录、不计玩家实体。此总数只是该批台账规模，不是将来主表行数、全游戏实体数或完成百分比。
+- 2026-11-07 批次已枚举**原版1595、Mod3757个覆盖身份，跨环境并集3758、交集1594**。其中公开物品命名空间身份为1386／3216，按角色分为inventory-object1291／3111及world-object95／105；其余包括植物定义、动物、地点／钓点、怪物、工艺、自定义技能、磨坊建筑和30个职业条目。Mod另有1个明确内部对象独立记录、不计玩家实体。该批数量用于度量当时的台账规模。
 - 未建立目标全集的类别，`targetCount`、`missingIds`为`null`。当前模型没有记录不能解释成游戏中不存在；不能据此宣称“完整覆盖”。
 
 2026-11-01详情链接修复曾按合同2刷新本清单，[该批记录](../review/detail-links-repair-2026-11-01.md)的56功能／6图／40性能和38模型原字节相同保持其执行身份。本次合同4按新接受模型和真实describe重新核对，不继承旧摘要未知结论；原生实体集合及20类未知全集边界保持。
 
 ## 维护合同4与既有归属约束
 
-2026-11-01复审确认旧台账不能直接换构建路径刷新：原生成器校验料理6／战斗10，硬编码动物、设备缺公共桥接，且隐式读取过期通用交付回执。当时已更新维护合同和真实生产消费者；当前C9在统一构建验收并正式交付后刷新机器结果，历史清单的通过身份没有冒充本轮接受依据。
+2026-11-01 复审根据真实生产消费者更新了覆盖合同。此后每次刷新以现役合同、正式入口和对应的本地接受回执为准。
 
-- 输入必须显式指定`--acceptance-receipt`、`--build-root`及正式`--index`。回执须已通过、明确同一buildRoot及indexBytes，并与正式功能基准相同；不读取旧`deployment-validation.json`，不把候选构建成功等同正式接受。
-- 仅消费当前料理13／战斗13／设备4、作物页面模型5／植物catalogue5／views5／加工catalogue6、descriptor2及完整接受模型；公共facet9和战斗规则10保持各自合同，结构变更直接更新消费者，不加入旧schema兼容。动物与processing-device已有公共entityFacet，分别登记`common/ready`；钓点及30职业也已登记`common/ready`，基础技能明确提供nativeSkillId，不靠配置code猜身份。普通BC通过owner describe证明真实设备目标，磨坊仍为building身份，不创建(BC)Mill。
+- 输入显式指定 `--acceptance-receipt`、`--build-root` 和 `--index`。已通过的回执须对应 `.build/pc/current/` 的构建根及正式 `index.html` 的字节数。工具直接核对正式入口内嵌资料与同一构建的原版和 Mod 完整资料包。
+- 台账读取当前接受模型中的料理、战斗、设备、作物和公共详情契约。战斗模型与战斗规则的生产入口见[战斗数据合同](../architecture/combat-inputs.md#当前版本与生产入口)。结构变更同批更新消费者。动物、processing-device、钓点及30个职业通过公共详情登记为 `common/ready`，基础技能使用契约提供的 `nativeSkillId`。普通 BC 通过 owner describe 确认设备详情目标，磨坊使用 building 身份。
 - 归属只消费统一原生内容owner，获取覆盖另行读取结构化证据；无配方不推导无获取，已知购买／奖励也不推导可制作。原8项跨域分歧暴露的同根因范围已修181个料理归属（81AM／100MF）；原生声明与当前对象交集182项中，仅已正确的SeaSaltRock不计入修正。Salt／WheatNoodles／CornFlour／SeaSalt的料理包Early完整备用定义不覆盖当前生效的AM归属，不能把补丁有Entries等同最终创建者。战斗中实际收录的四项也同步消费真实归属。内部支持对象保留原生身份和证据，按明确政策与玩家目录候选区分，不虚构具体Mod或计入未知待办。
 - 现役普通O对象创建归属统一消费现役原生声明及所属manifest的完整创建定义。提取与料理两生产者完整807／2442个原始对象归属一致，Mod其中553个CR对象的原生ID集合与料理包创建证据相等；未按前缀推测，Holder原始记录明确为EMC，仍只属于内部集合。此前181项AM／MF修复保持原执行身份。
 - Type／Category保持两条独立原生轴，台账实体仍用kind/native ID；同口味品质、提前收获模式和规则记录不增加基础实体数。未知目标全集的数量和缺失ID继续为null，不计算总完成率。
@@ -45,7 +47,7 @@
 
 机器明细分别记录`details.owner/level/access`、`ownerStatus`、`bridgeStatus`、`acquisitionCoverage`、`descriptionStatus`及`contentOwnership.status`，schema4另消费实际descriptor及独立coreFacts。`domain-available`只表示现役领域模型／视图可用，**不是逐字段完整性认证**。`collected-empty`只说明模型描述字段为空，不冒称原生资产本来为空。获取状态由descriptor正向事实提供，unknown或unrecorded均不表示游戏中无法取得；known只表示owner已核实取得途径，不代表所有途径均已列完。
 
-设备直接读取schema4的`craftingStatus=recipe/construction/not-craftable`及`acquisition.coverage=known/partial/unknown`，保留完整channels与原生规则条件，不再从空recipes/offers推导获取未知。Holder由料理13的`internalItems`明确登记为`EMC/technical-placeholder`；`internalObjects`保留原生ID和证据，不进入玩家entities／ordinary-objects或未知归属问题。`objectCounts.raw/public/inventory/world/internal`分别计数；公开O对象为807／2441，其中inventory712／2336、world95／105、internal0／1独立记录，Type／Category两轴继续覆盖全部raw对象，包含已明确的内部对象；不能把2442个原始对象直接当玩家普通物品数。
+台账的设备记录直接读取 `craftingStatus=recipe/construction/not-craftable` 及 `acquisition.coverage=known/partial/unknown`，保留完整渠道和原生规则条件。料理的 `internalItems` 将 Holder 登记为 `EMC/technical-placeholder`。`internalObjects` 保留原生 ID 和证据，排除于玩家实体、普通物品及未知归属问题的计数。`objectCounts.raw/public/inventory/world/internal` 分别计数。该快照的公开 O 对象为 807／2441，其中物品栏对象 712／2336、场景对象 95／105，内部记录为 0／1。Type／Category 两轴覆盖全部原始 O 对象，包含已明确的内部对象。
 
 ## 已收录类别覆盖表
 
@@ -135,7 +137,7 @@
 
 此前原9项partial设备已按原生证据补齐：13熔炉剧情、163木桶农舍升级、182晶球破开器／231太阳能板／90碎骨机订单奖励信、254鸵鸟孵化器岛屿办事处完成剧情、Anvil铁砧／HeavyFurnace重型熔炉精通奖励，学习native原值l 2／null保留；211碎木机原生Price=-1的商店报价由对象基础价500×2核为1000g，条件与原生报价不改。当前设备known40／53、partial与unknown均0，不代表全游戏全部获取渠道已穷尽。制作状态仍为原版recipe30／not-craftable9／construction1，Mod42／10／1。前批known31／44＋partial9／9仅保留其当时执行身份。
 
-2026-11-06批次已确认苏珊制作技巧事件1000083仅改变Keg／Cask／Preserves Jar的制作材料，平衡机制独立覆盖19设备。该批在料理12为发酵法事件5407917按任意玩家完成显式提供348原味Edibility20→60及四品质两态，普通50／22→150／67，非空preserve果酒保持原水果规则；原版布料428提供普通470g及牧场主564／工匠658，Mod权威价格不重复。上述数字保持[原批实现与复审](../review/comprehensive-catalogue-2026-11-06.md)的执行身份。当前料理13继续消费这些已证规则，guide_context价格通道只投影四个真实价格字段，食用规则留在料理，不恢复生产关系大表；C9的局部开关与实际内容验证见[现有实体详情完善](../review/entity-detail-completeness-2026-11-07.md)。
+2026-11-06批次已确认苏珊制作技巧事件1000083仅改变Keg／Cask／Preserves Jar的制作材料，平衡机制独立覆盖19设备。该批在料理12为发酵法事件5407917按任意玩家完成显式提供348原味Edibility20→60及四品质两态，普通50／22→150／67，非空preserve果酒保持原水果规则；原版布料428提供普通470g及牧场主564／工匠658，Mod权威价格不重复。上述数字保持[原批实现与复审](../review/comprehensive-catalogue-2026-11-06.md)的执行身份。当前料理仍使用这些规则，`guide_context` 的价格通道只投影四个价格字段，食用规则归料理。C9 的局部开关与实际内容验证见[现有实体详情完善](../review/entity-detail-completeness-2026-11-07.md)。
 
 ## 分批推进与验收
 
@@ -154,16 +156,14 @@
 
 ## 更新方法
 
-```powershell
-$coverageReceipt = '<本次已经接受的交付回执路径>'
-$coverageAuditDate = 'YYYY-MM-DD' # 替换为本次实际核对日期
-$coverageBuild = (Get-Content -LiteralPath $coverageReceipt -Raw | ConvertFrom-Json).buildRoot
-py -3.12 -B -X utf8 tools/checks/entity_coverage_inventory.py --acceptance-receipt $coverageReceipt --build-root $coverageBuild --index index.html --output outputs/checks/current/entity-coverage-inventory.json --audit-date $coverageAuditDate
-py -3.12 -B -X utf8 tests/integration/check_entity_coverage_inventory.py --inventory outputs/checks/current/entity-coverage-inventory.json --acceptance-receipt $coverageReceipt --build-root $coverageBuild --index index.html --output outputs/checks/current/entity-coverage-validation.json
+从仓库根运行托管 PC 临时验收，并在本批加入正式产物的实体覆盖核验。
+
+```powershell current
+py -3.12 -B -X utf8 tools/checks/accept_pc.py --mode domain --domain shell --only actual-payload --entity-coverage
 ```
 
-此为更新操作模板，回执和核对日期必须替换为本次实际值；执行结果见对应机器回执。后续仅在新一轮正式回执接受后更新对应回执参数，不能对开发候选执行。工具只接受显式回执指向的构建、当前schema和正式index；正式字节须等于功能基准，两baseline gzip实际解压须等于相应完整bundle。设备读取`profile-bundle.assemblies.processing.inputs["data:processing-equipment-data"].text`的结构化JSON，不从HTML反推。基础职业通过已声明纯模型生成，nativeSkillId直接来自现役技能契约，不解析中文或按数组位置补技能ID。
+覆盖核验读取正式 `index.html`、正式验收回执和 `.build/pc/current/` 的场景资料包。完整明细在本批的 `checks/` 目录中生成，随成功的临时批次清理，失败时留在该批供排查。精简回执保存在 `.build/pc/current/validation/entity-coverage-validation.json`，随其核对的正式构建维护。设备使用 `profile-bundle.assemblies.processing.inputs["data:processing-equipment-data"].text` 的结构化 JSON。基础职业通过已声明纯模型生成，`nativeSkillId` 取自现役技能契约。 [临时验收操作](../development/testing.md#执行-pc-检查)
 
-schema4 命令的最近已记录执行见对应验收记录；文档整理不重新执行该数据核验。桥入口为[entity_descriptions.cjs](../../tools/checks/entity_descriptions.cjs)，由生成器一次调用，不产生额外持久结果；职业纯契约也从同一接受bundle的显式资源读取。独立checker另外重建原生集合、逐项核对nativeType/Category、roleIds、sceneObject的原生角色／说明／出现证据及raw/public/inventory/world/internal分轴、植物双身份和类型／种苗brief精确语义、种苗seedItem及typed获取方法、BC物品与设备详情目标、植物linked-fact、多产物、权威元数据、职业与钓点公共目标、两种怪物生成关联、设备学习／报价证据、归属及获取状态。
+桥入口为[entity_descriptions.cjs](../../tools/checks/entity_descriptions.cjs)，由生成器一次调用，不产生额外持久结果；职业纯契约也从同一接受bundle的显式资源读取。独立checker另外重建原生集合、逐项核对nativeType/Category、roleIds、sceneObject的原生角色／说明／出现证据及raw/public/inventory/world/internal分轴、植物双身份和类型／种苗brief精确语义、种苗seedItem及typed获取方法、BC物品与设备详情目标、植物linked-fact、多产物、权威元数据、职业与钓点公共目标、两种怪物生成关联、设备学习／报价证据、归属及获取状态。
 
-输入批次或覆盖定义变化时，在同用途文件原位更新机器清单，并同步本页的类别、缺口与快照归属；旧数字只在当次 review 保留执行身份。比较输入由当前接受回执声明，不为本清单额外保存旧产物；core／mobile／tooling 等现役树按真实消费者保护。此工具不复制进产品、不改变规则或偏好，不自动提交、推送或发布。
+输入批次或覆盖定义变化时，重新运行覆盖核验，并同步本页的类别、缺口与快照归属。旧数字在当次 review 中保留执行身份，比较输入由当前接受回执声明。该流程只读取正式产品，检查过程和临时文件由验收批次管理。

@@ -13,10 +13,10 @@ import {
 } from "../../web/core/domains/crops/validation";
 import { normalizeProfessions } from "../../web/core/domains/professions/catalogue";
 import { fixtureFertilizers, growthFixture } from "./crop-growth.fixture";
-const none = normalizeProfessions({}),
-  agriculturist = normalizeProfessions({
-    farming: { level5: "1", level10: "5" },
-  });
+const none = normalizeProfessions({});
+const agriculturist = normalizeProfessions({
+  farming: { level5: "1", level10: "5" },
+});
 const scenario: CropGrowth = {
   axes: {
     fertilizer: ["none", "465", "466", "918"],
@@ -59,11 +59,12 @@ test("planting settings retain only current native soil choices and explicit wat
     normalizePlantingSettings({ fertilizerId: "369", paddyWatered: false }),
     { fertilizerId: "369", paddyWatered: false },
   );
-  for (const value of [null, undefined, [], "fertilizer"])
+  for (const value of [null, undefined, [], "fertilizer"]) {
     assert.deepEqual(
       normalizePlantingSettings(value),
       defaultsPlantingSettings,
     );
+  }
 });
 test("growth selection reads exact Python-owned cells and public fertilizer metadata", () => {
   const row = { growth: parseCropGrowth(scenario, "fixture.growth") };
@@ -152,43 +153,48 @@ test("effect summaries preserve partial native planting applicability and unchan
     applicable: false,
   });
 });
-test("schema4 rejects incomplete axes, missing scenarios, impossible applied bits and unsupported fertilizer facts", () => {
-  for (const value of [
-    { ...scenario, cells: scenario.cells.slice(0, 15) },
-    { ...scenario, axes: { ...scenario.axes, paddy: [true, false] } },
-    {
-      ...scenario,
-      cells: scenario.cells.map((cell, index) =>
-        index === 0 ? [28, 1] : cell,
-      ),
-    },
-    {
-      ...scenario,
-      cells: scenario.cells.map((cell, index) =>
-        index === 15 ? [9, 8] : cell,
-      ),
-    },
-  ])
-    assert.throws(
-      () => parseCropGrowth(value, "fixture"),
-      /作物资料合同不合法/,
-    );
-  assert.equal(
-    parseCropFertilizers(fixtureFertilizers, "fertilizers").length,
-    10,
-  );
-  assert.throws(
-    () => parseCropFertilizers(fixtureFertilizers.slice(1), "fertilizers"),
-    /complete-order/,
-  );
-  assert.throws(
-    () =>
-      parseCropFertilizers(
-        fixtureFertilizers.map((row) =>
-          row.id === "369" ? { ...row, speedScenarioId: "466" } : row,
+test(
+  "growth matrix rejects incomplete axes, missing scenarios, impossible " +
+    "applied bits and unsupported fertilizer facts",
+  () => {
+    for (const value of [
+      { ...scenario, cells: scenario.cells.slice(0, 15) },
+      { ...scenario, axes: { ...scenario.axes, paddy: [true, false] } },
+      {
+        ...scenario,
+        cells: scenario.cells.map((cell, index) =>
+          index === 0 ? [28, 1] : cell,
         ),
-        "fertilizers",
-      ),
-    /speedScenarioId/,
-  );
-});
+      },
+      {
+        ...scenario,
+        cells: scenario.cells.map((cell, index) =>
+          index === 15 ? [9, 8] : cell,
+        ),
+      },
+    ]) {
+      assert.throws(
+        () => parseCropGrowth(value, "fixture"),
+        /作物资料合同不合法/,
+      );
+    }
+    assert.equal(
+      parseCropFertilizers(fixtureFertilizers, "fertilizers").length,
+      10,
+    );
+    assert.throws(
+      () => parseCropFertilizers(fixtureFertilizers.slice(1), "fertilizers"),
+      /complete-order/,
+    );
+    assert.throws(
+      () =>
+        parseCropFertilizers(
+          fixtureFertilizers.map((row) =>
+            row.id === "369" ? { ...row, speedScenarioId: "466" } : row,
+          ),
+          "fertilizers",
+        ),
+      /speedScenarioId/,
+    );
+  },
+);

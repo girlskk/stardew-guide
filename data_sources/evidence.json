@@ -1,0 +1,1609 @@
+{
+  "schemaVersion": 1,
+  "packageId": "public-evidence",
+  "gameVersion": "1.6.15.24356",
+  "records": {
+    "game.building": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/processing_equipment.py"
+      ],
+      "purpose": "磨坊转换规则与建筑生产条件",
+      "path": "semantics/game/Building.cs"
+    },
+    "game.cask": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/processing_equipment.py",
+        "pipeline/src/stardew_guide/data/item_details.py",
+        "pipeline/src/stardew_guide/data/mobile_devices.py"
+      ],
+      "purpose": "动物产物陈酿、品质及OutputCask规则；手机设备熟成触发与品质说明",
+      "path": "semantics/game/Cask.cs"
+    },
+    "mod.skip-fishing-minigame": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "mod",
+        "id": "DewMods.StardewValleyMods.SkipFishingMinigame",
+        "version": "0.7.4",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "跳过小游戏插件完美捕获与品质条件",
+      "path": "semantics/mods/SkipFishingMinigame.cs"
+    },
+    "game.colored-object": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "有颜色对象售价和品质继承",
+      "path": "semantics/game/ColoredObject.cs"
+    },
+    "game.farm-animal": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [
+        "pipeline/src/stardew_guide/render/cooking_model.py",
+        "pipeline/src/stardew_guide/data/mobile_animals.py"
+      ],
+      "purpose": "动物产物、品质与金色动物饼干排除规则",
+      "path": "semantics/game/FarmAnimal.cs"
+    },
+    "game.fish-pond": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "鱼塘扩容、产物概率和饼干效果",
+      "path": "semantics/game/FishPond.cs"
+    },
+    "mod.fish-pondering": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "mod",
+        "id": "mushymato.FishPondering",
+        "version": "0.4.0",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "Fish Pondering鱼塘补丁和产物资格",
+      "path": "semantics/mods/FishPondering.cs"
+    },
+    "game.game-location": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "stardew_guide.render.cooking_model.scene_object_metadata",
+        "tests/model/test_cooking_catalogue.py::CookingCatalogueTests.test_scene_objects_preserve_native_set_and_known_interactions",
+        "pipeline/src/stardew_guide/data/item_details.py",
+        "pipeline/src/stardew_guide/data/fishing_access.py",
+        "pipeline/src/stardew_guide/data/mobile_equipment.py",
+        "pipeline/src/stardew_guide/render/cooking_model.py",
+        "pipeline/src/stardew_guide/data/mobile_forage.py"
+      ],
+      "purpose": "钓点候选、季节天气、位置条件及手机饰品的暴击加速和镇长地窖怪物来源",
+      "path": "semantics/game/GameLocation.cs"
+    },
+    "game.hoe-dirt": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "农业学家与肥料的float32生长阶段规则",
+      "path": "semantics/game/HoeDirt.cs"
+    },
+    "mod.fish-pondering-item-extensions": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "mod",
+        "id": "mushymato.FishPondering",
+        "version": "0.4.0",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "Fish Pondering对象与鱼塘扩展资格",
+      "path": "semantics/mods/FishPonderingItemExtensions.cs"
+    },
+    "game.item-query-resolver": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "对象查询与商店/产物查询条件",
+      "path": "semantics/game/ItemQueryResolver.cs"
+    },
+    "game.mine-shaft": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py",
+        "pipeline/src/stardew_guide/data/mobile_equipment.py"
+      ],
+      "purpose": "矿井特殊鱼类的层数与钓取条件、骷髅洞穴宝箱调用奖励池，以及重新混合矿井第90层宝箱武器候选与领取条件",
+      "path": "semantics/game/MineShaft.cs"
+    },
+    "game.object-data-definition": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "tests/model/test_cooking_rules.py::CookingRulesTests.test_native_flavored_evidence",
+        "pipeline/src/stardew_guide/render/cooking_model.py",
+        "pipeline/src/stardew_guide/data/mobile_artisan.py"
+      ],
+      "purpose": "物品类别与HasExplicitCategory语义；CreateFlavored*原生售价、食用值及品质构造的纯规则核对，由定点测试经公开证据适配读取，不作为构建时执行源码。",
+      "path": "semantics/game/ObjectDataDefinition.cs"
+    },
+    "mod.ridgeside-village": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "mod",
+        "id": "Rafseazz.RidgesideVillage",
+        "version": "2.5.17",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "山脊村rsv_choose_k购买及剧情查询条件",
+      "path": "semantics/mods/RidgesideVillage.cs"
+    },
+    "game.slime-hutch": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "史莱姆饲养与史莱姆球产量",
+      "path": "semantics/game/SlimeHutch.cs"
+    },
+    "game.item": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "物品品质与通用价格身份",
+      "path": "semantics/game/Item.cs"
+    },
+    "game.item-context-tags": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "鱼种、物品和产物标签资格",
+      "path": "semantics/game/ItemContextTagManager.cs"
+    },
+    "game.machine-data-utility": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/mobile_artisan.py"
+      ],
+      "purpose": "加工投入、数量、时间和产物判定",
+      "path": "semantics/game/MachineDataUtility.cs"
+    },
+    "game.object": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/processing_special_acquisition.py",
+        "pipeline/src/stardew_guide/data/processing_mod_acquisition.py",
+        "pipeline/src/stardew_guide/data/transition_special_acquisition.py",
+        "stardew_guide.data.combat_rules.trinket_reforge_facts",
+        "tests/model/test_cooking_rules.py::CookingRulesTests.test_native_flavored_evidence",
+        "pipeline/src/stardew_guide/data/device_acquisition.py",
+        "stardew_guide.render.cooking_model.scene_object_metadata",
+        "stardew_guide.render.cooking_model.build_catalogue",
+        "tests/model/test_cooking_catalogue.py::CookingCatalogueTests.test_scene_objects_preserve_native_set_and_known_interactions",
+        "pipeline/src/stardew_guide/data/processing_equipment.py",
+        "pipeline/src/stardew_guide/data/item_details.py",
+        "pipeline/src/stardew_guide/render/cooking_model.py",
+        "pipeline/src/stardew_guide/data/mobile_animals.py",
+        "pipeline/src/stardew_guide/data/mobile_artisan.py",
+        "pipeline/src/stardew_guide/data/mobile_forage.py",
+        "pipeline/src/stardew_guide/data/price_events.py",
+        "pipeline/src/stardew_guide/data/mobile_devices.py"
+      ],
+      "purpose": "普通对象、种子茶苗材料和实例属性核实；GetObjectDisplayName的原生风味名称与食用恢复规则由定点测试核对；设备原生神像、分解机等OutputMethod完整产出规则，及蘑菇树桩过夜降雨计时。",
+      "path": "semantics/game/Object.cs"
+    },
+    "game.utility": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/processing_special_acquisition.py",
+        "pipeline/src/stardew_guide/data/processing_equipment.py",
+        "pipeline/src/stardew_guide/data/item_details.py",
+        "pipeline/src/stardew_guide/data/mobile_artisan.py",
+        "pipeline/src/stardew_guide/data/mobile_equipment.py",
+        "pipeline/src/stardew_guide/data/mobile_devices.py"
+      ],
+      "purpose": "浣熊种子季节与种子点份数校验，普通／金色谜之盒装备奖励池的候选及前置条件，以及蘑菇树桩过夜计时。",
+      "path": "semantics/game/Utility.cs"
+    },
+    "game.bobber-bar": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "钓鱼基础品质、完美捕获与鱼饵份数",
+      "path": "semantics/game/BobberBar.cs"
+    },
+    "game.fishing-rod": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "钓竿、浮漂、品质和渔获规则",
+      "path": "semantics/game/FishingRod.cs"
+    },
+    "game.crop-paddy": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "processing_planting_conditions.py"
+      ],
+      "purpose": "水田作物原生标识；仅用于当前已收录种苗的详情条件",
+      "path": "semantics/game/Crop.Paddy.cs"
+    },
+    "game.hoe-dirt-paddy": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "processing_planting_conditions.py"
+      ],
+      "purpose": "水田临水判定、花盆排除及肥料职业叠加后的阶段生长规则",
+      "path": "semantics/game/HoeDirt.Paddy.cs"
+    },
+    "game.volcano-resource-generation": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "已收录火山矿点的典型生成区域与原生节点身份；不枚举全量概率",
+      "path": "semantics/game/VolcanoResourceGeneration.cs"
+    },
+    "game.island-resource-generation": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "已收录姜岛资源节点生成5成员与贝啼任务交付IslandWest.checkAction 1成员",
+      "path": "semantics/game/IslandResourceGeneration.cs"
+    },
+    "game.forest-gold-pot": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "春17金币罐生成与春18移除的Forest.DayUpdate窄证据",
+      "path": "semantics/game/ForestGoldPot.cs"
+    },
+    "game.npc-item-exchange": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "已收录任务道具的NPC收取、交换及解锁语境；原生O71与P71身份分开",
+      "path": "semantics/game/NpcItemExchange.cs"
+    },
+    "game.desert-festival-fishing-quest": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "黄金浮漂当日挑战的生成、交付任务与30枚三花蛋奖励，不做永久样式推测",
+      "path": "semantics/game/DesertFestivalFishingQuest.cs"
+    },
+    "game.event-item-context": {
+      "format": "csharp-source",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15 build 24356",
+        "recordedBy": "assets/manifest.json"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "已收录事件物品742的原生海滩剧情关联与addObject展示命令语义",
+      "path": "semantics/game/Event.ItemContext.cs"
+    },
+    "equipment.acquisition.semantic": {
+      "path": "semantics/equipment-acquisition.json",
+      "format": "native-member-projection",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/device_acquisition.py",
+        "pipeline/src/stardew_guide/data/mobile_equipment.py",
+        "web/core/domains/professions/catalogue.ts",
+        "tests/model/test_device_recipe_evidence.py"
+      ],
+      "purpose": "Native source evidence for equipment.acquisition.semantic"
+    },
+    "pig-planning.native.methods": {
+      "path": "semantics/animal-weather.json",
+      "format": "native-member-projection",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/pig_planning.py",
+        "tests/model/test_pig_planning.py"
+      ],
+      "purpose": "Native source evidence for pig-planning.native.methods"
+    },
+    "equipment.native": {
+      "source": {
+        "id": "StardewValley",
+        "assembly": "Stardew Valley.dll",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+        "capturedAt": "2026-11-07T22:51:52.180833+00:00",
+        "captureMethod": "Complete finite native member IL through Mono.Cecil; game not executed",
+        "snapshotUpgraded": false,
+        "version": "1.6.15.24356",
+        "kind": "game"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/mobile_equipment.py",
+        "pipeline/src/stardew_guide/domain/combat/equipment_values.py",
+        "tools/sources/collect_mobile_equipment_icons.py"
+      ],
+      "purpose": "Native base equipment level, sale, tooltip display, item sprite rectangles and trinket behavior",
+      "path": "semantics/equipment.json",
+      "format": "native-member-projection",
+      "usage": "runtime-verification"
+    },
+    "forage.ftm": {
+      "source": {
+        "id": "Esca.FarmTypeManager",
+        "assembly": "FarmTypeManager.dll",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\FarmTypeManager",
+        "capturedAt": "2026-11-07T21:36:12.989513+00:00",
+        "captureMethod": "Complete native member IL using Mono.Cecil; game not executed",
+        "snapshotUpgraded": false,
+        "version": "1.6.15.24356",
+        "kind": "mod"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/mobile_forage_sources.py"
+      ],
+      "purpose": "Prove ordinary forage pickup capability, IsSpawnedObject and config pickup rejection",
+      "path": "semantics/forage.json",
+      "format": "native-member-projection",
+      "usage": "runtime-verification"
+    },
+    "plants.native": {
+      "consumers": [
+        "pipeline/src/stardew_guide/data/mobile_plants.py",
+        "tools/sources/collect_mobile_plants_icons.py"
+      ],
+      "scope": "Native Data/WildTrees plus five separately declared complete authored additions; not a merged runtime or arbitrary CP replay",
+      "path": "semantics/plants.json",
+      "format": "native-member-projection",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for plants.native"
+    },
+    "crop.harvest": {
+      "source": {
+        "id": "StardewValley",
+        "assembly": "Stardew Valley.dll",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+        "capturedAt": "2026-11-07T18:19:34.990865+00:00",
+        "captureMethod": "Complete native method IL using installed SMAPI Mono.Cecil; game not executed",
+        "snapshotUpgraded": false,
+        "version": "1.6.15.24356",
+        "kind": "game"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/domain/crops/harvest.py",
+        "pipeline/src/stardew_guide/data/mobile_crops.py"
+      ],
+      "purpose": "Manual ordinary-crop farming experience, native scythe branch and sunflower seed transformation",
+      "path": "semantics/crop-harvest.json",
+      "format": "native-member-projection",
+      "usage": "runtime-verification"
+    },
+    "asset.game:Data/Events/JoshHouse": {
+      "path": "assets/game/Data_Events_JoshHouse.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [],
+      "purpose": "Native source evidence for asset.game:Data/Events/JoshHouse"
+    },
+    "asset.game:Data/SpecialOrders": {
+      "path": "assets/game/Data_SpecialOrders.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for asset.game:Data/SpecialOrders"
+    },
+    "asset.game:Strings/SpecialOrderStrings.zh-CN": {
+      "path": "assets/game/Strings_SpecialOrderStrings.zh-CN.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "manual-rule-reference",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for asset.game:Strings/SpecialOrderStrings.zh-CN"
+    },
+    "asset.game:Data/LostItemsShop": {
+      "format": "native-asset-json",
+      "purpose": "Current-version native reward and lost-item asset",
+      "path": "assets/game/Data_LostItemsShop.json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/device_acquisition.py"
+      ]
+    },
+    "asset.game:Data/Events/Town": {
+      "format": "native-asset-json",
+      "purpose": "Current-version native reward and lost-item asset",
+      "path": "assets/game/Data_Events_Town.json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/device_acquisition.py"
+      ]
+    },
+    "asset.game:Data/Events/Farm": {
+      "format": "native-asset-json",
+      "purpose": "Current-version native reward and lost-item asset",
+      "path": "assets/game/Data_Events_Farm.json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/device_acquisition.py"
+      ]
+    },
+    "asset.game:Strings/Locations": {
+      "format": "native-asset-json",
+      "purpose": "Current-version native reward and lost-item asset",
+      "path": "assets/game/Strings_Locations.json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/device_acquisition.py"
+      ]
+    },
+    "asset.game:Data/Events/Sunroom": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\Events\\Sunroom.xnb"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "assets/game/Data_Events_Sunroom.json",
+      "format": "json",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for asset.game:Data/Events/Sunroom"
+    },
+    "asset.game:Data/mail": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\mail.xnb"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "assets/game/Data_mail.json",
+      "format": "json",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for asset.game:Data/mail"
+    },
+    "mod.sns-druidics-skill": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-SnS-DruidicsSkill.cs",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/mods/SnS_DruidicsSkill.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for mod.sns-druidics-skill"
+    },
+    "game.island-north": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-IslandNorth.cs"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/game/IslandNorth.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for game.island-north"
+    },
+    "mod.sve-action-properties": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-SVE-ActionProperties.cs",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/mods/SVE_ActionProperties.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for mod.sve-action-properties"
+    },
+    "mod.es-fruit-tree-patches": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-ES-FruitTreePatches.cs",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/mods/ES_FruitTreePatches.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for mod.es-fruit-tree-patches"
+    },
+    "map.bf-gunnar-shop": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\assets\\Maps\\Custom_BearFamGunShopPatch.tmx",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "locations/BF_GunnarShop.tmx",
+      "format": "tmx",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for map.bf-gunnar-shop"
+    },
+    "map.es-orchard": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Locations\\Outdoors\\Orchard_ESR.tmx",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "locations/ES_Orchard.tmx",
+      "format": "tmx",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for map.es-orchard"
+    },
+    "map.es-golden-apple": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Locations\\Forest\\GoldenApple.tmx",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "locations/ES_GoldenApple.tmx",
+      "format": "tmx",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for map.es-golden-apple"
+    },
+    "game.sunroom-door": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "work\\decompiled\\GameLocation.cs"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/game/SunroomDoor.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for game.sunroom-door"
+    },
+    "map.rsv-gathering": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Assets\\Maps\\FestivalMaps\\Custom_Ridgeside_RSVGathering.tmx",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "locations/RSV_Gathering.tmx",
+      "format": "tmx",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for map.rsv-gathering"
+    },
+    "game.fruit-tree": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-GameFruitTree.cs"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/game/FruitTree.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for game.fruit-tree"
+    },
+    "game.axe": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-GameAxe.cs"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/game/Axe.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for game.axe"
+    },
+    "mod.tmx-tile": {
+      "source": {
+        "kind": "capture-context",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "outputs\\woody-TMXTile.cs",
+        "versionKind": "game",
+        "moduleVersion": null
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/mods/TMXTile.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for mod.tmx-tile"
+    },
+    "game.tile-property-lookup": {
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "capturedFrom": "work\\decompiled\\GameLocation.cs"
+      },
+      "consumers": [
+        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+      ],
+      "path": "semantics/game/TilePropertyLookup.cs",
+      "format": "csharp-source",
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for game.tile-property-lookup"
+    },
+    "combat.player.skill-experience": {
+      "path": "semantics/mods/SkillExperience.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-28T14:32:24.563997+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "combat_rules.player_information_fields skill display"
+      ],
+      "purpose": "Native source evidence for combat.player.skill-experience"
+    },
+    "combat.player.native-entry": {
+      "path": "semantics/WorldEntry.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-28T14:32:24.563997+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "combat_rules.player_information_fields native entry and gift taste display"
+      ],
+      "purpose": "Native source evidence for combat.player.native-entry"
+    },
+    "combat.player.maps": {
+      "path": "locations/access.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-28T14:32:24.563997+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "combat_rules.player_information_fields native access routes; extracted full Warp/Doors and placed Action/TouchAction only"
+      ],
+      "purpose": "Native source evidence for combat.player.maps"
+    },
+    "combat.player.patches": {
+      "path": "locations/access-patches.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-28T14:32:24.563997+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "combat_rules.player_information_fields authored exact event/door/portal changes"
+      ],
+      "purpose": "Native source evidence for combat.player.patches"
+    },
+    "combat.trinket-appearance.frog-draw": {
+      "path": "semantics/game/HungryFrogCompanion.Draw.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-30T13:30:04.223438+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+      ],
+      "purpose": "Native source evidence for combat.trinket-appearance.frog-draw"
+    },
+    "combat.trinket-appearance.prismatic": {
+      "path": "semantics/game/Utility.Prismatic.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-30T13:30:04.223438+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+      ],
+      "purpose": "Native source evidence for combat.trinket-appearance.prismatic"
+    },
+    "combat.trinket-appearance.texture": {
+      "path": "textures/TileSheets_companions.png",
+      "format": "png",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-10-30T13:30:04.223438+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+      ],
+      "purpose": "Native source evidence for combat.trinket-appearance.texture"
+    },
+    "detail.content.map-connections": {
+      "unit": null,
+      "path": "locations/connections.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/fishing_access.py"
+      ],
+      "purpose": "Native source evidence for detail.content.map-connections"
+    },
+    "detail.content.native-location-access": {
+      "unit": null,
+      "path": "semantics/game/LocationAccess.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/fishing_access.py"
+      ],
+      "purpose": "Native source evidence for detail.content.native-location-access"
+    },
+    "detail.content.sns-pocket-dimension": {
+      "unit": null,
+      "path": "semantics/mods/SnS.PocketDimension.cs",
+      "format": "csharp-source",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/fishing_access.py"
+      ],
+      "purpose": "Native source evidence for detail.content.sns-pocket-dimension"
+    },
+    "detail.content.vanilla-item-exchange-dialogue": {
+      "unit": null,
+      "path": "facts/item-exchange-dialogue.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for detail.content.vanilla-item-exchange-dialogue"
+    },
+    "detail.content.vanilla-event-item-context": {
+      "unit": null,
+      "path": "facts/event-items.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for detail.content.vanilla-event-item-context"
+    },
+    "pig-planning.vanilla.weather-assets": {
+      "format": "json-native-field-projection",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/pig_planning.py",
+        "tests/model/test_pig_planning.py"
+      ],
+      "purpose": "Default weather rules and native festival calendar used by the reference model",
+      "path": "facts/weather.json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification"
+    },
+    "trinket.localization": {
+      "consumers": [
+        "pipeline/src/stardew_guide/data/mobile_equipment.py"
+      ],
+      "path": "localization/trinkets.en.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "purpose": "Native source evidence for trinket.localization"
+    },
+    "rules/consumption": {
+      "path": "semantics/cooking-rules.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
+    },
+    "rules/icons": {
+      "path": "semantics/icon-rules.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
+    },
+    "rules/acquisition-prices": {
+      "path": "semantics/acquisition-prices.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
+    },
+    "rules/machine-inputs": {
+      "path": "semantics/machine-inputs.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
+    },
+    "rules/native-flavors": {
+      "path": "semantics/native-flavors.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
+    },
+    "rules/quality-sources": {
+      "path": "semantics/quality-sources.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "game",
+        "id": "StardewValley",
+        "version": "1.6.15.24356"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/cooking_sources.py"
+      ],
+      "purpose": "Current normal/gold cooking rows: one Qi seasoning per cooking action and native output quality provenance"
+    },
+    "asset.game:Data/Quests": {
+      "unit": null,
+      "path": "assets/game/Data_Quests.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for detail.content.vanilla-quests"
+    },
+    "asset.game:Data/Quests.zh-CN": {
+      "unit": null,
+      "path": "assets/game/Data_Quests.zh-CN.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for detail.content.vanilla-quests.zh-CN"
+    },
+    "asset.game:Strings/SpecialOrderStrings": {
+      "unit": null,
+      "path": "assets/game/Strings_SpecialOrderStrings.json",
+      "format": "json",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-06T17:20:54.739294+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/item_details.py"
+      ],
+      "purpose": "Native source evidence for detail.content.vanilla-special-order-strings"
+    },
+    "combat.skill-experience.positioning": {
+      "path": "semantics/mods/SpellPositioning.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "mod",
+        "id": "KCC.SnS",
+        "version": "2.3.10",
+        "assemblyVersion": "2.3.9.0",
+        "capturedAt": "2026-11-14T17:38:36.010661+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/combat_rules.py"
+      ],
+      "purpose": "Position confirmation, cancellation and experience multiplier for native positioned spells",
+      "captures": [
+        {
+          "id": "KCC.SnS",
+          "version": "2.3.10",
+          "assemblyVersion": "2.3.9.0",
+          "assembly": "Mods/Sword & Sorcery/[SMAPI] Sword & Sorcery/SwordAndSorcerySMAPI.dll",
+          "capturedAt": "2026-11-14T17:38:36.010661+00:00",
+          "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+          "captureMethod": "Complete finite native IL using installed SMAPI Mono.Cecil; game not executed",
+          "snapshotUpgraded": false
+        }
+      ]
+    },
+    "combat.skill-experience.read-book": {
+      "path": "semantics/spacecore/ReadBook.json",
+      "format": "native-member-projection",
+      "source": {
+        "kind": "mod",
+        "id": "spacechase0.SpaceCore",
+        "version": "1.28.4",
+        "assemblyVersion": "1.28.4.0",
+        "capturedAt": "2026-11-14T17:38:36.008129+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/combat_rules.py"
+      ],
+      "purpose": "Native custom-skill book experience and Book Of Stars visibility requirement",
+      "captures": [
+        {
+          "id": "spacechase0.SpaceCore",
+          "version": "1.28.4",
+          "assemblyVersion": "1.28.4.0",
+          "assembly": "Mods/SpaceCore/SpaceCore.dll",
+          "capturedAt": "2026-11-14T17:38:36.008129+00:00",
+          "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+          "captureMethod": "Complete finite native IL using installed SMAPI Mono.Cecil; game not executed",
+          "snapshotUpgraded": false
+        }
+      ]
+    },
+    "game.island-fishing-access": {
+      "path": "semantics/game/IslandFishingAccess.json",
+      "format": "native-member-projection",
+      "source": {
+        "id": "StardewValley",
+        "kind": "game",
+        "version": "1.6.15.24356",
+        "capturedAt": "2026-11-20T16:53:41.957349+00:00"
+      },
+      "usage": "runtime-verification",
+      "consumers": [
+        "pipeline/src/stardew_guide/data/fishing_access.py"
+      ],
+      "purpose": "姜岛东南部水域和海盗湾由原生度假村施工开启的进入条件",
+      "captures": [
+        {
+          "id": "StardewValley",
+          "assembly": "Stardew Valley.dll",
+          "capturedAt": "2026-11-20T16:53:41.957349+00:00",
+          "captureMethod": "Complete native member IL using Mono.Cecil; game not executed",
+          "snapshotUpgraded": false
+        }
+      ]
+    }
+  },
+  "collections": {
+    "semantic-source": {
+      "entryIds": [
+        "game.building",
+        "game.cask",
+        "mod.skip-fishing-minigame",
+        "game.colored-object",
+        "game.farm-animal",
+        "game.fish-pond",
+        "mod.fish-pondering",
+        "game.game-location",
+        "game.hoe-dirt",
+        "mod.fish-pondering-item-extensions",
+        "game.item-query-resolver",
+        "game.mine-shaft",
+        "game.object-data-definition",
+        "mod.ridgeside-village",
+        "game.slime-hutch",
+        "game.item",
+        "game.item-context-tags",
+        "game.machine-data-utility",
+        "game.object",
+        "game.utility",
+        "game.bobber-bar",
+        "game.fishing-rod",
+        "game.crop-paddy",
+        "game.hoe-dirt-paddy",
+        "game.volcano-resource-generation",
+        "game.island-resource-generation",
+        "game.forest-gold-pot",
+        "game.npc-item-exchange",
+        "game.desert-festival-fishing-quest",
+        "game.event-item-context"
+      ]
+    },
+    "device-acquisition-assets": {
+      "gameVersion": "1.6.15 build 24356",
+      "capturedAt": "2026-10-02T23:45:27+08:00",
+      "captureMethod": "Read installed original XNB assets using MonoGame ContentManager and System.Text.Json; no SMAPI or mod patches applied. Entire assets exported, no entries omitted.",
+      "gameAssembly": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+        "sha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee"
+      },
+      "entryIds": [
+        "asset.game:Data/Events/JoshHouse",
+        "asset.game:Data/SpecialOrders",
+        "asset.game:Strings/SpecialOrderStrings.zh-CN"
+      ]
+    },
+    "device-acquisition": {
+      "source": {
+        "id": "StardewValley",
+        "version": "1.6.15.24356",
+        "assembly": "Stardew Valley.dll",
+        "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+        "capturedAt": "2026-11-04T13:03:45.566665+00:00",
+        "method": "Finite complete native method IL using installed SMAPI Mono.Cecil; game not executed",
+        "snapshotUpgraded": false
+      },
+      "entryIds": [
+        "equipment.acquisition.semantic",
+        "asset.game:Data/LostItemsShop",
+        "asset.game:Data/Events/Town",
+        "asset.game:Data/Events/Farm",
+        "asset.game:Strings/Locations"
+      ]
+    },
+    "woody-acquisition": {
+      "capturedAt": "2026-10-02T16:05:25.221567+00:00",
+      "gameVersion": "1.6.15 build 24356",
+      "gameRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+      "assemblies": {
+        "game": {
+          "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.dll",
+          "sha256": "7f1e5b8e58d2758b78570ba771bbeb03d33522f62188bf6c32edf0cf626deaee"
+        },
+        "sns": {
+          "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\SwordAndSorcerySMAPI.dll",
+          "sha256": "32f84d01327df58902af92bba265c23e311a56f5f9c5eea90ceaec5a9c30eead"
+        },
+        "sve": {
+          "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\Stardew Valley Expanded Code\\StardewValleyExpanded.dll",
+          "sha256": "bc993560f7603cbfaaa31aa56a0521008930e4f49d67900f1acb46f44c8ef886"
+        },
+        "es": {
+          "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp C#\\EastScarp.dll",
+          "sha256": "e6087a88f37cbce43b039d4f8f77073b36ac8130ae0dfd10f0127ccb1262e774"
+        },
+        "tmx": {
+          "source": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\smapi-internal\\TMXTile.dll",
+          "sha256": "e71ff780e56da8dfb9f8fcd169a9f56d6556538374e8b080709ca0b0772e0167"
+        }
+      },
+      "entryIds": [
+        "asset.game:Data/Events/Sunroom",
+        "asset.game:Data/mail",
+        "mod.sns-druidics-skill",
+        "game.island-north",
+        "mod.sve-action-properties",
+        "mod.es-fruit-tree-patches",
+        "map.bf-gunnar-shop",
+        "map.es-orchard",
+        "map.es-golden-apple",
+        "game.sunroom-door",
+        "map.rsv-gathering",
+        "game.fruit-tree",
+        "game.axe",
+        "mod.tmx-tile",
+        "game.tile-property-lookup"
+      ]
+    },
+    "world-access": {
+      "capturedAt": "2026-10-28T14:32:24.563997+00:00",
+      "sourceVersions": {
+        "game": "1.6.15.24356",
+        "SNS": "2.3.9.0",
+        "SVE": "1.15.11",
+        "RSV": "2.5.17"
+      },
+      "scope": "Same-version minimal skill experience and location entry evidence. No save, runtime progress eligibility or old snapshot upgrade.",
+      "decompiler": "official ILSpyCmd 8.2.0.7535 / net6.0; unchanged prior package members are cited separately",
+      "entryIds": [
+        "combat.player.skill-experience",
+        "combat.player.native-entry",
+        "combat.player.maps",
+        "combat.player.patches"
+      ]
+    },
+    "trinket-appearance": {
+      "capturedAt": "2026-10-30T13:30:04.223438+00:00",
+      "gameVersion": "1.6.15.24356",
+      "scope": "Native resting, unfed frog companion appearance; all eight variant rows, with actual prismatic tint cycle. No save or prior snapshot upgrade.",
+      "decompiler": "official ILSpyCmd 8.2.0.7535 / net6.0",
+      "texture": {
+        "asset": "TileSheets/companions",
+        "width": 256,
+        "height": 256
+      },
+      "prismatic": {
+        "colors": [
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            255,
+            120,
+            0,
+            255
+          ],
+          [
+            255,
+            217,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255,
+            255
+          ],
+          [
+            238,
+            130,
+            238,
+            255
+          ]
+        ],
+        "stepMilliseconds": 1500
+      },
+      "entryIds": [
+        "combat.trinket-appearance.frog-draw",
+        "combat.trinket-appearance.prismatic",
+        "combat.trinket-appearance.texture"
+      ]
+    },
+    "entity-context": {
+      "capturedAt": "2026-11-06T17:20:54.739294+00:00",
+      "gameVersion": "1.6.15.24356",
+      "contentVersions": {
+        "SNS": "2.3.9.0"
+      },
+      "scope": "Current already-catalogued fishing locations and incoming static map links; conditional CP sources retained; no save or runtime progress. Vanilla quest and special-order definitions/strings, six native item-exchange dialogue keys and Beach event13 only; item contexts are consumed only for existing entities, not a task, NPC or event directory.",
+      "captureExclusions": [
+        {
+          "source": "mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Festivals/winter25.json",
+          "scope": "current fishing-site map access only",
+          "affectedFishingLocationIds": [],
+          "reason": "Malformed authored file; its declared map targets do not match any current fishing-site map asset.",
+          "mapAssets": [
+            "Maps/Town-Christmas",
+            "Maps/Town-Christmas2"
+          ],
+          "locationId": null
+        },
+        {
+          "source": "mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Other/CutContent.json",
+          "scope": "current fishing-site map access only",
+          "affectedFishingLocationIds": [],
+          "reason": "Malformed authored file; its declared map targets do not match any current fishing-site map asset.",
+          "mapAssets": [
+            "Maps/AdventureGuild"
+          ],
+          "locationId": null
+        },
+        {
+          "source": "mods/East Scarp REMASTERED/East Scarp NPCs/assets/ToriLK.json#Changes/24",
+          "scope": "current fishing-site map access only",
+          "affectedFishingLocationIds": [],
+          "reason": "Unresolved dynamic spouse-patio exit on a non-fishing interior; no current fishing site uses this exit.",
+          "mapAssets": [],
+          "locationId": "EastScarp_ToriSlimeBasement"
+        },
+        {
+          "source": "mods/East Scarp REMASTERED/East Scarp NPCs/assets/Kataryna.json#Changes/44",
+          "scope": "current fishing-site map access only",
+          "affectedFishingLocationIds": [],
+          "reason": "Unresolved dynamic spouse-patio exit on a non-fishing interior; no current fishing site uses this exit.",
+          "mapAssets": [],
+          "locationId": "EastScarp_AbyssCoop"
+        },
+        {
+          "source": "mods/East Scarp REMASTERED/East Scarp NPCs/assets/DaleWaede.json#Changes/15",
+          "scope": "current fishing-site map access only",
+          "affectedFishingLocationIds": [],
+          "reason": "Unresolved dynamic spouse-patio exit on a non-fishing interior; no current fishing site uses this exit.",
+          "mapAssets": [],
+          "locationId": "EastScarp_ValkyrieWarpRoom"
+        }
+      ],
+      "specialOrdersCapturedAt": "2026-11-06T17:56:41.651241+00:00",
+      "itemExchangeDialogueCapturedAt": "2026-11-06T18:04:59.509856+00:00",
+      "eventItemContextCapturedAt": "2026-11-06T18:11:35.665961+00:00",
+      "entryIds": [
+        "detail.content.map-connections",
+        "asset.game:Data/Quests",
+        "asset.game:Data/Quests.zh-CN",
+        "detail.content.native-location-access",
+        "detail.content.sns-pocket-dimension",
+        "asset.game:Data/SpecialOrders",
+        "asset.game:Strings/SpecialOrderStrings",
+        "asset.game:Strings/SpecialOrderStrings.zh-CN",
+        "detail.content.vanilla-item-exchange-dialogue",
+        "detail.content.vanilla-event-item-context",
+        "game.island-fishing-access"
+      ]
+    },
+    "animal-weather": {
+      "gameVersion": "1.6.15.24356",
+      "capturedAt": "2026-10-27T18:04:34.3402508+00:00",
+      "sourceKind": "Installed original game assets and assembly, read without a farm save",
+      "sourceRoot": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley",
+      "purpose": "Native pig annual-average weather planning reference; original twenty-two semantic entries stay unchanged",
+      "entryIds": [
+        "pig-planning.vanilla.weather-assets",
+        "pig-planning.native.methods"
+      ]
+    }
+  }
+}

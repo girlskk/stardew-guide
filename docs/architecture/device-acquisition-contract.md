@@ -2,9 +2,9 @@
 
 > 类型：架构合同；适用：PC 手册及其公共数据与呈现；独立手机范围以手机合同为准；状态：现役。
 
-本合同属于证据／数据适配和加工页面模型，消费者为设备图鉴、明确设备获取专题与公共 `processing-device` 实体详情。设备事实直接采用 `processing-equipment-data` schema4；不读取schema1或保留旧字段别名。加工偏好schema8不变。
+本合同属于证据／数据适配和加工页面模型，消费者为设备图鉴、明确设备获取专题与公共 `processing-device` 实体详情。设备事实由 `processing-equipment-data` 提供。加工偏好使用独立的 schema8。
 
-2026-11-04现有实体准备收口核实8配方学习及碎木机价格。registry内部recipeUnlocks按原生recipe key提供明确kind／label／sourceRefs，最终仍为schema4现有recipes.unlock字段并保留原native值；事件／房屋升级／订单邮件／精通／岛屿奖励通过同版本原生脚本和IL验证。碎木机Carpenter两条nativePrice=-1由GetBasePrice→Object.salePrice的原生500×2解释为1000g，供货条件与Kent25三花蛋兑换保持。已有渠道已解释不承诺穷尽未来版本。公共详情不显示无决策意义的known状态占位；当前原生配方ID已全部解释的crafting频道、无额外条件的已展示建造频道不重复正文，购买配方由真实报价行承担，真实额外规则／partial不隐藏。执行见[本批review](../review/entity-readiness-2026-11-04.md)。
+2026-11-04现有实体准备收口核实8配方学习及碎木机价格。registry内部recipeUnlocks按原生recipe key提供明确kind／label／sourceRefs，最终提供 `recipes.unlock` 并保留原生 `native` 值；事件／房屋升级／订单邮件／精通／岛屿奖励通过同版本原生脚本和IL验证。碎木机Carpenter两条nativePrice=-1由GetBasePrice→Object.salePrice的原生500×2解释为1000g，供货条件与Kent25三花蛋兑换保持。已有渠道已解释不承诺穷尽未来版本。公共详情不显示无决策意义的known状态占位；当前原生配方ID已全部解释的crafting频道、无额外条件的已展示建造频道不重复正文，购买配方由真实报价行承担，真实额外规则／partial不隐藏。执行见[本批review](../review/entity-readiness-2026-11-04.md)。
 
 ## 身份、输入与边界
 

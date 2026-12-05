@@ -1,0 +1,100 @@
+.options,
+.stepper,
+.weightRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.options {
+  flex-wrap: wrap;
+}
+.exclusionRow {
+  margin-top: 10px;
+}
+.weightRow {
+  justify-content: space-between;
+  padding: 8px 0;
+  color: #24382f;
+}
+.weightInput {
+  box-sizing: border-box;
+  width: 138px;
+  height: 82px;
+  border: 1px solid #dce5d7;
+  border-radius: 12px;
+  text-align: center;
+}
+.caption,
+.breakdown,
+.warning {
+  display: block;
+  font-size: 23px;
+  line-height: 1.5;
+  color: #506555;
+}
+.caption {
+  margin: 4px 0 12px;
+}
+.warning {
+  margin: 8px 0;
+  color: #804e2d;
+}
+.matrixScroll {
+  width: 100%;
+  border: 1px solid #dee6da;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.matrix {
+  width: 100%;
+}
+.matrixHeader,
+.matrixRow {
+  display: flex;
+  align-items: stretch;
+}
+.matrixHeader {
+  background: #edf3e9;
+  font-weight: 650;
+}
+.matrixRow {
+  border-top: 1px solid #dee6da;
+}
+.metric,
+.member,
+.total {
+  box-sizing: border-box;
+  align-content: center;
+  padding: 10px 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-size: 23px;
+}
+.metric {
+  flex: 0 0 20%;
+  color: #3c5644;
+}
+.member {
+  flex: 1 1 0;
+  border-left: 1px solid #e4eae1;
+  text-align: center;
+}
+.total {
+  flex: 0 0 19%;
+  background: #f4f8f0;
+  color: #284e34;
+  font-weight: 650;
+  text-align: center;
+  border-left: 1px solid #dce5d8;
+}
+.listTotal {
+  display: block;
+  font-weight: 650;
+  color: #284e34;
+}
+.details {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}

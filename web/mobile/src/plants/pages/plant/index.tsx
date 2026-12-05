@@ -1,4 +1,4 @@
-import { Button, Text, View } from "@tarojs/components";
+import { Button, ScrollView, Text, View } from "@tarojs/components";
 import { useDidShow, useRouter } from "@tarojs/taro";
 import { useMemo } from "react";
 import { getWoodyPlant } from "../../../../../core/domains/plants/catalogue";
@@ -20,12 +20,20 @@ import {
   percentText,
   rangeText,
   woodyKindLabel,
+  harvestDatesText,
 } from "../../../features/plants/presentation";
+import { seedOfferCost } from "../../../features/crops/seed-acquisition";
+import {
+  AcquisitionSection,
+  type AcquisitionGroup,
+} from "../../../ui/acquisition";
 import styles from "../../../ui/mobile.module.scss";
 import plantStyles from "../../../ui/plants.module.scss";
+import { DataNotes } from "../../../ui/data-notes";
+import { displayEnglish } from "../../../ui/display-name";
 export default function WoodyPlantPage() {
-  const router = useRouter(),
-    id = decodeEntityParam(router.params.id);
+  const router = useRouter();
+  const id = decodeEntityParam(router.params.id);
   const {
     plantsProfile,
     plantsLoading,
@@ -42,7 +50,7 @@ export default function WoodyPlantPage() {
     () => new Map(plantsProfile?.items.map((item) => [item.id, item]) ?? []),
     [plantsProfile],
   );
-  if (!plantsProfile && !plantsError)
+  if (!plantsProfile && !plantsError) {
     return (
       <Page detail>
         <EmptyState
@@ -53,7 +61,8 @@ export default function WoodyPlantPage() {
         />
       </Page>
     );
-  if (plantsError)
+  }
+  if (plantsError) {
     return (
       <Page detail>
         <EmptyState
@@ -63,7 +72,8 @@ export default function WoodyPlantPage() {
         />
       </Page>
     );
-  if (!plant || !plantsProfile)
+  }
+  if (!plant || !plantsProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -72,6 +82,7 @@ export default function WoodyPlantPage() {
         />
       </Page>
     );
+  }
   const itemLinks = (ids: readonly string[]) =>
     ids.map((id) => {
       const item = items.get(id);
@@ -88,6 +99,67 @@ export default function WoodyPlantPage() {
         <Text key={id}>资料未收录（{id}）</Text>
       );
     });
+  const groups = new Map<string, AcquisitionGroup>();
+  for (const offer of plant.acquisition.offers) {
+    const current = groups.get(offer.shopId) ?? {
+      id: offer.shopId,
+      label: offer.shop,
+      attributes: { "data-shop-id": offer.shopId },
+      entries: [],
+    };
+    groups.set(offer.shopId, {
+      ...current,
+      entries: [
+        ...current.entries,
+        {
+          id: offer.id,
+          cost: seedOfferCost(offer),
+          notes: offer.conditions,
+          attributes: { "data-offer-id": offer.id },
+        },
+      ],
+    });
+  }
+  const offeredShops = new Set(groups.keys());
+  for (const method of plant.acquisition.methods) {
+    const { mode, shopId, label } = method;
+    const offered = shopId !== null && offeredShops.has(shopId);
+    if (
+      (mode === "shop-access" && !offered) ||
+      (mode === "shop-alternative" && offered)
+    ) {
+      continue;
+    }
+    const key = shopId ?? method.id;
+    const group = groups.get(key) ?? {
+      id: key,
+      label,
+      ...(shopId !== null && { attributes: { "data-shop-id": shopId } }),
+      entries: [],
+    };
+    groups.set(key, {
+      ...group,
+      entries: [
+        ...group.entries,
+        {
+          id: method.id,
+          cost: method.cost,
+          notes: method.notes,
+          attributes: { "data-acquisition-method-id": method.id },
+        },
+      ],
+    });
+  }
+  const notes = [
+    ...new Set(
+      [
+        plant.description,
+        ...plant.growth.notes,
+        ...plant.notes,
+        ...plant.production.flatMap((rule) => rule.notes),
+      ].filter(Boolean),
+    ),
+  ];
   return (
     <Page detail>
       <View role="region" aria-label="植株详情" data-plant-id={plant.id}>
@@ -97,7 +169,11 @@ export default function WoodyPlantPage() {
             <Text className={styles.title + " " + styles.heroTitle}>
               {plant.name}
             </Text>
-            {plant.en && <Text className={styles.english}>{plant.en}</Text>}
+            {displayEnglish(plant.en, plant.nativeId) && (
+              <Text className={styles.english}>
+                {displayEnglish(plant.en, plant.nativeId)}
+              </Text>
+            )}
             <View className={styles.tags}>
               <Text className={styles.tag}>{woodyKindLabel(plant.kind)}</Text>
               <Text className={styles.tag + " " + styles.sourceTag}>
@@ -134,7 +210,7 @@ export default function WoodyPlantPage() {
           )}
           <Fact label="树肥适用性">
             {plant.growth.treeFertilizer === "effective"
-              ? "适用，具体条件见生长说明"
+              ? "适用"
               : plant.growth.treeFertilizer === "not-applicable"
                 ? "不适用"
                 : "尚未核实"}
@@ -146,101 +222,112 @@ export default function WoodyPlantPage() {
               </View>
             </Fact>
           )}
-          {plant.growth.notes.map((note, index) => (
-            <Text className={plantStyles.note} key={index}>
-              {note}
-            </Text>
-          ))}
         </View>
         <SectionTitle
           title="产物与采收"
           note={plant.production.length + " 条已收录规则"}
         />
-        <View className={styles.card}>
-          {plant.production.map((rule) => (
-            <View
-              className={plantStyles.rule}
-              key={rule.id}
-              data-plant-production-id={rule.id}
-            >
-              <Fact label="产物">
-                <View className={plantStyles.links}>
-                  {itemLinks(rule.itemIds)}
+        <View
+          className={plantStyles.productionViewport}
+          role="region"
+          aria-label="产物与采收规则"
+        >
+          <ScrollView
+            className={plantStyles.productionScroller}
+            scrollX
+            enhanced
+            showScrollbar={false}
+            data-plant-rule-scroll="production"
+          >
+            <View className={plantStyles.productionTrack}>
+              {plant.production.map((rule) => (
+                <View
+                  className={[
+                    styles.card,
+                    plantStyles.productionCard,
+                    plant.production.length === 1 ? plantStyles.singleCard : "",
+                  ].join(" ")}
+                  role="group"
+                  aria-label="采收规则"
+                  key={rule.id}
+                  data-plant-production-id={rule.id}
+                >
+                  <Fact label="产物">
+                    <View className={plantStyles.links}>
+                      {itemLinks(rule.itemIds)}
+                    </View>
+                  </Fact>
+                  <Fact label="每次产量">
+                    {rangeText(
+                      rule.minCount === null || rule.maxCount === null
+                        ? null
+                        : [rule.minCount, rule.maxCount],
+                      " 个",
+                    )}
+                  </Fact>
+                  <Fact label="出现概率">{percentText(rule.chance)}</Fact>
+                  <Fact label={plant.kind === "bush" ? "定义季节" : "产出季节"}>
+                    {rule.seasons.length ? (
+                      <SeasonTags seasons={rule.seasons} />
+                    ) : (
+                      "季节未明确，见具体条件"
+                    )}
+                  </Fact>
+                  {rule.dates !== null && (
+                    <Fact
+                      label={
+                        plant.kind === "wild-tree" ? "日期条件" : "采收日期"
+                      }
+                    >
+                      {harvestDatesText(rule.dates)}
+                    </Fact>
+                  )}
+                  {rule.intervalDays !== null && (
+                    <Fact label="产出间隔">{rule.intervalDays + " 天"}</Fact>
+                  )}
+                  {rule.qualityText && (
+                    <Fact label="品质">{rule.qualityText}</Fact>
+                  )}
+                  {rule.conditions.map((condition, index) => (
+                    <Text
+                      className={plantStyles.note}
+                      key={"condition:" + index}
+                    >
+                      {condition}
+                    </Text>
+                  ))}
                 </View>
-              </Fact>
-              <Fact label="每次产量">
-                {rangeText(
-                  rule.minCount === null || rule.maxCount === null
-                    ? null
-                    : [rule.minCount, rule.maxCount],
-                  " 个",
-                )}
-              </Fact>
-              <Fact label="出现概率">{percentText(rule.chance)}</Fact>
-              <Fact label={plant.kind === "bush" ? "定义季节" : "产出季节"}>
-                {rule.seasons.length ? (
-                  <SeasonTags seasons={rule.seasons} />
-                ) : (
-                  "季节未明确，见具体条件"
-                )}
-              </Fact>
-              {rule.dates !== null && (
-                <Fact label="采收日期">
-                  {rule.dates.length
-                    ? rule.dates.join("、") + " 日"
-                    : "未列出当季日期"}
-                </Fact>
-              )}
-              {rule.intervalDays !== null && (
-                <Fact label="产出间隔">{rule.intervalDays + " 天"}</Fact>
-              )}
-              {rule.qualityText && <Fact label="品质">{rule.qualityText}</Fact>}
-              {rule.conditions.map((condition, index) => (
-                <Text className={plantStyles.note} key={"condition:" + index}>
-                  {condition}
-                </Text>
               ))}
-              {rule.notes.map((note, index) => (
-                <Text className={plantStyles.note} key={"note:" + index}>
-                  {note}
-                </Text>
-              ))}
+              {!plant.production.length && (
+                <View className={plantStyles.rule}>
+                  <Text className={styles.body}>
+                    当前尚未收录可核实的产物规则。
+                  </Text>
+                </View>
+              )}
             </View>
-          ))}
-          {!plant.production.length && (
-            <View className={plantStyles.rule}>
-              <Text className={styles.body}>
-                当前尚未收录可核实的产物规则。
-              </Text>
-            </View>
-          )}
+          </ScrollView>
         </View>
-        <SectionTitle title="获取方式" />
-        <View className={styles.card + " " + styles.padded}>
-          <Text className={styles.body}>
-            {plant.acquisition.summary || "当前资料尚未明确获取方式。"}
-          </Text>
-          {plant.acquisition.detail && (
-            <Text className={plantStyles.note}>{plant.acquisition.detail}</Text>
-          )}
-          {plant.acquisition.coverage !== "known" && (
-            <Text className={plantStyles.note}>
-              仅列已记录途径，未列出不代表无法获取。
-            </Text>
-          )}
-        </View>
+        <AcquisitionSection
+          groups={[...groups.values()]}
+          label="植株获取方式"
+        />
         <SectionTitle title="说明" />
         <View className={styles.card + " " + styles.padded}>
-          <Text className={styles.body}>
-            {plant.description || "当前未收录物种简介。"}
-          </Text>
-          {plant.notes.map((note, index) => (
+          {notes.map((note, index) => (
             <Text className={plantStyles.note} key={index}>
               {note}
             </Text>
           ))}
         </View>
-        <Text className={styles.code}>原生类型 ID · {plant.nativeId}</Text>
+        <DataNotes
+          code={plant.nativeId}
+          notes={
+            plant.acquisition.coverage !== "known"
+              ? ["仅列已记录途径，未列出不代表无法获取。"]
+              : []
+          }
+        />
       </View>
     </Page>
   );

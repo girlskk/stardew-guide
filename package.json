@@ -23,6 +23,9 @@
     "playwright": "1.62.1",
     "prettier": "3.9.10",
     "sass": "1.94.2",
+    "stylelint": "17.16.0",
+    "stylelint-config-recommended": "18.0.0",
+    "stylelint-config-recommended-scss": "17.0.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.1",
     "vite": "4.5.14"
@@ -36,9 +39,14 @@
     }
   },
   "scripts": {
+    "style:check": "py -3.12 -B -X utf8 tools/checks/check_style.py",
+    "style:format": "py -3.12 -B -X utf8 tools/checks/check_style.py --write",
     "mobile:data": "py -3.12 -B -X utf8 tools/export_mobile.py",
     "mobile:build:h5": "node tools/mobile.mjs build h5",
+    "mobile:build:h5:tmp": "node tools/mobile.mjs build h5 --tmp",
     "mobile:build:weapp": "node tools/mobile.mjs build weapp",
+    "mobile:build:weapp:tmp": "node tools/mobile.mjs build weapp --tmp",
+    "mobile:build:all": "node tools/mobile.mjs batch",
     "mobile:typecheck": "tsc -p web/mobile/tsconfig.json --noEmit",
     "mobile:check": "node tools/mobile.mjs check",
     "mobile:preview": "node tools/mobile.mjs preview"

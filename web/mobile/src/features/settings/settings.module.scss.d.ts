@@ -1,16 +1,24 @@
 declare const styles: {
   readonly add: string;
-  readonly emptySelection: string;
   readonly eventLabel: string;
   readonly eventName: string;
   readonly eventRow: string;
   readonly eventSwitch: string;
   readonly infoButton: string;
   readonly pageIntro: string;
+  readonly professionColumn: string;
+  readonly professionHeader: string;
   readonly professionRow: string;
+  readonly professionUnavailable: string;
   readonly selectionEntry: string;
   readonly selectionTag: string;
-  readonly skillChoices: string;
+  readonly summaryArrow: string;
+  readonly summaryBody: string;
+  readonly summaryCard: string;
+  readonly summaryEntry: string;
+  readonly summaryNote: string;
+  readonly summaryTitle: string;
+  readonly summaryValue: string;
   readonly skillLabel: string;
 };
 export default styles;

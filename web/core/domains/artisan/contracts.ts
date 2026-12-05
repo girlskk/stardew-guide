@@ -1,3 +1,4 @@
+import type { CropSeason } from "../crops/contracts";
 import type { ProfessionSelections } from "../professions/catalogue";
 export interface ArtisanEvents {
   readonly susan: boolean;
@@ -16,7 +17,6 @@ export interface ArtisanQuery {
   readonly search: string;
   readonly contentPack: string;
   readonly deviceId: string;
-  readonly sort: "name" | "price-desc" | "price-asc";
 }
 export type ArtisanQuality = 0 | 1 | 2 | 4;
 export interface ArtisanItem {
@@ -49,6 +49,7 @@ export interface ArtisanVariant {
   readonly contentPacks: readonly string[];
   readonly description: string;
   readonly sourceKind: "reference" | "production";
+  readonly priceOrigin: string | null;
   readonly edibility: "edible" | "inedible" | "unknown";
   readonly base: number | null;
   readonly prices: {
@@ -122,12 +123,26 @@ export interface ArtisanCase {
     readonly agingDays: number | null;
     readonly onlyOvernight: boolean;
     readonly pausedDuring: readonly string[];
+    readonly seasons:
+      readonly ("spring" | "summer" | "fall" | "winter")[] | null;
   };
+  /** Growth seasons of a verified nearby nectar flower, independent of machine operation. */
+  readonly nectarFlowerSeasons: readonly CropSeason[] | null;
   readonly extraInputs: readonly {
     readonly id: string;
     readonly itemIds: readonly string[];
     readonly count: number;
     readonly qualityIds: readonly ArtisanQuality[];
+    readonly conditionText: string;
+  }[];
+  readonly byproducts: readonly {
+    readonly id: string;
+    readonly itemId: string;
+    readonly name: string;
+    readonly minCount: number | null;
+    readonly maxCount: number | null;
+    readonly probability: number | null;
+    readonly requires: readonly string[];
     readonly conditionText: string;
   }[];
   readonly formulaText: string;
@@ -170,7 +185,6 @@ export interface MobileArtisanProfile {
   };
 }
 export interface MobileArtisanData {
-  readonly schemaVersion: 2;
   readonly profiles: Readonly<
     Record<"vanilla" | "modded", MobileArtisanProfile>
   >;

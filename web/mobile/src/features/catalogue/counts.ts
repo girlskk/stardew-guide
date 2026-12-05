@@ -1,8 +1,8 @@
 import { catalogueGroups } from "./categories";
+import type { MobileFishProfile } from "../../../../core/domains/fish/contracts";
 
 export interface CatalogueCounts {
-  readonly schemaVersion: 1;
-  readonly modIds: readonly string[];
+  readonly contentPacks: MobileFishProfile["contentPacks"];
   readonly categoryIds: readonly string[];
   readonly rows: readonly (readonly number[])[];
 }
@@ -15,8 +15,9 @@ function invalid(): never {
   throw new Error("首页分类数量资料不合法");
 }
 export function parseCatalogueCounts(value: unknown): CatalogueCounts {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return invalid();
+  }
   const row = value as Record<string, unknown>;
   const strings = (value: unknown): value is string[] =>
     Array.isArray(value) &&
@@ -24,17 +25,32 @@ export function parseCatalogueCounts(value: unknown): CatalogueCounts {
       (id) => typeof id === "string" && id.length > 0 && id.trim() === id,
     ) &&
     new Set(value).size === value.length;
+  const packs = row.contentPacks;
   if (
-    row.schemaVersion !== 1 ||
-    !strings(row.modIds) ||
-    row.modIds.includes("V") ||
+    !Array.isArray(packs) ||
+    !packs.every(
+      (pack) =>
+        pack &&
+        typeof pack === "object" &&
+        typeof pack.id === "string" &&
+        typeof pack.label === "string" &&
+        pack.label.trim().length > 0,
+    ) ||
+    !strings(packs.map((pack) => pack.id)) ||
+    !packs.some((pack) => pack.id === "V")
+  ) {
+    return invalid();
+  }
+  if (
+    Object.keys(row).sort().join() !== "categoryIds,contentPacks,rows" ||
     !strings(row.categoryIds) ||
     row.categoryIds.length !== activeIds.length ||
     activeIds.some((id) => !(row.categoryIds as string[]).includes(id)) ||
     !Array.isArray(row.rows) ||
-    row.rows.length !== 2 ** row.modIds.length
-  )
+    row.rows.length !== 2 ** (packs.length - 1)
+  ) {
     return invalid();
+  }
   if (
     !row.rows.every(
       (values) =>
@@ -42,11 +58,11 @@ export function parseCatalogueCounts(value: unknown): CatalogueCounts {
         values.length === activeIds.length &&
         values.every((value) => Number.isSafeInteger(value) && value >= 0),
     )
-  )
+  ) {
     return invalid();
+  }
   return {
-    schemaVersion: 1,
-    modIds: row.modIds,
+    contentPacks: packs,
     categoryIds: row.categoryIds,
     rows: row.rows as number[][],
   };
@@ -56,12 +72,13 @@ export function selectCatalogueCounts(
   selectedMods: readonly string[],
 ): Readonly<Record<string, number>> {
   const selected = new Set(selectedMods);
-  const mask = index.modIds.reduce(
-    (mask, id, bit) => mask + (selected.has(id) ? 2 ** bit : 0),
-    0,
-  );
+  const mask = index.contentPacks
+    .filter(({ id }) => id !== "V")
+    .reduce((mask, { id }, bit) => mask + (selected.has(id) ? 2 ** bit : 0), 0);
   const counts = index.rows[mask];
-  if (!counts) return invalid();
+  if (!counts) {
+    return invalid();
+  }
   return Object.fromEntries(
     index.categoryIds.map((id, position) => [id, counts[position] as number]),
   );

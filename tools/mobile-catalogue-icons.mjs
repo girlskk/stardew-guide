@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readPublicUiIcons } from "./public-icons.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -23,7 +23,6 @@ export const catalogueIconIds = Object.freeze([
   "monsters",
 ]);
 
-const source = "data_sources/mobile-catalogue-icons-2026-11-08.json";
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const plainRecord = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -40,17 +39,15 @@ function fail(identity) {
 
 /** Read self-contained proof; ordinary builds never access a game install. */
 export function readCatalogueIcons(root) {
-  const captured = JSON.parse(readFileSync(path.join(root, source), "utf8"));
+  const captured = { icons: readPublicUiIcons(root, "catalogue") };
   if (
     !plainRecord(captured) ||
-    captured.schemaVersion !== 1 ||
-    captured.sourceId !== "mobile-catalogue-icons" ||
-    captured.gameVersion !== "1.6.15.24356" ||
     !plainRecord(captured.icons) ||
     Object.keys(captured.icons).sort().join() !==
       [...catalogueIconIds].sort().join()
-  )
+  ) {
     fail("schema/categories");
+  }
   const result = {};
   for (const identity of catalogueIconIds) {
     const entry = captured.icons[identity];
@@ -71,15 +68,17 @@ export function readCatalogueIcons(root) {
       new Set(entry.sourceRefs).size !== entry.sourceRefs.length ||
       typeof entry.dataUrl !== "string" ||
       !entry.dataUrl.startsWith("data:image/png;base64,")
-    )
+    ) {
       fail(identity);
+    }
     const encoded = entry.dataUrl.slice("data:image/png;base64,".length);
     if (
       !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
         encoded,
       )
-    )
+    ) {
       fail(identity + "/base64");
+    }
     const bytes = Buffer.from(encoded, "base64");
     if (
       bytes.toString("base64") !== encoded ||
@@ -89,8 +88,9 @@ export function readCatalogueIcons(root) {
       bytes.subarray(12, 16).toString("ascii") !== "IHDR" ||
       bytes.readUInt32BE(16) !== entry.sourceRect[2] ||
       bytes.readUInt32BE(20) !== entry.sourceRect[3]
-    )
+    ) {
       fail(identity + "/PNG dimensions");
+    }
     result[identity] = Object.freeze({ ...entry, bytes });
   }
   return Object.freeze(result);
@@ -100,8 +100,9 @@ export function readCatalogueIcons(root) {
 export async function writeCatalogueIcons(root, outputTargetDirectory) {
   const target = path.resolve(outputTargetDirectory);
   const buildRoot = path.resolve(root, ".build");
-  if (!target.startsWith(buildRoot + path.sep))
+  if (!target.startsWith(buildRoot + path.sep)) {
     throw new Error("Catalogue assets belong under the current .build target");
+  }
   const entries = readCatalogueIcons(root);
   const directory = path.join(target, "static/assets/ui/catalogue");
   await mkdir(directory, { recursive: true });

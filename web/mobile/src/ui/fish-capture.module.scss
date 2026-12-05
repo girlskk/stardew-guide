@@ -4,14 +4,6 @@
   max-width: 100%;
 }
 
-.hint {
-  display: block;
-  margin-bottom: 16px;
-  color: #8c8c8c;
-  font-size: 23px;
-  line-height: 1.6;
-}
-
 .viewport {
   width: 100%;
   min-width: 0;
@@ -34,9 +26,6 @@
   width: 88%;
   margin-right: 18px;
   padding: 24px;
-  border: 1px solid #e8e8e8;
-  border-radius: 18px;
-  background: #fff;
   vertical-align: top;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -53,7 +42,7 @@
 
 .location {
   display: block;
-  color: #222;
+  color: #273d2d;
   font-size: 29px;
   font-weight: 650;
   line-height: 1.5;
@@ -65,7 +54,7 @@
 
 .record + .record {
   padding-top: 22px;
-  border-top: 1px solid #ededed;
+  border-top: 1px solid #e9eee5;
 }
 
 .recordHeading {
@@ -95,7 +84,7 @@
 }
 
 .ruleNumber {
-  color: #969696;
+  color: #7a8777;
   font-size: 21px;
   line-height: 1.5;
 }
@@ -121,20 +110,20 @@
 .factLabel {
   flex-shrink: 0;
   width: 108px;
-  color: #8a8a8a;
+  color: #7a8777;
 }
 
 .factValue {
   flex: 1;
   min-width: 0;
-  color: #333;
+  color: #24382f;
   overflow-wrap: anywhere;
 }
 
 .notes {
   display: block;
   margin-top: 12px;
-  color: #747474;
+  color: #60705f;
   font-size: 23px;
   line-height: 1.8;
   white-space: pre-wrap;
@@ -150,7 +139,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #3979a1;
+  color: #47724c;
   font-size: 23px;
   line-height: 1.7;
   text-align: left;

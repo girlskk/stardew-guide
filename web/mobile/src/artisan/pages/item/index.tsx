@@ -37,7 +37,7 @@ export default function ArtisanItemPage() {
       preferences.selectedMods,
     ],
   );
-  if (artisanError)
+  if (artisanError) {
     return (
       <Page detail>
         <EmptyState
@@ -47,7 +47,8 @@ export default function ArtisanItemPage() {
         />
       </Page>
     );
-  if (!artisanProfile)
+  }
+  if (!artisanProfile) {
     return (
       <Page detail>
         <EmptyState
@@ -58,7 +59,8 @@ export default function ArtisanItemPage() {
         />
       </Page>
     );
-  if (!detail)
+  }
+  if (!detail) {
     return (
       <Page detail>
         <EmptyState
@@ -67,6 +69,7 @@ export default function ArtisanItemPage() {
         />
       </Page>
     );
+  }
   return (
     <Page detail>
       <ArtisanDetailView
@@ -74,6 +77,7 @@ export default function ArtisanItemPage() {
         profile={artisanProfile}
         item={detail.item}
         branches={detail.branches}
+        byproducts={detail.byproducts}
         variantList={detail.variants}
         conditions={conditions}
         pinned={preferences.pinnedIds.includes(detail.item.id)}

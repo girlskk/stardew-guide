@@ -7,10 +7,12 @@ export function selectArtisanProfile(
   const active = data.profiles.modded.contentPacks.filter(
     (pack) => pack.id !== "V" && selectedMods.includes(pack.id),
   );
-  if (!active.length) return data.profiles.vanilla;
-  const allowed = new Set(["V", ...active.map((pack) => pack.id)]),
-    supports = (values: readonly string[]) =>
-      values.every((value) => allowed.has(value));
+  if (!active.length) {
+    return data.profiles.vanilla;
+  }
+  const allowed = new Set(["V", ...active.map((pack) => pack.id)]);
+  const supports = (values: readonly string[]) =>
+    values.every((value) => allowed.has(value));
   const source = data.profiles.modded;
   const items = source.items.filter(
     (item) => allowed.has(item.contentPack) && supports(item.requires),
@@ -84,6 +86,9 @@ export function selectArtisanProfile(
       cases: branch.cases.map((row) => ({
         ...row,
         variantIds: row.variantIds.filter((id) => visibleVariantIds.has(id)),
+        byproducts: row.byproducts.filter((value) =>
+          value.requires.every((id) => allowed.has(id)),
+        ),
       })),
     })),
   };

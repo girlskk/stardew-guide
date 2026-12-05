@@ -1,0 +1,31 @@
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.metric {
+  float: right;
+  margin-left: 12px;
+  color: #365c45;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.offers,
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.offers {
+  gap: 18px;
+}
+
+.shop {
+  color: #365c45;
+  font-weight: 650;
+}

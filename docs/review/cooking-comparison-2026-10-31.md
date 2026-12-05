@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/cooking-comparison-validation.json":{"batch":"cooking-comparison","status":"passed","/browser/acceptanceSources/0/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\candidate\\index.html","/browser/acceptanceSources/1/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\candidate2\\index.html"},"../../outputs/checks/current/cooking-comparison-browser.json":{"batch":"cooking-comparison","startedAt":"2026-10-31T10:59:06.554Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/cooking-comparison-comparison.json":{"candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/cooking-comparison-delivery.json":{"batch":"cooking-comparison","recordedAt":"2026-10-31T11:01:48.018512+00:00","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\cooking-comparison\\candidate2\\index.html","status":"passed"}} -->
 
 保留用途：料理图鉴对比与共同惰性面板的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -45,4 +44,6 @@ Windows Chrome156.0.8078.74完成首候选file／HTTP×原版／Mod×PC／390触
 
 独立after实读.build恰52比较文件／40JSON，15正式输出、index完整基准、两gzip真解压、12页／12装配／618资源绑定、4事实载荷、273现役输入／7入口完整。已删除546冻结副本及候选只继承before实际读取，不虚读。原生Security模块只读查询effective Restricted／五scope Undefined，无本批权限或启动拒绝、删除重试、策略或ACL修改。
 
-下一比较根为work/.build/cooking-comparison/build2，下个明确接受批次整组替换。实现、功能、视觉、本地交付、文档和清理分别完成，未新增性能采样。[当前总账](../../outputs/checks/current/cooking-comparison-validation.json)、[浏览器](../../outputs/checks/current/cooking-comparison-browser.json)、[有限差异](../../outputs/checks/current/cooking-comparison-comparison.json)、[交付](../../outputs/checks/current/cooking-comparison-delivery.json)及独立清理核对（当时输出：`outputs/checks/current/cleanup-verification.json`）分别保留真实执行身份；文档收尾不重建或重复已通过检查。
+下一比较根为work/.build/cooking-comparison/build2，下个明确接受批次整组替换。实现、功能、视觉、本地交付、文档和清理分别完成，未新增性能采样。当前总账（原回执 `outputs/checks/current/cooking-comparison-validation.json` 已退出）、有限差异（原回执 `outputs/checks/current/cooking-comparison-comparison.json` 已退出）、交付（原回执 `outputs/checks/current/cooking-comparison-delivery.json` 已退出）及独立清理核对（当时输出：`outputs/checks/current/cleanup-verification.json`）分别保留真实执行身份；文档收尾不重建或重复已通过检查。
+
+料理比较浏览器专项的原回执 `outputs/checks/current/cooking-comparison-browser.json` 已覆盖。原执行始于 `2026-10-31T10:59:06.554Z`，入口为 `work/.build/cooking-comparison/candidate2/index.html`，构建目录为 `work/.build/cooking-comparison/build2`，批次为 `cooking-comparison`，当时验收通过。

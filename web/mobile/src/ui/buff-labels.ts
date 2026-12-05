@@ -27,9 +27,15 @@ export function buffDurationLabel(duration: {
   readonly kind: "none" | "timed" | "day";
   readonly milliseconds: number | null;
 }): string {
-  if (duration.kind === "day") return "当天有效";
-  if (duration.kind === "none") return "无计时到期";
-  if (duration.milliseconds === null) return "时长未明确";
+  if (duration.kind === "day") {
+    return "当天有效";
+  }
+  if (duration.kind === "none") {
+    return "无计时到期";
+  }
+  if (duration.milliseconds === null) {
+    return "时长未明确";
+  }
   const seconds = Math.round(duration.milliseconds / 1000);
   const minutes = Math.floor(seconds / 60);
   const remaining = seconds % 60;

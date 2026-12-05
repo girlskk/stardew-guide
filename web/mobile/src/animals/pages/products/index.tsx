@@ -1,8 +1,15 @@
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import {
+  catalogueSourcePacks,
+  CatalogueSourcePanel,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsAnimalProductQuery } from "../../../../../core/domains/animals/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
-import { useMemo, useRef, useState } from "react";
+
+import { useMemo } from "react";
 import { queryAnimalProducts } from "../../../../../core/domains/animals/catalogue";
-import type { AnimalProductQuery } from "../../../../../core/domains/animals/contracts";
 import { loadAnimalsData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
@@ -10,7 +17,6 @@ import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
@@ -20,12 +26,6 @@ import { producerSummary } from "../../../features/animals/presentation";
 import common from "../../../ui/mobile.module.scss";
 import styles from "../../../ui/animals.module.scss";
 
-const session = { scrollTop: 0, expanded: false };
-const sorts: readonly { value: AnimalProductQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "price-desc", label: "售价从高到低" },
-  { value: "price-asc", label: "售价从低到高" },
-];
 export default function AnimalProductsPage() {
   const {
     animalsProfile,
@@ -34,22 +34,16 @@ export default function AnimalProductsPage() {
     ensureAnimals,
     retryAnimals,
     preferences,
+    queries,
     updateAnimalProductQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  useListSession(() => {
     ensureAnimals(loadAnimalsData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateAnimalProductQuery({ ...defaultsAnimalProductQuery });
   });
-  const query = preferences.animalProductQuery;
+  const query = queries.animalProductQuery;
   const conditions = useMemo(
     () => ({
       professions: preferences.professions,
@@ -96,6 +90,7 @@ export default function AnimalProductsPage() {
         data-animal-product-id={product.id}
         name={value.name}
         english={product.en}
+        nativeId={product.id}
         icon={product.icon}
         packId={product.contentPack}
         detailLabel={`查看${value.name}畜产品详情`}
@@ -137,43 +132,36 @@ export default function AnimalProductsPage() {
           </Button>
         )}
       </View>
-      <View className={common.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={common.linkButton}
-          aria-label={expanded ? "收起畜产品筛选" : "展开畜产品筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && animalsProfile && (
-        <View className={common.filters}>
-          <Choice
-            label="畜产品内容来源"
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="来源动物"
+          value={query.animalId}
+          options={[
+            { value: "all", label: "全部动物" },
+            ...(animalsProfile?.animals ?? [])
+              .filter((animal) =>
+                animalsProfile?.products.some((product) =>
+                  product.animalIds.includes(animal.id),
+                ),
+              )
+              .map((animal) => ({ value: animal.id, label: animal.name })),
+          ]}
+          onChange={(animalId) => updateAnimalProductQuery({ animalId })}
+        />
+        {animalsProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-animal-products"
+            packs={catalogueSourcePacks(
+              animalsProfile.contentPacks,
+              animalsProfile.products,
+            )}
             value={query.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...animalsProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) =>
-              updateAnimalProductQuery({ contentPack })
-            }
+            onApply={(contentPack) => updateAnimalProductQuery({ contentPack })}
           />
-          <Choice
-            label="畜产品结果排序"
-            value={query.sort}
-            options={sorts}
-            onChange={(sort) => updateAnimalProductQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!animalsProfile && !animalsError && (
         <EmptyState
@@ -203,10 +191,6 @@ export default function AnimalProductsPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其他畜产品" : "畜产品列表"}
-            note={`找到 ${results.total} 种`}
-          />
           <View role="list" aria-label="畜产品查询结果">
             {results.others.map((entry) => card(entry, false))}
           </View>
@@ -219,7 +203,9 @@ export default function AnimalProductsPage() {
               <Button
                 className={common.linkButton}
                 onClick={() =>
-                  updateAnimalProductQuery({ search: "", contentPack: "all" })
+                  updateAnimalProductQuery({
+                    ...defaultsAnimalProductQuery,
+                  })
                 }
               >
                 清空搜索与筛选 →

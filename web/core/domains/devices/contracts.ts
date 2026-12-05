@@ -1,7 +1,9 @@
+import type { SkillId } from "../professions/catalogue";
+
 export interface DeviceQuery {
+  readonly unlock: "all" | "other" | SkillId;
   readonly search: string;
   readonly contentPack: string;
-  readonly sort: "name" | "name-desc";
 }
 export interface DeviceMaterial {
   readonly itemId: string;
@@ -14,21 +16,33 @@ export interface DeviceRecipe {
   readonly recipeId: string;
   readonly label: string;
   readonly count: number;
-  readonly unlock: string;
+  readonly unlockSkill: SkillId | null;
   readonly materials: readonly DeviceMaterial[];
-  readonly condition: string | null;
+  readonly condition: null | {
+    readonly contentPack: "SVE";
+    readonly eventId: "1000083" | null;
+    readonly susanCrafting: boolean;
+    readonly balancedCrafting: boolean;
+  };
   readonly requires: readonly string[];
 }
-export interface DeviceOffer {
-  readonly id: string;
-  readonly shopId: string;
-  readonly shopLabel: string;
-  readonly recipe: boolean;
+export interface DeviceAcquisitionCost {
   readonly currencyId: number;
   readonly amount: number | null;
   readonly itemId: string | null;
   readonly itemLabel: string | null;
-  readonly condition: string;
+}
+export interface DeviceRuleStep {
+  readonly id: string;
+  readonly input: string;
+  readonly output: string;
+  readonly candidateChance: number | null;
+  readonly quantityBonus: {
+    readonly chance: number;
+    readonly multiplier: number;
+    readonly baseCount: number;
+  } | null;
+  readonly notes: readonly string[];
 }
 export interface Device {
   readonly id: string;
@@ -42,11 +56,16 @@ export interface Device {
   readonly acquisition: {
     readonly coverage: "known" | "partial" | "unknown";
     readonly summary: string;
-    readonly detail: string;
+    readonly channels: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly notes: readonly string[];
+      readonly cost: DeviceAcquisitionCost | null;
+      readonly requires: readonly string[];
+    }[];
     readonly sourceRefs: readonly string[];
   };
   readonly recipes: readonly DeviceRecipe[];
-  readonly offers: readonly DeviceOffer[];
   readonly construction: null | {
     readonly priceG: number;
     readonly days: number;
@@ -65,11 +84,11 @@ export interface Device {
   };
   readonly rules: readonly {
     readonly id: string;
-    readonly input: string;
-    readonly output: string;
+    readonly steps: readonly DeviceRuleStep[];
     readonly minutes: number | null;
     readonly days: number | null;
-    readonly condition: string | null;
+    readonly schedule: string | null;
+    readonly notes: readonly string[];
     readonly requires: readonly string[];
   }[];
   readonly artisan: readonly {
@@ -92,7 +111,6 @@ export interface MobileDeviceProfile {
   readonly devices: readonly Device[];
 }
 export interface MobileDeviceData {
-  readonly schemaVersion: 1;
   readonly profiles: {
     readonly vanilla: MobileDeviceProfile;
     readonly modded: MobileDeviceProfile;

@@ -6,6 +6,7 @@ declare const styles: {
   readonly growthActive: string;
   readonly growthInactive: string;
   readonly seasonTags: string;
+  readonly centeredSeasons: string;
   readonly seasonChip: string;
   readonly spring: string;
   readonly summer: string;
@@ -19,10 +20,6 @@ declare const styles: {
   readonly blockTitle: string;
   readonly detailNote: string;
   readonly priceCaption: string;
-  readonly season: string;
-  readonly seasonActive: string;
-  readonly seasonMark: string;
-  readonly seasons: string;
   readonly summary: string;
   readonly summaryItem: string;
   readonly summaryLabel: string;

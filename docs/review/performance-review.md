@@ -2,13 +2,11 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：历史测量，按预算或决策追溯引用。
 
-<!-- docs-evidence: {"../../outputs/checks/current/performance-reference/performance-refinement-accepted.json":{"batch":"performance-refinement","recordedAt":"2026-10-18T18:17:29.357368+00:00","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\performance-refinement\\build2","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\performance-refinement\\candidate2\\index.html","/artifact/bytes":40601618,"status":"passed"}} -->
-
 保留用途：原性能测量、预算口径与技术决策。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
 可点击机器结果已核对其批次或构建归属；同名结果被后续覆盖时，应退出相应历史证据链接并保留原执行数字。普通代码路径只记录当时输出位置，不用后来同名结果追认本批检查。
 
-更新：2026-10-19。五类确认问题已实现并验收，定点测量读取最终candidate2（40,601,618字节）及build2。下面区分确认修复、实际诊断与后续范围。
+更新：2026-10-19。五类确认问题已实现并验收，定点测量批次 `performance-refinement` 按原回执的 UTC 时间 `2026-10-18T18:17:29.357368+00:00` 记录通过。测量读取 `work/.build/performance-refinement/candidate2/index.html`（40,601,618 字节）及 `work/.build/performance-refinement/build2`。
 
 ## 确认问题的收口
 
@@ -54,7 +52,7 @@ Windows Chrome155.0.8059.80，Node24.19.0／Playwright1.62.1，headless，手机
 
 Mod运气查询完整58,607条、每页40；Mod全18合法目标，原版按实际12目标对照，权重全部1、无排除。钓点覆盖全季节／天气／水深及600–2600；连续冷导航记录真实点击、hash旧新值、实际建帧及具体前序ready情况，不强求已被快速请求取代的中间路由初始化。
 
-这72次是诊断点，不是p95或旧五次预算通过，也不是Android真机／HTTPS验证。[完整精简组及样本数字见当前定点结果](../../outputs/checks/current/performance-reference/performance-refinement-accepted.json)。
+这 72 次是诊断点，测量覆盖和统计范围以本节为准。p95、旧五次预算、Android 真机和 HTTPS 均未验证。原输出 `outputs/checks/current/performance-reference/performance-refinement-accepted.json` 已退出。
 
 ## 测量后的技术决定
 

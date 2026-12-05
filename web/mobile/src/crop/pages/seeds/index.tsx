@@ -1,11 +1,15 @@
+import { PlanningSettingsButton } from "../../../features/planning/settings-button";
+import { SeasonTags } from "../../../ui/season-tags";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsSeedQuery } from "../../../../../core/domains/crops/seed-catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
-import { useMemo, useRef, useState } from "react";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
+import { useCallback, useMemo, useState } from "react";
+
 import {
   querySeeds,
   seedEntityId,
 } from "../../../../../core/domains/crops/seed-catalogue";
-import type { SeedQuery } from "../../../../../core/domains/crops/seed-catalogue";
+import type { SeedCostReference } from "../../../../../core/domains/crops/seed-catalogue";
 import type {
   SeedDetail,
   PlantingSettings,
@@ -15,42 +19,34 @@ import type { ProfessionSelections } from "../../../../../core/domains/professio
 import { loadCropData } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
-  Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
   SectionTitle,
 } from "../../../ui/components";
-import { CatalogueCard } from "../../../ui/catalogue-card";
-import { CropConditionSummary } from "../../../features/crops/conditions";
-import { seasonLabel, seasons } from "../../../features/crops/labels";
-import {
-  seedPresentation,
-  seedPurchaseSummary,
-} from "../../../features/crops/seed";
-import { cropSeasons } from "../../../../../core/domains/crops/catalogue";
-import styles from "../../../ui/mobile.module.scss";
-import cropStyles from "../../../ui/crops.module.scss";
-import seedStyles from "../../../ui/seed-list.module.scss";
-import {
-  GrowthEffectTags,
-  PlantingSettingsControl,
-} from "../../../features/crops/growth";
+import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
+import { ListContinuation } from "../../../ui/list-continuation";
+import { DataNotes } from "../../../ui/data-notes";
+import { seedCostSummary } from "../../../features/crops/seed";
 import { summarizePlantingGrowth } from "../../../../../core/domains/crops/catalogue";
+import styles from "../../../ui/mobile.module.scss";
+import { SortCycle } from "../../../ui/list-toolbar";
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
+import { CropCatalogueFilters } from "../../catalogue-filters";
+import { catalogueSourcePacks } from "../../../features/catalogue/source-panel";
+import { sorts } from "../../../features/crops/labels";
+import {
+  GrowthCardFooter,
+  PlantingSettingsSummary,
+} from "../../../features/crops/growth";
 
-const session = { scrollTop: 0, expanded: false, plantingExpanded: false };
-const sorts: readonly { value: SeedQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "price-asc", label: "购买参考从低到高" },
-  { value: "price-desc", label: "购买参考从高到低" },
-  { value: "growth-asc", label: "成熟时间从短到长" },
-];
+const pageSize = 36;
 
 function SeedRow({
   detail,
+  cost,
   professions,
   pinned,
   togglePin,
@@ -58,6 +54,7 @@ function SeedRow({
   fertilizers,
 }: {
   detail: SeedDetail;
+  cost: SeedCostReference | null;
   professions: ProfessionSelections;
   pinned: boolean;
   togglePin: (id: string) => void;
@@ -65,77 +62,49 @@ function SeedRow({
   fertilizers: readonly CropFertilizer[];
 }) {
   const { seed, plantings } = detail;
-  const presentation = seedPresentation(
-    detail,
+  const growth = summarizePlantingGrowth(
+    plantings.map((row) => row.planting),
     professions,
     plantingSettings,
     fertilizers,
   );
-  const knownSeasons = new Set(
-    plantings.flatMap(({ planting }) => planting.seasons),
-  );
-  const seasonText = cropSeasons
-    .filter((season) => knownSeasons.has(season))
-    .map(seasonLabel)
-    .join(" · ");
-  const names = new Map<string, number>();
-  for (const crop of presentation.crops)
-    names.set(crop.name, (names.get(crop.name) ?? 0) + 1);
-  const harvests = presentation.crops.map((crop) =>
-    (names.get(crop.name) ?? 0) > 1 ? crop.en : crop.name,
-  );
-  const harvestText =
-    harvests.length > 2
-      ? `${harvests.slice(0, 2).join("、")}等 ${harvests.length} 种`
-      : harvests.join("、");
   return (
     <CatalogueCard
       data-seed-id={seed.id}
       name={seed.name}
       english={seed.en}
+      nativeId={seed.id}
       icon={seed.icon}
       packId={seed.contentPack}
       detailLabel={`查看${seed.name}种子详情`}
       onOpen={() => openDetail("seed", seed.id)}
       pin={{ pinned, onPin: () => togglePin(seedEntityId(seed)) }}
-      tags={<Text className={styles.tag}>{seasonText || "季节未明确"}</Text>}
+      tags={
+        <SeasonTags
+          compact
+          seasons={plantings.flatMap(({ planting }) => planting.seasons)}
+        />
+      }
       metric={
-        <View aria-label="种子列表购买参考">
-          <Text className={styles.price}>{seedPurchaseSummary(seed)}</Text>
-          <Text className={cropStyles.priceCaption}>购买参考</Text>
+        <View>
+          <View aria-label="种子列表直卖售价">
+            {seed.salePrice === null ? (
+              <Text className={styles.price}>未核实</Text>
+            ) : (
+              <CataloguePrice range={[seed.salePrice, seed.salePrice]} />
+            )}
+            <Text className={styles.sectionNote}>直卖售价</Text>
+          </View>
+          <View className={styles.sectionNote}>
+            获取{" "}
+            <Text aria-label="种子列表购买参考">
+              {seedCostSummary(seed, cost)}
+            </Text>
+            {cost?.kind === "limited-gold" ? " · 随机／限量" : ""}
+          </View>
         </View>
       }
-      footer={
-        <>
-          <View className={cropStyles.growthLine}>
-            <Text>生长周期</Text>
-            <Text className={seedStyles.growth} aria-label="种子列表生长周期">
-              {presentation.growth}
-            </Text>
-            <GrowthEffectTags
-              inline
-              effects={
-                summarizePlantingGrowth(
-                  plantings.map((row) => row.planting),
-                  professions,
-                  plantingSettings,
-                  fertilizers,
-                ).effects
-              }
-            />
-          </View>
-          <View className={seedStyles.facts}>
-            <Text className={seedStyles.fact}>
-              收获 · {harvestText || "收获资料未明确"}
-            </Text>
-            <Text className={seedStyles.fact}>
-              {presentation.singleHarvest
-                ? "单次收获"
-                : `复收周期 · ${presentation.regrow}`}
-            </Text>
-          </View>
-        </>
-      }
+      footer={<GrowthCardFooter summary={growth} />}
     />
   );
 }
@@ -148,122 +117,82 @@ export default function SeedsPage() {
     ensureCrops,
     retryCrops,
     preferences,
+    queries,
     updateSeedQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const [plantingExpanded, setPlantingExpanded] = useState(
-    session.plantingExpanded,
-  );
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  const [limit, setLimit] = useState(pageSize);
+  const showMore = useCallback(() => setLimit((count) => count + pageSize), []);
+  function updateQuery(changes: Parameters<typeof updateSeedQuery>[0]) {
+    updateSeedQuery(changes);
+    setLimit(pageSize);
+  }
+  useListSession(() => {
     ensureCrops(loadCropData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateQuery({ ...defaultsSeedQuery });
   });
   const results = useMemo(
     () =>
       cropProfile
         ? querySeeds(
             cropProfile,
-            preferences.seedQuery,
+            queries.seedQuery,
             preferences.professions,
             preferences.pinnedIds,
             preferences.plantingSettings,
           )
         : null,
-    [cropProfile, preferences],
+    [
+      cropProfile,
+      preferences.professions,
+      preferences.pinnedIds,
+      preferences.plantingSettings,
+      queries.seedQuery,
+    ],
   );
   return (
     <Page detail>
-      <Heading title="种子图鉴" />
+      <Heading title="种子图鉴" action={<PlanningSettingsButton />} />
       <View className={styles.search}>
         <View className={styles.searchIcon} />
         <Input
           className={styles.searchInput}
           placeholder="搜索种子名、物品 ID 或收获物"
-          value={preferences.seedQuery.search}
-          onInput={(event) => updateSeedQuery({ search: event.detail.value })}
+          value={queries.seedQuery.search}
+          onInput={(event) => updateQuery({ search: event.detail.value })}
           confirmType="search"
           aria-label="搜索种子"
         />
-        {preferences.seedQuery.search && (
+        {queries.seedQuery.search && (
           <Button
             className={styles.clearButton}
             aria-label="清除种子搜索"
-            onClick={() => updateSeedQuery({ search: "" })}
+            onClick={() => updateQuery({ search: "" })}
           >
             清除
           </Button>
         )}
       </View>
-      <View className={cropStyles.seasons} aria-label="种子季节筛选">
-        {seasons.map((season) => (
-          <Button
-            key={season.value}
-            className={`${cropStyles.season} ${preferences.seedQuery.season === season.value ? cropStyles.seasonActive : ""}`}
-            aria-label={`筛选${season.label}种子`}
-            aria-pressed={preferences.seedQuery.season === season.value}
-            onClick={() => updateSeedQuery({ season: season.value })}
-          >
-            <Text className={cropStyles.seasonMark}>{season.mark}</Text>
-            <Text>{season.label}</Text>
-          </Button>
-        ))}
-      </View>
-      <View className={styles.conditionBar}>
-        <Text>
-          {modSelectionLabel(preferences.selectedMods)} · 当前职业生长周期
-        </Text>
-        <Button
-          className={styles.linkButton}
-          aria-label={expanded ? "收起种子筛选" : "展开种子筛选"}
-          onClick={() => {
-            const next = !expanded;
-            session.expanded = next;
-            setExpanded(next);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && cropProfile && (
-        <View className={styles.filters}>
-          <Choice
-            label="种子内容来源"
-            value={preferences.seedQuery.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...cropProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateSeedQuery({ contentPack })}
-          />
-          <Choice
-            label="种子结果排序"
-            value={preferences.seedQuery.sort}
-            options={sorts}
-            onChange={(sort) => updateSeedQuery({ sort })}
-          />
-        </View>
-      )}
-      <PlantingSettingsControl
-        fertilizers={cropProfile?.fertilizers ?? []}
-        expanded={plantingExpanded}
-        onToggle={() => {
-          session.plantingExpanded = !plantingExpanded;
-          setPlantingExpanded(!plantingExpanded);
-        }}
+      <CropCatalogueFilters
+        id="catalogue-condition-seeds"
+        packs={
+          cropProfile
+            ? catalogueSourcePacks(
+                cropProfile.contentPacks,
+                cropProfile.crops.flatMap((crop) =>
+                  crop.plantings.map(({ seed }) => seed),
+                ),
+              )
+            : []
+        }
+        query={queries.seedQuery}
+        onChange={updateQuery}
       />
-      <CropConditionSummary />
-      {preferences.seedQuery.season === "special" && (
+      <View className={styles.muted}>
+        <PlantingSettingsSummary fertilizers={cropProfile?.fertilizers ?? []} />
+      </View>
+      {queries.seedQuery.season === "special" && (
         <Notice>
           筛选存在额外种植限制的种子；具体地点、季节与条件见同一种子详情。
         </Notice>
@@ -290,6 +219,17 @@ export default function SeedsPage() {
       )}
       {results && (
         <>
+          <CatalogueResultToolbar
+            count={results.total}
+            sortControl={
+              <SortCycle
+                label="种子结果排序"
+                value={queries.seedQuery.sort}
+                options={sorts}
+                onChange={(sort) => updateQuery({ sort })}
+              />
+            }
+          />
           {results.pinned.length > 0 && (
             <>
               <SectionTitle
@@ -297,10 +237,11 @@ export default function SeedsPage() {
                 note={`${results.pinned.length} 种`}
               />
               <View role="list" aria-label="置顶种子">
-                {results.pinned.map(({ detail }) => (
+                {results.pinned.slice(0, limit).map(({ detail, cost }) => (
                   <SeedRow
                     key={detail.seed.id}
                     detail={detail}
+                    cost={cost}
                     professions={preferences.professions}
                     plantingSettings={preferences.plantingSettings}
                     fertilizers={cropProfile?.fertilizers ?? []}
@@ -311,38 +252,42 @@ export default function SeedsPage() {
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其他种子" : "全部种子"}
-            note={`找到 ${results.total} 种`}
-          />
           <View role="list" aria-label="种子查询结果">
-            {results.others.map(({ detail }) => (
-              <SeedRow
-                key={detail.seed.id}
-                detail={detail}
-                professions={preferences.professions}
-                plantingSettings={preferences.plantingSettings}
-                fertilizers={cropProfile?.fertilizers ?? []}
-                pinned={false}
-                togglePin={togglePin}
-              />
-            ))}
+            {results.others
+              .slice(0, Math.max(0, limit - results.pinned.length))
+              .map(({ detail, cost }) => (
+                <SeedRow
+                  key={detail.seed.id}
+                  detail={detail}
+                  cost={cost}
+                  professions={preferences.professions}
+                  plantingSettings={preferences.plantingSettings}
+                  fertilizers={cropProfile?.fertilizers ?? []}
+                  pinned={false}
+                  togglePin={togglePin}
+                />
+              ))}
           </View>
+          <ListContinuation
+            remaining={results.total - limit}
+            onContinue={showMore}
+          />
           {results.total === 0 && (
             <View className={styles.card}>
               <EmptyState
                 title="没有符合条件的种子"
-                description="试试更短的关键词，或调整季节与来源。置顶记录会保留。"
+                description="试试更短的关键词，或调整季节、来源与收获类型。置顶记录会保留。"
               />
               <Button
                 className={styles.linkButton}
                 style={{ padding: "12px 20px 22px" }}
                 aria-label="清空种子搜索与筛选"
                 onClick={() =>
-                  updateSeedQuery({
+                  updateQuery({
                     search: "",
                     season: "all",
                     contentPack: "all",
+                    harvestType: "all",
                   })
                 }
               >
@@ -350,12 +295,12 @@ export default function SeedsPage() {
               </Button>
             </View>
           )}
-          <Text className={styles.scope}>
-            生长周期计入当前职业和种植设置，多个收获规则按实际范围显示。购买排序按已收录非限量固定金币报价的最低值，未明确报价的种子置后。
-          </Text>
-          <Text className={styles.scope}>
-            此目录收录年度作物与花卉种子；树苗与灌木种苗请到各自分类，随机种子资料尚未接入。
-          </Text>
+          <DataNotes
+            notes={[
+              "获取成本排序先列固定金币报价，再按同种材料需要的数量排序，未明确成本置后。",
+              "此目录收录年度作物与花卉种子；树苗与灌木种苗请到各自分类，随机种子资料尚未接入。",
+            ]}
+          />
         </>
       )}
     </Page>

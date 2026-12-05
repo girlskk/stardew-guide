@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "combat.skill-experience.read-book",
+  "gameVersion": "1.6.15.24356",
+  "source": {
+    "id": "spacechase0.SpaceCore",
+    "version": "1.28.4",
+    "assemblyVersion": "1.28.4.0",
+    "assembly": "Mods/SpaceCore/SpaceCore.dll",
+    "capturedAt": "2026-11-14T17:38:36.008129+00:00",
+    "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+    "captureMethod": "Complete finite native IL using installed SMAPI Mono.Cecil; game not executed",
+    "snapshotUpgraded": false
+  },
+  "methodIds": [
+    "System.Void SpaceCore.Patches.ReadBookPatcher::Apply(HarmonyLib.Harmony,StardewModdingAPI.IMonitor)",
+    "System.Boolean SpaceCore.Patches.ReadBookPatcher::Before_ReadBook(StardewValley.Object,StardewValley.GameLocation)",
+    "System.Boolean SpaceCore.Patches.ReadBookPatcher/<>c::<Before_ReadBook>b__1_0(System.String)"
+  ],
+  "consumers": [
+    "pipeline/src/stardew_guide/data/combat_rules.py"
+  ],
+  "purpose": "Native custom-skill book experience and Book Of Stars visibility requirement"
+}

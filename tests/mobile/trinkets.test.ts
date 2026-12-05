@@ -114,19 +114,18 @@ function item(
   };
 }
 function fixture(): MobileEquipmentData {
-  const provenance = { sourceId: "fixture", gameVersion: "1.6.15" },
-    coverage = {
-      kind: "partial" as const,
-      notes: [],
-      sourceRefs: ["fixture:methods"],
-    };
+  const provenance = { sourceId: "fixture", gameVersion: "1.6.15" };
+  const coverage = {
+    kind: "partial" as const,
+    notes: [],
+    sourceRefs: ["fixture:methods"],
+  };
   const vanilla = [
     item("(TR)FrogEgg"),
     item("(O)516", "V", "ring"),
     item("(W)65", "V", "sword"),
   ];
   return {
-    schemaVersion: 3,
     profiles: {
       vanilla: {
         profile: "vanilla",
@@ -162,117 +161,134 @@ function withDetails(value: unknown): unknown {
   };
 }
 
-test("independent trinket query shares equipment identity, pins and source projection without mutating equipment filters", () => {
-  const data = parseMobileEquipmentData(fixture()),
-    before = JSON.stringify(data),
-    equipmentQuery = {
+test(
+  "independent trinket query shares equipment identity, pins and " +
+    "source projection without mutating equipment filters",
+  () => {
+    const data = parseMobileEquipmentData(fixture());
+    const before = JSON.stringify(data);
+    const equipmentQuery = {
       ...defaultsEquipmentQuery,
       kind: "ring" as const,
       search: "516",
     };
-  const modded = selectEquipmentProfile(data, ["SNS"]),
-    pins = ["(TR)FrogEgg", "(O)Mod.Key", "(O)516"];
-  const selected = queryTrinkets(modded, defaultsTrinketQuery, pins);
-  assert.deepEqual(
-    new Set(selected.pinned.map((item) => item.id)),
-    new Set(["(TR)FrogEgg", "(O)Mod.Key"]),
-  );
-  assert.equal(selected.total, 2);
-  assert.equal(selected.others.length, 0);
-  assert.equal(
-    queryTrinkets(selectEquipmentProfile(data, []), defaultsTrinketQuery, pins)
-      .pinned.length,
-    1,
-  );
-  assert.deepEqual(
-    queryEquipment(modded, equipmentQuery, pins).pinned.map((item) => item.id),
-    ["(O)516"],
-  );
-  assert.equal(
-    queryTrinkets(modded, { ...defaultsTrinketQuery, contentPack: "SNS" }, pins)
-      .pinned[0]?.id,
-    "(O)Mod.Key",
-  );
-  assert.equal(
-    queryTrinkets(
-      modded,
-      { ...defaultsTrinketQuery, search: "(TR)FrogEgg" },
-      [],
-    ).others[0]?.trinket?.reforge.outcomes.length,
-    2,
-  );
-  assert.deepEqual(
-    normalizeTrinketQuery({ search: 0, sort: "level-asc", contentPack: "" }),
-    defaultsTrinketQuery,
-  );
-  assert.equal(JSON.stringify(data), before);
-});
+    const modded = selectEquipmentProfile(data, ["SNS"]);
+    const pins = ["(TR)FrogEgg", "(O)Mod.Key", "(O)516"];
+    const selected = queryTrinkets(modded, defaultsTrinketQuery, pins);
+    assert.deepEqual(
+      new Set(selected.pinned.map((item) => item.id)),
+      new Set(["(TR)FrogEgg", "(O)Mod.Key"]),
+    );
+    assert.equal(selected.total, 2);
+    assert.equal(selected.others.length, 0);
+    assert.equal(
+      queryTrinkets(
+        selectEquipmentProfile(data, []),
+        defaultsTrinketQuery,
+        pins,
+      ).pinned.length,
+      1,
+    );
+    assert.deepEqual(
+      queryEquipment(modded, equipmentQuery, pins).pinned.map(
+        (item) => item.id,
+      ),
+      ["(O)516"],
+    );
+    assert.equal(
+      queryTrinkets(
+        modded,
+        { ...defaultsTrinketQuery, contentPack: "SNS" },
+        pins,
+      ).pinned[0]?.id,
+      "(O)Mod.Key",
+    );
+    assert.equal(
+      queryTrinkets(
+        modded,
+        { ...defaultsTrinketQuery, search: "(TR)FrogEgg" },
+        [],
+      ).others[0]?.trinket?.reforge.outcomes.length,
+      2,
+    );
+    assert.deepEqual(
+      normalizeTrinketQuery({ search: 0, sort: "level-asc", contentPack: "" }),
+      defaultsTrinketQuery,
+    );
+    assert.equal(JSON.stringify(data), before);
+  },
+);
 
-test("schema3 requires category-correct trinket structure and preserves unknown English without manufacturing a name", () => {
-  const data = fixture(),
-    base = item("(TR)FrogEgg");
-  const { trinket: missing, ...rest } = base;
-  void missing;
-  assert.throws(
-    () =>
-      parseMobileEquipmentData({
-        ...data,
-        profiles: {
-          ...data.profiles,
-          vanilla: { ...data.profiles.vanilla, items: [rest] },
-        },
-      }),
-    /装备资料合同不合法/,
-  );
-  assert.throws(
-    () => parseMobileEquipmentData(withDetails(null)),
-    /装备资料合同不合法/,
-  );
-  assert.throws(
-    () => parseMobileEquipmentData({ ...data, schemaVersion: 2 }),
-    /schemaVersion/,
-  );
-  const badSlot = { ...details(base.id), slot: "weapon-keychain" };
-  assert.throws(
-    () => parseMobileEquipmentData(withDetails(badSlot)),
-    /slotIdentity/,
-  );
-  const parsed = parseMobileEquipmentData(data);
-  assert.equal(getEquipment(parsed.profiles.vanilla, base.id)?.en, null);
-});
-
-test("reforge validation rejects impossible probabilities, column mismatches and forged or duplicate native branches", () => {
-  const detail = details("(TR)FrogEgg"),
-    reforge = detail.reforge,
-    first = reforge.outcomes[0];
-  assert(first);
-  const invalid = [
-    { ...reforge, status: "allowed" },
-    { ...reforge, status: "ineligible" },
-    { ...reforge, outcomes: [{ ...first, probability: NaN }] },
-    { ...reforge, outcomes: [{ ...first, probability: 1.1 }] },
-    { ...reforge, outcomes: [{ ...first, parameters: { wrong: "1" } }] },
-    { ...reforge, outcomes: [{ ...first, id: outcomeId("(TR)Other", 1) }] },
-    { ...reforge, outcomes: [first, first] },
-    {
-      ...reforge,
-      parameterColumns: [
-        ...reforge.parameterColumns,
-        ...reforge.parameterColumns,
-      ],
-    },
-  ];
-  for (const value of invalid)
+test(
+  "equipment data requires category-correct trinket structure and preserves " +
+    "unknown English without manufacturing a name",
+  () => {
+    const data = fixture();
+    const base = item("(TR)FrogEgg");
+    const { trinket: missing, ...rest } = base;
+    void missing;
     assert.throws(
       () =>
-        parseMobileEquipmentData(withDetails({ ...detail, reforge: value })),
+        parseMobileEquipmentData({
+          ...data,
+          profiles: {
+            ...data.profiles,
+            vanilla: { ...data.profiles.vanilla, items: [rest] },
+          },
+        }),
       /装备资料合同不合法/,
     );
-});
+    assert.throws(
+      () => parseMobileEquipmentData(withDetails(null)),
+      /装备资料合同不合法/,
+    );
+    const badSlot = { ...details(base.id), slot: "weapon-keychain" };
+    assert.throws(
+      () => parseMobileEquipmentData(withDetails(badSlot)),
+      /slotIdentity/,
+    );
+    const parsed = parseMobileEquipmentData(data);
+    assert.equal(getEquipment(parsed.profiles.vanilla, base.id)?.en, null);
+  },
+);
+
+test(
+  "reforge validation rejects impossible probabilities, column " +
+    "mismatches and forged or duplicate native branches",
+  () => {
+    const detail = details("(TR)FrogEgg");
+    const reforge = detail.reforge;
+    const first = reforge.outcomes[0];
+    assert(first);
+    const invalid = [
+      { ...reforge, status: "allowed" },
+      { ...reforge, status: "ineligible" },
+      { ...reforge, outcomes: [{ ...first, probability: NaN }] },
+      { ...reforge, outcomes: [{ ...first, probability: 1.1 }] },
+      { ...reforge, outcomes: [{ ...first, parameters: { wrong: "1" } }] },
+      { ...reforge, outcomes: [{ ...first, id: outcomeId("(TR)Other", 1) }] },
+      { ...reforge, outcomes: [first, first] },
+      {
+        ...reforge,
+        parameterColumns: [
+          ...reforge.parameterColumns,
+          ...reforge.parameterColumns,
+        ],
+      },
+    ];
+    for (const value of invalid) {
+      assert.throws(
+        () =>
+          parseMobileEquipmentData(withDetails({ ...detail, reforge: value })),
+        /装备资料合同不合法/,
+      );
+    }
+  },
+);
 
 test("native outcome identity supports one-component named branches and indexed Frog variants", () => {
-  const detail = details("(TR)FrogEgg"),
-    first = detail.reforge.outcomes[0];
+  const detail = details("(TR)FrogEgg");
+  const first = detail.reforge.outcomes[0];
   assert(first);
   for (const branch of [["Perfect"], ["Normal"], ["Variant", 0]]) {
     const id = JSON.stringify([
@@ -298,8 +314,8 @@ test("native outcome identity supports one-component named branches and indexed 
 });
 
 test("group references partition every recorded outcome and validate probabilities within each condition only", () => {
-  const detail = details("(TR)FrogEgg"),
-    group = detail.reforge.groups[0];
+  const detail = details("(TR)FrogEgg");
+  const group = detail.reforge.groups[0];
   assert(group);
   const missing = {
     ...detail,
@@ -367,8 +383,8 @@ test("group references partition every recorded outcome and validate probabiliti
 });
 
 test("parrot level effects preserve explicit producer expectations, all four levels and truthful unknown gold", () => {
-  const base = fixture(),
-    parrotId = "(TR)ParrotEgg";
+  const base = fixture();
+  const parrotId = "(TR)ParrotEgg";
   const normal = details(parrotId);
   const rows = [1, 2, 3, 4].map((level, index) => ({
     id: JSON.stringify([
@@ -424,25 +440,29 @@ test("parrot level effects preserve explicit producer expectations, all four lev
       ...full.levelEffects,
       rows: rows.map((row) => ({ ...row, expectedCoins: NaN })),
     },
-  ])
+  ]) {
     assert.throws(
       () => parseMobileEquipmentData(replace({ ...full, levelEffects })),
       /装备资料合同不合法/,
     );
+  }
 });
 
 test("actual trinket data contains every native branch and keeps the two Mod keychains in their real slots", () => {
   const data = parseMobileEquipmentData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/equipment.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/equipment.json"),
+        "utf8",
+      ),
     ) as unknown,
   );
   const vanilla = queryTrinkets(
-      data.profiles.vanilla,
-      defaultsTrinketQuery,
-      [],
-    ),
-    modded = queryTrinkets(data.profiles.modded, defaultsTrinketQuery, []);
+    data.profiles.vanilla,
+    defaultsTrinketQuery,
+    [],
+  );
+  const modded = queryTrinkets(data.profiles.modded, defaultsTrinketQuery, []);
   assert.equal(vanilla.total, 8);
   assert.equal(modded.total, 10);
   for (const [id, count] of [

@@ -1,30 +1,31 @@
-"""Export an accepted handbook unchanged into outputs/exports, on explicit request.
+"""Export an accepted handbook unchanged into .build/pc/exports, on explicit request.
 
 Layer: maintenance output adapter. Input: an explicitly chosen handbook (index by
 default). Output: a byte-identical export. Dependencies: Python standard library.
 No generation, data reads, publication, setting changes or source imports.
 """
+
 from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def export_handbook(source: Path, target: Path, *, replace: bool = False) -> None:
     source, target = source.resolve(), target.resolve()
-    if not target.is_relative_to(ROOT / 'outputs/exports'):
-        raise ValueError('Export target must be beneath outputs/exports')
+    if not target.is_relative_to(ROOT / ".build/pc/exports"):
+        raise ValueError("Export target must be beneath .build/pc/exports")
     if source == target:
-        raise ValueError('Export target must differ from its source')
+        raise ValueError("Export target must differ from its source")
     content = source.read_bytes()
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = ROOT / '.build/exports'
-    temporary.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=temporary, suffix='.html', delete=False) as stream:
+    with tempfile.NamedTemporaryFile(
+        dir=target.parent, suffix=".html", delete=False
+    ) as stream:
         pending = Path(stream.name)
         try:
             stream.write(content)
@@ -45,16 +46,20 @@ def export_handbook(source: Path, target: Path, *, replace: bool = False) -> Non
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=ROOT / 'index.html')
-    parser.add_argument('--output', type=Path, default=ROOT / 'outputs/exports/星露谷数据手册.html')
-    parser.add_argument('--replace', action='store_true', help='Explicitly replace an existing export')
+    parser.add_argument("--source", type=Path, default=ROOT / "index.html")
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / ".build/pc/exports/星露谷数据手册.html"
+    )
+    parser.add_argument(
+        "--replace", action="store_true", help="Explicitly replace an existing export"
+    )
     args = parser.parse_args()
     try:
         export_handbook(args.source, args.output, replace=args.replace)
     except (OSError, ValueError) as error:
-        parser.exit(1, 'Export failed: ' + str(error) + '\n')
-    print('Exported unchanged:', args.source.resolve(), '->', args.output.resolve())
+        parser.exit(1, "Export failed: " + str(error) + "\n")
+    print("Exported unchanged:", args.source.resolve(), "->", args.output.resolve())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -2,7 +2,7 @@
 
 > 类型：架构合同；适用：PC 手册及其公共数据与呈现；独立手机范围以手机合同为准；状态：现役。
 
-加工图鉴复用现役设备多选、语义列与共享 Atlas 视图。设备、路线、原料类型和状态使用原生 ID，显示名只用于呈现、文本搜索和名称排序。设备资料当前 schema4，鱼类加工事实 schema3；加工偏好、列与应用出口见[鱼类及加工状态](fish-processing-state.md)，动物偏好见[动物合同](animal-state.md)。本页约束 PC 及其共享代码，独立手机不继承这些页面实例或偏好。
+加工图鉴复用现役设备多选、语义列与共享 Atlas 视图。设备、路线、原料类型和状态使用原生 ID，显示名只用于呈现、文本搜索和名称排序。加工偏好、列与应用出口见[鱼类及加工状态](fish-processing-state.md)，动物偏好见[动物合同](animal-state.md)。本页约束 PC 及其共享代码，独立手机不继承这些页面实例或偏好。
 
 ## 有效目录与默认范围
 
@@ -24,7 +24,7 @@ Atlas规范状态提供必需输出`contextId:null|string`和`contextKind:string
 
 设备图鉴的资料范围包含独立生产模型的蜂房、史莱姆压蛋器及孵化设备，不仅是三类出售路线所用设备。目录以本环境 `Data/Machines` 的原生设备ID定位 `Data/BigCraftables` 真实实体，并保留已有建筑设备 `Mill`。资料目录与加工收益路线是不同范围；储物、装饰等非生产实体不据此进入设备目录。
 
-`data.processing_equipment.catalogue_domains` 属于证据与数据适配层，输入当前 `profile`、完整 machines／big_craftables 和已有 `route_domains`，输出每个真实生产设备的稳定ID与用途数组。已有路线用途保留；无出售路线的蜂房、种子生产器、蘑菇树桩明确归 `crops`，普通／鸵鸟／史莱姆孵化器与史莱姆压蛋器归 `animals`，虫箱归 `fish`；其余设备使用明确用途 `resources`，显示“其他生产”。用途是资料分类，不代表该领域已有收益计算。现役 `schemaVersion:4` 的 equipment 数据中 `domains` 合法枚举为 `crops/animals/fish/resources`，不改变偏好结构或读旧数据。
+`data.processing_equipment.catalogue_domains` 属于证据与数据适配层，输入当前 `profile`、完整 machines／big_craftables 和已有 `route_domains`，输出每个真实生产设备的稳定ID与用途数组。已有路线用途保留；无出售路线的蜂房、种子生产器、蘑菇树桩明确归 `crops`，普通／鸵鸟／史莱姆孵化器与史莱姆压蛋器归 `animals`，虫箱归 `fish`；其余设备使用明确用途 `resources`，显示“其他生产”。用途是资料分类，不代表该领域已有收益计算。`equipment.domains` 的合法值为 `crops`、`animals`、`fish`、`resources`。
 
 `Data/Machines` 中无法定位实体的目标默认失败。唯一明确排除的是 Mod 环境原生ID `FlashShifter.StardewValleyExpandedCP_Butter_Churner`：当前只剩机器补丁目标，`Data/BigCraftables` 无实体，不能制造一台不存在的设备或按相似名称关联到 Cornucopia 搅乳器。未知缺失不得静默跳过。
 
@@ -32,7 +32,7 @@ Atlas规范状态提供必需输出`contextId:null|string`和`contextKind:string
 
 设备事实4的`craftingStatus`仅为recipe／construction／not-craftable，分别表达普通制作、建筑建造及无普通制作配方；`acquisition.coverage`的known／partial／unknown与结构化channels独立表达获取，不从有无配方推断未知。view不再重复“获取方式已知”占位，已由实际recipe／construction／offer完整解释的同原生渠道按typed ID去重，额外渠道和真实未核实条件继续保留。`sourceRefs`供维护核查，不把路径、商店条目ID或原始条件代码当作玩家正文。
 
-公共`entityFacet(reference,conditions,preview)`和自然设备专题复用同一纯`equipmentPreview(id,preview)`，默认基础材料，局部开关只选择当前一套合法配方，不删完整recipes／recipeVariants。投影不输出顶层controls；每个recipe明确提供自身controls数组，公共facet9直接放入对应device-recipe章节的section.controls。自然设备详情在该recipe内部、学习／产出之后及材料之前呈现同一控件，不显示试算框、标题、说明或conditionLabel重述；控件无description。不适用时recipe.controls为空，不添加无效苏珊开关。SVE 已证设备的平衡材料独立适用；Keg／Cask／Preserves Jar 在苏珊事件后另有明确覆盖，完整原生合法组合全部保留。先Craftables后Susan的原生顺序、四字段condition及2／4组合详见[局部条件合同](conditional-detail-controls.md)。新开默认false，当前会话的材料往返保留局部preview／滚动／焦点，公共详情按section ID加control ID、自然详情按recipe ID加previewKey恢复原控件；关闭清除；不修改游戏配置、全局条件或equipment表格设置。
+公共`entityFacet(reference,conditions,preview)`和自然设备专题复用同一纯`equipmentPreview(id,preview)`，默认基础材料，局部开关只选择当前一套合法配方，不删完整recipes／recipeVariants。投影不输出顶层controls；每个recipe明确提供自身controls数组，公共 facet 放入对应 device-recipe 章节的 section.controls。自然设备详情在该recipe内部、学习／产出之后及材料之前呈现同一控件，不显示试算框、标题、说明或conditionLabel重述；控件无description。不适用时recipe.controls为空，不添加无效苏珊开关。SVE 已证设备的平衡材料独立适用；Keg／Cask／Preserves Jar 在苏珊事件后另有明确覆盖，完整原生合法组合全部保留。先Craftables后Susan的原生顺序、四字段condition及2／4组合详见[局部条件合同](conditional-detail-controls.md)。新开默认false，当前会话的材料往返保留局部preview／滚动／焦点，公共详情按section ID加control ID、自然详情按recipe ID加previewKey恢复原控件；关闭清除；不修改游戏配置、全局条件或equipment表格设置。
 
 ## 加工原料详情的现役接口
 
@@ -46,7 +46,7 @@ Atlas规范状态提供必需输出`contextId:null|string`和`contextKind:string
 
 ## 鱼类加工带原料名称的显示合同
 
-鱼类加工事实使用唯一 schema3。`objects[id].flavorName`为`null`或`{sourceKey:string,template:string,overrides:{[preservedItemId]:string},trimFishSuffix:boolean}`，无单位；`null`表示该原生物品没有此显示规则。模板来自当前环境`Strings/Objects.zh-CN`的原生`*_Flavored_Name`，按已由ID定位的物品选择；覆盖按原生保留物品ID读取。规则依据稳定证据`game.object`的`GetObjectDisplayName`，鱼卵与腌鱼籽的通用模板按原生规则去除原料显示名末尾的“鱼”，特定原料覆盖不执行该通用处理。
+`objects[id].flavorName` 为`null`或`{sourceKey:string,template:string,overrides:{[preservedItemId]:string},trimFishSuffix:boolean}`，无单位；`null`表示该原生物品没有此显示规则。模板来自当前环境`Strings/Objects.zh-CN`的原生`*_Flavored_Name`，按已由ID定位的物品选择；覆盖按原生保留物品ID读取。规则依据稳定证据`game.object`的`GetObjectDisplayName`，鱼卵与腌鱼籽的通用模板按原生规则去除原料显示名末尾的“鱼”，特定原料覆盖不执行该通用处理。
 
 每步必须提供`inputQuality:0|1|2|4`（投入品质），以及`inputPreserve:null|string`及`preserve:null|string`，分别表示投入物与产出物的原生保留原料ID，无单位；`null`为无保留原料。来自原始输入和有限机器遍历逐步状态，不从名称或格式化配方反推。所有保留ID必须定位到同一事实包的`objects`。浏览器以`itemId+preserve`获取名称，输入中间产物、成品列、配方、详情与产品焦点共用这一名称；原生ID、路线身份、金额、品质和数量公式不改变。模板字符串仅用于显示与文本搜索，不承担实体身份。实际消费者为鱼类加工model及共享加工详情，适用于原版、全部Mod和内容投影后的当前加工记录。
 

@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/comprehensive-catalogue-delivery.json":{"batch":"comprehensive-catalogue-2026-11-06","buildRoot":"work/.build/comprehensive-catalogue/build-accepted","candidate":"work/.build/comprehensive-catalogue/candidate3/index.html","status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-item-data.json":{"batch":"comprehensive-catalogue-2026-11-06","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-directory.json":{"/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105},"../../outputs/checks/current/comprehensive-catalogue-kind-details.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105},"../../outputs/checks/current/comprehensive-catalogue-browser.json":{"batch":"entity-details","startedAt":"2026-11-05T19:00:17.181Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105},"../../outputs/checks/current/comprehensive-catalogue-home-browser.json":{"batch":"module-home","startedAt":"2026-11-05T19:05:04.664Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105,"status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-checks.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105,"status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-comparison.json":{"batch":"comprehensive-catalogue-2026-11-06","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-performance-after.json":{"batch":"entity-details-item-reference","startedAt":"2026-11-05T19:09:50.695Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105,"status":"passed"},"../../outputs/checks/current/comprehensive-catalogue-catalogue-performance.json":{"batch":"comprehensive-catalogue-2026-11-06","startedAt":"2026-11-05T19:10:49.432Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\comprehensive-catalogue\\candidate3\\index.html","/artifact/bytes":28965105,"status":"passed"}} -->
 
 保留用途：综合图鉴实现与同批资料修复的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -10,7 +9,7 @@
 
 2026-11-06。用户授权开始综合图鉴，并同批处理开工分析中的问题；实现后必须复查重复、旧数据兼容、数据和交互。范围为当前已收录内容，20类新增全集仍后续建设。边界先登记于[架构合同](../architecture/comprehensive-catalogue.md)和[实施计划](../plans/comprehensive-catalogue-2026-11-06.md)，保留用户现有Git工作，不提交、推送或部署。
 
-本批最终C3已正式本地交付，根目录`index.html`为**28,965,105字节**，[交付回执](../../outputs/checks/current/comprehensive-catalogue-delivery.json)已通过完整15正式输出／4基准读回，index最后替换。当前接受输入为`work/.build/comprehensive-catalogue/build-accepted`的52文件／40JSON／181,644,224字节。先后C1、菜单修正C2、价格通道收口C3均按冻结源码从空目录统一构建，每次两环境24阶段、289生产输入／环境；失败及适用复核范围保持各自身份，不以构建成功冒称全部验收。
+本批最终C3已正式本地交付，根目录`index.html`为**28,965,105字节**，交付回执（原回执 `outputs/checks/current/comprehensive-catalogue-delivery.json` 已退出）已通过完整15正式输出／4基准读回，index最后替换。当前接受输入为`work/.build/comprehensive-catalogue/build-accepted`的52文件／40JSON／181,644,224字节。先后C1、菜单修正C2、价格通道收口C3均按冻结源码从空目录统一构建，每次两环境24阶段、289生产输入／环境；失败及适用复核范围保持各自身份，不以构建成功冒称全部验收。
 
 ## 实现与复用
 
@@ -26,15 +25,15 @@
 
 原版布料428用现有动物加工输出和价格规则补齐普通470g、牧场主564g、工匠658g，不虚造银／金／铱布料。Mod已有料理权威价表则精确退出动物重复表，不恢复加工关系大表。种植资料继续保持上一批按原生planting ID合并的结果；咖啡豆实际只一份章节／一套控件，不恢复多处成熟天数。
 
-[独立数据复核](../../outputs/checks/current/comprehensive-catalogue-item-data.json)通过。两料理模型按明确原生变换作完整逻辑及精确序列化对照：原版4,367,556→4,367,555字节，Mod38,690,127→38,694,132字节，仅C12字段、Mod原味348四变体与对应来源引用变化。108／404风味变体全部原值和metadata保持；实际冻结provider的全局／局部事件／四品质、所有风味两态、布料职业及Mod唯一价表均过。两次QA输入和子bundle越界探针修正已在结果保留，未修改产品迎合或重复已通过raw阶段。
+独立数据复核（原回执 `outputs/checks/current/comprehensive-catalogue-item-data.json` 已退出）通过。两料理模型按明确原生变换作完整逻辑及精确序列化对照：原版4,367,556→4,367,555字节，Mod38,690,127→38,694,132字节，仅C12字段、Mod原味348四变体与对应来源引用变化。108／404风味变体全部原值和metadata保持；实际冻结provider的全局／局部事件／四品质、所有风味两态、布料职业及Mod唯一价表均过。两次QA输入和子bundle越界探针修正已在结果保留，未修改产品迎合或重复已通过raw阶段。
 
 C2有限比较另捕获真实数据边界问题：guide_context.price_events将完整item规则中的playerScope／consumption带进只负责售价的results与鱼加工槽。没有改变原计算值，但两字段无消费者；没有扩大许可。C3仅将此API明确投影eventId／contentPack／prices／sourceRefs四字段并深复制，料理完整from_sources保持。新投影3项必要回归通过，最终36份其它raw模型恢复原字节，两个C12模型精确保护；C1／C3两料理文件完整相同的raw原生证明保持原身份，C3实际六域provider因鱼加工数据变化而重新核对通过。
 
 ## 完整目录与视觉
 
-[独立实际目录核对](../../outputs/checks/current/comprehensive-catalogue-directory.json)13组通过：原版、完整Mod、9个单独Mod选择，以及MC＋SVE＋CR的2572行和SVE＋RSV＋SNS的2127行。维护桥独立枚举明确原始JSON槽并调用describe，实际Chrome则读取正式候选的产品目录；每条native key、目标、名称、分类、归属、brief、规范类型／来源标签及获取短摘要完整相等。每上下文恰六种提供页，保留合法完整环境缓存不被误报为额外业务页。早期测试将缓存页总数及pack数组顺序误作合同，已只修测试并补未过组合，未重建产品。
+独立实际目录核对（原回执 `outputs/checks/current/comprehensive-catalogue-directory.json` 已退出）13组通过：原版、完整Mod、9个单独Mod选择，以及MC＋SVE＋CR的2572行和SVE＋RSV＋SNS的2127行。维护桥独立枚举明确原始JSON槽并调用describe，实际Chrome则读取正式候选的产品目录；每条native key、目标、名称、分类、归属、brief、规范类型／来源标签及获取短摘要完整相等。每上下文恰六种提供页，保留合法完整环境缓存不被误报为额外业务页。早期测试将缓存页总数及pack数组顺序误作合同，已只修测试并补未过组合，未重建产品。
 
-root首先实看C1原版／Mod桌面和手机表格四图、咖啡豆手机详情两图，后又逐张接受最终C3五图：PC和手机总表、PC筛选、手机果酒事件与PC布料价表。五列完整横向表、40行结果栏、搜索与共同表格设置可用；C3实际咖啡仍仅一份种植资料，搜索与关闭焦点恢复通过。两次早期视觉探针误用body ID导致超时属于临时QA修正。[最终八类关联入口](../../outputs/checks/current/comprehensive-catalogue-kind-details.json)也真实点击通过动物、磨坊、钓点、怪物、战斗区域、工艺、技能及职业名称并关闭回原位。图片完成用途后按唯一清单退出，不留原图或Chrome临时文件。
+root首先实看C1原版／Mod桌面和手机表格四图、咖啡豆手机详情两图，后又逐张接受最终C3五图：PC和手机总表、PC筛选、手机果酒事件与PC布料价表。五列完整横向表、40行结果栏、搜索与共同表格设置可用；C3实际咖啡仍仅一份种植资料，搜索与关闭焦点恢复通过。两次早期视觉探针误用body ID导致超时属于临时QA修正。最终八类关联入口（原回执 `outputs/checks/current/comprehensive-catalogue-kind-details.json` 已退出）也真实点击通过动物、磨坊、钓点、怪物、战斗区域、工艺、技能及职业名称并关闭回原位。图片完成用途后按唯一清单退出，不留原图或Chrome临时文件。
 
 ## 事后复审
 
@@ -48,11 +47,11 @@ C1实际目录验收46／48，正常运行错误0；file／HTTP的两组桌面Mo
 
 ## 接受与清理状态
 
-[最终C3新图鉴48](../../outputs/checks/current/comprehensive-catalogue-browser.json)[与首页48](../../outputs/checks/current/comprehensive-catalogue-home-browser.json)有效用例全过，Windows Chrome156.0.8078.80、file／HTTP×原版／Mod×PC及390×844触摸模拟，正常page／console／request错误均0。[七项实际注册检查](../../outputs/checks/current/comprehensive-catalogue-checks.json)全部通过；首轮5通过／2旧C12验收预期失败，最小修测试后只续失败项与其前置，共11实际执行，没有改产品迎合或重跑原过5项。开发pure／真实DOM／source导航／Python15等另保留原执行身份。
+最终 C3 的新图鉴 48 项和首页 48 项（原回执 `outputs/checks/current/comprehensive-catalogue-home-browser.json` 已退出）有效用例全部通过。图鉴专项原路径 `outputs/checks/current/comprehensive-catalogue-browser.json`，执行始于 `2026-11-05T19:00:17.181Z`，同用途回执已覆盖。Windows Chrome156.0.8078.80、file／HTTP×原版／Mod×PC及390×844触摸模拟，正常page／console／request错误均0。七项实际注册检查（原回执 `outputs/checks/current/comprehensive-catalogue-checks.json` 已退出）全部通过；首轮5通过／2旧C12验收预期失败，最小修测试后只续失败项与其前置，共11实际执行，没有改产品迎合或重跑原过5项。开发pure／真实DOM／source导航／Python15等另保留原执行身份。
 
-[有限比较](../../outputs/checks/current/comprehensive-catalogue-comparison.json)完整38模型／12页／12报告／578冻结输入／7入口／10负例通过，其中36raw原字节及两个严格C12原生变换。C1真实菜单问题、C2真实载荷范围问题与比较器reader／CRLF／负例字段修正分别记账。曾为C1结果继承准备的辅助重组在用途取消后退出，不搬证据、不反复重跑已经完成的主正负对照；正式交付全部功能及provider均直接绑定C3。正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核当前源码完整组装、38模型／12页／12报告和26负例通过。
+有限比较（原回执 `outputs/checks/current/comprehensive-catalogue-comparison.json` 已退出）完整38模型／12页／12报告／578冻结输入／7入口／10负例通过，其中36raw原字节及两个严格C12原生变换。C1真实菜单问题、C2真实载荷范围问题与比较器reader／CRLF／负例字段修正分别记账。曾为C1结果继承准备的辅助重组在用途取消后退出，不搬证据、不反复重跑已经完成的主正负对照；正式交付全部功能及provider均直接绑定C3。正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核当前源码完整组装、38模型／12页／12报告和26负例通过。
 
-[公共详情40性能](../../outputs/checks/current/comprehensive-catalogue-performance-after.json)按改动前8组固定预算逐值评判全部通过；[新目录40性能](../../outputs/checks/current/comprehensive-catalogue-catalogue-performance.json)按测前预算通过。原版first中位269.4／275.5ms，完整Mod593.1／593ms；缓存中位102.5—103.6ms，均为file／HTTP两入口。first计时前六提供页已就绪但目录未建，计时自实际首页按钮到完整行数／五列／首40行和两帧，cached实际回首页再进；不将此值当整份HTML冷启动时间。首次预算中位2000／最大4000ms，缓存300／750ms。80样本错误0，Chrome与HTTP均正常关闭。
+公共详情40性能（原回执 `outputs/checks/current/comprehensive-catalogue-performance-after.json` 已退出）按改动前8组固定预算逐值评判全部通过；新目录40性能（原回执 `outputs/checks/current/comprehensive-catalogue-catalogue-performance.json` 已退出）按测前预算通过。原版first中位269.4／275.5ms，完整Mod593.1／593ms；缓存中位102.5—103.6ms，均为file／HTTP两入口。first计时前六提供页已就绪但目录未建，计时自实际首页按钮到完整行数／五列／首40行和两帧，cached实际回首页再进；不将此值当整份HTML冷启动时间。首次预算中位2000／最大4000ms，缓存300／750ms。80样本错误0，Chrome与HTTP均正常关闭。
 
 覆盖schema4已按新正式回执生成并通过独立checker（当时输出：`outputs/checks/current/entity-coverage-validation.json`），原生集合、分类、归属、获取分轴、公共目标及65文档链接一致，20类未知全集仍null。当前README、架构、计划及覆盖审查均已同步；没有因文档或清理重建产品或重跑已通过验收。
 

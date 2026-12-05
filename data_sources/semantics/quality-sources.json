@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cooking.quality-sources",
+  "capturedAt": "2026-10-18T06:04:09.8094081+00:00",
+  "purpose": "Current normal/gold cooking rows: one Qi seasoning per cooking action and native output quality provenance",
+  "gameVersion": "1.6.15.24356",
+  "rules": [
+    {
+      "id": "game.CraftingPage.qi-seasoning",
+      "ingredientItemId": "(O)917",
+      "ingredientCount": 1,
+      "countUnit": "craft",
+      "outputQualityId": "2",
+      "requiresCooking": true,
+      "inputOutputQualityId": "0"
+    },
+    {
+      "id": "game.Cask.gold-aging",
+      "inputQualityId": "0",
+      "outputQualityId": "2",
+      "evidenceId": "rules/acquisition-prices"
+    },
+    {
+      "id": "game.Machine.output-quality",
+      "qualityFields": [
+        "Quality",
+        "CopyQuality"
+      ],
+      "scopeQualityIds": [
+        "0",
+        "2"
+      ],
+      "sourceAsset": "Data/Machines"
+    }
+  ],
+  "assemblies": [
+    {
+      "id": "game",
+      "assembly": "Stardew Valley.dll",
+      "assemblyVersion": "1.6.15.24356",
+      "methodIds": [
+        "System.Void StardewValley.Menus.CraftingPage::clickCraftingRecipe(StardewValley.Menus.ClickableTextureComponent,System.Boolean)"
+      ]
+    }
+  ]
+}

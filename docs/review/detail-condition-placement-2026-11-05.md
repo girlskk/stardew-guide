@@ -2,13 +2,12 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/detail-condition-placement-delivery.json":{"batch":"detail-condition-placement-2026-11-05","buildRoot":"work/.build/detail-condition-placement/build-accepted","candidate":"work/.build/detail-condition-placement/candidate/index.html","status":"passed"},"../../outputs/checks/current/detail-condition-placement-comparison.json":{"batch":"detail-condition-placement-2026-11-05","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\build","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\candidate\\index.html","status":"passed"},"../../outputs/checks/current/detail-condition-placement-browser.json":{"batch":"entity-details","startedAt":"2026-11-05T16:01:33.898Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\build","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\candidate\\index.html","/artifact/bytes":28864762},"../../outputs/checks/current/detail-condition-placement-performance-after.json":{"batch":"entity-details-item-reference","startedAt":"2026-11-05T16:04:58.626Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\build","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\detail-condition-placement\\candidate\\index.html","/artifact/bytes":28864762,"status":"passed"}} -->
 
 保留用途：详情条件与结果原位展示的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
 可点击机器结果已核对其批次或构建归属；同名结果被后续覆盖时，应退出相应历史证据链接并保留原执行数字。普通代码路径只记录当时输出位置，不用后来同名结果追认本批检查。
 
-本轮按用户截图处理控件和结果分离、成熟时间重复及多余试算说明，实施范围见本批记录与[条件合同](../architecture/conditional-detail-controls.md)。已本地交付正式index **28,864,762字节**，[交付回执](../../outputs/checks/current/detail-condition-placement-delivery.json)通过；上次接受输入为index28,865,912字节与catalogue-preparation-repairs/build-accepted的52文件，有限对照保留该真实before身份。综合图鉴和20类新增内容仍后续建设，无提交、推送或发布。
+本轮按用户截图处理控件和结果分离、成熟时间重复及多余试算说明，实施范围见本批记录与[条件合同](../architecture/conditional-detail-controls.md)。已本地交付正式index **28,864,762字节**，交付回执（原回执 `outputs/checks/current/detail-condition-placement-delivery.json` 已退出）通过；上次接受输入为index28,865,912字节与catalogue-preparation-repairs/build-accepted的52文件，有限对照保留该真实before身份。综合图鉴和20类新增内容仍后续建设，无提交、推送或发布。
 
 ## 实现边界
 
@@ -30,15 +29,15 @@ BalancedCrafting是独立机制，Craftables共46配方与现役设备交集19�
 
 八资源冻结后从空目录一次统一构建，两环境24阶段／282生产输入通过。唯一候选即最终接受产物，没有测试源码覆盖或产品重建。旧批次结果各保留原身份，不重复其全产品专项。
 
-[有限对照与实际应用QA](../../outputs/checks/current/detail-condition-placement-comparison.json)完整核对38原始模型逐字节相同、12嵌入页／12独立报告只许可八声明资源正文变化，literal、全部JSON／markup／text输入、资源身份顺序及其它资源完整保护；旧／新完整外壳分别真实重组，均等实际index。564执行副本逐字节绑定；7当前入口在QA首末保留原字节并通过完整组装核对，不冒称存在入口执行副本。18项破坏负例全部拒绝。
+有限对照与实际应用QA（原回执 `outputs/checks/current/detail-condition-placement-comparison.json` 已退出）完整核对38原始模型逐字节相同、12嵌入页／12独立报告只许可八声明资源正文变化，literal、全部JSON／markup／text输入、资源身份顺序及其它资源完整保护；旧／新完整外壳分别真实重组，均等实际index。564执行副本逐字节绑定；7当前入口在QA首末保留原字节并通过完整组装核对，不冒称存在入口执行副本。18项破坏负例全部拒绝。
 
 实际frozen应用另外核对Mod设备19／44原生材料分支、苏珊仅12／15／163、平衡19、公共和自然投影一致；种苗／收获／蜂蜜覆盖四肥料×三农业学家状态，原版1320／Mod6636次facet8查询通过，成熟字段原位唯一。料理原版4／Mod58合法局部组合、五物品provider实际合并共62次通过，无顶层controls或旧description、无输入／全局／默认值改写。第一次应用QA错误构造Current=true却遗漏Any=true，产品正确拒绝非法状态；只修临时QA合法输入并续跑应用阶段，已过完整bounded没有重跑，前次失败保留在previousAttempts。
 
-统一实际检查（当时输出：`outputs/checks/current/detail-condition-placement-checks.json`）6项通过、132项明确不在请求范围；包含input-set、料理模型、实际料理29项、完整载荷／页面／外壳。开发已通过的模型／DOM没有再次全跑。[Chrome](../../outputs/checks/current/detail-condition-placement-browser.json)为Windows156.0.8078.80、Playwright1.62.1、Node24.22.1，file/HTTP×原版/Mod×PC1366×900与390×844触摸八身份，32组一次全部通过，运行错误0。覆盖原位生长8组合、正常／早收第二来源焦点、三种苏珊设备／仅平衡熔炉／不适用蘑菇树桩、自然设备四态与材料返回、食用与非食用价表、独立报告preview传输及全局不变。
+统一实际检查（当时输出：`outputs/checks/current/detail-condition-placement-checks.json`）6项通过、132项明确不在请求范围；包含input-set、料理模型、实际料理29项、完整载荷／页面／外壳。开发已通过的模型／DOM没有再次全跑。Chrome（原回执 `outputs/checks/current/detail-condition-placement-browser.json` 已退出）为Windows156.0.8078.80、Playwright1.62.1、Node24.22.1，file/HTTP×原版/Mod×PC1366×900与390×844触摸八身份，32组一次全部通过，运行错误0。覆盖原位生长8组合、正常／早收第二来源焦点、三种苏珊设备／仅平衡熔炉／不适用蘑菇树桩、自然设备四态与材料返回、食用与非食用价表、独立报告preview传输及全局不变。
 
 六图由root逐张实际接受，PC／手机各生长、设备、局部价格事件；截图真实定位对应原章节，开关与结果同区，成熟只有一处，试算框和额外文案退出。原始图片在本批验收结束后清理。
 
-[性能](../../outputs/checks/current/detail-condition-placement-performance-after.json)在其它Chrome和重型I/O结束后独占测shared-item-first-cached-v1的40样本，PC1366×768及原八组median/max预算不变，全部通过。file原版首次／缓存median452.7／183.1ms、Mod1232.0／399.7ms；HTTP原版451.4／183.4ms、Mod1232.5／400.0ms。before复用上次接受的真实40样本，不虚构本批修改前测量，不声称普遍提速。
+性能（原回执 `outputs/checks/current/detail-condition-placement-performance-after.json` 已退出）在其它Chrome和重型I/O结束后独占测shared-item-first-cached-v1的40样本，PC1366×768及原八组median/max预算不变，全部通过。file原版首次／缓存median452.7／183.1ms、Mod1232.0／399.7ms；HTTP原版451.4／183.4ms、Mod1232.5／400.0ms。before复用上次接受的真实40样本，不虚构本批修改前测量，不声称普遍提速。
 
 15正式输出、4功能基准逐字节读回，index最后写入，两gzip实际解压等完整bundle；正式strict（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）另核38模型、12页、12报告、26负例与当前完整组装通过。保留新接受树detail-condition-placement/build-accepted的52文件／40JSON／181,582,104字节，供下次相关比较整组替换。[台账schema4](../plans/comprehensive-catalogue-coverage.md)已以新交付身份生成，独立checker通过；1594／3756实体、公共详情1539／3479、inventory1290／3110及world95／105、设备known40／53均与上批相同。原生出现未知及20类目标全集边界仍据实保留。
 

@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/item-detail-focus-comparison.json":{"batch":"item-detail-focus","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\item-detail-focus\\build3","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\item-detail-focus\\candidate3\\index.html","status":"passed"},"../../outputs/checks/current/item-detail-focus-browser.json":{"batch":"entity-details","startedAt":"2026-10-31T15:24:53.595Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\item-detail-focus\\build3","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\item-detail-focus\\candidate3\\index.html","/artifact/bytes":27371864,"status":"passed"},"../../outputs/checks/current/item-detail-focus-retirement.json":{"batch":"item-detail-focus-retirement","status":"complete"},"../../outputs/checks/current/item-detail-focus-retirement-verification.json":{"batch":"item-detail-focus-retirement"},"../../outputs/checks/current/item-detail-focus-cleanup-policy.json":{"batch":"item-detail-focus-2026-10-31","status":"read"}} -->
 
 保留用途：物品详情聚焦与入口统一的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -31,7 +30,7 @@
 
 真实 before 为已接受的矩阵版本 index **27,370,279 字节**及 `work/.build/processing-product-matrix/build` 的52输入；在正式交付及基准推进前完成比较。after 为 fresh `work/.build/item-detail-focus/build3` 和同批 candidate3，保留649片段、两环境六页面、275执行输入（41一级Python＋234资源）及另7入口，不升级游戏1.6.15或9个Mod来源快照。
 
-[有限比较结果](../../outputs/checks/current/item-detail-focus-comparison.json)通过：
+有限比较结果（原回执 `outputs/checks/current/item-detail-focus-comparison.json` 已退出）通过：
 
 - 38份完整模型中36份原字节相同；两份料理模型只允许原生记录逐字段登记的条件说明、offerId及itemVariant变化，完整序列化预期字节一致。raw条件、sourceRefs、实体ID、数值和其他字段保护。
 - 原版条件说明变化：acquisition 51字段、ingredient-source条件／学习说明142字段；offerId为acquisition233及ingredient-source219，itemVariant为ingredient-source219。Mod对应为条件说明54、unlock1、来源说明701；offerId857／1084，itemVariant1084。精确差异见条件审计（当时输出：`outputs/checks/current/entity-details-cooking-condition-audit.json`），不是整份模型忽略。
@@ -45,7 +44,7 @@
 
 最终实际产物检查 item-detail-focus-artifacts.json（当时输出：`outputs/checks/current/item-detail-focus-artifacts.json`） 为5组通过：cooking-model、input-set、actual-cooking、actual-pages、current-views。早期检查夹具未登记新增offerId导致 actual-cooking 失败，修正为当前精确契约并核对原生shop offer后通过；最终又接入itemVariant原生质量。一次直接检查把输出目录参数当成文件参数，已辨明路径类型后将该临时目录移动回构建缓存；不是权限拒绝。最终同范围调用有重复执行，不增加功能接受组数，也未宣称全套quick通过。
 
-[最终浏览器结果](../../outputs/checks/current/item-detail-focus-browser.json) **24／24、运行错误0**：Windows Chrome **156.0.8078.74**，原版／Mod、file／HTTP、PC 1366×900／手机390×844与触摸模拟，共8身份，每身份3例，覆盖当前品质口味、原料统一入口和鱼籽当前来源。最终24例均实际读取candidate3，无candidate2复用；同候选先3后21是运行选择，不是额外接受数。未宣称真机、其他浏览器或性能专项结果。
+最终浏览器结果（原回执 `outputs/checks/current/item-detail-focus-browser.json` 已退出） **24／24、运行错误0**：Windows Chrome **156.0.8078.74**，原版／Mod、file／HTTP、PC 1366×900／手机390×844与触摸模拟，共8身份，每身份3例，覆盖当前品质口味、原料统一入口和鱼籽当前来源。最终24例均实际读取candidate3，无candidate2复用；同候选先3后21是运行选择，不是额外接受数。未宣称真机、其他浏览器或性能专项结果。
 
 四张 fresh candidate3 图已由root逐一实看通过：金星鲟鱼只当前价和捕获表；弹弓无弹药表与链接且矿井条件中文；金星上古果酒只同味原料；鲟鱼鱼籽130g、一行来源及最低鱼群1。图片实看后按临时验收图退出，不移入current充当永久证据。
 
@@ -59,12 +58,12 @@ candidate1仅为中间构建；candidate2曾功能24通过但最终截图未接�
 
 ## 清理与退出条件
 
-旧 `work/tests/browser/crop-entity-details.cjs` 21,812字节已通过独立schema3清单、原生Plan／独立before／一次Apply／独立after退出；源码／产物不存在其旧植物名称入口。[退役回执](../../outputs/checks/current/item-detail-focus-retirement.json)[与独立复核](../../outputs/checks/current/item-detail-focus-retirement-verification.json)保留真实执行身份。
+旧 `work/tests/browser/crop-entity-details.cjs` 21,812字节已通过独立schema3清单、原生Plan／独立before／一次Apply／独立after退出；源码／产物不存在其旧植物名称入口。退役回执（原回执 `outputs/checks/current/item-detail-focus-retirement.json` 已退出）与独立复核（原回执 `outputs/checks/current/item-detail-focus-retirement-verification.json` 已退出）保留真实执行身份。
 
 最终临时缓存、前三候选、冻结副本、已实看截图及旧矩阵52输入在实际比较完成后统一退出；当前精简比较集合为 `work/.build/item-detail-focus/build3` 的52文件（40JSON＋12报告），由下一明确接受批次整组替换。
 
 固定原生 Windows PowerShell **5.1.26100.9711** 的 `-NoProfile -ExecutionPolicy Bypass -File` 唯一schema3入口完成最终Plan、根独立before、第二读者完整Plan复核、一次Apply及预载stdin独立after，全部通过。**116目标（115缓存＋1精确普通废弃）、2209文件、1,100,260,390字节、209目录**退出；空3／单102／多11，52保留／483显式保护／内置7／排除0，reparse、overlap、残留、错误、缺失均0。原115目标仅Plan未Apply；因同用途机器回执收敛，精简candidate2诊断并覆盖到 `item-detail-focus-artifacts.json` 后，精确33,996字节的 `item-detail-focus-artifacts-final.json` 纳入最终清单，拆开outputs/checks祖先保护后重新完整Plan和独立核对，未临时绕开保护。
 
-策略查询最初两次未限定模块路径，继承的运行时PSModulePath选中了打包的Security.types.ps1xml并发生AuthorizationManager模块加载验证失败；这不是文件删除权限错误或cleanup启动拒绝。改为明确读取该原生宿主PSHOME下的官方Security模块后，实读 **Restricted、五scope Undefined**。没有修改策略或模块搜索路径，没有cleanup脚本拒绝、文件系统拒绝或删除重试；[诊断与真实宿主读数单独记入策略读数](../../outputs/checks/current/item-detail-focus-cleanup-policy.json)。
+策略查询最初两次未限定模块路径，继承的运行时PSModulePath选中了打包的Security.types.ps1xml并发生AuthorizationManager模块加载验证失败；这不是文件删除权限错误或cleanup启动拒绝。改为明确读取该原生宿主PSHOME下的官方Security模块后，实读 **Restricted、五scope Undefined**。没有修改策略或模块搜索路径，没有cleanup脚本拒绝、文件系统拒绝或删除重试；诊断与真实宿主读数单独记入策略读数（原回执 `outputs/checks/current/item-detail-focus-cleanup-policy.json` 已退出）。
 
 唯一清单（当时输出：`outputs/checks/current/cleanup-disposition.json`）与独立复核（当时输出：`outputs/checks/current/cleanup-verification.json`）保存实际结果。删除后 `.build` 文件集合精确52项、**152,324,897字节**，40JSON全部解析；正式index27,371,864字节与基准一致，15正式输出、两gzip实际解压、12完整页面、275生产输入及另7入口、完整当前源码外壳重组均再次只读核对通过。550冻结副本仅保留删除前的真实检查证据，不虚读已删除文件。没有待用户执行的删除项；本批实现、验收、本地交付和清理已完成。

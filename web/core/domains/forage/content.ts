@@ -9,7 +9,9 @@ export function selectForageProfile(
   const active = data.profiles.modded.contentPacks.filter(
     (pack) => pack.id !== "V" && selected.has(pack.id),
   );
-  if (!active.length) return data.profiles.vanilla;
+  if (!active.length) {
+    return data.profiles.vanilla;
+  }
   const allowed = new Set(["V", ...active.map((pack) => pack.id)]);
   return {
     ...data.profiles.modded,

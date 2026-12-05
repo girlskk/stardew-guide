@@ -1,5 +1,6 @@
 /* Actual H5 settings, shared pins and concise list presentation. No source overlay. */
 "use strict";
+const { h5DataPath } = require("../helpers/mobile-h5-data.cjs");
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -22,17 +23,17 @@ for (let index = 2; index < process.argv.length; index += 2) {
 }
 const { chromium, devices } = require(options["--playwright"] || "playwright");
 const root = path.resolve(__dirname, "../..");
-const product = path.join(root, ".build/mobile/h5");
+const product = path.join(root, ".build/mobile/h5/current");
 const output =
   options["--output"] ||
   path.join(
     root,
-    "outputs/checks/current/mobile-settings-presentation-browser.json",
+    ".build/mobile/h5/validation/mobile-settings-presentation-browser.json",
   );
 const chrome =
   options["--chrome"] ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const storageKey = "stardew-mobile-preferences-v14";
+const storageKey = "stardew-mobile-preferences-v19";
 const skills = [
   { id: "farming", native: "0", label: "耕种" },
   { id: "foraging", native: "2", label: "采集" },
@@ -49,27 +50,21 @@ const eventLabels = [
   "蜂蜜加工邮件（Sig）",
   "熊的知识",
   "里维拉鱼价事件",
-];
-const eventSummaries = [
-  "古物鉴定指南",
-  "苏珊",
-  "摩根（任意玩家）",
-  "摩根（当前玩家）",
-  "玛妮奶酪",
-  "蜂蜜邮件",
-  "熊的知识",
-  "里维拉鱼价",
+  "已使用金色动物饼干",
+  "威利的河中怪鱼剧情",
+  "莫里斯镇区改造剧情",
+  "卡米拉小猫鱼剧情",
 ];
 const report = {
   runId: options["--run-id"] || randomUUID(),
   startedAt: new Date().toISOString(),
-  artifact: ".build/mobile/h5/index.html",
+  artifact: ".build/mobile/h5/current/index.html",
   viewport: { width: 393, height: 852 },
   device: "iPhone 16",
   scope: [
-    "actual H5 catalogue/My selection summaries and dedicated Mod/event pages",
-    "native Mod identities, eight existing event conditions and Morgan implication",
-    "legal profession branches, return/reload persistence and vanilla bear prices",
+    "actual H5 My summary rows, catalogue Mod tags and dedicated selection pages",
+    "native Mod identities, twelve event conditions, missing Mod notices and Morgan implication",
+    "shared profession headings, legal branches, return/reload persistence and vanilla bear prices",
     "shared fish/forage pin appearance, hit area, pin/unpin and detail navigation",
     "affected list copy and horizontal fit at the approved viewport",
   ],
@@ -119,7 +114,9 @@ const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(
       new URL(request.url, "http://localhost").pathname,
     );
-    if (pathname === "/favicon.ico") return void response.writeHead(204).end();
+    if (pathname === "/favicon.ico") {
+      return void response.writeHead(204).end();
+    }
     const file = path.resolve(
       product,
       "." + (pathname === "/" ? "/index.html" : pathname),
@@ -128,8 +125,9 @@ const server = http.createServer((request, response) => {
       !file.startsWith(product + path.sep) ||
       !fs.existsSync(file) ||
       !fs.statSync(file).isFile()
-    )
+    ) {
       return void response.writeHead(404).end("Not found");
+    }
     response.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
     });
@@ -168,15 +166,17 @@ async function waitPreference(page, field, expected) {
 }
 
 async function my(page) {
-  if (route(page) !== "/pages/settings/index")
+  if (route(page) !== "/pages/settings/index") {
     await page.goto(report.url + "#/pages/settings/index");
+  }
   await label(page, "耕种5级职业").waitFor();
   await summary(page, "mods").waitFor();
   await summary(page, "events").waitFor();
 }
 
-async function selectionTags(page, section) {
-  return summary(page, section)
+async function assertCatalogueModTags(page, selected, showAdd) {
+  const button = summary(page, "mods");
+  const tags = await button
     .locator("[data-selection-id]")
     .evaluateAll((elements) =>
       elements.map((element) => ({
@@ -184,24 +184,43 @@ async function selectionTags(page, section) {
         text: element.textContent.trim(),
       })),
     );
+  assert.deepEqual(tags, [
+    { id: "V", text: "原版" },
+    ...selected.map((id) => ({ id, text: id })),
+  ]);
+  assert.equal(await button.getByText(/^[＋+]$/).count(), showAdd ? 1 : 0);
+  assert.equal(await button.locator("[data-selection-arrow]").count(), 0);
 }
 
-async function assertSummary(page, section, expectedLabels, showAdd) {
+async function assertMySummary(page, section, expected, note) {
   const button = summary(page, section);
-  const tags = await selectionTags(page, section);
-  assert.deepEqual(
-    tags.map((tag) => tag.text).sort(),
-    [...expectedLabels].sort(),
+  const entry = section === "mods" ? "mod" : "event";
+  assert.equal(await button.getAttribute("data-settings-entry"), entry);
+  const value = button.locator("[data-selection-summary]");
+  assert.equal((await value.innerText()).trim(), expected);
+  const notice = button.locator("[data-selection-note]");
+  const describedBy = [await value.getAttribute("id")];
+  if (note) {
+    assert.equal((await notice.innerText()).trim(), note);
+    describedBy.push(await notice.getAttribute("id"));
+  } else {
+    assert.equal(await notice.count(), 0);
+  }
+  assert(describedBy.every(Boolean));
+  assert.equal(
+    await button.getAttribute("aria-describedby"),
+    describedBy.join(" "),
   );
-  assert.equal(new Set(tags.map((tag) => tag.id)).size, tags.length);
+  const arrow = await button.locator("[data-selection-arrow]").boundingBox();
+  const bounds = await button.boundingBox();
+  assert(arrow && bounds, "Summary is visible with a persistent arrow");
+  assert(bounds.height >= 44, JSON.stringify(bounds));
   assert(
-    tags.every((tag) => tag.id),
-    "Selection tags retain explicit identities",
+    arrow.x + arrow.width <= bounds.x + bounds.width &&
+      arrow.x > bounds.x + bounds.width / 2,
+    "Arrow stays at the trailing edge of the summary button",
   );
-  assert.equal(await button.getByText(/^[＋+]$/).count(), showAdd ? 1 : 0);
-  if (!expectedLabels.length)
-    assert.equal(await button.getByText("未选择", { exact: true }).count(), 1);
-  return tags;
+  assert.equal(await button.getByText(/^[＋+]$/).count(), 0);
 }
 
 async function noOverflow(page) {
@@ -217,6 +236,14 @@ async function noOverflow(page) {
 }
 
 async function professionGeometry(page) {
+  const table = page.getByRole("table", { name: "职业", exact: true });
+  assert.deepEqual(await table.getByRole("columnheader").allInnerTexts(), [
+    "技能",
+    "5 级职业",
+    "10 级职业",
+  ]);
+  const bounds = await table.boundingBox();
+  assert(bounds, "Visible profession table");
   const evidence = [];
   for (const skill of skills) {
     const group = visible(
@@ -235,12 +262,13 @@ async function professionGeometry(page) {
       const control = group.getByLabel(`${skill.label}${level}级职业`, {
         exact: true,
       });
-      if (await control.count())
+      if (await control.count()) {
         pickers.push({ level, ...(await control.boundingBox()) });
+      }
     }
     assert(name && pickers.length, `Visible profession row: ${skill.id}`);
     for (const picker of pickers) {
-      assert(picker.width > 0 && picker.height > 0, JSON.stringify(picker));
+      assert(picker.width >= 44 && picker.height >= 44, JSON.stringify(picker));
       assert(
         name.x + name.width <= picker.x + 1,
         `${skill.id}: the name stays left of its choice`,
@@ -260,10 +288,18 @@ async function professionGeometry(page) {
         Math.abs(pickers[0].y - pickers[1].y) <= 2,
         `${skill.id}: both choices share a row`,
       );
+    } else {
+      const placeholder = group.getByText("—", { exact: true });
+      assert.equal(await placeholder.count(), 1);
+      assert.equal(await placeholder.getAttribute("role"), "cell");
+      assert.equal(
+        await placeholder.getAttribute("aria-label"),
+        "先选择 5 级职业",
+      );
     }
     evidence.push({ id: skill.id, nativeSkillId: skill.native, name, pickers });
   }
-  return { rows: evidence, fit: await noOverflow(page) };
+  return { height: bounds.height, rows: evidence, fit: await noOverflow(page) };
 }
 
 async function choose(page, name, index) {
@@ -414,7 +450,25 @@ async function pinJourney(page, domain, item) {
   assert(!(await readPreferences(page)).pinnedIds.includes("(O)" + item.id));
   const detailLabel =
     domain === "fish" ? `查看${item.name}详情` : `查看${item.name}采集品详情`;
-  await entry.getByLabel(detailLabel, { exact: true }).click();
+  const scrolling = visible(
+    page.locator(".taro_page").filter({
+      has: page.getByLabel("搜索" + name, { exact: true }),
+    }),
+  );
+  const opener = entry.getByLabel(detailLabel, { exact: true });
+  await opener.scrollIntoViewIfNeeded();
+  const openerBox = await opener.boundingBox();
+  assert(openerBox);
+  const readQuery = () =>
+    scrolling
+      .locator("input")
+      .evaluateAll((inputs) => inputs.map((input) => input.value));
+  const queryBefore = await readQuery();
+  const scrollBefore = await scrolling.evaluate((node) => node.scrollTop);
+  await page.mouse.click(
+    openerBox.x + openerBox.width / 2,
+    openerBox.y + openerBox.height / 2,
+  );
   await page.waitForFunction(
     (expected) => location.hash.includes(expected),
     domain === "fish" ? "/pages/fish/index" : "/forage/pages/item/index",
@@ -438,17 +492,34 @@ async function pinJourney(page, domain, item) {
       .inputValue(),
     item.name,
   );
+  await page.waitForFunction(
+    ({ label, expected }) => {
+      const node = [...document.querySelectorAll(".taro_page")].find(
+        (node) =>
+          node.getBoundingClientRect().height > 0 &&
+          node.querySelector(`[aria-label="${label}"]`),
+      );
+      return node && Math.abs(node.scrollTop - expected) < 4;
+    },
+    { label: "搜索" + name, expected: scrollBefore },
+  );
+  assert.deepEqual(await readQuery(), queryBefore);
   return {
     id: item.id,
     before,
     pinned,
     detailNavigation: true,
+    detailQueryPreserved: true,
+    scrollBefore,
+    scrollAfter: await scrolling.evaluate((node) => node.scrollTop),
     fit: await noOverflow(page),
   };
 }
 
 async function main() {
-  let browser, context, page;
+  let browser;
+  let context;
+  let page;
   try {
     assert.equal(
       process.platform,
@@ -456,8 +527,11 @@ async function main() {
       "Acceptance target is Windows Chrome",
     );
     assert(fs.existsSync(chrome), `Chrome executable: ${chrome}`);
-    const fishFile = path.join(root, ".build/mobile/data/catalogue.json");
-    const forageFile = path.join(product, "static/data/forage.json");
+    const fishFile = path.join(
+      root,
+      ".build/mobile/inputs/current/data/catalogue.json",
+    );
+    const forageFile = path.join(product, h5DataPath("forage.json"));
     const fish = JSON.parse(fs.readFileSync(fishFile, "utf8"));
     const forage = JSON.parse(fs.readFileSync(forageFile, "utf8"));
     const packs = fish.profiles.modded.contentPacks.filter(
@@ -510,20 +584,22 @@ async function main() {
       report.errors.push({ type: "pageerror", message: error.message }),
     );
     page.on("response", (response) => {
-      if (response.status() >= 400)
+      if (response.status() >= 400) {
         report.errors.push({
           type: "http",
           url: response.url(),
           status: response.status(),
         });
+      }
     });
     page.on("requestfailed", (request) => {
-      if (request.failure()?.errorText !== "net::ERR_ABORTED")
+      if (request.failure()?.errorText !== "net::ERR_ABORTED") {
         report.errors.push({
           type: "requestfailed",
           url: request.url(),
           message: request.failure()?.errorText,
         });
+      }
     });
     await page.goto(report.url + "#/pages/settings/index");
     await my(page);
@@ -540,50 +616,58 @@ async function main() {
         "先选择 5 级职业，再选择该分支下的 10 级职业。各技能分别保存。",
         "原版内容始终保留，各个拓展 Mod 可以单独开启或关闭。",
         "当前资料基于已核实的 Mod 组合，不模拟任意安装组合下的补丁变化。",
-      ])
+      ]) {
         assert.equal(
           await visible(page.getByText(text, { exact: true })).count(),
           0,
         );
+      }
       const headings = [];
-      for (const text of ["Mod", "事件", "职业"])
+      for (const text of ["Mod", "事件", "职业"]) {
         headings.push({
           text,
           ...(await visible(
             page.getByText(text, { exact: true }),
           ).boundingBox()),
         });
+      }
       assert(
         headings[0].y < headings[1].y && headings[1].y < headings[2].y,
         "My sections appear as Mod, events, professions",
       );
-      await assertSummary(page, "events", [], true);
+      await assertMySummary(page, "events", "未选择");
       const states = [
-        [],
-        ["SVE"],
-        allMods,
-        allMods.filter((id) => id !== "SVE"),
+        { selected: [], text: "原版" },
+        { selected: ["SVE"], text: "原版 · SVE" },
+        {
+          selected: allMods.slice(0, 3),
+          text: ["原版", ...allMods.slice(0, 3)].join(" · "),
+        },
+        {
+          selected: allMods,
+          text: `原版 · ${allMods[0]} · ${allMods[1]} 等 ${allMods.length} 个 Mod`,
+        },
+        {
+          selected: allMods.slice(1),
+          text: `原版 · ${allMods[1]} · ${allMods[2]} 等 ${allMods.length - 1} 个 Mod`,
+        },
       ];
       const evidence = [];
-      for (const selected of states) {
+      for (const { selected, text } of states) {
         await selectMods(page, packs, selected);
-        const tags = await assertSummary(
-          page,
-          "mods",
-          ["原版", ...selected],
-          selected.length !== allMods.length,
-        );
+        assert.equal(route(page), "/pages/settings/index");
+        await assertMySummary(page, "mods", text);
         assert.deepEqual(
-          tags.map((tag) => tag.id).sort(),
-          ["V", ...selected].sort(),
+          (await readPreferences(page)).selectedMods.toSorted(),
+          selected.toSorted(),
         );
-        evidence.push({ selected, tags });
+        evidence.push({ selected, text, fit: await noOverflow(page) });
       }
       await page.reload();
       await my(page);
-      await assertSummary(page, "mods", ["原版", ...states[3]], true);
+      await assertMySummary(page, "mods", states.at(-1).text);
       await selectMods(page, packs, []);
-      assert.equal((await readPreferences(page)).schemaVersion, 14);
+      assert.equal((await readPreferences(page)).schemaVersion, 19);
       return {
         states: evidence,
         sectionOrder: headings.map((heading) => heading.text),
@@ -594,17 +678,25 @@ async function main() {
     });
 
     await check(
-      "catalogue-mod-entry-returns-to-origin-and-keeps-query",
+      "catalogue-mod-entry-returns-to-origin-and-clears-query",
       async () => {
         await page.goto(report.url + "#/pages/catalogue/index");
         await label(page, "搜索图鉴分类").waitFor();
         const categories = () =>
           visible(page.locator('[role="listitem"][data-category-id]'));
-        assert.equal(await categories().count(), 17);
-        assert.equal(
-          await visible(page.locator("[data-category-count]")).count(),
-          15,
+        const cards = await categories().evaluateAll((elements) =>
+          elements.map((element) => ({
+            id: element.dataset.categoryId,
+            count: element.dataset.categoryCount,
+            canOpen: Boolean(element.querySelector('[aria-label^="打开"]')),
+          })),
         );
+        assert.equal(cards.length, 17);
+        assert.equal(new Set(cards.map(({ id }) => id)).size, cards.length);
+        for (const card of cards) {
+          assert.match(card.count, /^\d+$/, card.id);
+          assert(card.canOpen, card.id);
+        }
         assert.equal(
           await visible(page.getByText("Mod", { exact: true })).count(),
           0,
@@ -614,48 +706,44 @@ async function main() {
           await visible(page.getByText(/^(拓展 )?Mod · 已选/)).count(),
           0,
         );
-        await assertSummary(page, "mods", ["原版"], true);
+        await assertCatalogueModTags(page, [], true);
         await page.evaluate(() => window.scrollTo(0, 60));
         await summary(page, "mods").scrollIntoViewIfNeeded();
         const scrollBefore = await page.evaluate(() => scrollY);
         await selectMods(page, packs, ["SVE"]);
         assert.equal(route(page), "/pages/catalogue/index");
-        await assertSummary(page, "mods", ["原版", "SVE"], true);
-        await page.waitForFunction(
-          (expected) => Math.abs(scrollY - expected) <= 2,
-          scrollBefore,
+        await assertCatalogueModTags(page, ["SVE"], true);
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll(".taro_page")]
+            .filter((node) => node.getBoundingClientRect().height > 0)
+            .every((node) => node.scrollTop < 4),
         );
         const scrollAfter = await page.evaluate(() => scrollY);
         await label(page, "搜索图鉴分类").locator("input").fill("鱼");
         const filtered = await categories().evaluateAll((elements) =>
           elements.map((element) => element.getAttribute("data-category-id")),
         );
-        assert(filtered.length > 0 && filtered.length < 17);
+        assert(filtered.length > 0 && filtered.length < cards.length);
         await selectMods(page, packs, allMods);
         assert.equal(route(page), "/pages/catalogue/index");
         assert.equal(
           await label(page, "搜索图鉴分类").locator("input").inputValue(),
-          "鱼",
+          "",
         );
-        await assertSummary(page, "mods", ["原版", ...allMods], false);
-        assert.deepEqual(
-          await categories().evaluateAll((elements) =>
-            elements.map((element) => element.getAttribute("data-category-id")),
-          ),
-          filtered,
-        );
+        await assertCatalogueModTags(page, allMods, false);
+        assert.equal(await categories().count(), cards.length);
         await selectMods(page, packs, []);
         assert.equal(route(page), "/pages/catalogue/index");
-        await assertSummary(page, "mods", ["原版"], true);
+        await assertCatalogueModTags(page, [], true);
         await label(page, "搜索图鉴分类").locator("input").fill("");
         await visible(page.getByText("我的", { exact: true }))
           .last()
           .click();
         await my(page);
-        await assertSummary(page, "mods", ["原版"], true);
+        await assertMySummary(page, "mods", "原版");
         return {
-          categories: 17,
-          openCategories: 15,
+          categories: cards.length,
+          openCategories: cards.filter((card) => card.canOpen).length,
           sourceSelection: ["SVE"],
           fullSelectionStillEditable: true,
           filteredCategories: filtered,
@@ -668,58 +756,66 @@ async function main() {
     );
 
     await check(
-      "eight-events-morgan-implication-and-retained-mod-choices",
+      "events-morgan-implication-and-retained-mod-choices",
       async () => {
+        await setSettingsSwitch(page, "events", "里维拉鱼价事件", true);
+        await assertMySummary(
+          page,
+          "events",
+          "里维拉鱼价",
+          "里维拉鱼价需启用 RSV",
+        );
+        await selectMods(page, packs, ["RSV"]);
+        await assertMySummary(page, "events", "里维拉鱼价");
+        await setSettingsSwitch(page, "events", "熊的知识", true);
+        await assertMySummary(page, "events", "熊的知识、里维拉鱼价");
         await selectMods(page, packs, allMods);
-        await withSettingsSection(page, "events", async () => {
-          assert.equal(
-            await visible(page.locator("[data-event-id]")).count(),
-            8,
-          );
-          const beforeInfo = await readPreferences(page);
-          const description = /已阅读该书籍时开启/;
-          assert.equal(
-            await visible(page.getByText(description)).count(),
-            0,
-            "Event explanations are absent until requested",
-          );
-          await label(page, "查看古物鉴定指南说明").click();
-          await visible(page.getByText(description)).last().waitFor();
-          assert.deepEqual(
-            await readPreferences(page),
-            beforeInfo,
-            "Opening event information does not toggle a condition",
-          );
-          await visible(page.getByText("知道了", { exact: true })).click();
-          await visible(page.getByText("知道了", { exact: true })).waitFor({
-            state: "hidden",
-          });
-          assert.equal(route(page), "/pages/events/index");
-          assert.deepEqual(await readPreferences(page), beforeInfo);
-          assert.equal(await visible(page.getByText(description)).count(), 0);
-          for (const value of eventLabels)
-            await checkbox(page, value).setChecked(true);
-          const identities = await visible(
-            page.locator("[data-event-id]"),
-          ).evaluateAll((elements) =>
-            elements.map((element) => element.getAttribute("data-event-id")),
-          );
-          assert.equal(new Set(identities).size, 8);
-          assert(identities.every((id) => Array.isArray(JSON.parse(id))));
-        });
-        const allTags = await assertSummary(
+        const eventIdentities = await withSettingsSection(
           page,
           "events",
-          eventSummaries,
-          false,
+          async () => {
+            assert.equal(
+              await visible(page.locator("[data-event-id]")).count(),
+              eventLabels.length,
+            );
+            const beforeInfo = await readPreferences(page);
+            const description = /已阅读该书籍时开启/;
+            assert.equal(
+              await visible(page.getByText(description)).count(),
+              0,
+              "Event explanations are absent until requested",
+            );
+            await label(page, "查看古物鉴定指南说明").click();
+            await visible(page.getByText(description)).last().waitFor();
+            assert.deepEqual(
+              await readPreferences(page),
+              beforeInfo,
+              "Opening event information does not toggle a condition",
+            );
+            await visible(page.getByText("知道了", { exact: true })).click();
+            await visible(page.getByText("知道了", { exact: true })).waitFor({
+              state: "hidden",
+            });
+            assert.equal(route(page), "/pages/events/index");
+            assert.deepEqual(await readPreferences(page), beforeInfo);
+            assert.equal(await visible(page.getByText(description)).count(), 0);
+            for (const value of eventLabels) {
+              await checkbox(page, value).setChecked(true);
+            }
+            const identities = await visible(
+              page.locator("[data-event-id]"),
+            ).evaluateAll((elements) =>
+              elements.map((element) => element.getAttribute("data-event-id")),
+            );
+            assert.equal(new Set(identities).size, eventLabels.length);
+            assert(identities.every((id) => Array.isArray(JSON.parse(id))));
+            return identities;
+          },
         );
+        await assertMySummary(page, "events", "古物鉴定指南、苏珊等 12 项");
         await setSettingsSwitch(page, "events", "苏珊加工奖励", false);
-        await assertSummary(
-          page,
-          "events",
-          eventSummaries.filter((value) => value !== "苏珊"),
-          true,
-        );
+        const withoutSusan = "古物鉴定指南、摩根（任意玩家）等 11 项";
+        await assertMySummary(page, "events", withoutSusan);
         await withSettingsSection(page, "events", async () => {
           const any = checkbox(page, "摩根畜产品奖励（任意玩家）");
           const current = checkbox(page, "摩根畜产品奖励（当前玩家）");
@@ -735,42 +831,43 @@ async function main() {
         });
         const before = await readPreferences(page);
         await selectMods(page, packs, []);
+        const missingModsNotice = "8 项所需 Mod 未启用";
+        await assertMySummary(page, "events", withoutSusan, missingModsNotice);
         const after = await readPreferences(page);
         for (const key of [
           "artifactBook",
           "bearKnowledge",
           "rivera",
           "artisanEvents",
-        ])
+          "goldenCracker",
+          "fishingEvents",
+        ]) {
           assert.deepEqual(
             after[key],
             before[key],
             `Closing Mods preserves ${key}`,
           );
+        }
         await page.reload();
         await my(page);
         const reloaded = await readPreferences(page);
         assert.deepEqual(reloaded.artisanEvents, before.artisanEvents);
         assert.equal(reloaded.bearKnowledge, true);
+        assert.equal(reloaded.rivera, true);
         assert.deepEqual(reloaded.selectedMods, []);
-        const reloadedTags = await assertSummary(
-          page,
-          "events",
-          eventSummaries.filter((value) => value !== "苏珊"),
-          true,
-        );
-        assert.deepEqual(
-          reloadedTags,
-          allTags.filter((tag) => tag.text !== "苏珊"),
-          "Event tag identities and selected labels survive reload",
-        );
+        assert.equal(reloaded.goldenCracker, true);
+        assert.deepEqual(reloaded.fishingEvents, before.fishingEvents);
+        await assertMySummary(page, "events", withoutSusan, missingModsNotice);
         return {
-          eventIdentities: allTags.map((tag) => tag.id),
+          eventIdentities,
           eventInformationModal: true,
           informationDoesNotToggleSelection: true,
           morganCurrentImpliesAny: true,
           anyOffClearsCurrent: true,
           closedModPreferencesRetained: true,
+          missingModsNotice,
+          enabledRequiredModRemovesNotice: true,
+          fit: await noOverflow(page),
         };
       },
     );
@@ -798,14 +895,24 @@ async function main() {
     await check("legal-profession-branches-and-reload", async () => {
       await my(page);
       const emptyGeometry = await professionGeometry(page);
-      for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"])
+      for (const skill of ["耕种", "采集", "钓鱼", "采矿", "战斗"]) {
         assert.equal(await label(page, skill + "10级职业").count(), 0);
+      }
       await choose(page, "耕种5级职业", 2);
       await choose(page, "耕种10级职业", 1);
+      await choose(page, "采集5级职业", 1);
+      await choose(page, "采集10级职业", 2);
+      await label(page, "采集10级职业")
+        .getByText("树液采集者", { exact: true })
+        .waitFor();
       const selectedGeometry = await professionGeometry(page);
       assert.deepEqual((await readPreferences(page)).professions.farming, {
         level5: "1",
         level10: "4",
+      });
+      assert.deepEqual((await readPreferences(page)).professions.foraging, {
+        level5: "12",
+        level10: "15",
       });
       await choose(page, "耕种5级职业", 1);
       assert.deepEqual((await readPreferences(page)).professions.farming, {
@@ -821,6 +928,11 @@ async function main() {
       });
       await choose(page, "耕种5级职业", 0);
       assert.equal(await label(page, "耕种10级职业").count(), 0);
+      assert.deepEqual((await readPreferences(page)).professions.foraging, {
+        level5: "12",
+        level10: "15",
+      });
+      await choose(page, "采集5级职业", 0);
       const saved = await readPreferences(page);
       assert(
         Object.values(saved.professions).every(
@@ -831,6 +943,7 @@ async function main() {
       return {
         artisanBranch: ["1", "4"],
         changedBranch: ["0", "3"],
+        longProfessionLabel: "树液采集者",
         incompatibleLevel10Cleared: true,
         otherSkillsUnchanged: true,
         reload: true,
@@ -889,12 +1002,14 @@ async function main() {
           ).count(),
           0,
         );
-        if (title === "动物图鉴")
+        if (title === "动物图鉴") {
           assert(
             await visible(page.getByText("购买参考", { exact: true })).count(),
           );
-        if (title === "树图鉴")
+        }
+        if (title === "树图鉴") {
           assert(await visible(page.getByText(/产物单价/)).count());
+        }
         evidence.push({
           route: target,
           removedSubtitle,
@@ -914,8 +1029,12 @@ async function main() {
     };
     throw error;
   } finally {
-    if (browser) await browser.close();
-    if (server.listening) await new Promise((resolve) => server.close(resolve));
+    if (browser) {
+      await browser.close();
+    }
+    if (server.listening) {
+      await new Promise((resolve) => server.close(resolve));
+    }
     report.finishedAt = new Date().toISOString();
     save();
     console.log(JSON.stringify(report));

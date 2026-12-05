@@ -1,3 +1,4 @@
+import { formatNumber } from "../../../core/shared/format-number.mjs";
 import { Image, Text, View } from "@tarojs/components";
 import { assetUrl } from "../platform/data";
 import styles from "./quality.module.scss";
@@ -72,7 +73,12 @@ export function QualityTable({
               <View
                 role="status"
                 aria-label={`${indicator.label}：${indicator.active ? "已选择" : "未选择"}`}
-                className={`${styles.professionIndicator} ${indicator.active ? styles.professionActive : styles.professionInactive}`}
+                className={[
+                  styles.professionIndicator,
+                  indicator.active
+                    ? styles.professionActive
+                    : styles.professionInactive,
+                ].join(" ")}
                 data-active={indicator.active}
                 key={indicator.id}
               >
@@ -173,14 +179,10 @@ export function QualityTable({
                     {notProduced || inedible
                       ? "—"
                       : unknown
-                        ? "未核实"
-                        : typeof value === "number"
-                          ? row.id === "price"
-                            ? value.toLocaleString("zh-CN", {
-                                maximumFractionDigits: 0,
-                              })
-                            : value
-                          : "—"}
+                        ? formatNumber(null)
+                        : row.id === "price"
+                          ? formatNumber(value, 0)
+                          : value}
                   </Text>
                 </View>
               );
@@ -188,11 +190,6 @@ export function QualityTable({
           </View>
         ))}
       </View>
-      {productionAvailability?.some((state) => state === "not-produced") && (
-        <Text className={styles.priceFootnote}>
-          未产出仅指当前分支与投入品质，不代表其它途径不存在该品质。
-        </Text>
-      )}
     </View>
   );
 }

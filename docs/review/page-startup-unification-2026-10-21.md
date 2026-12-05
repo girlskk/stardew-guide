@@ -4,7 +4,7 @@
 
 保留用途：页面启动架构统一验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
-2026-10-21。用户要求从架构层统一种植、加工、鱼类、动物和料理的启动处理。本批沿[统一契约](../architecture/page-startup.md)实现；进度与发布见[执行计划](../plans/page-startup-unification.md)，机器总账为`outputs/checks/current/page-startup-unification-validation.json`。
+2026-10-21。用户要求从架构层统一种植、加工、鱼类、动物和料理的启动处理。本批沿[统一契约](../architecture/page-startup.md)实现；当批进度与发布见[执行计划](../plans/page-startup-unification.md)。当时的机器总账 `outputs/checks/current/page-startup-unification-validation.json` 已退出，本记录保留主要执行结论和限制。
 
 ## 原因与最终职责
 
@@ -16,7 +16,7 @@
 
 所有独立报告也在head加载同一启动器；原生错误防线从该脚本执行即安装，直到真正ready/失败才释放。配置前解析错误、load后的异步错误、准备中公开API后失败、取消后晚到API均统一收口。BFCache parked期间保留准备结果和错误监测，恢复前不激活、不发送ready、不消费路由，pageshow后由共同finish完成。领域和条件运行时自身的业务停用、偏好与条件恢复保持原职责。
 
-明确kind也暴露了原加工控件把kind当嵌入模式的错误。现按`GuideConditionRuntime.embedded`安装需要父壳路由的季节控件，独立报告不再误装。早期候选的真实失败、第二构建取消和修正原因保留在总账，未作为最终通过。
+明确kind也暴露了原加工控件把kind当嵌入模式的错误。现按`GuideConditionRuntime.embedded`安装需要父壳路由的季节控件，独立报告不再误装。早期候选的失败、第二构建取消和修正原因在当时的总账中单独记账，未作为最终通过。
 
 ## 已完成验收
 
@@ -26,7 +26,7 @@
 
 实际同批产物96例全部通过：WebKit26.5手机视口/触摸与Windows Chrome155.0.8059.85桌面，五内页×三场景×file/HTTP×双引擎为60例，三独立报告×三场景×双入口×双引擎为36例。内页验证真实ready来源、缓存同节点与最新条件、非法来源/协议/kind拒绝、失败后迟到ready拒绝、新实例重试及旧实例释放；独立报告验证共同ready、领域激活、初始表/行及不发父页通知。正常pageerror、console error、失败请求全部为0，无源码覆盖。
 
-21正式输出通过既有发布器index最后交付并逐项读回，功能基准index与3gzip实际解压已推进。正式current-strict实际68.240秒、557个负例通过；线上部署及物理清理在执行计划和总账分别记实际结果。
+21正式输出通过既有发布器index最后交付并逐项读回，功能基准index与3gzip实际解压已推进。正式current-strict实际68.240秒、557个负例通过；线上部署及物理清理的实际结果见下文与[执行计划](../plans/page-startup-unification.md)。
 
 WebKit验证运行于Windows，不是用户iPhone、实际iOS/Chrome版本或iOS全功能认证。性能专项未扩大；原性能证据保留原身份。
 
@@ -36,4 +36,4 @@ WebKit验证运行于Windows，不是用户iPhone、实际iOS/Chrome版本或iOS
 
 ## 文档与清理完成
 
-唯一schema3工具与独立before/after均完成，173目标、2,525文件/1,014,364,425字节删除，残留/错误/缺失0；实际保留75份下批比较输入，正式index等GitHEAD/基准、18报告/2回执、3gzip、223生产及入口输入和现役来源重新读回完整。旧review有效根因已合入本篇及总账，重复结果与临时浏览器/候选/冻结副本退出，没有归档旧日志或保留另一套启动实现。详见执行计划及cleanup-verification.json。
+唯一schema3工具与独立before/after均完成，173目标、2,525文件/1,014,364,425字节删除，残留/错误/缺失0；实际保留75份下批比较输入，正式index等GitHEAD/基准、18报告/2回执、3gzip、223生产及入口输入和现役来源重新读回完整。旧 review 的有效根因已合入本篇，重复结果与临时浏览器／候选／冻结副本已退出。清理范围及独立核对见[执行计划](../plans/page-startup-unification.md)。

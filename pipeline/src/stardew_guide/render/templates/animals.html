@@ -1,22 +1,189 @@
-<!doctype html><html lang="zh-CN" data-app-kind="animals" data-guide-profile="${profile}"><head><meta charset="utf-8"><style>${theme_style}</style>${head_assets}${global_assets}<style>${animal_style}</style></head><body><main>
-<div id="animal-toolbar" class="controls animal-toolbar">
+<!doctype html>
+<html lang="zh-CN" data-app-kind="animals" data-guide-profile="${profile}">
+  <head>
+    <meta charset="utf-8">
+    <style>${theme_style}</style>${head_assets}
+    ${global_assets}
+    <style>${animal_style}</style>
+  </head>
+  <body>
+    <main>
+      <div id="animal-toolbar" class="controls animal-toolbar">
+        <div id="farming-source-picker"></div>
+        <div id="products-source-picker" hidden></div>
+        <label>建筑 <select id="house">
+            <option value="all">全部</option>
+            <option value="Coop">鸡舍</option>
+            <option value="Barn">畜棚</option>
+          </select></label>
+        <div id="animal-device-picker"></div>
+        <label id="product-quality-label" hidden>原料品质 <select id="product-quality">
+            <option value="0">普通</option>
+            <option value="1">银星</option>
+            <option value="2">金星</option>
+            <option value="4">铱星</option>
+          </select></label>
 
-<div id="farming-source-picker"></div><div id="products-source-picker" hidden></div>
-<label>建筑 <select id="house"><option value="all">全部</option><option value="Coop">鸡舍</option><option value="Barn">畜棚</option></select></label>
-<div id="animal-device-picker"></div>
-<label id="product-quality-label" hidden>原料品质 <select id="product-quality"><option value="0">普通</option><option value="1">银星</option><option value="2">金星</option><option value="4">铱星</option></select></label>
-<details id="animal-planning-picker" class="device-picker animal-settings-picker"><summary>饲养参数</summary><div class="device-picker-panel animal-settings-panel"><label>计算天数 <input id="days" type="number" step="1" min="1" max="112" value="28"></label><label>好感度 <input id="friendship" type="number" step="1" min="0" max="1000" value="1000"></label><label>喂干草天数 <input id="hayDays" type="number" step="1" min="0" max="112" value="28"></label><label>产物品质 <select id="quality"><option value="expected">按好感与职业期望</option><option value="0">普通</option><option value="1">银星</option><option value="2">金星</option><option value="4">铱星</option></select></label></div></details>
-<details id="animal-pig-picker" class="device-picker animal-settings-picker"><summary>猪觅食</summary><div class="device-picker-panel animal-settings-panel"><label>平均单季觅食天数 <input id="pigForageDaysPerSeason" type="number" step="any" min="0"></label><label>松露/有效天 <input id="truffles" type="number" min="0" step="any"></label><label>采集等级 <input id="foragingLevel" type="number" min="0" max="30" step="1" value="10"></label><p id="pig-forage-summary" class="note"></p><p id="truffle-reference-summary" class="note"></p><p id="truffle-quality-summary" class="note"></p></div></details>
-<div id="farming-controls" class="animal-filter-group"><input id="animal-search" placeholder="搜索动物或产物" aria-label="搜索动物或产物"></div>
-<div id="product-controls" class="animal-filter-group" hidden><input id="product-search" placeholder="搜索原料、辅料、动物或加工路线" aria-label="搜索产物加工"></div>
+        <details
+          id="animal-planning-picker"
+          class="device-picker animal-settings-picker"
+        >
+          <summary>饲养参数</summary>
+          <div class="device-picker-panel animal-settings-panel">
+            <label>计算天数 <input
+                id="days"
+                type="number"
+                step="1"
+                min="1"
+                max="112"
+                value="28"
+              ></label>
+            <label>好感度 <input
+                id="friendship"
+                type="number"
+                step="1"
+                min="0"
+                max="1000"
+                value="1000"
+              ></label>
+            <label>喂干草天数 <input
+                id="hayDays"
+                type="number"
+                step="1"
+                min="0"
+                max="112"
+                value="28"
+              ></label>
+            <label>产物品质 <select id="quality">
+                <option value="expected">按好感与职业期望</option>
+                <option value="0">普通</option>
+                <option value="1">银星</option>
+                <option value="2">金星</option>
+                <option value="4">铱星</option>
+              </select></label>
+          </div>
+        </details>
 
-</div>
-<section id="animal-farming" aria-label="饲养收益">
-<div class="scroll"><table id="animal-table" class="fixed-table"><thead></thead><tbody></tbody></table><p id="animal-empty" class="note" role="status" hidden>没有符合条件的动物，请调整来源、建筑或搜索。</p></div>
-</section>
-<section id="animal-products" aria-label="产物加工" hidden><div class="scroll"><table id="product-table" class="fixed-table"><thead></thead><tbody></tbody></table><p id="product-empty" class="note" role="status" hidden>没有符合条件的加工路线，请调整来源、建筑、设备或搜索。</p></div></section>
-<section id="animal-catalogue" aria-label="动物产物加工图鉴" hidden><div id="animal-processing-atlas"></div></section>
-<section id="animal-slime" aria-label="史莱姆养殖" hidden><div id="animal-slime-toolbar" class="controls"><div id="slime-source-picker"></div><label>史莱姆数量 <input id="slimes" type="number" step="1" min="0" max="20" value="20"></label><label>有水槽位数 <input id="water" type="number" step="1" min="0" max="4" value="4"></label><label>计算天数 <input id="slime-days" type="number" step="1" min="1" max="112" value="28"></label><input id="slime-search" placeholder="搜索史莱姆蛋" aria-label="搜索史莱姆蛋"></div><div id="slime-cards" class="cards"></div><h3>史莱姆压蛋器：100个史莱姆 → 1个蛋</h3><div class="scroll"><table id="slime-eggs" class="mini-table"><thead><tr><th>产物</th><th>概率</th><th>售价 g</th><th>相对直接卖100史莱姆的增值 g</th></tr></thead><tbody></tbody></table><p id="slime-empty" class="note" role="status" hidden>没有符合条件的史莱姆蛋，请调整来源或搜索。</p></div></section>
-<section id="animal-info" aria-label="数据说明" hidden>${help}</section>
+        <details
+          id="animal-pig-picker"
+          class="device-picker animal-settings-picker"
+        >
+          <summary>猪觅食</summary>
+          <div class="device-picker-panel animal-settings-panel">
+            <label>平均单季觅食天数 <input
+                id="pigForageDaysPerSeason"
+                type="number"
+                step="any"
+                min="0"
+              ></label>
+            <label>松露/有效天 <input id="truffles" type="number" min="0" step="any"></label>
+            <label>采集等级 <input
+                id="foragingLevel"
+                type="number"
+                min="0"
+                max="30"
+                step="1"
+                value="10"
+              ></label>
+            <p id="pig-forage-summary" class="note"></p>
+            <p id="truffle-reference-summary" class="note"></p>
+            <p id="truffle-quality-summary" class="note"></p>
+          </div>
+        </details>
+        <div id="farming-controls" class="animal-filter-group">
+          <input id="animal-search" placeholder="搜索动物或产物" aria-label="搜索动物或产物">
+        </div>
+        <div id="product-controls" class="animal-filter-group" hidden>
+          <input
+            id="product-search"
+            placeholder="搜索原料、辅料、动物或加工路线"
+            aria-label="搜索产物加工"
+          >
+        </div>
+      </div>
 
-</main><dialog data-guide-dialog-close="#animal-detail-close" id="animal-detail-dialog" class="animal-detail-dialog" aria-labelledby="animal-detail-title"><header><h2 id="animal-detail-title"></h2><button id="animal-detail-close" type="button">关闭</button></header><div id="animal-detail-body"></div></dialog><script id="animal-data" type="application/json">${data}</script><script>${model}</script><script>${ui}</script>${body_end}</body></html>
+      <section id="animal-farming" aria-label="饲养收益">
+        <div class="scroll">
+          <table id="animal-table" class="fixed-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <p id="animal-empty" class="note" role="status" hidden>没有符合条件的动物，请调整来源、建筑或搜索。</p>
+        </div>
+      </section>
+
+      <section id="animal-products" aria-label="产物加工" hidden>
+        <div class="scroll">
+          <table id="product-table" class="fixed-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <p id="product-empty" class="note" role="status" hidden>没有符合条件的加工路线，请调整来源、建筑、设备或搜索。</p>
+        </div>
+      </section>
+
+      <section id="animal-catalogue" aria-label="动物产物加工图鉴" hidden>
+        <div id="animal-processing-atlas"></div>
+      </section>
+
+      <section id="animal-slime" aria-label="史莱姆养殖" hidden>
+        <div id="animal-slime-toolbar" class="controls">
+          <div id="slime-source-picker"></div>
+          <label>史莱姆数量 <input
+              id="slimes"
+              type="number"
+              step="1"
+              min="0"
+              max="20"
+              value="20"
+            ></label>
+          <label>有水槽位数 <input id="water" type="number" step="1" min="0" max="4" value="4"></label>
+          <label>计算天数 <input
+              id="slime-days"
+              type="number"
+              step="1"
+              min="1"
+              max="112"
+              value="28"
+            ></label>
+          <input id="slime-search" placeholder="搜索史莱姆蛋" aria-label="搜索史莱姆蛋">
+        </div>
+        <div id="slime-cards" class="cards"></div>
+        <h3>史莱姆压蛋器：100个史莱姆 → 1个蛋</h3>
+        <div class="scroll">
+          <table id="slime-eggs" class="mini-table">
+            <thead>
+              <tr>
+                <th>产物</th>
+                <th>概率</th>
+                <th>售价 g</th>
+                <th>相对直接卖100史莱姆的增值 g</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="slime-empty" class="note" role="status" hidden>没有符合条件的史莱姆蛋，请调整来源或搜索。</p>
+        </div>
+      </section>
+
+      <section id="animal-info" aria-label="数据说明" hidden>${help}</section>
+    </main>
+
+    <dialog
+      data-guide-dialog-close="#animal-detail-close"
+      id="animal-detail-dialog"
+      class="animal-detail-dialog"
+      aria-labelledby="animal-detail-title"
+    >
+      <header>
+        <h2 id="animal-detail-title"></h2>
+        <button id="animal-detail-close" type="button">关闭</button>
+      </header>
+      <div id="animal-detail-body"></div>
+    </dialog>
+    <script id="animal-data" type="application/json">${data}</script>
+    <script>${model}</script>
+    <script>${ui}</script>
+    ${body_end}
+  </body>
+</html>

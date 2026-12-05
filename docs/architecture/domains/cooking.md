@@ -1,8 +1,8 @@
 # 料理、食用效果与配餐
 
-> 类型：领域合同；适用：PC 料理模块及公共物品详情中的食用事实；状态：现役。
+> 类型：领域合同；适用：PC 料理模块、公共物品详情及独立手机的料理事实；状态：现役。
 
-本页是料理当前行为的维护入口。数据沿[生产流程](../data-pipeline.md)产生；公共物品组合遵守[实体详情](../entity-details.md)和[详情内容](../entity-detail-completeness.md)。独立手机当前接入范围以[手机合同](../mobile-development.md)为准，本页不表示这些 PC 功能已在手机实现。原设计与实际执行分别留在[原开发计划](../../plans/cooking-module-development-2026-10-18.md)和 review，本页不维护批次日志或交付统计。
+本页是料理规则的维护入口。数据沿[生产流程](../data-pipeline.md)产生；公共物品组合遵守[实体详情](../entity-details.md)和[详情内容](../entity-detail-completeness.md)。PC 与独立手机共用食用、价格和原料事实。手机的图鉴、原料反查、配餐及交互合同见[手机合同](../mobile-development.md#料理图鉴与原料反查)。原设计与实际执行分别留在[原开发计划](../../plans/cooking-module-development-2026-10-18.md)和 review，本页不维护批次日志或交付统计。
 
 ## 范围与职责
 
@@ -12,7 +12,7 @@ Python 证据适配读取原生资产、作者定义和明确语义，纯领域�
 
 ## 当前数据入口
 
-现役料理载荷由 `render/cooking_model.py` 与 `web/pc/contracts/cooking.js` 共同约束为 `schemaVersion:13`；偏好由 `web/pc/features/cooking/state.js` 约束为 `schemaVersion:8`。两者版本职责不同。完整 JSON 用 `stardew-cooking-data-gzip-v1` 技术承载，解码后仍严格校验当前结构；没有明文、旧字段或旧偏好后备。
+`render/cooking_model.py` 生成料理事实，`web/pc/contracts/cooking.js` 校验当前字段、引用和适用条件。完整 JSON 使用 `stardew-cooking-data-gzip` 承载。证据适配继续核对来源包合同和游戏版本，`web/pc/features/cooking/state.js` 继续按 `schemaVersion:8` 保存偏好。
 
 | 事实 | 类型、单位和空值 | 唯一语义 |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Python 证据适配读取原生资产、作者定义和明确语义，纯领域�
 | 原料 slot 的 `requiredItemId` | 必需的原生 `(O)` ID 或 `null` | 指定物品由原生声明或机器 case 确定；类别、标签等泛化谓词为 `null`，不能从候选数量推断 |
 | `machineCases` | 有序规则、trigger、output、输入及数量 | 保留真实优先分支、主／辅助材料；数量状态分别为明确、条件化或未解析，不用假零代替 |
 | `SourceFact` | 有稳定 `id`、`kind`、来源引用及各类型字段 | 种植、鱼类、动物、配方、商店、机器、制作、奖励事实分型校验，不只保留展示文本 |
-| `itemFacts` | schema1 的普通对象事实，effect 带显式内容范围 | 公共物品自身作用、价格、制作和采购，详见[详情内容](../entity-detail-completeness.md)，不限定为食物 |
+| `itemFacts` | `items` 保存普通对象事实，效果带显式内容范围，奖励保留原生数量候选 | 公共物品自身作用、价格、制作和采购，详见 [详情内容](../entity-detail-completeness.md) |
 | `internalItems` | 独立技术占位对象集合 | 不得与玩家物品集合重合，不因为有显示名就进入玩家目录 |
 
 数据入口一次校验当前全部事实和引用，失败直接定位，不能在查询时补造缺字段。场景对象的 `sceneObject.kind` 只接受现役明确类型（矿点、杂草、树枝、挖掘点、种子点、金币罐及尚未核实的杂物），`appearance.coverage` 明确 known／not-assessed；名称或原生 Litter 标签不足以判定不是玩家对象。
@@ -40,13 +40,15 @@ Python 证据适配读取原生资产、作者定义和明确语义，纯领域�
 
 原料按每次 craft 的投入与产量表达，谓词保留物品、类别、标签及 AND／OR／排除。齐调味料 `(O)917` 为每次 craft 消耗 1 个，不是每份成品 1 个。口味输入约束真实原料槽，不新增一份重复材料。机器固定金星与复制主材料品质分别建规则；陈酿等要求的同口味前置品质通过明确候选变体引用表达。原料反查不得把未满足条件误称不存在配方。
 
+PC 原料反查的匹配原料、所需原料两列及其搜索使用同一原料品质格式。显式限定品质的原料槽在原料名后显示允许的品质，再显示每次投入数量。物品详情在原料表内单列品质。复制主料品质的机器沿用对应候选品质说明，其他从结果派生的主料候选不当作显式原料限制。
+
 原生 machine acquisition 的 `condition.inputRequirement` 必需为 `{itemId: 原生ID|null, tags:string[]}`，直接保留 trigger 的 RequiredItemId／RequiredTags，参与未解析短信息与结构化分组；同义显示可合并，原 acquisition IDs 与数据记录仍完整保留。
 
 事件价格与恢复使用 `itemEventRules`、`detailEventRules` 的明确原生事件、物品和玩家范围。Susan 等已证规则由生产者给出数值及内容依赖；详情局部试算遵守[条件合同](../conditional-detail-controls.md)，不改主事实，不将既有原生事件机制当作旧设置兼容。
 
 ingredientSources 的键集合严格等于 Contract.ingredientIds，值为 SourceFact 数组，未知为 []。共同字段为 id/kind/shopId/contentPacks/label/details/sourceRefs；shop 另有 offerId/supplyKind/tradeItemId/tradeItemCount/itemVariant，animal 另有 animalId/productItemId，machine 另有 machineId/outputVariants/production。只有 shop 的 shopId 是原生 ID，其余类型为 null。details 普通行为 {id,label,value}，price 行用明确 amount/currency/currencyLabel/priceInput，不能反解析格式化金额。
 
-ingredientSourcePacks 是包含 V 的来源依赖全集，独立于食品筛选。每条 offer 按自身全部必要依赖投影，再按原生 shopId 分组；同名不同店不合并，同店随机槽不丢，可选 offer 不能合成 ALL 依赖。店名取真实配置；缺名明确标注并保留实际台词及辅助编号，不猜译。供货方式、随机池抽取、MaxItems 与库存分别解释，不推算保证出现概率。来源适配只收显式同批证据与加工路线，不读存档、环境或其他 iframe DOM。
+ingredientSourcePacks 是包含 V 的来源依赖全集，独立于食品筛选。每条 offer 按自身全部必要依赖投影，再按原生 shopId 分组；同名不同店不合并，同店随机槽不丢，可选 offer 不能合成 ALL 依赖。店名取真实配置；缺名明确标注并保留实际台词及辅助编号，不猜译。商店来源引用采用资源清单中 `Data/Shops` 的原始来源和原生店铺 ID，原版的资源来源为 `game`，Mod 汇总资产的资源来源为 `content`。供货方式、随机池抽取、MaxItems 与库存分别解释，不推算保证出现概率。来源适配只收显式同批证据与加工路线，不读存档、环境或其他 iframe DOM。
 
 ## 查询和表格
 
@@ -62,9 +64,26 @@ ingredientSourcePacks 是包含 V 的来源依赖全集，独立于食品筛选�
 
 原生物品排除与精确变体排除分别表示整项与单一品质／口味，不读取库存。顺序影响同 ID buff 替换，结果身份必须保留有序原生变体序列。配餐计算复用真实消费模型，不把全部效果简单相加，不人为假定乘法。
 
-最低持续时间 `minimumDurationHours` 用每小时 42,000 毫秒换算。最终对目标有贡献的普通 buff 都须达到阈值；0 表示不限。当天或未知时长不通过正阈值，不相关短效果不截断有效结果。筛选重置使阈值回到 0；规划重置或预设切换保留该筛选。
+最低持续时间 `minimumDurationHours` 用每小时 42,000 毫秒换算。正阈值约束最终仍生效且对任意已选目标有正贡献的效果，包括普通 buff 和特殊效果；这些效果都须为定时时长并达到阈值，0 表示不限。当天或未知时长不通过正阈值，已被覆盖或移除的效果、对全部已选目标均无正贡献的效果不限制结果。筛选重置使阈值回到 0；规划重置或预设切换保留该筛选。
 
-结果公开字段为 `id`、`name`、`sourceSteps`、`sourceLabel`、`kindLabel`、`attributes`、`regen`、`ordinaryDuration`、`durationStatus`、`notes`、`weightedScore`。相关输入、全局条件、内容范围或排除变化自动重算；每次查询带代次／取消身份，旧计算不能回写。每页创建 40 行仅控制 DOM，不截掉结果全集。
+手机规划的持续时长输入以模型能换算为安全毫秒值的范围为界。提交超过上限的有限输入时，数值控件显示上限并重新筛选。资料中没有达到阈值的组合时显示零结果，继续接受修改。
+
+结果公开字段为 `id`、`name`、`sourceSteps`、`sourceLabel`、`kindLabel`、`attributes`、`regen`、`ordinaryDuration`、`durationStatus`、`notes`、`weightedScore`。同次枚举复用变体的名称、原生步骤键和属性初值，在组装结果字段前检查最终生效的目标时长。组合仍按有序原生步骤生成同一身份，保留完整结果及既有排序。相关输入、全局条件、内容范围或排除变化自动重算；每次查询带代次／取消身份，旧计算不能回写。PC 每页创建 40 行，手机初次显示 30 行并按 30 行继续展开。两端均对完整结果排序，手机的名称搜索也覆盖完整结果。
+
+## 手机料理规划
+
+独立手机的料理搭配按实际食用后的生效来源展示成员和总计。默认优先列出最多三项已选目标及持续时间，相同权重保持稳定属性顺序。明细补齐其余目标、附带效果和各成员的即时恢复。目标面板保存本次编辑的草稿，应用后一起更新目标和排序权重。手机结果另有 `jointDuration`，从最终仍改变所选属性的效果取得共同持续时间。定时效果取最短毫秒数，全部当天有效时保留当天，混合时长无法确定时保留未知。手机可按得分或共同持续时间对完整结果排序，后者先按已知毫秒数降序，再排当天与未知。
+
+独立手机另设「恢复性价比」规划。每条结果对应原生物品及其可食用品质、口味。料理、工匠物品、采集品等的即时生命与能量恢复沿用已收录领域事实。比较成品采购和放弃出售两种金币口径时，按同一变体取得单份报价或当前职业、事件下的单份售价。购价保留来源、数量、条件、币种和交换要求。每 100g 恢复量等于单份名义恢复量乘 100 再除以正的单份金币价格。回满、未知、交换、零金币和持续再生均保留实际语义。单份回血量、单份回能量是独立于性价比的降序方式。手机领域模型接收显式事实和条件，结果页拥有临时搜索、筛选及排序状态。
+
+手机 `recovery-planning` 的单位和使用范围如下。适配器从同源的两套领域资料、原生对象与商店事实生成标准 JSON 和压缩载荷。构建校验完整结果，页面按启用的 Mod、职业及事件选择对应事实。
+
+| 字段 | 类型、单位和用途 |
+| --- | --- |
+| `rows[].id`、`itemId`、`quality` | 稳定变体身份、原生物品 ID、品质数值。口味与确会改变成品的原料来源参与变体身份。 |
+| `cases[].health/energy`、`actions`、`buffs` | 每份名义生命／能量恢复点数或 `null`。原生动作区分回满、扩容和移除效果，普通食物与饮品槽用于保留增益筛选。 |
+| `cases[].price`、`when`、`requires` | 当前合法变体的出售价格（g／份）、条件价格分支或 `null`。事件和内容依赖确定适用的记录。 |
+| `offers`、`rows[].offers` | 成品采购事实及本变体在同批资料内的报价索引。每次交易金额、原生币种、交换物 ID 与数量、每次供货份数范围、条件、库存和供货方式分别记录。份数不确定时无法换算精确单价。 |
 
 ## 状态和生命周期
 

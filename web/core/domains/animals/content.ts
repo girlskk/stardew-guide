@@ -10,7 +10,9 @@ export function selectAnimalProfile(
   const active = source.contentPacks.filter(
     (pack) => pack.id !== "V" && selected.has(pack.id),
   );
-  if (!active.length) return data.profiles.vanilla;
+  if (!active.length) {
+    return data.profiles.vanilla;
+  }
   const allowed = new Set(["V", ...active.map((pack) => pack.id)]);
   const visible = (requires: readonly string[]) =>
     requires.every((pack) => allowed.has(pack));
@@ -29,12 +31,13 @@ export function selectAnimalProfile(
       ),
     }));
   const producers = new Map<string, Set<string>>();
-  for (const animal of animals)
+  for (const animal of animals) {
     for (const row of animal.produce) {
       const members = producers.get(row.productId) ?? new Set<string>();
       members.add(animal.id);
       producers.set(row.productId, members);
     }
+  }
   const products = candidates
     .map((product) => ({
       ...product,

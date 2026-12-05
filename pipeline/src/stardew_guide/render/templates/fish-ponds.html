@@ -1,34 +1,198 @@
 <section id="ponds" aria-label="鱼塘养殖">
-<div class="pond-tabs guide-view-tabs" role="tablist" aria-label="鱼塘养殖目标"><button id="pond-economy-tab" role="tab" aria-selected="true" aria-controls="pond-economy-panel" data-pond-view="economy">经济收益</button><button id="pond-materials-tab" role="tab" aria-selected="false" aria-controls="pond-materials-panel" data-pond-view="materials">材料获取</button></div>
-<div id="pond-economy-panel" role="tabpanel" aria-labelledby="pond-economy-tab">
-
-<div class="tools">
-<div id="pond-pack"></div>
-<label title="按鱼类的常规捕获季节筛选，鱼塘仍全年生产">季节<select id="pond-season"><option value="all">全部</option><option value="spring">春季</option><option value="summer">夏季</option><option value="fall">秋季</option><option value="winter">冬季</option></select></label>
-
-<label>鱼群数量<select id="pond-pop"><option value="0">各自满塘</option><option value="1">1 条</option><option value="2">2 条</option><option value="3">3 条</option><option value="4">4 条</option><option value="5">5 条</option><option value="6">6 条</option><option value="7">7 条</option><option value="8">8 条</option><option value="9">9 条</option><option value="10">10 条</option></select></label>
-
-
-<label>搜索<input id="pond-search" type="search" placeholder="鱼名或来源"></label>
-</div>
-<div class="scroll"><table id="pond-table"><thead><tr><th data-column-id="name"><button data-key="name">鱼类 ↕</button></th><th data-column-id="pack"><button data-key="pack">来源 ↕</button></th><th data-column-id="population"><button data-key="population">鱼群／上限 ↕</button></th><th data-column-id="roeMean"><button data-key="roeMean">鱼卵日均份数 ↕</button></th><th data-column-id="roeRawIncome"><button data-key="roeRawIncome">鱼卵直卖 g/日 ↕</button></th><th data-column-id="roeIncome"><button data-key="roeIncome">鱼卵加工 g/日 ↕</button></th><th data-column-id="materialIncome"><button data-key="materialIncome">材料出售 g/日 ↕</button></th><th data-column-id="rawIncome"><button data-key="rawIncome">全部直卖合计 g/日 ↕</button></th><th data-column-id="income"><button data-key="income">鱼卵加工后合计 g/日 ↕</button></th><th data-column-id="gain"><button data-key="gain">加工增值 g/塘/日 ↕</button></th><th data-column-id="processing"><button data-key="processing">鱼卵每批加工天数 ↕</button></th><th data-column-id="spawn"><button data-key="spawn">繁殖间隔 ↕</button></th></tr></thead><tbody id="pond-body"></tbody></table><p id="pond-empty" role="status" hidden>没有符合条件的可养殖鱼，请调整筛选或搜索。</p></div>
-
-</div>
-<div id="pond-materials-panel" role="tabpanel" aria-labelledby="pond-materials-tab" hidden>
-
-<div class="tools">
-<div id="pond-material-pack"></div>
-<label title="按鱼类的常规捕获季节筛选，鱼塘仍全年生产">季节<select id="pond-material-season"><option value="all">全部</option><option value="spring">春季</option><option value="summer">夏季</option><option value="fall">秋季</option><option value="winter">冬季</option></select></label>
-<div id="pond-material-item-control" class="guide-search-choice"><label for="pond-material-item">目标材料</label><input id="pond-material-item" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pond-material-item-options" placeholder="选择或搜索材料"><div id="pond-material-item-popup" class="guide-search-popup" hidden><p id="pond-material-item-status" class="guide-choice-status" aria-live="polite"></p><div id="pond-material-item-options" class="guide-choice-options" role="listbox"></div><p id="pond-material-item-empty" class="guide-choice-empty" hidden>没有匹配的材料。</p></div></div>
-
-<label>鱼群数量<select id="pond-material-pop"><option value="0">各自满塘</option><option value="1">1 条</option><option value="2">2 条</option><option value="3">3 条</option><option value="4">4 条</option><option value="5">5 条</option><option value="6">6 条</option><option value="7">7 条</option><option value="8">8 条</option><option value="9">9 条</option><option value="10">10 条</option></select></label>
-
-
-<label>搜索<input id="pond-material-search" type="search" placeholder="鱼名或材料名，例如电池组"></label>
-</div>
-<div class="scroll"><table id="pond-material-table"><thead><tr><th data-column-id="name"><button data-key="name">鱼类 ↕</button></th><th data-column-id="product"><button data-key="product">材料 ↕</button></th><th data-column-id="pack"><button data-key="pack">来源 ↕</button></th><th data-column-id="population"><button data-key="population">鱼群／上限 ↕</button></th><th data-column-id="minimum"><button data-key="minimum">最低鱼群 ↕</button></th><th data-column-id="quantity"><button data-key="quantity">当前单次份数 ↕</button></th><th data-column-id="chance"><button data-key="chance">每日产出概率 ↕</button></th><th data-column-id="mean"><button data-key="mean">日均份数/塘 ↕</button></th><th data-column-id="wait"><button data-key="wait">平均产出间隔/天 ↕</button></th><th data-column-id="fullMean"><button data-key="fullMean">满塘日均份数 ↕</button></th><th data-column-id="status"><button data-key="status">产出状态 ↕</button></th></tr></thead><tbody id="pond-material-body"></tbody></table><p id="pond-material-empty" role="status" hidden>没有符合条件的材料产出方案，请调整目标材料、筛选或搜索。</p></div>
-
-</div>
-
-
+  <div class="pond-tabs guide-view-tabs" role="tablist" aria-label="鱼塘养殖目标">
+    <button
+      id="pond-economy-tab"
+      role="tab"
+      aria-selected="true"
+      aria-controls="pond-economy-panel"
+      data-pond-view="economy"
+    >经济收益</button>
+    <button
+      id="pond-materials-tab"
+      role="tab"
+      aria-selected="false"
+      aria-controls="pond-materials-panel"
+      data-pond-view="materials"
+    >材料获取</button>
+  </div>
+  <div
+    id="pond-economy-panel"
+    role="tabpanel"
+    aria-labelledby="pond-economy-tab"
+  >
+    <div class="tools">
+      <div id="pond-pack"></div>
+      <label title="按鱼类的常规捕获季节筛选，鱼塘仍全年生产">季节<select id="pond-season">
+          <option value="all">全部</option>
+          <option value="spring">春季</option>
+          <option value="summer">夏季</option>
+          <option value="fall">秋季</option>
+          <option value="winter">冬季</option>
+        </select></label>
+      <label>鱼群数量<select id="pond-pop">
+          <option value="0">各自满塘</option>
+          <option value="1">1 条</option>
+          <option value="2">2 条</option>
+          <option value="3">3 条</option>
+          <option value="4">4 条</option>
+          <option value="5">5 条</option>
+          <option value="6">6 条</option>
+          <option value="7">7 条</option>
+          <option value="8">8 条</option>
+          <option value="9">9 条</option>
+          <option value="10">10 条</option>
+        </select></label>
+      <label>搜索<input id="pond-search" type="search" placeholder="鱼名或来源"></label>
+    </div>
+    <div class="scroll">
+      <table id="pond-table">
+        <thead>
+          <tr>
+            <th data-column-id="name">
+              <button data-key="name">鱼类 ↕</button>
+            </th>
+            <th data-column-id="pack">
+              <button data-key="pack">来源 ↕</button>
+            </th>
+            <th data-column-id="population">
+              <button data-key="population">鱼群／上限 ↕</button>
+            </th>
+            <th data-column-id="roeMean">
+              <button data-key="roeMean">鱼卵日均份数 ↕</button>
+            </th>
+            <th data-column-id="roeRawIncome">
+              <button data-key="roeRawIncome">鱼卵直卖 g/日 ↕</button>
+            </th>
+            <th data-column-id="roeIncome">
+              <button data-key="roeIncome">鱼卵加工 g/日 ↕</button>
+            </th>
+            <th data-column-id="materialIncome">
+              <button data-key="materialIncome">材料出售 g/日 ↕</button>
+            </th>
+            <th data-column-id="rawIncome">
+              <button data-key="rawIncome">全部直卖合计 g/日 ↕</button>
+            </th>
+            <th data-column-id="income">
+              <button data-key="income">鱼卵加工后合计 g/日 ↕</button>
+            </th>
+            <th data-column-id="gain">
+              <button data-key="gain">加工增值 g/塘/日 ↕</button>
+            </th>
+            <th data-column-id="processing">
+              <button data-key="processing">鱼卵每批加工天数 ↕</button>
+            </th>
+            <th data-column-id="spawn">
+              <button data-key="spawn">繁殖间隔 ↕</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="pond-body"></tbody>
+      </table>
+      <p id="pond-empty" role="status" hidden>没有符合条件的可养殖鱼，请调整筛选或搜索。</p>
+    </div>
+  </div>
+  <div
+    id="pond-materials-panel"
+    role="tabpanel"
+    aria-labelledby="pond-materials-tab"
+    hidden
+  >
+    <div class="tools">
+      <div id="pond-material-pack"></div>
+      <label title="按鱼类的常规捕获季节筛选，鱼塘仍全年生产">季节<select id="pond-material-season">
+          <option value="all">全部</option>
+          <option value="spring">春季</option>
+          <option value="summer">夏季</option>
+          <option value="fall">秋季</option>
+          <option value="winter">冬季</option>
+        </select></label>
+      <div id="pond-material-item-control" class="guide-search-choice">
+        <label for="pond-material-item">目标材料</label>
+        <input
+          id="pond-material-item"
+          type="search"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="pond-material-item-options"
+          placeholder="选择或搜索材料"
+        >
+        <div id="pond-material-item-popup" class="guide-search-popup" hidden>
+          <p
+            id="pond-material-item-status"
+            class="guide-choice-status"
+            aria-live="polite"
+          ></p>
+          <div
+            id="pond-material-item-options"
+            class="guide-choice-options"
+            role="listbox"
+          ></div>
+          <p id="pond-material-item-empty" class="guide-choice-empty" hidden>没有匹配的材料。</p>
+        </div>
+      </div>
+      <label>鱼群数量<select id="pond-material-pop">
+          <option value="0">各自满塘</option>
+          <option value="1">1 条</option>
+          <option value="2">2 条</option>
+          <option value="3">3 条</option>
+          <option value="4">4 条</option>
+          <option value="5">5 条</option>
+          <option value="6">6 条</option>
+          <option value="7">7 条</option>
+          <option value="8">8 条</option>
+          <option value="9">9 条</option>
+          <option value="10">10 条</option>
+        </select></label>
+      <label>搜索<input
+          id="pond-material-search"
+          type="search"
+          placeholder="鱼名或材料名，例如电池组"
+        ></label>
+    </div>
+    <div class="scroll">
+      <table id="pond-material-table">
+        <thead>
+          <tr>
+            <th data-column-id="name">
+              <button data-key="name">鱼类 ↕</button>
+            </th>
+            <th data-column-id="product">
+              <button data-key="product">材料 ↕</button>
+            </th>
+            <th data-column-id="pack">
+              <button data-key="pack">来源 ↕</button>
+            </th>
+            <th data-column-id="population">
+              <button data-key="population">鱼群／上限 ↕</button>
+            </th>
+            <th data-column-id="minimum">
+              <button data-key="minimum">最低鱼群 ↕</button>
+            </th>
+            <th data-column-id="quantity">
+              <button data-key="quantity">当前单次份数 ↕</button>
+            </th>
+            <th data-column-id="chance">
+              <button data-key="chance">每日产出概率 ↕</button>
+            </th>
+            <th data-column-id="mean">
+              <button data-key="mean">日均份数/塘 ↕</button>
+            </th>
+            <th data-column-id="wait">
+              <button data-key="wait">平均产出间隔/天 ↕</button>
+            </th>
+            <th data-column-id="fullMean">
+              <button data-key="fullMean">满塘日均份数 ↕</button>
+            </th>
+            <th data-column-id="status">
+              <button data-key="status">产出状态 ↕</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="pond-material-body"></tbody>
+      </table>
+      <p id="pond-material-empty" role="status" hidden>没有符合条件的材料产出方案，请调整目标材料、筛选或搜索。</p>
+    </div>
+  </div>
 </section>

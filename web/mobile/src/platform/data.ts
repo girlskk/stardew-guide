@@ -1,17 +1,7 @@
-import bundledData from "@mobile-data/catalogue.json";
-import { parseMobileFishData } from "../../../core/domains/fish/catalogue";
-import type { MobileFishData } from "../../../core/domains/fish/contracts";
-
-let validated: MobileFishData | undefined;
-
-/** The current release carries its own facts; no API or remote version protocol. */
-export async function loadData(): Promise<MobileFishData> {
-  if (!validated) validated = parseMobileFishData(bundledData as unknown);
-  return validated;
-}
-
 export function assetUrl(path: string | null): string | null {
-  if (!path) return null;
+  if (!path) {
+    return null;
+  }
   const packageRoot = path.startsWith("crops/")
     ? "/crop"
     : path.startsWith("forage/")
@@ -26,7 +16,11 @@ export function assetUrl(path: string | null): string | null {
               ? "/devices"
               : path.startsWith("animals/")
                 ? "/animals"
-                : "";
+                : path.startsWith("cooking/")
+                  ? "/cooking"
+                  : path.startsWith("monsters/")
+                    ? "/monsters"
+                    : "";
   return process.env.TARO_ENV === "h5"
     ? `./static/assets/${encodeURI(path)}`
     : `${packageRoot}/static/assets/${path}`;

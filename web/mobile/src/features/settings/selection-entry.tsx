@@ -1,74 +1,144 @@
-import { Button, Text } from "@tarojs/components";
+import { Button, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { useMobile } from "../../platform/state";
+import { catalogueContentPacks } from "../../platform/catalogue-counts";
+import { isSettingsEventSelected, settingsEvents } from "./events";
 import styles from "./settings.module.scss";
 
-interface SelectionTag {
-  readonly id: string;
-  readonly label: string;
+type SelectionRoute = "/pages/mods/index" | "/pages/events/index";
+
+function openSelection(route: SelectionRoute) {
+  void Taro.navigateTo({ url: route }).catch(() => {
+    void Taro.showToast({ title: "暂时无法打开，请重试", icon: "none" });
+  });
 }
 
-/** Catalogue and My share the same current native Mod selection and entry. */
-export function ModSelectionEntry() {
-  const { data, preferences } = useMobile();
-  const packs =
-    data?.profiles.modded.contentPacks.filter((pack) => pack.id !== "V") ?? [];
-  const selected = packs.filter((pack) =>
-    preferences.selectedMods.includes(pack.id),
-  );
-  return (
-    <SelectionEntry
-      label="选择 Mod"
-      route="/pages/mods/index"
-      tags={[
-        { id: "V", label: "原版" },
-        ...selected.map((pack) => ({ id: pack.id, label: pack.id })),
-      ]}
-      showAdd={!packs.length || selected.length < packs.length}
-    />
-  );
-}
-
-/** The complete selected group stays editable after the final item is selected. */
-export function SelectionEntry({
-  label,
-  route,
-  tags,
-  showAdd,
+export function ModSelectionEntry({
+  selectedMods,
+  summary = false,
 }: {
-  label: string;
-  route: "/pages/mods/index" | "/pages/events/index";
-  tags: readonly SelectionTag[];
-  showAdd: boolean;
+  selectedMods: readonly string[];
+  summary?: boolean;
 }) {
+  const packs = catalogueContentPacks.filter((pack) => pack.id !== "V");
+  const selected = packs.filter((pack) => selectedMods.includes(pack.id));
+  const route = "/pages/mods/index";
+  if (summary) {
+    const shown = selected.length > 3 ? selected.slice(0, 2) : selected;
+    const names = ["原版", ...shown.map((pack) => pack.id)].join(" · ");
+    return (
+      <SelectionSummary
+        title="Mod"
+        route={route}
+        value={
+          selected.length > shown.length
+            ? `${names} 等 ${selected.length} 个 Mod`
+            : names
+        }
+      />
+    );
+  }
   return (
     <Button
       className={styles.selectionEntry}
-      aria-label={label}
-      onClick={() => {
-        void Taro.navigateTo({ url: route }).catch(() => {
-          void Taro.showToast({ title: "暂时无法打开，请重试", icon: "none" });
-        });
-      }}
+      aria-label="选择 Mod"
+      onClick={() => openSelection(route)}
     >
-      {tags.length ? (
-        tags.map((tag) => (
-          <Text
-            key={tag.id}
-            className={styles.selectionTag}
-            data-selection-id={tag.id}
-          >
-            {tag.label}
-          </Text>
-        ))
-      ) : (
-        <Text className={styles.emptySelection}>未选择</Text>
-      )}
-      {showAdd && (
+      <Text className={styles.selectionTag} data-selection-id="V">
+        原版
+      </Text>
+      {selected.map((pack) => (
+        <Text
+          className={styles.selectionTag}
+          data-selection-id={pack.id}
+          key={pack.id}
+        >
+          {pack.id}
+        </Text>
+      ))}
+      {(!packs.length || selected.length < packs.length) && (
         <Text className={styles.add} aria-hidden>
           +
         </Text>
       )}
+    </Button>
+  );
+}
+
+export function EventSelectionSummary() {
+  const { preferences } = useMobile();
+  const selected = settingsEvents.filter((event) =>
+    isSettingsEventSelected(event, preferences),
+  );
+  const listed = selected
+    .slice(0, 2)
+    .map((event) => event.summaryLabel)
+    .join("、");
+  const value =
+    selected.length > 2
+      ? `${listed}等 ${selected.length} 项`
+      : listed || "未选择";
+  const waiting = selected.filter(
+    (event) =>
+      event.requiredMod &&
+      !preferences.selectedMods.includes(event.requiredMod),
+  );
+  const [firstWaiting] = waiting;
+  const note =
+    waiting.length > 1
+      ? `${waiting.length} 项所需 Mod 未启用`
+      : firstWaiting &&
+        `${firstWaiting.summaryLabel}需启用 ${firstWaiting.requiredMod}`;
+  return (
+    <SelectionSummary
+      title="事件"
+      route="/pages/events/index"
+      value={value}
+      note={note}
+    />
+  );
+}
+
+function SelectionSummary({
+  title,
+  route,
+  value,
+  note,
+}: {
+  title: "Mod" | "事件";
+  route: SelectionRoute;
+  value: string;
+  note?: string | undefined;
+}) {
+  const entry = title === "Mod" ? "mod" : "event";
+  const summaryId = `settings-${entry}-summary`;
+  const noteId = `settings-${entry}-note`;
+  return (
+    <Button
+      className={styles.summaryEntry}
+      data-settings-entry={entry}
+      aria-label={title === "Mod" ? "选择 Mod" : "选择事件"}
+      aria-describedby={note ? `${summaryId} ${noteId}` : summaryId}
+      onClick={() => openSelection(route)}
+    >
+      <Text className={styles.summaryTitle}>{title}</Text>
+      <View className={styles.summaryBody}>
+        <Text
+          id={summaryId}
+          className={styles.summaryValue}
+          data-selection-summary
+        >
+          {value}
+        </Text>
+        {note && (
+          <Text id={noteId} className={styles.summaryNote} data-selection-note>
+            {note}
+          </Text>
+        )}
+      </View>
+      <Text className={styles.summaryArrow} data-selection-arrow aria-hidden>
+        ›
+      </Text>
     </Button>
   );
 }

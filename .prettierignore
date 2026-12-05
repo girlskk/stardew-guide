@@ -1,0 +1,17 @@
+# Local dependencies, caches, source evidence and published output.
+/.build/
+/.codex/
+/.venv/
+**/.swc/
+**/node_modules/
+/data_sources/
+/outputs/
+/*.html
+**/package-lock.json
+
+# Template substitution and significant whitespace need separate checks.
+/pipeline/src/stardew_guide/render/templates/
+/web/mobile/src/index.html
+
+# Documentation has its own maintenance rules.
+**/*.md

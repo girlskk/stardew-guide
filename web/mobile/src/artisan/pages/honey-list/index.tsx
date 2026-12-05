@@ -1,7 +1,16 @@
-import { Button, Input, Text, View } from "@tarojs/components";
-import Taro, { useDidShow, usePageScroll } from "@tarojs/taro";
-import { useMemo, useRef, useState } from "react";
+import { CatalogueResultToolbar } from "../../../features/catalogue/list-controls";
 import {
+  CatalogueSourcePanel,
+  catalogueSourcePacks,
+} from "../../../features/catalogue/source-panel";
+import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { useListSession } from "../../../platform/list-session";
+import { defaultsHoneyQuery } from "../../../../../core/domains/artisan/honey";
+import { Button, Input, Text, View } from "@tarojs/components";
+
+import { useCallback, useMemo, useState } from "react";
+import {
+  honeyEntries,
   queryHoney,
   type HoneyListEntry,
   type HoneyQuery,
@@ -14,7 +23,6 @@ import {
   Choice,
   EmptyState,
   Heading,
-  modSelectionLabel,
   Notice,
   openDetail,
   Page,
@@ -22,12 +30,16 @@ import {
 } from "../../../ui/components";
 import common from "../../../ui/mobile.module.scss";
 import cardStyles from "../../../ui/catalogue-card.module.scss";
+import { ListContinuation } from "../../../ui/list-continuation";
 
-const session = { scrollTop: 0, expanded: false };
-const sorts: readonly { value: HoneyQuery["sort"]; label: string }[] = [
-  { value: "name", label: "按名称排序" },
-  { value: "price-desc", label: "售价从高到低" },
-  { value: "price-asc", label: "售价从低到高" },
+const pageSize = 36;
+
+const seasons: readonly { value: HoneyQuery["season"]; label: string }[] = [
+  { value: "all", label: "全部季节" },
+  { value: "spring", label: "春季" },
+  { value: "summer", label: "夏季" },
+  { value: "fall", label: "秋季" },
+  { value: "winter", label: "冬季" },
 ];
 
 export default function HoneyListPage() {
@@ -38,20 +50,20 @@ export default function HoneyListPage() {
     ensureArtisan,
     retryArtisan,
     preferences,
+    queries,
     updateHoneyQuery,
     togglePin,
     storageError,
   } = useMobile();
-  const [expanded, setExpanded] = useState(session.expanded);
-  const scrollTop = useRef(session.scrollTop);
-  usePageScroll((event) => {
-    scrollTop.current = event.scrollTop;
-    session.scrollTop = event.scrollTop;
-  });
-  useDidShow(() => {
+  const [limit, setLimit] = useState(pageSize);
+  const showMore = useCallback(() => setLimit((count) => count + pageSize), []);
+  function updateQuery(changes: Parameters<typeof updateHoneyQuery>[0]) {
+    updateHoneyQuery(changes);
+    setLimit(pageSize);
+  }
+  useListSession(() => {
     ensureArtisan(loadArtisanData);
-    if (scrollTop.current > 0)
-      void Taro.pageScrollTo({ scrollTop: scrollTop.current, duration: 0 });
+    updateQuery({ ...defaultsHoneyQuery });
   });
   const conditions = useMemo(
     () => ({
@@ -72,12 +84,22 @@ export default function HoneyListPage() {
       artisanProfile
         ? queryHoney(
             artisanProfile,
-            preferences.honeyQuery,
+            queries.honeyQuery,
             conditions,
             preferences.pinnedIds,
           )
         : null,
-    [artisanProfile, preferences.honeyQuery, conditions, preferences.pinnedIds],
+    [artisanProfile, queries.honeyQuery, conditions, preferences.pinnedIds],
+  );
+  const honeySources = useMemo(
+    () =>
+      artisanProfile
+        ? catalogueSourcePacks(
+            artisanProfile.contentPacks,
+            honeyEntries(artisanProfile),
+          )
+        : [],
+    [artisanProfile],
   );
   const references = useMemo(
     () => new Map(artisanProfile?.references.map((row) => [row.id, row]) ?? []),
@@ -122,6 +144,7 @@ export default function HoneyListPage() {
         data-honey-available={String(entry.available)}
         name={entry.name}
         english={entry.en}
+        nativeId={entry.item.id}
         icon={entry.item.icon}
         packId={entry.contentPack}
         detailLabel={`查看${entry.name}花蜜详情`}
@@ -152,55 +175,38 @@ export default function HoneyListPage() {
           className={common.searchInput}
           placeholder="搜索名称、蜜源或原生物品 ID"
           aria-label="搜索花蜜"
-          value={preferences.honeyQuery.search}
+          value={queries.honeyQuery.search}
           confirmType="search"
-          onInput={(event) => updateHoneyQuery({ search: event.detail.value })}
+          onInput={(event) => updateQuery({ search: event.detail.value })}
         />
-        {preferences.honeyQuery.search && (
+        {queries.honeyQuery.search && (
           <Button
             className={common.clearButton}
             aria-label="清除花蜜搜索"
-            onClick={() => updateHoneyQuery({ search: "" })}
+            onClick={() => updateQuery({ search: "" })}
           >
             清除
           </Button>
         )}
       </View>
-      <View className={common.conditionBar}>
-        <Text>{modSelectionLabel(preferences.selectedMods)}</Text>
-        <Button
-          className={common.linkButton}
-          aria-label={expanded ? "收起花蜜筛选" : "展开花蜜筛选"}
-          onClick={() => {
-            session.expanded = !expanded;
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "收起筛选 −" : "更多筛选 +"}
-        </Button>
-      </View>
-      {expanded && artisanProfile && (
-        <View className={common.filters}>
-          <Choice
-            label="花蜜内容来源"
-            value={preferences.honeyQuery.contentPack}
-            options={[
-              { value: "all", label: "全部来源" },
-              ...artisanProfile.contentPacks.map((pack) => ({
-                value: pack.id,
-                label: pack.label,
-              })),
-            ]}
-            onChange={(contentPack) => updateHoneyQuery({ contentPack })}
+      <PlanningConditionRow>
+        <Choice
+          compact
+          label="蜜源花生长季节"
+          value={queries.honeyQuery.season}
+          options={seasons}
+          onChange={(season) => updateQuery({ season })}
+        />
+        {artisanProfile && (
+          <CatalogueSourcePanel
+            id="catalogue-condition-honey"
+            packs={honeySources}
+            value={queries.honeyQuery.contentPack}
+            onApply={(contentPack) => updateQuery({ contentPack })}
           />
-          <Choice
-            label="花蜜结果排序"
-            value={preferences.honeyQuery.sort}
-            options={sorts}
-            onChange={(sort) => updateHoneyQuery({ sort })}
-          />
-        </View>
-      )}
+        )}
+      </PlanningConditionRow>
+      <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
       {!artisanProfile && !artisanError && (
         <EmptyState
@@ -226,28 +232,30 @@ export default function HoneyListPage() {
                 note={`${results.pinned.length} 种`}
               />
               <View role="list" aria-label="置顶花蜜">
-                {results.pinned.map((entry) => card(entry, true))}
+                {results.pinned
+                  .slice(0, limit)
+                  .map((entry) => card(entry, true))}
               </View>
             </>
           )}
-          <SectionTitle
-            title={results.pinned.length ? "其他花蜜" : "花蜜列表"}
-            note={`找到 ${results.total} 种`}
-          />
           <View role="list" aria-label="花蜜查询结果">
-            {results.others.map((entry) => card(entry, false))}
+            {results.others
+              .slice(0, Math.max(0, limit - results.pinned.length))
+              .map((entry) => card(entry, false))}
           </View>
+          <ListContinuation
+            remaining={results.total - limit}
+            onContinue={showMore}
+          />
           {results.total === 0 && (
             <>
               <EmptyState
                 title="没有符合条件的花蜜"
-                description="试试更短的关键词，或调整内容来源。"
+                description="试试更短的关键词，或调整筛选条件。"
               />
               <Button
                 className={common.linkButton}
-                onClick={() =>
-                  updateHoneyQuery({ search: "", contentPack: "all" })
-                }
+                onClick={() => updateQuery(defaultsHoneyQuery)}
               >
                 清空搜索与筛选 →
               </Button>

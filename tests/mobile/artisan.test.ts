@@ -80,6 +80,7 @@ function value(
     sourceKind: caseId === null ? "reference" : "production",
     edibility: "edible",
     base: 100,
+    priceOrigin: null,
     prices: {
       farming: { none: 100, nonartisan: 101, artisan: 140, rancher: 120 },
       fishing: null,
@@ -114,8 +115,11 @@ function scenario(patch: Partial<ArtisanCase> = {}): ArtisanCase {
       agingDays: null,
       onlyOvernight: false,
       pausedDuring: [],
+      seasons: ["spring", "summer", "fall", "winter"],
     },
+    nectarFlowerSeasons: null,
     extraInputs: [],
+    byproducts: [],
     formulaText: "已证单位售价公式",
     conditions: [],
     notes: [],
@@ -204,7 +208,6 @@ function profile(
 }
 function fixture(): MobileArtisanData {
   return {
-    schemaVersion: 2,
     profiles: { vanilla: profile(), modded: profile("modded") },
   };
 }
@@ -310,8 +313,8 @@ test("artisan unit prices select every supplied farming and smoked-fish professi
 });
 
 test("artisan catalogue prefers real production ranges over templates and filters pins by native identity", () => {
-  const data = parseMobileArtisanData(fixture()),
-    before = JSON.stringify(data);
+  const data = parseMobileArtisanData(fixture());
+  const before = JSON.stringify(data);
   const unknown = item("(O)Mod.Unknown", {
     name: "未核实",
     variantIds: [],
@@ -322,18 +325,19 @@ test("artisan catalogue prefers real production ranges over templates and filter
     ...data.profiles.modded,
     items: [...data.profiles.modded.items, unknown],
   };
-  const result = queryArtisan(
-    source,
-    { ...defaultsArtisanQuery, sort: "price-asc" },
-    conditions(),
-    ["(O)306", unknown.id],
-  );
+  const result = queryArtisan(source, defaultsArtisanQuery, conditions(), [
+    "(O)306",
+    unknown.id,
+  ]);
   assert.deepEqual(
     result.pinned.map((row) => row.item.id),
     ["(O)306", unknown.id],
   );
   assert.deepEqual(result.pinned[0]?.priceRange, [100, 100]);
-  assert.equal(result.pinned[0]?.production, true);
+  assert.deepEqual(
+    result.pinned[0]?.branches.map((row) => row.id),
+    [production],
+  );
   assert.equal(
     queryArtisan(
       source,
@@ -352,14 +356,14 @@ test("artisan catalogue prefers real production ranges over templates and filter
     ).pinned.length,
     0,
   );
-  assert.equal(
+  assert.deepEqual(
     queryArtisan(
       source,
       { ...defaultsArtisanQuery, deviceId: "(BC)12" },
       conditions(),
       [],
-    ).total,
-    1,
+    ).others.map((row) => row.branches.map((branch) => branch.machineId)),
+    [["(BC)12"]],
   );
   assert.equal(
     queryArtisan(
@@ -373,8 +377,11 @@ test("artisan catalogue prefers real production ranges over templates and filter
   assert.equal(JSON.stringify(data), before);
 });
 
-test("native input choices retain every condition case and scope quantities and output qualities to selected input grade", () => {
-  const goldId = identity(
+test(
+  "native input choices retain every condition case and scope " +
+    "quantities and output qualities to selected input grade",
+  () => {
+    const goldId = identity(
       "artisan-case",
       JSON.parse(production) as unknown,
       "(O)176",
@@ -382,8 +389,8 @@ test("native input choices retain every condition case and scope quantities and 
       null,
       2,
       null,
-    ),
-    gatedId = identity(
+    );
+    const gatedId = identity(
       "artisan-case",
       JSON.parse(production) as unknown,
       "(O)176",
@@ -392,65 +399,66 @@ test("native input choices retain every condition case and scope quantities and 
       1,
       null,
     );
-  const normal = scenario(),
-    gold = scenario({
+    const normal = scenario();
+    const gold = scenario({
       id: goldId,
       input: { ...normal.input, quality: 2 },
       output: { ...normal.output, quality: 2, minCount: 2, maxCount: 2 },
       variantIds: [],
-    }),
-    gated = scenario({
+    });
+    const gated = scenario({
       id: gatedId,
       when: { sigMansplainsHoney: true },
       output: { ...normal.output, quality: 1 },
       variantIds: [],
     });
-  const source = [branch([normal, gold, gated])],
-    inputId = artisanInputId(source[0]!, normal);
-  assert.equal(artisanInputOptions(source).length, 1);
-  assert.deepEqual(artisanInputQualities(source, inputId), [0, 2]);
-  const groups = artisanProductionGroups(source, inputId, 0);
-  assert.deepEqual(
-    groups[0]?.cases.map((row) => row.id),
-    [normal.id, gatedId],
-  );
-  const matrix = artisanMatrix(
-    groups[0]?.cases ?? [],
-    new Map([[value().id, value()]]),
-    conditions(),
-    {},
-  );
-  assert.deepEqual(matrix.availability, [
-    "produced",
-    "produced",
-    "not-produced",
-    "not-produced",
-  ]);
-  assert.deepEqual(matrix.prices, [100, null, null, null]);
-  assert.deepEqual(matrix.restoration.energy, [0, null, null, null]);
-  assert.deepEqual(matrix.restoration.health, [-2, null, null, null]);
-  assert.equal(artisanWhenMatches(gated.when, conditions()), false);
-  assert.equal(
-    artisanProductionGroups(source, inputId, 2)[0]?.cases[0]?.output.minCount,
-    2,
-  );
-});
+    const source = [branch([normal, gold, gated])];
+    const inputId = artisanInputId(source[0]!, normal);
+    assert.equal(artisanInputOptions(source).length, 1);
+    assert.deepEqual(artisanInputQualities(source, inputId), [0, 2]);
+    const groups = artisanProductionGroups(source, inputId, 0);
+    assert.deepEqual(
+      groups[0]?.cases.map((row) => row.id),
+      [normal.id, gatedId],
+    );
+    const matrix = artisanMatrix(
+      groups[0]?.cases ?? [],
+      new Map([[value().id, value()]]),
+      conditions(),
+      {},
+    );
+    assert.deepEqual(matrix.availability, [
+      "produced",
+      "produced",
+      "not-produced",
+      "not-produced",
+    ]);
+    assert.deepEqual(matrix.prices, [100, null, null, null]);
+    assert.deepEqual(matrix.restoration.energy, [0, null, null, null]);
+    assert.deepEqual(matrix.restoration.health, [-2, null, null, null]);
+    assert.equal(artisanWhenMatches(gated.when, conditions()), false);
+    assert.equal(
+      artisanProductionGroups(source, inputId, 2)[0]?.cases[0]?.output.minCount,
+      2,
+    );
+  },
+);
 
 test("multiple real output facts require a native choice and preserve unknown, inedible and unavailable states", () => {
-  const first = value(),
-    alternative = value(firstCase, {
-      id: identity("artisan-variant", JSON.parse(firstCase) as unknown, {
-        susan: true,
-      }),
-      prices: {
-        farming: { none: 0, nonartisan: 0, artisan: 0, rancher: 0 },
-        fishing: null,
-      },
-      restoration: null,
-      edibility: "inedible",
-    });
-  const source = scenario({ variantIds: [first.id, alternative.id] }),
-    byId = new Map([first, alternative].map((row) => [row.id, row]));
+  const first = value();
+  const alternative = value(firstCase, {
+    id: identity("artisan-variant", JSON.parse(firstCase) as unknown, {
+      susan: true,
+    }),
+    prices: {
+      farming: { none: 0, nonartisan: 0, artisan: 0, rancher: 0 },
+      fishing: null,
+    },
+    restoration: null,
+    edibility: "inedible",
+  });
+  const source = scenario({ variantIds: [first.id, alternative.id] });
+  const byId = new Map([first, alternative].map((row) => [row.id, row]));
   const ambiguous = artisanMatrix([source], byId, conditions(), {});
   assert.equal(ambiguous.candidates[0].length, 2);
   assert.equal(ambiguous.selected[0], null);
@@ -488,23 +496,23 @@ test("multiple real output facts require a native choice and preserve unknown, i
 
 test("honey opens the native wild Bee House baseline while keeping Mod production alternatives", () => {
   const wild = scenario({
-      input: {
-        itemId: null,
-        preserve: null,
-        quality: null,
-        count: 0,
-        maxStack: null,
-      },
-    }),
-    native = branch([wild], {
-      itemId: "(O)340",
-      machineId: "(BC)10",
-      inputRole: "nearby-flower",
-    }),
-    alternative = branch([scenario()], {
-      itemId: "(O)340",
-      contentPacks: ["SVE"],
-    });
+    input: {
+      itemId: null,
+      preserve: null,
+      quality: null,
+      count: 0,
+      maxStack: null,
+    },
+  });
+  const native = branch([wild], {
+    itemId: "(O)340",
+    machineId: "(BC)10",
+    inputRole: "nearby-flower",
+  });
+  const alternative = branch([scenario()], {
+    itemId: "(O)340",
+    contentPacks: ["SVE"],
+  });
   const branches = [alternative, native];
   assert.equal(
     defaultArtisanInput("(O)340", branches),
@@ -517,143 +525,157 @@ test("honey opens the native wild Bee House baseline while keeping Mod productio
   );
 });
 
-test("Mod projection preserves alternative extra materials but removes empty required slots and all dangling links", () => {
-  const data = fixture(),
-    base = data.profiles.modded;
-  const hiddenCaseId = identity(
-    "artisan-case",
-    JSON.parse(production) as unknown,
-    "(O)176",
-    1,
-    null,
-    0,
-    null,
-  );
-  const slot = {
-    id: "native-extra-slot",
-    itemIds: ["(O)382", "(O)BF.Coal"],
-    count: 1,
-    qualityIds: [0] as const,
-    conditionText: "任一候选材料",
-  };
-  const visible = scenario({ extraInputs: [slot] }),
-    hidden = scenario({
+test(
+  "Mod projection preserves alternative extra materials but removes " +
+    "empty required slots and all dangling links",
+  () => {
+    const data = fixture();
+    const base = data.profiles.modded;
+    const hiddenCaseId = identity(
+      "artisan-case",
+      JSON.parse(production) as unknown,
+      "(O)176",
+      1,
+      null,
+      0,
+      null,
+    );
+    const slot = {
+      id: "native-extra-slot",
+      itemIds: ["(O)382", "(O)BF.Coal"],
+      count: 1,
+      qualityIds: [0] as const,
+      conditionText: "任一候选材料",
+    };
+    const visible = scenario({ extraInputs: [slot] });
+    const hidden = scenario({
       id: hiddenCaseId,
       input: { ...visible.input, quality: 1 },
       extraInputs: [{ ...slot, itemIds: ["(O)BF.Coal"] }],
     });
-  const mixed = {
-    ...base,
-    references: [
-      ...base.references,
-      {
-        id: "(O)382",
-        name: "煤炭",
-        contentPack: "V",
-        icon: null,
-        detailKind: null,
-      },
-      {
-        id: "(O)BF.Coal",
-        name: "同名煤炭",
-        contentPack: "BF",
-        icon: null,
-        detailKind: null,
-      },
-    ],
-    branches: [branch([visible, hidden], { providerStatus: "unknown" })],
-    variants: [
-      value(firstCase, { sourceCaseIds: [firstCase, hiddenCaseId] }),
-      value(null),
-    ],
-  } satisfies MobileArtisanProfile;
-  const source = { ...data, profiles: { ...data.profiles, modded: mixed } },
-    before = JSON.stringify(source);
-  const projected = selectArtisanProfile(source, ["SVE"]);
-  assert.equal(projected.branches[0]?.providerStatus, "unknown");
-  assert.equal(projected.branches[0]?.cases.length, 1);
-  assert.deepEqual(projected.branches[0]?.cases[0]?.extraInputs[0]?.itemIds, [
-    "(O)382",
-  ]);
-  assert.deepEqual(
-    projected.variants.find((row) => row.sourceKind === "production")
-      ?.sourceCaseIds,
-    [firstCase],
-  );
-  assert.equal(
-    selectArtisanProfile(source, ["BF"]).branches[0]?.cases.length,
-    2,
-  );
-  assert.equal(selectArtisanProfile(source, []), source.profiles.vanilla);
-  assert.equal(JSON.stringify(source), before);
-});
-
-test("artisan boundary rejects malformed native identities, tuple prices, quality, references and event contexts", () => {
-  const source = fixture();
-  const parsed = parseMobileArtisanData(source);
-  assert.equal(parsed.profiles.vanilla.branches[0]?.triggerId, null);
-  assert.equal(parsed.profiles.vanilla.items[0]?.en, null);
-  const mutate = (update: (doc: MobileArtisanData) => unknown) =>
-    assert.throws(
-      () => parseMobileArtisanData(update(structuredClone(source))),
-      /工匠资料合同不合法/,
+    const mixed = {
+      ...base,
+      references: [
+        ...base.references,
+        {
+          id: "(O)382",
+          name: "煤炭",
+          contentPack: "V",
+          icon: null,
+          detailKind: null,
+        },
+        {
+          id: "(O)BF.Coal",
+          name: "同名煤炭",
+          contentPack: "BF",
+          icon: null,
+          detailKind: null,
+        },
+      ],
+      branches: [branch([visible, hidden], { providerStatus: "unknown" })],
+      variants: [
+        value(firstCase, { sourceCaseIds: [firstCase, hiddenCaseId] }),
+        value(null),
+      ],
+    } satisfies MobileArtisanProfile;
+    const source = { ...data, profiles: { ...data.profiles, modded: mixed } };
+    const before = JSON.stringify(source);
+    const projected = selectArtisanProfile(source, ["SVE"]);
+    assert.equal(projected.branches[0]?.providerStatus, "unknown");
+    assert.equal(projected.branches[0]?.cases.length, 1);
+    assert.deepEqual(projected.branches[0]?.cases[0]?.extraInputs[0]?.itemIds, [
+      "(O)382",
+    ]);
+    assert.deepEqual(
+      projected.variants.find((row) => row.sourceKind === "production")
+        ?.sourceCaseIds,
+      [firstCase],
     );
-  mutate((doc) => ({ ...doc, schemaVersion: 1 }));
-  for (const patch of [
-    { id: "同名工匠物品" },
-    { quality: 3 },
-    { base: NaN },
-    { when: { guessed: true } },
-    { description: undefined },
-    { edibility: "inedible" },
-    { sourceCaseIds: ["missing"] },
-    { preserve: "(O)missing" },
-    {
-      prices: {
-        farming: value().prices.farming,
-        fishing: {
-          ordinary: [[1, 2]],
-          rivera: [
-            [1, 2, 3],
-            [4, 5, 6],
-          ],
+    assert.equal(
+      selectArtisanProfile(source, ["BF"]).branches[0]?.cases.length,
+      2,
+    );
+    assert.equal(selectArtisanProfile(source, []), source.profiles.vanilla);
+    assert.equal(JSON.stringify(source), before);
+  },
+);
+
+test(
+  "artisan boundary rejects malformed native identities, tuple " +
+    "prices, quality, references and event contexts",
+  () => {
+    const source = fixture();
+    const parsed = parseMobileArtisanData(source);
+    assert.equal(parsed.profiles.vanilla.branches[0]?.triggerId, null);
+    assert.equal(parsed.profiles.vanilla.items[0]?.en, null);
+    const mutate = (update: (doc: MobileArtisanData) => unknown) =>
+      assert.throws(
+        () => parseMobileArtisanData(update(structuredClone(source))),
+        /工匠资料合同不合法/,
+      );
+    mutate((doc) => ({ ...doc, obsolete: true }));
+    for (const patch of [
+      { id: "同名工匠物品" },
+      { quality: 3 },
+      { base: NaN },
+      { when: { guessed: true } },
+      { description: undefined },
+      { edibility: "inedible" },
+      { sourceCaseIds: ["missing"] },
+      { preserve: "(O)missing" },
+      {
+        prices: {
+          farming: value().prices.farming,
+          fishing: {
+            ordinary: [[1, 2]],
+            rivera: [
+              [1, 2, 3],
+              [4, 5, 6],
+            ],
+          },
         },
       },
-    },
-  ]) {
+    ]) {
+      mutate((doc) => ({
+        ...doc,
+        profiles: {
+          ...doc.profiles,
+          vanilla: {
+            ...doc.profiles.vanilla,
+            variants: [{ ...value(), ...patch }, value(null)],
+          },
+        },
+      }));
+    }
     mutate((doc) => ({
       ...doc,
       profiles: {
         ...doc.profiles,
         vanilla: {
           ...doc.profiles.vanilla,
-          variants: [{ ...value(), ...patch }, value(null)],
+          branches: [
+            branch(undefined, { providerStatus: "guessed" as "known" }),
+          ],
         },
       },
     }));
-  }
-  mutate((doc) => ({
-    ...doc,
-    profiles: {
-      ...doc.profiles,
-      vanilla: {
-        ...doc.profiles.vanilla,
-        branches: [branch(undefined, { providerStatus: "guessed" as "known" })],
-      },
-    },
-  }));
-});
+  },
+);
 
 test("actual artisan canonical data is strictly parsed without embedding large source JSON in the test bundle", () => {
   const data = parseMobileArtisanData(
     JSON.parse(
-      readFileSync(path.resolve(".build/mobile/data/artisan.json"), "utf8"),
+      readFileSync(
+        path.resolve(".build/mobile/inputs/current/data/artisan.json"),
+        "utf8",
+      ),
     ) as unknown,
   );
   for (const source of Object.values(data.profiles)) {
     assert(source.items.length > 0);
-    for (const id of ["(O)340", "(O)350", "(O)306", "(O)SmokedFish"])
+    for (const id of ["(O)340", "(O)350", "(O)306", "(O)SmokedFish"]) {
       assert(source.items.some((row) => row.id === id));
+    }
     assert(source.branches.length > 0);
     assert(source.variants.some((row) => row.sourceKind === "production"));
   }
@@ -678,6 +700,16 @@ test("actual artisan canonical data is strictly parsed without embedding large s
       projected.branches.every((branch) =>
         branch.cases.every((row) =>
           row.extraInputs.every((slot) => slot.itemIds.length > 0),
+        ),
+      ),
+    );
+    const available = new Set(["V", ...selectedMods]);
+    assert(
+      projected.branches.every((branch) =>
+        branch.cases.every((row) =>
+          row.byproducts.every((side) =>
+            side.requires.every((id) => available.has(id)),
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import type { FishPriceFacts } from "./prices";
+import type { FishLegendaryFilter } from "./legendary";
 
 export type ProfileId = "vanilla" | "modded";
 export type Season = "spring" | "summer" | "fall" | "winter";
@@ -17,9 +18,9 @@ export interface FishConditions {
 export interface FishQuery {
   readonly search: string;
   readonly season: "all" | Season;
+  readonly legend: FishLegendaryFilter;
   readonly contentPack: string;
   readonly siteId: string;
-  readonly sort: "name" | "price-desc" | "price-asc";
 }
 export type HabitatSpecialReason =
   | "magic-bait"
@@ -133,6 +134,5 @@ export interface MobileFishProfile {
   readonly sites: readonly FishingSite[];
 }
 export interface MobileFishData {
-  readonly schemaVersion: 3;
   readonly profiles: Readonly<Record<ProfileId, MobileFishProfile>>;
 }

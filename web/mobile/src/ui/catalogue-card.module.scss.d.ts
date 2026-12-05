@@ -1,4 +1,6 @@
 declare const styles: {
+  readonly nameLine: string;
+  readonly inlineName: string;
   readonly card: string;
   readonly end: string;
   readonly footer: string;

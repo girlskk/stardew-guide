@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-readability-checks.json":{"batch":"combat-readability-2026-10-25","status":"passed","/checks/5/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\candidate2\\index.html","/checks/5/buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\build2"},"../../outputs/checks/current/combat-readability-browser.json":{"batch":"combat-readability","startedAt":"2026-10-25T09:13:13.618Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\candidate2\\index.html","status":"passed"},"../../outputs/checks/current/combat-readability-delta.json":{"batch":"combat-readability-2026-10-25","startedAt":"2026-10-25T09:12:24.144271+00:00","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\build2","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\candidate2\\index.html","/candidate/bytes":24438872,"status":"passed"},"../../outputs/checks/current/combat-readability-performance-after.json":{"startedAt":"2026-10-25T09:33:41.357Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\candidate2\\index.html","/candidate/bytes":24438872},"../../outputs/checks/current/combat-readability-publication.json":{"batch":"combat-readability-2026-10-25","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\build2","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-readability\\candidate2\\index.html"}} -->
 
 保留用途：战斗主表与平铺分类修正验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -26,9 +25,9 @@
 
 | 检查 | 结果及边界 |
 | --- | --- |
-| [当前检查台账](../../outputs/checks/current/combat-readability-checks.json) | 10个不同登记通过；C1执行9项含浏览器，C2只复核受楼层修正影响的6项，registry另1项；不重复计算依赖 |
-| [实际浏览器](../../outputs/checks/current/combat-readability-browser.json) | 64不同场景身份通过、错误0，实际88次执行＝C1全56＋C2地点／分类定向32；C1未变检查保留真实候选身份 |
-| [有限业务保护](../../outputs/checks/current/combat-readability-delta.json) | 36非战斗JSON、10旧整页、12报告完整不变；combat-data仅9处地点name/sourceRefs更新，其余字段严格相等；独立真值不调用生产resolver |
+| 当前检查台账（原回执 `outputs/checks/current/combat-readability-checks.json` 已退出） | 10个不同登记通过；C1执行9项含浏览器，C2只复核受楼层修正影响的6项，registry另1项；不重复计算依赖 |
+| 实际浏览器（原回执 `outputs/checks/current/combat-readability-browser.json` 已退出） | 64不同场景身份通过、错误0，实际88次执行＝C1全56＋C2地点／分类定向32；C1未变检查保留真实候选身份 |
+| 有限业务保护（原回执 `outputs/checks/current/combat-readability-delta.json` 已退出） | 36非战斗JSON、10旧整页、12报告完整不变；combat-data仅9处地点name/sourceRefs更新，其余字段严格相等；独立真值不调用生产resolver |
 | 同批源码与载荷 | 当前外壳完整组装、两份完整combat模板／assembly、压缩事实读回一致；542资源片段绑定当前源，255生产输入；4损坏文字／host负例拒绝 |
 | 正式当前严格（当时输出：`outputs/checks/current/architecture-semantics-validation.json`） | 新基准与正式index绑定，38完整模型／12完整页／12报告、26负例通过；不把推进后的自比当成前后业务接受 |
 
@@ -36,9 +35,9 @@ Windows Chrome155.0.8059.85，file／HTTP×原版／Mod×PC1366×900／手机390
 
 ## 性能与交付
 
-前测（当时输出：`outputs/checks/current/combat-readability-performance-before.json`）[／后测](../../outputs/checks/current/combat-readability-performance-after.json)仅测两个表格激活和两个分类选择，各环境5个fresh样本，16组全部满足原中位before+max(50ms,25%)／最大before+max(100ms,50%)预算，错误0。首次分类计时把Playwright的selectOption与click不同等待开销计入，8组失败；改为两端均从真实选择事件到目标表格及两次绘制计时，仅重测8个分类组，保留8个未变且匹配的表格组。原失败和修正原因留在priorAttempts，产品与预算没有为此修改。旧select临时计时分支已退出。
+前测（当时输出：`outputs/checks/current/combat-readability-performance-before.json`）／后测（原回执 `outputs/checks/current/combat-readability-performance-after.json` 已退出）仅测两个表格激活和两个分类选择，各环境5个fresh样本，16组全部满足原中位before+max(50ms,25%)／最大before+max(100ms,50%)预算，错误0。首次分类计时把Playwright的selectOption与click不同等待开销计入，8组失败；改为两端均从真实选择事件到目标表格及两次绘制计时，仅重测8个分类组，保留8个未变且匹配的表格组。原失败和修正原因留在priorAttempts，产品与预算没有为此修改。旧select临时计时分支已退出。
 
-[本地交付](../../outputs/checks/current/combat-readability-publication.json)为15完整输出、index最后替换并逐项读回，两完整bundle gzip实际解压、料理／战斗各2载荷解压通过。当前比较集替换为combat-readability/build2的52文件＝40JSON（38事实＋2完整bundle）＋12报告；旧combat-module/build5退出后续比较。
+本地交付（原回执 `outputs/checks/current/combat-readability-publication.json` 已退出）为15完整输出、index最后替换并逐项读回，两完整bundle gzip实际解压、料理／战斗各2载荷解压通过。当前比较集替换为combat-readability/build2的52文件＝40JSON（38事实＋2完整bundle）＋12报告；旧combat-module/build5退出后续比较。
 
 <!-- cleanup-status -->
 固定原生Windows PowerShell5.1.26100.9711入口完成schema3 Plan、独立全范围before、一次Apply及预加载stdin独立after，均exit0。实读有效策略Restricted、五scope Undefined，无安全设置更改、拒绝或重试。131目标（126缓存＋5已合并结果）／1,458文件／660,071,880字节已退出，52保留／171保护／内置7／excluded0；残留、错误和缺失均0。before逐项核对145目录、6空／116单／9多目标并实读510冻结生产副本；after实查.build恰52文件／40JSON、255当前生产输入及412战斗证据引用闭合，正式24,438,872字节与完整基准、15输出、12内页及两完整gzip、料理／战斗各两载荷读回完整。已删除候选和冻结副本只继承before真实绑定，不声称after重读。当前比较集为combat-readability/build2，下一接受批次整组替换。

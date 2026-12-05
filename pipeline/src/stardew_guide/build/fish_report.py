@@ -1,59 +1,62 @@
 """Build an explicit fish scenario from captured evidence, without publishing index.
 
 Layer: build orchestration (maintained independent report entry). Input:
-verified sources, profile and existing render assets. Output: independent reports
-under outputs/reports/<profile>. Direct dependencies: build preparation, the five
-fish data stages and fish_report_render.py; no import of tests or old root caches.
+verified sources, profile and existing render assets. Output: a fish-only work
+batch and its reports under the PC temporary build root. Direct dependencies:
+build preparation, the five fish data stages and fish_report_render.py.
 """
+
 from __future__ import annotations
 
 import argparse
-import os
-from pathlib import Path
-import shutil
-import subprocess
-import sys
 import tempfile
+from pathlib import Path
 
-from stardew_guide.build.unified import BUILD, DATA_ROOT, PROFILES, ROOT, W, prepare, validate_sources
-from stardew_guide.data.guide_context import SOURCE_W
+from stardew_guide.build.inputs import (
+    FISH_REPORT_FILES,
+    PC_TEMP_ROOT,
+    prepare_execution,
+)
+from stardew_guide.build.unified import (
+    PROFILES,
+    ROOT,
+    run_stage,
+    scenario_environment,
+    validate_sources,
+)
 
-STAGES = ['stardew_guide.build.stages.scan_all_fish', 'stardew_guide.data.habitat_extract', 'stardew_guide.build.stages.fish_habitats', 'stardew_guide.build.stages.pond_extract', 'stardew_guide.build.stages.fish_ponds', 'stardew_guide.build.stages.fish_report_render']
+STAGES = [
+    "stardew_guide.build.stages.scan_all_fish",
+    "stardew_guide.data.habitat_extract",
+    "stardew_guide.build.stages.fish_habitats",
+    "stardew_guide.build.stages.pond_extract",
+    "stardew_guide.build.stages.fish_ponds",
+    "stardew_guide.build.stages.fish_report_render",
+]
 
 
-def main() -> None:
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=PROFILES, default='modded')
-    args = parser.parse_args()
+    parser.add_argument("--profile", choices=PROFILES, default="modded")
+    args = parser.parse_args(argv)
     validate_sources()
-    BUILD.mkdir(parents=True, exist_ok=True)
-    temporary = Path(tempfile.mkdtemp(prefix='fish-report-' + args.profile + '-', dir=BUILD)).resolve()
-    if not temporary.is_relative_to(BUILD.resolve()):
-        raise ValueError('Temporary fish build must be beneath .build')
-    try:
-        dest = prepare(temporary.name)
-        env = dict(os.environ, STARDEW_GUIDE_SOURCE=str(SOURCE_W.resolve()),
-                   STARDEW_GUIDE_DATA=str(DATA_ROOT.resolve()),
-                   STARDEW_GUIDE_PROFILE=args.profile,
-                   PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',
-                   PYTHONPATH=os.pathsep.join([str(dest / 'pipeline/src'), str(SOURCE_W / '.build/dependencies/pylibs')]))
-        for stage in STAGES:
-            print('[' + args.profile + '] ' + stage, flush=True)
-            try:
-                subprocess.run([sys.executable, '-B', '-X', 'utf8', '-m', stage],
-                               cwd=dest, env=env, check=True)
-            except subprocess.CalledProcessError as error:
-                raise RuntimeError('Fish scenario ' + args.profile + ' failed at ' + stage) from error
-        reports = ROOT / 'outputs/reports' / args.profile
-        reports.mkdir(parents=True, exist_ok=True)
-        for source in (temporary / 'outputs').iterdir():
-            if source.is_file():
-                shutil.copy2(source, reports / source.name)
-        print('Fish reports built:', reports)
-    finally:
-        if temporary.is_relative_to(BUILD.resolve()) and temporary != BUILD.resolve():
-            shutil.rmtree(temporary)
+    temporary = ROOT / PC_TEMP_ROOT
+    if temporary.resolve() != temporary:
+        raise ValueError(f"Expected an ordinary PC temporary root: {temporary}")
+    temporary.mkdir(parents=True, exist_ok=True)
+    batch = Path(tempfile.mkdtemp(prefix=f"fish-{args.profile}-", dir=temporary))
+    build = batch / "build"
+    dest = prepare_execution(build, args.profile, ROOT)
+    environment = scenario_environment(
+        dest, args.profile, handbook_index=ROOT / "index.html"
+    )
+    for stage in STAGES:
+        run_stage(dest, args.profile, stage, environment)
+    reports = build / args.profile / "outputs"
+    for filename in FISH_REPORT_FILES:
+        (reports / filename).read_bytes()
+    print("Fish reports built:", reports)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

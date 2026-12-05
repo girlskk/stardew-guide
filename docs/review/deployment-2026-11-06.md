@@ -2,7 +2,7 @@
 
 > 类型：验收记录；适用：PC 单文件线上发布；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/deployment-readiness.json":{"batch":"deployment-2026-11-06","recordedAt":"2026-11-06T14:16:47.541199+00:00","status":"passed"},"../../outputs/checks/current/deployment-validation.json":{"batch":"deployment-2026-11-06","startedAtUtc":"2026-11-06T14:18:04.615691+00:00","status":"passed","/commit":"57b22b1a08150b77d0ebf4713959e22fca5d958c","/startedAtUtc":"2026-11-06T14:18:04.615691+00:00"}} -->
+<!-- docs-evidence: {"../../.build/pc/release/deployment-readiness.json":{"batch":"deployment-2026-11-06","recordedAt":"2026-11-06T14:16:47.541199+00:00","status":"passed"},"../../.build/pc/release/deployment-validation.json":{"batch":"deployment-2026-11-06","startedAtUtc":"2026-11-06T14:18:04.615691+00:00","status":"passed","/commit":"57b22b1a08150b77d0ebf4713959e22fca5d958c","/startedAtUtc":"2026-11-06T14:18:04.615691+00:00"}} -->
 
 保留用途：综合图鉴与当前手册发布验收的发布提交、线上读回与当时发布限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -22,4 +22,4 @@
 
 读取过程中的网络问题单独记账：初次Python HTTPS查询因本机Python信任链校验失败停止；改用Windows证书验证的原生curl后，直接连接有一次状态查询reset、三次raw读取超时及一次规范网址读取超时。检查发现系统已有HTTPS代理，而原生curl默认未采用该配置；显式使用既有代理后，三份完整文件均正常读取。没有关闭证书验证、修改系统代理／Git全局设置或重新认证，不将传输失败记作权限或产品错误。
 
-发布门禁、新执行两项检查和最终发布读回分别覆盖保存为 [deployment-readiness.json](../../outputs/checks/current/deployment-readiness.json)、deployment-checks.json（当时输出：`outputs/checks/current/deployment-checks.json`）[与deployment-validation.json](../../outputs/checks/current/deployment-validation.json)。当前52比较输入、原本地产品验收及已完成清理保持；不新增备份、恢复包、下载附件或hash机制。README、现役架构、迁移、维护清单、综合图鉴计划及review索引同步当前指针，仅执行适用的文档链接和Git状态核对。11-02发布记录继续作为原11-02计划引用的实际发布执行证据保留，其原始数字与失败／恢复身份不改写。
+发布门禁、新执行两项检查和最终发布读回分别覆盖保存为 [deployment-readiness.json](../../.build/pc/release/deployment-readiness.json)、deployment-checks.json（当时输出：`outputs/checks/current/deployment-checks.json`）[与deployment-validation.json](../../.build/pc/release/deployment-validation.json)。当前52比较输入、原本地产品验收及已完成清理保持；不新增备份、恢复包、下载附件或hash机制。README、现役架构、迁移、维护清单、综合图鉴计划及review索引同步当前指针，仅执行适用的文档链接和Git状态核对。11-02发布记录继续作为原11-02计划引用的实际发布执行证据保留，其原始数字与失败／恢复身份不改写。

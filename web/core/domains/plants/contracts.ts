@@ -1,7 +1,9 @@
 import type {
   CropFertilizer,
   CropGrowth,
+  CropPlanting,
   PlantingSettings,
+  SeedOffer,
 } from "../crops/contracts";
 import type { ProfessionSelections } from "../professions/catalogue";
 
@@ -12,8 +14,9 @@ export type PlantValues = readonly [number, number, number, number];
 export interface PlantQuery {
   readonly search: string;
   readonly season: "all" | PlantSeason | "special";
+  readonly flowerAcquisition: "all" | "crop" | "forage";
   readonly contentPack: string;
-  readonly sort: "name" | "price-desc" | "price-asc" | "growth-asc";
+  readonly sort: "price-desc" | "growth-asc";
 }
 export interface PlantConditions {
   readonly professions: ProfessionSelections;
@@ -47,6 +50,7 @@ export interface PlantAnnualSummary {
     readonly sickle: boolean;
     readonly trellis: boolean;
     readonly harvestExperience: number | null;
+    readonly qualityMask: CropPlanting["qualityMask"];
   }[];
 }
 export interface PlantItem {
@@ -117,6 +121,7 @@ export interface WoodyPlant {
     readonly seasons: readonly PlantSeason[];
     readonly dates: readonly number[] | null;
     readonly intervalDays: number | null;
+    readonly qualityMask: CropPlanting["qualityMask"];
     readonly qualityText: string;
     readonly conditions: readonly string[];
     readonly notes: readonly string[];
@@ -125,8 +130,16 @@ export interface WoodyPlant {
   }[];
   readonly acquisition: {
     readonly coverage: "known" | "partial" | "unknown";
-    readonly summary: string;
-    readonly detail: string;
+    readonly offers: readonly SeedOffer[];
+    readonly methods: readonly {
+      readonly id: string;
+      readonly mode: "method" | "shop-access" | "shop-alternative";
+      readonly shopId: string | null;
+      readonly label: string;
+      readonly cost: string | null;
+      readonly notes: readonly string[];
+      readonly contentPacks: readonly string[];
+    }[];
     readonly sourceRefs: readonly string[];
   };
   readonly notes: readonly string[];
@@ -152,7 +165,6 @@ export interface MobilePlantsProfile {
   };
 }
 export interface MobilePlantsData {
-  readonly schemaVersion: 1;
   readonly profiles: Readonly<
     Record<"vanilla" | "modded", MobilePlantsProfile>
   >;

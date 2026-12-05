@@ -6,6 +6,7 @@ import type {
 } from "../../../../core/domains/crops/contracts";
 import {
   cropConditions,
+  cropQualityCells,
   cropSeasons,
   selectCropPrices,
 } from "../../../../core/domains/crops/catalogue";
@@ -15,10 +16,19 @@ import { QualityTable as ItemQualityTable } from "../../ui/quality-table";
 import { seasonLabel } from "./labels";
 import styles from "../../ui/crops.module.scss";
 
-export function SeasonTags({ seasons }: { seasons: readonly CropSeason[] }) {
+export function SeasonTags({
+  seasons,
+  centered = false,
+}: {
+  seasons: readonly CropSeason[];
+  centered?: boolean;
+}) {
   const selected = new Set(seasons);
   return (
-    <View className={styles.seasonTags} aria-label="生长季节">
+    <View
+      className={`${styles.seasonTags} ${centered ? styles.centeredSeasons : ""}`}
+      aria-label="生长季节"
+    >
       {cropSeasons
         .filter((season) => selected.has(season))
         .map((season) => (
@@ -81,11 +91,30 @@ export function QualityTable({
   professions: ProfessionSelections;
 }) {
   const conditions = cropConditions(professions);
+  const prices = cropQualityCells(
+    crop.plantings,
+    selectCropPrices(crop, professions),
+  );
+  const unavailable = crop.plantings.some((row) => row.qualityMask === null)
+    ? "unknown"
+    : "not-produced";
+  const availability = (value: number | null) =>
+    value === null ? unavailable : "produced";
+  const restoration = crop.restoration && {
+    energy: cropQualityCells(crop.plantings, crop.restoration.energy),
+    health: cropQualityCells(crop.plantings, crop.restoration.health),
+  };
   return (
     <ItemQualityTable
       icon={crop.icon}
-      prices={selectCropPrices(crop, professions)}
-      restoration={crop.restoration}
+      prices={prices}
+      restoration={restoration}
+      productionAvailability={[
+        availability(prices[0]),
+        availability(prices[1]),
+        availability(prices[2]),
+        availability(prices[3]),
+      ]}
       professionIndicators={[
         { id: "1", label: "农耕人", active: conditions.tiller },
       ]}

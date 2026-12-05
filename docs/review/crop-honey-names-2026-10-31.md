@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/crop-honey-names-browser.json":{"batch":"crop-honey-names","startedAt":"2026-10-31T06:41:23.446Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\crop-honey-names\\build2","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\crop-honey-names\\candidate2\\index.html","/artifact/bytes":24807754,"status":"passed"},"../../outputs/checks/current/crop-honey-names-delivery.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\crop-honey-names\\build2","artifact":"index.html","status":"passed"}} -->
 
 保留用途：花蜜成品名称的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -28,7 +27,7 @@ Windows Chrome156.0.8078.74、Node24.22.1、Playwright1.62.1、Python3.12.3。fi
 
 15正式输出本地交付并完整读回，index最后替换；功能基准与正式index相等，两gzip实际解压等于最终bundle。正式当前严格绑定38模型／12页／12报告、532冻结副本及26负例通过，独立于推进前有限差异验收。未提交、推送或线上发布。
 
-当前结果：定向检查（当时输出：`outputs/checks/current/crop-honey-names-checks.json`）、夹具修正（当时输出：`outputs/checks/current/crop-honey-names-fixture-repairs.json`）、有限比较（当时输出：`outputs/checks/current/crop-honey-names-regression.json`）、[实际浏览器](../../outputs/checks/current/crop-honey-names-browser.json)、[本地交付](../../outputs/checks/current/crop-honey-names-delivery.json)及正式绑定（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）。唯一下一比较root为work/.build/crop-honey-names/build2的52文件，下一接受批次整组替换。
+原批次结果包括定向检查（当时输出：`outputs/checks/current/crop-honey-names-checks.json`）、夹具修正（当时输出：`outputs/checks/current/crop-honey-names-fixture-repairs.json`）、有限比较（当时输出：`outputs/checks/current/crop-honey-names-regression.json`）、实际浏览器（原路径 `outputs/checks/current/crop-honey-names-browser.json`，原执行 `2026-10-31T06:41:23.446Z`，回执已覆盖）、本地交付（原回执 `outputs/checks/current/crop-honey-names-delivery.json` 已退出）及正式绑定（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）。唯一下一比较root为work/.build/crop-honey-names/build2的52文件，下一接受批次整组替换。
 
 ## 清理
 

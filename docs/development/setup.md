@@ -23,16 +23,41 @@ PC 的共享 core 构建也需要根 npm 依赖中的 esbuild。不要在手机�
 安装或修改 PATH 后，已有终端仍可能使用旧环境。关闭全部 VS Code 窗口后重新打开；也可以在当前 PowerShell 中重新读取持久化 PATH，再检查命令：
 
 ```powershell
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$env:Path = $machinePath + ';' + $userPath
 node --version
 npm.cmd --version
 ```
 
-Node 应为项目要求的 24 主版本。Windows PowerShell 中使用 `npm.cmd ci`；其他 `npm run ...` 命令也可写成 `npm.cmd run ...`。若裸 `npm` 命中了 `npm.ps1` 并提示禁止运行脚本，直接使用 `npm.cmd`，无需修改执行策略。
+Node 应为项目要求的 24 主版本。本文的 PowerShell 命令统一使用 `npm.cmd`。当 `npm` 解析为 `npm.ps1` 并被执行策略阻止时，调用 `npm.cmd` 可直接运行相同的 npm 命令。
+
+## 代码书写工具
+
+从仓库根执行。沿用上面的 Node.js 24 和根 npm 安装，格式检查另用 Python 3.12 和 PowerShell 7 的 `pwsh`。安装分析器的命令需要提供 `Save-PSResource` 的 Microsoft.PowerShell.PSResourceGet 和可用的 PSGallery。
+
+```powershell
+py -3.12 -m pip install --target .build/dependencies/style-python -r requirements-style.txt
+$modulePath = '.build/dependencies/powershell'
+New-Item -ItemType Directory -Force $modulePath | Out-Null
+$analyzer = @{ Name = 'PSScriptAnalyzer' }
+$analyzer.Version = '1.24.0'
+Save-PSResource @analyzer -Repository PSGallery -Path $modulePath -TrustRepository
+
+$styleFiles = 'tools/checks/check_style.py', 'tools/checks/check_powershell.ps1'
+$styleFiles += 'eslint.config.mjs'
+npm.cmd run style:check -- @styleFiles
+```
+
+Ruff 版本见[维护依赖](../../requirements-style.txt)，分析器版本与[脚本入口](../../tools/checks/check_powershell.ps1)一致。工具从仓库本地依赖运行。编辑器启用 EditorConfig，并选择与仓库一致的格式化器。工具升级须同步版本、安装说明、配置和适用检查。全量和定点用法见[检查指南](testing.md#源码格式与可读性)。
 
 ## 来源准备
 
-构建从 `data_sources/` 的现役清单读取游戏与 Mod 来源。Git 中仅纳管明确的项目清单、语义说明和图标证据；原始快照、游戏证据实体及本地依赖可能不随源码分发。其他电脑必须先具备生产清单声明的完整来源；缺失时停止并依据错误补齐来源，不从旧 HTML 或历史构建补事实。
+Python 数据生产默认以仓库根目录为来源根。公共来源库放在其他位置时，将 `STARDEW_GUIDE_SOURCE` 设为包含 `data_sources/` 的父目录。数据生产从该来源根读取公共清单及声明的游戏和 Mod 资产、语义证据。手机导出还会在当前工作树核对声明的手机证据。手机导出和手机构建均从仓库根下的 `data_sources/icons/manifest.json` 读取清单内记录的图像。
+
+PC 统一构建和手机数据导出的来源校验均要求来源根下存在 `.build/dependencies/pylibs/json5/__init__.py`。普通依赖预检可以从当前 Python 解释器找到 `json5`，因此仍需确认上述本地包目录已准备。默认来源根缺少该包时，在仓库根使用 `py -3.12 -m pip install --target .build/dependencies/pylibs -r requirements-build.txt` 安装锁定的构建依赖。使用外部来源根时，安装目标为该来源根下的对应目录。
+
+源码克隆取得的是所检出版本实际跟踪的文件。其他电脑先按生产清单补齐未分发的公共资产及证据，缺失时依据构建报错补齐声明输入。现役工作树与版本管理的区别见[维护清单](../architecture/maintenance-inventory.md#版本管理与文件分类)。
 
 普通构建和手机数据导出消费已采集来源，无须访问游戏安装。只有实际采集 XNB 等来源时才准备 [requirements-sources.txt](../../requirements-sources.txt) 及采集所需安装环境：
 

@@ -1,23 +1,55 @@
-/* Reads the actual independent H5 honey product at iPhone 16 dimensions. */
 "use strict";
+const {
+  selectCatalogueChoice,
+  selectCatalogueSource,
+} = require("../helpers/mobile-catalogue-controls.cjs");
+/* Reads the actual independent H5 honey product at iPhone 16 dimensions. */
+const { h5DataPath, h5DataRequest } = require("../helpers/mobile-h5-data.cjs");
+const {
+  loadCatalogueRows,
+  revealNextListBatch,
+} = require("../helpers/mobile-list-controls.cjs");
+function assertNoStoredQueries(value) {
+  for (const key of [
+    "query",
+    "cropQuery",
+    "seedQuery",
+    "forageQuery",
+    "equipmentQuery",
+    "trinketQuery",
+    "artisanQuery",
+    "honeyQuery",
+    "deviceQuery",
+    "animalQuery",
+    "animalProductQuery",
+    "plantQueries",
+  ]) {
+    assert(
+      !Object.hasOwn(value, key),
+      `Transient query leaked into preferences: ${key}`,
+    );
+  }
+}
+
 const {
   selectMods: selectSettingsMods,
   setSettingsSwitch,
 } = require("../helpers/mobile-settings.cjs");
-const assert = require("node:assert/strict"),
-  fs = require("node:fs"),
-  path = require("node:path"),
-  http = require("node:http");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const http = require("node:http");
 const { randomUUID } = require("node:crypto");
 const options = {};
-for (let i = 2; i < process.argv.length; i += 2)
+for (let i = 2; i < process.argv.length; i += 2) {
   options[process.argv[i]] = process.argv[i + 1];
+}
 const { chromium, devices } = require(options["--playwright"] || "playwright");
-const root = path.resolve(__dirname, "../.."),
-  artifact = path.join(root, ".build/mobile/h5");
+const root = path.resolve(__dirname, "../..");
+const artifact = path.join(root, ".build/mobile/h5/current");
 const report = {
-  runId: randomUUID(),
-  artifact: ".build/mobile/h5/index.html",
+  runId: options["--run-id"] || randomUUID(),
+  artifact: ".build/mobile/h5/current/index.html",
   viewport: { width: 393, height: 852 },
   startedAt: new Date().toISOString(),
   checks: [],
@@ -34,25 +66,25 @@ if (retained) {
       Date.parse(retained.startedAt),
   );
   assert(
-    fs.statSync(path.join(artifact, "static/data/artisan.packed.json"))
+    fs.statSync(path.join(artifact, h5DataPath("artisan.packed.json")))
       .mtimeMs <= Date.parse(retained.startedAt),
   );
 }
-const visible = (l) => l.filter({ visible: true }),
-  label = (p, name) => visible(p.getByLabel(name, { exact: true }));
+const visible = (l) => l.filter({ visible: true });
+const label = (p, name) => visible(p.getByLabel(name, { exact: true }));
 const rows = (p) => visible(p.locator('[role="listitem"][data-honey-id]'));
 const entry = (p, id) =>
   visible(
     p.locator('[role="listitem"][data-honey-id=' + JSON.stringify(id) + "]"),
   );
 const id = (item, preserve) => JSON.stringify(["honey", item, preserve]);
-const wild = id("(O)340", null),
-  rose = id("(O)340", "(O)595"),
-  peach = id("(O)MadDog.HashtagBearFam_FerskenPeach_Honey", null);
-const list = "#/artisan/pages/honey-list/index",
-  detail = (value) =>
-    "#/artisan/pages/honey/index?id=" + encodeURIComponent(value),
-  settings = "#/pages/settings/index";
+const wild = id("(O)340", null);
+const rose = id("(O)340", "(O)595");
+const peach = id("(O)MadDog.HashtagBearFam_FerskenPeach_Honey", null);
+const list = "#/artisan/pages/honey-list/index";
+const detail = (value) =>
+  "#/artisan/pages/honey/index?id=" + encodeURIComponent(value);
+const settings = "#/pages/settings/index";
 const requests = [];
 let failed = false;
 const server = http.createServer((req, res) => {
@@ -63,7 +95,7 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
-  if (failed && u.pathname === "/static/data/artisan.packed.json") {
+  if (failed && u.pathname === h5DataRequest("artisan.packed.json")) {
     res.writeHead(503);
     res.end("expected isolated503");
     return;
@@ -90,14 +122,20 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 const count = () =>
-  requests.filter((x) => x === "/static/data/artisan.packed.json").length;
+  requests.filter((x) => x === h5DataRequest("artisan.packed.json")).length;
 async function choose(page, name, index) {
-  const picker = visible(
-    page
-      .locator("taro-picker-core")
-      .filter({ has: page.locator(`[aria-label="${name}"]`) }),
-  );
-  await picker.locator(`[aria-label="${name}"]`).click();
+  if (name.includes("内容来源")) {
+    return selectCatalogueSource(page, index);
+  }
+  const control = visible(page.getByLabel(name, { exact: true }));
+  const picker = control.locator("xpath=ancestor::taro-picker-core[1]");
+  if (!(await control.count())) {
+    const expand = visible(page.getByLabel(/^展开.+筛选$/));
+    if (await expand.count()) {
+      await expand.first().click();
+    }
+  }
+  await control.click();
   const group = visible(page.locator(".weui-picker__group"));
   await group.waitFor();
   await group.hover();
@@ -106,8 +144,8 @@ async function choose(page, name, index) {
   );
   const bounds = await group.boundingBox();
   assert(bounds);
-  const x = bounds.x + bounds.width / 2,
-    y = bounds.y + bounds.height / 2;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
   while (selected !== index) {
     const difference = Math.max(-2, Math.min(2, index - selected));
     selected += difference;
@@ -155,7 +193,10 @@ async function main() {
       (c) => c.name === name && c.status === "passed",
     );
     if (previous) {
-      report.checks.push({ ...previous, retainedFrom: retained.runId });
+      report.checks.push({
+        ...previous,
+        retainedFrom: previous.retainedFrom || retained.runId,
+      });
       return;
     }
     const context = await browser.newContext({
@@ -183,7 +224,10 @@ async function main() {
       .waitFor();
   };
   const packs = JSON.parse(
-    fs.readFileSync(path.join(root, ".build/mobile/data/artisan.json"), "utf8"),
+    fs.readFileSync(
+      path.join(root, ".build/mobile/inputs/current/data/artisan.json"),
+      "utf8",
+    ),
   ).profiles.modded.contentPacks.filter((p) => p.id !== "V");
   try {
     await check("cold-honey-directory-and-native-seven-flavors", async (p) => {
@@ -206,10 +250,80 @@ async function main() {
       return { flavors: 7, sharedRequests: 1, cardFooters: 7 };
     });
     await check(
+      "nectar-flower-growth-season-filters-native-flavors",
+      async (p) => {
+        await p.goto(base + list);
+        await rows(p).first().waitFor();
+        const growthSeason = "蜜源花生长季节";
+        assert.equal(await label(p, "其他筛选").count(), 0);
+        const expected = {
+          春季: [id("(O)340", "(O)591"), id("(O)340", "(O)597")],
+          夏季: [
+            id("(O)340", "(O)376"),
+            id("(O)340", "(O)421"),
+            id("(O)340", "(O)593"),
+          ],
+          秋季: [id("(O)340", "(O)421"), rose],
+          冬季: [],
+        };
+        for (const [season, ids] of Object.entries(expected)) {
+          await selectCatalogueChoice(p, growthSeason, season);
+          if (ids.length) {
+            await entry(p, ids[0]).waitFor();
+          } else {
+            await visible(
+              p.getByText("没有符合条件的花蜜", { exact: true }),
+            ).waitFor();
+          }
+          assert.deepEqual(
+            await rows(p).evaluateAll((cards) =>
+              cards.map((card) => card.dataset.honeyId).sort(),
+            ),
+            ids.sort(),
+          );
+        }
+        await selectCatalogueChoice(p, growthSeason, "全部季节");
+        await entry(p, wild).waitFor();
+        assert.equal(await rows(p).count(), 7);
+        await p.goto(base + settings);
+        await selectSettingsMods(p, packs, ["SVE"]);
+        await p.goto(base + list);
+        await entry(p, wild).waitFor();
+        assert.equal(await rows(p).count(), 7);
+        assert.equal(await label(p, "其他筛选").count(), 0);
+        return {
+          spring: 2,
+          summer: 3,
+          fall: 2,
+          winter: 0,
+          all: 7,
+          unrelatedModHidden: true,
+        };
+      },
+    );
+    await check(
       "real-flower-detail-device-and-source-round-trips",
       async (p) => {
         await open(p, rose);
         await price(p, 680);
+        const production = await visible(p.locator("[data-artisan-branch-id]"))
+          .first()
+          .innerText();
+        for (const label of [
+          "副产物",
+          "每批产量",
+          "成品品质",
+          "处理用时",
+          "生产季节",
+        ]) {
+          assert(production.includes(label));
+        }
+        assert(production.includes("春、夏、秋"));
+        assert(!production.includes("未产出仅指当前分支"));
+        assert.equal(
+          await visible(p.locator("[data-artisan-result-id]")).count(),
+          0,
+        );
         assert(
           (
             await visible(p.locator("[data-artisan-branch-id]"))
@@ -222,7 +336,7 @@ async function main() {
             await visible(p.locator("[data-artisan-branch-id]"))
               .first()
               .innerText()
-          ).includes("4日"),
+          ).includes("4 日历日"),
         );
         await label(p, "查看原料玫瑰仙子详情").first().click();
         await visible(p.getByText("收获经验", { exact: true })).waitFor();
@@ -262,15 +376,22 @@ async function main() {
           packs.map((pack) => pack.id),
         );
         await p.goto(base + list);
-        await rows(p).first().waitFor();
+        await visible(p.getByText("共 54 条结果", { exact: true })).waitFor();
+        assert.equal(await rows(p).count(), 36);
+        await loadCatalogueRows(p, rows(p), 54);
         assert.equal(await rows(p).count(), 54);
         await entry(p, peach)
           .getByLabel("售价 350 g", { exact: true })
           .waitFor();
+        await selectCatalogueChoice(p, "蜜源花生长季节", "冬季");
+        await entry(p, id("(O)340", "(O)Cornucopia_RoseWinter")).waitFor();
+        assert.equal(await rows(p).count(), 5);
+        assert.equal(await entry(p, peach).count(), 0);
         await p.goto(base + settings);
         await setSettingsSwitch(p, "events", "蜂蜜加工邮件（Sig）", true);
         await open(p, peach);
         await price(p, 350);
+        assert.equal(await label(p, "投入品质").count(), 0);
         const body = await visible(p.locator("[data-artisan-branch-id]"))
           .first()
           .innerText();
@@ -278,12 +399,28 @@ async function main() {
         assert(body.includes("煤炭"));
         assert(body.includes("3") && body.includes("6"));
         assert(
+          body.includes("全年"),
+          "Fersken peach honey uses furnace production in every season",
+        );
+        assert(!body.includes("4 日历日"));
+        await open(p, rose);
+        const roseProduction = await visible(
+          p.locator("[data-artisan-branch-id]"),
+        )
+          .first()
+          .innerText();
+        assert(roseProduction.includes("蜂王浆"));
+        assert(roseProduction.includes("1%"));
+        assert(!roseProduction.includes("原料要求"));
+        assert(
           await p.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
         return {
           fullModFlavors: 54,
+          winterFlowerFlavors: 5,
+          initialRows: 36,
           peachPrice: 350,
           nativeMinutes: 90,
           coal: true,
@@ -291,7 +428,65 @@ async function main() {
         };
       },
     );
-    await check("independent-flavor-pins-query-and-cold-restore", async (p) => {
+    await check("quality-icons-align-with-uneven-column-notes", async (p) => {
+      const cases = [
+        [rose, detail(rose)],
+        [
+          "(O)306",
+          "#/artisan/pages/item/index?id=" + encodeURIComponent("(O)306"),
+        ],
+        ["889", "#/crop/pages/crop/index?id=889"],
+      ];
+      const results = [];
+      for (const [id, route] of cases) {
+        await p.goto("about:blank");
+        await p.goto(base + route);
+        const table = visible(
+          p.getByRole("table", { name: "售价与食用", exact: true }),
+        );
+        const headerColumns = table.getByRole("columnheader", {
+          name: /品质$/,
+        });
+        await headerColumns.first().waitFor();
+        const headers = await headerColumns.evaluateAll(async (columns) =>
+          Promise.all(
+            columns.map(async (column) => {
+              const icon = column.querySelector("img");
+              await icon.decode();
+              const { top, width, height } = icon.getBoundingClientRect();
+              return {
+                src: icon.currentSrc,
+                top,
+                width,
+                height,
+                availability: column.getAttribute(
+                  "data-production-availability",
+                ),
+              };
+            }),
+          ),
+        );
+        assert.equal(headers.length, 4);
+        assert(headers.some((header) => header.availability === "produced"));
+        assert(
+          headers.some((header) => header.availability === "not-produced"),
+        );
+        const [first, ...rest] = headers;
+        assert(first.width > 0 && first.height > 0);
+        for (const header of rest) {
+          assert.equal(header.src, first.src);
+          for (const dimension of ["top", "width", "height"]) {
+            assert(
+              Math.abs(header[dimension] - first[dimension]) < 0.1,
+              `${id} quality icon ${dimension}: ${first[dimension]} vs ${header[dimension]}`,
+            );
+          }
+        }
+        results.push({ id, width: first.width, height: first.height });
+      }
+      return results;
+    });
+    await check("independent-flavor-pins-and-transient-queries", async (p) => {
       await p.goto(base + list);
       await rows(p).first().waitFor();
       await entry(p, rose)
@@ -303,25 +498,29 @@ async function main() {
       await rows(p).first().waitFor();
       assert.equal(
         await label(p, "搜索花蜜").locator("input").inputValue(),
-        "玫瑰",
+        "",
       );
       let saved = await p.evaluate(
         () =>
-          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
+          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))
             .data,
       );
       assert(saved.pinnedIds.includes(rose));
       assert(!saved.pinnedIds.includes(wild));
-      assert.equal(saved.artisanQuery.search, "");
+      assertNoStoredQueries(saved);
       await p.goto(base + "#/artisan/pages/list/index");
       await visible(p.locator("[data-artisan-id]")).first().waitFor();
       saved = await p.evaluate(
         () =>
-          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
+          JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))
             .data,
       );
-      assert.equal(saved.honeyQuery.search, "玫瑰");
-      return { pin: rose, independentQuery: true, coldRestore: true };
+      assertNoStoredQueries(saved);
+      assert.equal(
+        await label(p, "搜索工匠物品").locator("input").inputValue(),
+        "",
+      );
+      return { pin: rose, independentQuery: true, coldQueryCleared: true };
     });
     await check(
       "isolated-load-failure-manual-retry-and-unknown-flavor",
@@ -352,20 +551,38 @@ async function main() {
         );
         await p.goto(base + list);
         await rows(p).first().waitFor();
-        await label(p, "展开花蜜筛选").click();
+        await visible(p.getByLabel("其他筛选", { exact: true })).waitFor();
         await choose(p, "花蜜内容来源", 1);
         assert.equal(await rows(p).count(), 7);
-        await choose(p, "花蜜结果排序", 1);
+        assert.equal(await p.getByLabel(/花蜜结果排序/).count(), 0);
         await rows(p)
           .first()
           .getByLabel("售价 680 g", { exact: true })
           .waitFor();
         await choose(p, "花蜜内容来源", 0);
-        assert.equal(await rows(p).count(), 54);
+        await visible(p.getByText("共 54 条结果", { exact: true })).waitFor();
+        assert.equal(await rows(p).count(), 36);
+        await loadCatalogueRows(p, rows(p), 54);
         const native = await entry(p, peach).getAttribute("data-honey-id");
         await entry(p, peach)
           .getByLabel("置顶费什肯桃子蜂蜜", { exact: true })
           .click();
+        await p.goto(base + list, { waitUntil: "networkidle" });
+        await rows(p).first().waitFor();
+        assert.equal(await rows(p).count(), 36);
+        const pinned = label(p, "置顶花蜜");
+        assert.equal(await pinned.locator("[data-honey-id]").count(), 1);
+        assert.equal(
+          await pinned
+            .locator("[data-honey-id]")
+            .first()
+            .getAttribute("data-honey-id"),
+          native,
+        );
+        assert.equal(
+          await label(p, "花蜜查询结果").locator("[data-honey-id]").count(),
+          35,
+        );
         await p.goto(base + settings);
         await selectSettingsMods(p, packs, []);
         await p.goto(base + list);
@@ -374,7 +591,7 @@ async function main() {
         assert.equal(await entry(p, native).count(), 0);
         const saved = await p.evaluate(
           () =>
-            JSON.parse(localStorage.getItem("stardew-mobile-preferences-v14"))
+            JSON.parse(localStorage.getItem("stardew-mobile-preferences-v19"))
               .data,
         );
         assert(saved.pinnedIds.includes(native));
@@ -393,34 +610,30 @@ async function main() {
         packs.map((pack) => pack.id),
       );
       await p.goto(base + list);
-      await rows(p).first().waitFor();
+      await visible(p.getByText("共 54 条结果", { exact: true })).waitFor();
+      assert.equal(await rows(p).count(), 36);
       const scroller = visible(
         p
           .locator(".taro_page")
           .filter({ has: p.getByLabel("搜索花蜜", { exact: true }) }),
       );
-      const box = await scroller.boundingBox();
-      assert(box);
-      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await p.mouse.wheel(0, 900);
-      await p.waitForFunction(() =>
-        [...document.querySelectorAll(".taro_page")].some(
-          (n) => n.getBoundingClientRect().width > 0 && n.scrollTop > 200,
-        ),
+      await revealNextListBatch(p, rows(p));
+      assert.equal(await rows(p).count(), 54);
+      const laterEntry = rows(p).nth(40);
+      const native = await laterEntry.getAttribute("data-honey-id");
+      assert(native);
+      await laterEntry.evaluate((row) =>
+        row.scrollIntoView({ block: "center" }),
       );
       const before = await scroller.evaluate((n) => n.scrollTop);
-      const index = await rows(p).evaluateAll((ns) =>
-        ns.findIndex((n) => {
-          const r = n.getBoundingClientRect();
-          return r.top > 100 && r.bottom < 760;
-        }),
+      assert(before > 200);
+      await laterEntry.getByLabel(/^查看.+花蜜详情$/).click();
+      const detailView = visible(p.locator("[data-honey-detail-id]"));
+      await detailView.waitFor();
+      assert.equal(
+        await detailView.getAttribute("data-honey-detail-id"),
+        native,
       );
-      assert(index >= 0);
-      await rows(p)
-        .nth(index)
-        .getByLabel(/^查看.+花蜜详情$/)
-        .click();
-      await visible(p.locator("[data-honey-detail-id]")).waitFor();
       await label(p, "返回上页").click();
       await p.waitForFunction(
         (value) =>
@@ -431,7 +644,22 @@ async function main() {
           ),
         before,
       );
-      return { before, after: await scroller.evaluate((n) => n.scrollTop) };
+      const after = await scroller.evaluate((n) => n.scrollTop);
+      assert.equal(await rows(p).count(), 54);
+      await label(p, "搜索花蜜").locator("input").fill("费什肯桃子蜂蜜");
+      await visible(p.getByText("共 1 条结果", { exact: true })).waitFor();
+      assert.equal(await rows(p).count(), 1);
+      assert(await entry(p, peach).count());
+      await label(p, "清除花蜜搜索").click();
+      await visible(p.getByText("共 54 条结果", { exact: true })).waitFor();
+      assert.equal(await rows(p).count(), 36);
+      return {
+        before,
+        after,
+        returnedRows: 54,
+        detailId: native,
+        resetRows: 36,
+      };
     });
     assert.deepEqual(report.errors, []);
     report.status = "passed";
@@ -446,7 +674,10 @@ async function main() {
     report.finishedAt = new Date().toISOString();
     fs.writeFileSync(
       options["--output"] ||
-        path.join(root, "outputs/checks/current/mobile-honey-browser.json"),
+        path.join(
+          root,
+          ".build/mobile/h5/validation/mobile-honey-browser.json",
+        ),
       JSON.stringify(report, null, 2),
     );
     console.log(JSON.stringify(report));

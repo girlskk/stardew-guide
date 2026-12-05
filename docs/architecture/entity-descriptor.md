@@ -1,18 +1,18 @@
-# 轻量实体描述契约2
+# 轻量实体描述合同
 
 > 类型：架构合同；适用：PC 手册及其公共数据与呈现；独立手机范围以手机合同为准；状态：现役。
 
-descriptor2 提供只读轻量描述，供综合图鉴及公共实体入口使用。ready 的非空 brief 和 acquisition.summary 分别表达自身短说明与取得／出现／进入／学习摘要；item.description 保留完整原文。各 owner 从显式事实生成，items 按明确 owner 优先级合并；不从 DOM、中文名或整页文字推业务。当前字段如下；原设计与执行分别由历史计划和 review 保留，不据本页推定新实体已实现。
+轻量描述提供只读资料，供综合图鉴及公共实体入口使用。ready 的非空 brief 和 acquisition.summary 分别表达自身短说明与取得／出现／进入／学习摘要；item.description 保留完整原文。各 owner 从显式事实生成，items 按明确 owner 优先级合并；不从 DOM、中文名或整页文字推业务。当前字段如下；原设计与执行分别由历史计划和 review 保留，不据本页推定新实体已实现。
 
 ## 输入、输出与所有权
 
-各领域application公开describe(reference)，接受显式原生物品或已登记实体引用，返回schemaVersion:2的ready描述，未匹配返回{schemaVersion:2,status:'unavailable'}。本接口不依赖页面行、列、搜索、页码、收益规划、DOM或存储，不调用完整itemFacet。现役itemFacet复用描述的item，完整变体、食用、价格与正文仍由原owner负责；选中实例可以覆盖自身展示name／description，不能改变native identity或owner。
+各领域 application 公开 `describe(reference)`，接受显式原生物品或已登记实体引用。匹配成功时返回 `ready` 描述，未匹配时返回 `{status: 'unavailable'}`。生产者和读取者同批更新，读取时按当前字段校验。本接口不依赖页面行、列、搜索、页码、收益规划、DOM或存储，不调用完整itemFacet。现役itemFacet复用描述的item，完整变体、食用、价格与正文仍由原owner负责；选中实例可以覆盖自身展示name／description，不能改变native identity或owner。
 
-ready结构为：
+`ready` 结构
 
 ```text
 {
- schemaVersion: 2, status: 'ready', owner: string,
+ status: 'ready', owner: string,
  nativeReference: {kind:string,id:string},
  item: {id:string,name:string,description:string,contentPack:string,sourceLabel:string},
  brief: string,
@@ -36,7 +36,7 @@ metadataOwnerOrder(nativeReference)／preferredItem([{owner,item}],nativeReferen
 
 profession原生ID为字符串0—29，skill关联采用明确nativeSkillId整数0—4（耕种0、钓鱼1、采集2、采矿3、战斗4），来源为同版本Farmer.GetUnmodifiedSkillLevel；技能记录提供nativeSkillSourceRef，不由显示名反查。该静态事实不改变conditions快照1或领域偏好。纯职业model复用全部合法5／10级分支和现役效果，公共查询不写选择，职业面板资料按钮与选择控件独立；关闭按原触发上下文回焦点，停用／切页不能复活。
 
-公共items/descriptor.js只校验、分类和合并显式描述。玩家分类使用稳定primaryId及tagIds；按原生Category／明确Type／领域角色判定，规则ID记录判据。Fish Type不单独证明鱼类；同物品的多用途由tagIds保留。对未建分类的原始数据明确保留普通物品／未分类，不能按名称或Litter标签擅自排除玩家实体。
+公共items/descriptor.js校验、分类和合并显式描述。在同一运行时由工厂构造并冻结的描述可直接复用，跨页面实例或从外部输入的描述在合并时校验。玩家分类使用稳定primaryId及tagIds；按原生Category／明确Type／领域角色判定，规则ID记录判据。Fish Type本身不证明鱼类；同物品的多用途由tagIds保留。未建分类的数据保留为普通物品／未分类。
 
 工厂make还接受roles:string[]及nativeType／nativeCategory事实，统一形成classification；roleIds原样规范化保存owner明确角色，tagIds包含派生分类，两者不得混用。校验／合并只从roleIds重建规则，防止把由原生类别派生的fish标签反当成owner鱼类角色。Category=-102为书籍；料理owner明确饮品角色可以覆盖Joja可乐的原生垃圾类别作为玩家主分类，但保留其原生-20值；果酒等Category=-26仍归工匠物品并保留饮品标签。分类不是改写游戏原生类别。
 
@@ -57,5 +57,5 @@ profession原生ID为字符串0—29，skill关联采用明确nativeSkillId整�
 
 对象创建归属在证据／数据适配层统一生产，输入为原生对象 ID、当前作者声明和明确创建归属证据，作物、料理等适配共享结果。缺证据明确未知，禁止各域按名称或前缀猜测。完整原生对象集合跨生产者一致性与公共 descriptor 一致性分别检查。
 
-植物 describe 直接消费当前 views.plants[id].kindLabel 与 seedItem.name 组成 brief，必要类型缺失失败，不掩盖 undefined。独立检查从原始事实按原生 ID 核对，不能仅比较同一 descriptor 输出。派生种植身份只按 nativeSeedId 与明确 harvestRuleId 解释：normal／early-harvest，后者当前只绑定原生 Cornucopia_MungBeans 并核对真实扩展。字段版本和页面输入见[作物合同](crop-state.md#页面模型与最小事实)。
+植物 describe 直接消费当前 views.plants[id].kindLabel 与 seedItem.name 组成 brief，必要类型缺失失败，不掩盖 undefined。独立检查从原始事实按原生 ID 核对，不能仅比较同一 descriptor 输出。派生种植身份只按 nativeSeedId 与明确 harvestRuleId 解释：normal／early-harvest，后者当前只绑定原生 Cornucopia_MungBeans 并核对真实扩展。字段和页面输入见[作物合同](crop-state.md#页面模型与最小事实)。
 

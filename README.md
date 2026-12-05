@@ -1,21 +1,23 @@
 # 星露谷数据手册
 
-星露谷数据手册提供游戏资料查询与收益规划，覆盖原版和已核实的 Mod 内容。PC 使用单文件手册；独立手机端采用适合手机的图鉴与详情交互，分别构建 H5 和微信小程序。
+星露谷数据手册提供游戏资料查询与收益规划，覆盖原版和已核实的 Mod 内容。PC 使用单文件手册；独立手机端提供图鉴、收益规划与条件设置，分别构建 H5 和微信小程序。
+
+要修改某个功能，可以直接[按功能找源码](docs/architecture/repository-layout.md#按功能找源码)，查看对应的数据、计算和页面入口。
 
 ## 产品入口
 
 | 入口 | 内容与使用方式 |
 | --- | --- |
 | PC 手册 | 用 Windows Chrome 打开根目录 `index.html`，支持离线；功能包括综合图鉴、作物、加工、鱼类、动物、料理和战斗 |
-| 独立手机 H5 | 按下文启动本机预览；分组图鉴首页提供种子、作物、花、树、灌木、鱼类、钓点、采集品、装备、饰品和工匠物品等查询，Mod、事件与职业在“我的”统一管理；其他图鉴显示接入状态 |
+| 独立手机 H5 | 按下文启动本机预览。通过“图鉴”查询种植、采集、料理、加工、养殖、装备和怪物等资料，通过“规划”比较收益和搭配；Mod、事件与职业在“我的”统一管理 |
 | 微信小程序 | 生成独立产物后导入微信开发者工具；实际平台验收状态见项目状态 |
 | [已发布网站](https://girlskk.github.io/stardew-guide/) | 线上发布与本地最新产物可能不同，以发布记录为准 |
 
-[产品范围](docs/product.md)说明各功能和平台边界；[当前状态](docs/status.md)区分实现、验收、发布与尚未完成项。旧手册中的共同手机呈现已经停止维护，新手机端独立建设。
+[产品范围](docs/product.md)说明各功能和平台边界；[当前状态](docs/status.md)区分实现、验收、发布与尚未完成项。原单文件手册的手机呈现已批准退出。当前手机产品为独立 H5 与微信小程序。
 
 ## 快速开始
 
-以下命令在仓库根目录的 PowerShell 中执行。准备 Node.js 24（含 npm）、Python 3.12 和 `py` 启动器；构建前还需具备项目来源清单声明的数据文件。完整环境及来源准备见[开发环境](docs/development/setup.md)。
+以下命令在仓库根目录的 PowerShell 中执行。准备 Node.js 24（含 npm）、Python 3.12 和 `py` 启动器。首次构建还需配齐游戏与 Mod 来源，并在来源根下准备 `.build/dependencies/pylibs/`。具体位置与安装命令见[来源准备](docs/development/setup.md#来源准备)。
 
 首次安装或依赖声明变更后：
 
@@ -34,18 +36,17 @@ npm.cmd run mobile:preview
 
 打开 <http://127.0.0.1:4173/>。预览只监听本机，按 `Ctrl+C` 停止；当前使用构建后静态预览，修改页面后重新构建并刷新，修改来源或导出逻辑时先重新生成数据。
 
-作物及相关年度种植目录提供独立的“种植设置”，选择肥料和临水条件；列表、种子与共用详情读取同一设置。生长时间后的农业学家、肥料、临水标签仅显示实际生效状态，不提供职业编辑。花按真实物品分类与标签查询，树与灌木按植株查询并关联产物；草药不设独立分类，已有资料仍按真实关联使用。具体范围与操作见[手机开发指南](docs/development/mobile.md)。
+图鉴、规划和种植设置的操作见[手机开发指南](docs/development/mobile.md)。
 
 ### 微信小程序
 
-完成依赖安装和 `mobile:data` 后：
+完成依赖安装和 `mobile:data` 后执行下列命令。构建默认读取源项目配置中的 AppID。
 
 ```powershell
-$env:WECHAT_APP_ID = "wx07374f1aa5915cf4"
 npm.cmd run mobile:build:weapp
 ```
 
-导入 `.build/mobile/weapp/`。AppID 设置、开发者工具验收和各端输出位置见[手机开发指南](docs/development/mobile.md)。
+在微信开发者工具导入 `.build/mobile/weapp/current/`。临时预览运行 `npm.cmd run mobile:build:weapp:tmp`，导入终端打印的批次目录。AppID 设置和验收步骤见[手机开发指南](docs/development/mobile.md#构建微信小程序)。
 
 ### PC 构建
 
@@ -56,28 +57,22 @@ py -3.12 -B -X utf8 tools/checks/check_environment.py
 py -3.12 -B -X utf8 tools/build_unified.py
 ```
 
-默认统一构建会更新正式 `index.html` 和报告。候选构建、调试及独立报告见[PC 开发指南](docs/development/pc.md)；发布流程见[交付与发布](docs/development/release.md)。
+默认统一构建会更新正式 `index.html` 和 `.build/pc/current/` 中的报告。候选构建、调试及独立报告见[PC 开发指南](docs/development/pc.md)。发布流程见[交付与发布](docs/development/release.md)。
 
-## 技术与代码位置
+## 仓库里的文件怎么用
 
-Python 在构建期读取证据、适配数据、计算规则并输出 PC 页面或手机数据，不需要运行在线业务后端。PC 保持现有 JavaScript 前端；手机使用 React／TypeScript／Taro。共享 core 提供已明确共享的纯能力，各端 UI 与运行状态独立。
-
-| 路径 | 职责 |
+| 想做的事 | 看哪里 |
 | --- | --- |
-| `pipeline/src/stardew_guide/` | Python 数据、领域规则、渲染和构建 |
-| `web/core/` | 已抽取的共享纯合同与查询／价格选择 |
-| `web/mobile/` | 独立手机工程 |
-| `web/pc/features/`、`web/pc/ui/`、`web/pc/shell/` | 现役 PC 领域前端及外壳；具体路径见源码地图 |
-| `tools/`、`tests/` | 维护工具与有效检查 |
-| `data_sources/` | 有当前消费者的数据来源与证据 |
-| `.build/` | 构建缓存及有明确用途的接受输入 |
+| 改功能或核对规则 | `pipeline/` 是数据生产与构建源码，`web/` 是前端与共享规则，`data_sources/` 提供游戏和 Mod 来源。具体文件见[功能对照表](docs/architecture/repository-layout.md#按功能找源码) |
+| 打开手册或找本地结果 | 根 `index.html` 是纳入 Git 的正式 PC 单文件。独立报告在 `.build/pc/current/<环境>/outputs/`，H5 与微信分别在 `.build/mobile/<端>/current/`，检查结果按端归验证目录，工作区维护结果归 `.build/maintenance/` |
+| 查依赖或构建输入 | `node_modules/` 是本机 npm 安装，`.build/` 还存放构建工作目录、本地依赖和验收需要的输入。用途与保留条件见[维护清单](docs/architecture/maintenance-inventory.md#版本管理与文件分类) |
 
-完整职责和当前迁移范围见[系统架构](docs/architecture/README.md)与[源码地图](docs/architecture/repository-layout.md)。
+完整文件地图见[目录职责](docs/architecture/repository-layout.md#目录职责)，从游戏来源到各端产物的流程见[系统架构](docs/architecture/README.md)。
 
 ## 开发与文档
 
 - 新人从[文档导航](docs/README.md)进入，按任务阅读对应开发指南与领域合同。
 - 修改前遵守 [AGENTS.md](AGENTS.md)；修改文档先遵守[文档维护规范](docs/standards/documentation.md)。
 - 按[检查指南](docs/development/testing.md)选择检查；手机完整检查读取已生成的数据和双端产物。
-- [当前计划](docs/plans/README.md)说明待完成工作，[验收索引](docs/review/README.md)提供实际执行证据。
+- 想找下一项工作，看[尚未关闭的工作](docs/status.md#尚未关闭的工作)。想核对某次执行，看[验收与审查记录](docs/review/README.md)。
 - 文档修改后运行 `py -3.12 -B -X utf8 tools/checks/check_docs.py`。

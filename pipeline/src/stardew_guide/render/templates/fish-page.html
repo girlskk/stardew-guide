@@ -1,7 +1,116 @@
-<!doctype html><html lang="zh-CN" data-guide-profile="${profile}" data-app-kind="fish"><head><meta charset="utf-8"><style>${theme_style}</style>${head_assets}${global_assets}<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
-<style>${report_style}${habitat_style}${view_tabs_style}${pond_style}</style></head><body><!--if:standalone--><header><h1>${title}</h1></header><!--endif:standalone-->${global_controls}<main><!--if:standalone--><div class="page-links"><a href="#app-fish-raw">鱼类直售价格</a><a href="#ponds">鱼塘养殖产物</a><a href="#smoking">熏鱼收益</a><a href="#fish-processing">鱼类加工图鉴</a><a href="#fishing-sites">钓点收益</a><a href="#guide-data-info">数据说明</a></div><!--endif:standalone-->
+<!doctype html>
+<html lang="zh-CN" data-guide-profile="${profile}" data-app-kind="fish">
+  <head>
+    <meta charset="utf-8">
+    <style>${theme_style}</style>${head_assets}
+    ${global_assets}
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${title}</title>
+    <style>${report_style}${habitat_style}${view_tabs_style}${pond_style}</style>
+  </head>
+  <body>
+    <!--if:standalone-->
+    <header>
+      <h1>${title}</h1>
+    </header>
+    <!--endif:standalone-->
+    ${global_controls}
 
-<section id="app-fish-raw" aria-label="鱼类售价"><div class="tools"><div id="pack"></div><label>季节<select id="season"><option value="">全部季节</option><option value="spring">春季</option><option value="summer">夏季</option><option value="fall">秋季</option><option value="winter">冬季</option></select></label><label>类别<select id="kind"><option value="">全部鱼类</option><option value="normal">不含传说鱼</option><option value="legendary">仅传说鱼</option></select></label><label>搜索<input id="search" type="search" placeholder="鱼名、地点或季节"></label></div>
-<div class="scroll"><table id="raw-fish-table"><thead><tr><th aria-sort="none" data-column-id="name"><button data-key="name">鱼类 ↕</button></th><th aria-sort="none" data-column-id="pack"><button data-key="pack">来源 ↕</button></th><th aria-sort="none" data-column-id="habitatSeasonText"><button data-key="habitatSeasonText">季节 ↕</button></th><th aria-sort="none" data-column-id="habitatTimeText"><button data-key="habitatTimeText">时间 ↕</button></th><th aria-sort="none" data-column-id="habitatLocationText"><button data-key="habitatLocationText">地点 ↕</button></th><th aria-sort="descending" data-column-id="price-normal"><button data-key="price-normal">普通 ▼</button></th><th aria-sort="none" data-column-id="price-silver"><button data-key="price-silver">银星 ↕</button></th><th aria-sort="none" data-column-id="price-gold"><button data-key="price-gold">金星 ↕</button></th><th aria-sort="none" data-column-id="price-iridium"><button data-key="price-iridium">铱星 ↕</button></th><th aria-sort="none" data-column-id="legendary"><button data-key="legendary">类别 ↕</button></th></tr></thead><tbody></tbody></table><p id="empty" role="status" hidden>没有符合条件的鱼类，请调整筛选或搜索。</p></div></section>
-${smoking_section}<section id="fish-processing" aria-label="鱼类加工图鉴"><div id="fish-processing-atlas"></div></section>${pond_section}${sites_section}${help}</main>${sites_dialog}${pond_dialog}
-${habitat_dialog}<script id="fish-data" type="application/json">${fish_data}</script><script id="fish-processing-data" type="application/json">${processing_data}</script><script id="fish-source-data" type="application/json">${source_data}</script><script id="pond-data" type="application/json">${pond_data}</script><script id="fishing-sites-data" type="application/json">${sites_data}</script>${fish_controllers}${body_end}</body>${smoking_controller}${pond_controllers}<style>${sites_style}</style>${sites_controllers}<style>${columns_style}</style>${columns_controller}${processing_controller}</html>
+    <main>
+      <!--if:standalone-->
+      <div class="page-links">
+        <a href="#app-fish-raw">鱼类直售价格</a>
+        <a href="#ponds">鱼塘养殖产物</a>
+        <a href="#smoking">熏鱼收益</a>
+        <a href="#fish-processing">鱼类加工图鉴</a>
+        <a href="#fishing-sites">钓点收益</a>
+        <a href="#guide-data-info">数据说明</a>
+      </div>
+      <!--endif:standalone-->
+
+      <section id="app-fish-raw" aria-label="鱼类售价">
+        <div class="tools">
+          <div id="pack"></div>
+          <label>季节<select id="season">
+              <option value="">全部季节</option>
+              <option value="spring">春季</option>
+              <option value="summer">夏季</option>
+              <option value="fall">秋季</option>
+              <option value="winter">冬季</option>
+            </select></label>
+          <label>类别<select id="kind">
+              <option value="">全部鱼类</option>
+              <option value="normal">不含传说鱼</option>
+              <option value="legendary">仅传说鱼</option>
+            </select></label>
+          <label>搜索<input id="search" type="search" placeholder="鱼名、地点或季节"></label>
+        </div>
+        <div class="scroll">
+          <table id="raw-fish-table">
+            <thead>
+              <tr>
+                <th aria-sort="none" data-column-id="name">
+                  <button data-key="name">鱼类 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="pack">
+                  <button data-key="pack">来源 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="habitatSeasonText">
+                  <button data-key="habitatSeasonText">季节 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="habitatTimeText">
+                  <button data-key="habitatTimeText">时间 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="habitatLocationText">
+                  <button data-key="habitatLocationText">地点 ↕</button>
+                </th>
+                <th aria-sort="descending" data-column-id="price-normal">
+                  <button data-key="price-normal">普通 ▼</button>
+                </th>
+                <th aria-sort="none" data-column-id="price-silver">
+                  <button data-key="price-silver">银星 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="price-gold">
+                  <button data-key="price-gold">金星 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="price-iridium">
+                  <button data-key="price-iridium">铱星 ↕</button>
+                </th>
+                <th aria-sort="none" data-column-id="legendary">
+                  <button data-key="legendary">类别 ↕</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="empty" role="status" hidden>没有符合条件的鱼类，请调整筛选或搜索。</p>
+        </div>
+      </section>
+      ${smoking_section}
+
+      <section id="fish-processing" aria-label="鱼类加工图鉴">
+        <div id="fish-processing-atlas"></div>
+      </section>
+      ${pond_section}
+      ${sites_section}
+      ${help}
+    </main>
+    ${sites_dialog}
+    ${pond_dialog}
+    ${habitat_dialog}
+    <script id="fish-data" type="application/json">${fish_data}</script>
+    <script id="fish-processing-data" type="application/json">${processing_data}</script>
+    <script id="fish-source-data" type="application/json">${source_data}</script>
+    <script id="pond-data" type="application/json">${pond_data}</script>
+    <script id="fishing-sites-data" type="application/json">${sites_data}</script>
+    ${fish_controllers}
+    ${body_end}
+  </body>
+  ${smoking_controller}
+  ${pond_controllers}
+  <style>${sites_style}</style>
+  ${sites_controllers}
+  <style>${columns_style}</style>
+  ${columns_controller}
+  ${processing_controller}
+</html>

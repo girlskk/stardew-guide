@@ -1,4 +1,5 @@
 declare const styles: {
+  readonly compact: string;
   readonly tags: string;
   readonly tag: string;
   readonly spring: string;

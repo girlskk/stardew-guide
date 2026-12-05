@@ -11,6 +11,7 @@ import type {
   MobileArtisanProfile,
 } from "./contracts";
 type Doc = Record<string, unknown>;
+const seasons = ["spring", "summer", "fall", "winter"] as const;
 function fail(path: string): never {
   throw new Error("工匠资料合同不合法：" + path);
 }
@@ -62,12 +63,16 @@ function list<T>(
     : fail(p);
 }
 function unique(values: readonly string[], p: string): void {
-  if (new Set(values).size !== values.length) fail(p + ".duplicate");
+  if (new Set(values).size !== values.length) {
+    fail(p + ".duplicate");
+  }
 }
 function ids(v: unknown, p: string, required = false): string[] {
   const a = list(v, p, id);
   unique(a, p);
-  if (required && !a.length) fail(p);
+  if (required && !a.length) {
+    fail(p);
+  }
   return a;
 }
 function strings(v: unknown, p: string): string[] {
@@ -94,7 +99,9 @@ function qnull(v: unknown, p: string): ArtisanQuality | null {
   return v === null ? null : quality(v, p);
 }
 function icon(v: unknown, p: string): string | null {
-  if (v === null) return null;
+  if (v === null) {
+    return null;
+  }
   const x = id(v, p);
   return /^artisan\/(vanilla|modded)\/[A-Za-z0-9_.%~-]+\.png$/.test(x) &&
     !x.includes("..")
@@ -102,9 +109,15 @@ function icon(v: unknown, p: string): string | null {
     : fail(p);
 }
 function json(v: unknown, p: string): ArtisanJson {
-  if (v === null || typeof v === "boolean" || typeof v === "string") return v;
-  if (typeof v === "number") return num(v, p);
-  if (Array.isArray(v)) return v.map((x, i) => json(x, p + "[" + i + "]"));
+  if (v === null || typeof v === "boolean" || typeof v === "string") {
+    return v;
+  }
+  if (typeof v === "number") {
+    return num(v, p);
+  }
+  if (Array.isArray(v)) {
+    return v.map((x, i) => json(x, p + "[" + i + "]"));
+  }
   return Object.fromEntries(
     Object.entries(obj(v, p)).map(([key, value]) => [
       key,
@@ -138,8 +151,9 @@ function when(v: unknown, p: string): Readonly<Partial<ArtisanEvents>> {
   const x = obj(v, p);
   if (
     Object.keys(x).some((key) => !eventKeys.some((allowed) => allowed === key))
-  )
+  ) {
     fail(p);
+  }
   return Object.fromEntries(
     Object.entries(x).map(([key, value]) => [key, bool(value, p + "." + key)]),
   );
@@ -203,9 +217,9 @@ function fishing(
     : fail(p);
 }
 function variant(v: unknown, p: string): ArtisanVariant {
-  const x = obj(v, p),
-    prices = obj(x.prices, p + ".prices"),
-    farm = obj(prices.farming, p + ".farming");
+  const x = obj(v, p);
+  const prices = obj(x.prices, p + ".prices");
+  const farm = obj(prices.farming, p + ".farming");
   const fish =
     prices.fishing === null ? null : obj(prices.fishing, p + ".fishing");
   const restoration =
@@ -214,14 +228,24 @@ function variant(v: unknown, p: string): ArtisanVariant {
   if (
     (edibility === "inedible" && restoration !== null) ||
     (edibility === "edible" && restoration === null)
-  )
+  ) {
     fail(p + ".edibility");
+  }
   const sourceKind = choose(x.sourceKind, p, ["reference", "production"]);
   const sourceCaseIds = ids(x.sourceCaseIds, p);
-  if (sourceKind === "production" && !sourceCaseIds.length)
+  const priceOrigin = nativeNull(x.priceOrigin, p + ".priceOrigin");
+  if (
+    priceOrigin !== null &&
+    (sourceKind !== "production" || x.base === null)
+  ) {
+    fail(p + ".priceOrigin");
+  }
+  if (sourceKind === "production" && !sourceCaseIds.length) {
     fail(p + ".sourceCaseIds");
-  if (sourceKind === "reference" && sourceCaseIds.length)
+  }
+  if (sourceKind === "reference" && sourceCaseIds.length) {
     fail(p + ".referenceCase");
+  }
   return {
     id: composite(x.id, p + ".id", ["artisan-variant"]),
     groupId: composite(x.groupId, p + ".groupId", [
@@ -235,6 +259,7 @@ function variant(v: unknown, p: string): ArtisanVariant {
     contentPacks: ids(x.contentPacks, p),
     description: text(x.description, p),
     sourceKind,
+    priceOrigin,
     edibility,
     base: nullable(x.base, p, true),
     prices: {
@@ -260,13 +285,14 @@ function variant(v: unknown, p: string): ArtisanVariant {
             health: nullable(restoration.health, p),
           },
     buffs: list(x.buffs, p, (value, at) => {
-      const b = obj(value, at),
-        duration = obj(b.duration, at),
-        regen = obj(b.regen, at);
+      const b = obj(value, at);
+      const duration = obj(b.duration, at);
+      const regen = obj(b.regen, at);
       const kind = choose(duration.kind, at, ["day", "timed", "none"]);
       const milliseconds = nullable(duration.milliseconds, at, true);
-      if ((kind === "timed") !== (milliseconds !== null))
+      if ((kind === "timed") !== (milliseconds !== null)) {
         fail(at + ".duration");
+      }
       return {
         id: id(b.id, at),
         label: text(b.label, at),
@@ -294,14 +320,24 @@ function variant(v: unknown, p: string): ArtisanVariant {
   };
 }
 function productionCase(v: unknown, p: string): ArtisanCase {
-  const x = obj(v, p),
-    input = obj(x.input, p),
-    output = obj(x.output, p),
-    time = obj(x.time, p);
-  const minCount = nullable(output.minCount, p, true),
-    maxCount = nullable(output.maxCount, p, true);
-  if (minCount !== null && maxCount !== null && minCount > maxCount)
+  const x = obj(v, p);
+  const input = obj(x.input, p);
+  const output = obj(x.output, p);
+  const time = obj(x.time, p);
+  const minCount = nullable(output.minCount, p, true);
+  const maxCount = nullable(output.maxCount, p, true);
+  const nectarFlowerSeasons =
+    x.nectarFlowerSeasons === null
+      ? null
+      : list(x.nectarFlowerSeasons, p + ".nectarFlowerSeasons", (value, at) =>
+          choose(value, at, seasons),
+        );
+  if (nectarFlowerSeasons) {
+    unique(nectarFlowerSeasons, p + ".nectarFlowerSeasons");
+  }
+  if (minCount !== null && maxCount !== null && minCount > maxCount) {
     fail(p + ".countRange");
+  }
   return {
     id: composite(x.id, p + ".id", [
       "artisan-case",
@@ -330,7 +366,12 @@ function productionCase(v: unknown, p: string): ArtisanCase {
       agingDays: nullable(time.agingDays, p, true),
       onlyOvernight: bool(time.onlyOvernight, p),
       pausedDuring: strings(time.pausedDuring, p),
+      seasons:
+        time.seasons === null
+          ? null
+          : list(time.seasons, p, (value, at) => choose(value, at, seasons)),
     },
+    nectarFlowerSeasons,
     extraInputs: list(x.extraInputs, p, (value, at) => {
       const e = obj(value, at);
       const qualityIds = list(e.qualityIds, at, quality);
@@ -341,6 +382,28 @@ function productionCase(v: unknown, p: string): ArtisanCase {
         count: num(e.count, at, true),
         qualityIds,
         conditionText: text(e.conditionText, at),
+      };
+    }),
+    byproducts: list(x.byproducts, p + ".byproducts", (value, at) => {
+      const side = obj(value, at);
+      const minCount = nullable(side.minCount, at, true);
+      const maxCount = nullable(side.maxCount, at, true);
+      const probability = nullable(side.probability, at, true);
+      if (
+        (minCount !== null && maxCount !== null && minCount > maxCount) ||
+        (probability !== null && probability > 1)
+      ) {
+        fail(at);
+      }
+      return {
+        id: id(side.id, at),
+        itemId: native(side.itemId, at),
+        name: id(side.name, at),
+        minCount,
+        maxCount,
+        probability,
+        requires: ids(side.requires, at),
+        conditionText: text(side.conditionText, at),
       };
     }),
     formulaText: text(x.formulaText, p),
@@ -380,10 +443,12 @@ function branch(v: unknown, p: string): ArtisanBranch {
   };
 }
 function profile(v: unknown, p: "vanilla" | "modded"): MobileArtisanProfile {
-  const x = obj(v, p),
-    provenance = obj(x.provenance, p),
-    coverage = obj(x.coverage, p);
-  if (x.profile !== p) fail(p + ".profile");
+  const x = obj(v, p);
+  const provenance = obj(x.provenance, p);
+  const coverage = obj(x.coverage, p);
+  if (x.profile !== p) {
+    fail(p + ".profile");
+  }
   const contentPacks = list(x.contentPacks, p, (value, at) => {
     const pack = obj(value, at);
     return { id: id(pack.id, at), label: id(pack.label, at) };
@@ -393,56 +458,96 @@ function profile(v: unknown, p: "vanilla" | "modded"): MobileArtisanProfile {
     p,
   );
   const packs = new Set(contentPacks.map((row) => row.id));
-  if (!packs.has("V")) fail(p + ".contentPacks");
-  const items = list(x.items, p + ".items", item),
-    references = list(x.references, p + ".references", reference),
-    variants = list(x.variants, p + ".variants", variant),
-    branches = list(x.branches, p + ".branches", branch);
-  for (const rows of [items, references, variants, branches])
+  if (!packs.has("V")) {
+    fail(p + ".contentPacks");
+  }
+  const items = list(x.items, p + ".items", item);
+  const references = list(x.references, p + ".references", reference);
+  const variants = list(x.variants, p + ".variants", variant);
+  const branches = list(x.branches, p + ".branches", branch);
+  for (const rows of [items, references, variants, branches]) {
     unique(
       rows.map((row) => row.id),
       p,
     );
-  const itemIds = new Set(items.map((row) => row.id)),
-    refIds = new Set([...references.map((row) => row.id), ...itemIds]);
+  }
+  const itemIds = new Set(items.map((row) => row.id));
+  const refIds = new Set([...references.map((row) => row.id), ...itemIds]);
   const byItem = new Map(items.map((row) => [row.id, row]));
-  const byVariant = new Map(variants.map((row) => [row.id, row])),
-    byBranch = new Map(branches.map((row) => [row.id, row]));
+  const byVariant = new Map(variants.map((row) => [row.id, row]));
+  const byBranch = new Map(branches.map((row) => [row.id, row]));
   const byCase = new Map<string, { branch: ArtisanBranch; row: ArtisanCase }>();
   const deviceNames = new Map<string, string>();
   const dependencies = (values: readonly string[]) => {
-    if (values.some((value) => !packs.has(value))) fail(p + ".dependency");
+    if (values.some((value) => !packs.has(value))) {
+      fail(p + ".dependency");
+    }
   };
   const ref = (value: string | null) => {
-    if (value !== null && !refIds.has(value)) fail(p + ".reference");
+    if (value !== null && !refIds.has(value)) {
+      fail(p + ".reference");
+    }
   };
   for (const row of items) {
     dependencies([row.contentPack, ...row.requires]);
-    for (const value of row.variantIds)
-      if (byVariant.get(value)?.itemId !== row.id) fail(p + ".itemVariant");
-    for (const value of row.branchIds)
-      if (byBranch.get(value)?.itemId !== row.id) fail(p + ".itemBranch");
+    for (const value of row.variantIds) {
+      if (byVariant.get(value)?.itemId !== row.id) {
+        fail(p + ".itemVariant");
+      }
+    }
+    for (const value of row.branchIds) {
+      if (byBranch.get(value)?.itemId !== row.id) {
+        fail(p + ".itemBranch");
+      }
+    }
   }
-  for (const row of references) dependencies([row.contentPack]);
+  for (const row of references) {
+    dependencies([row.contentPack]);
+  }
   for (const b of branches) {
-    if (!itemIds.has(b.itemId)) fail(p + ".branchItem");
-    if (!byItem.get(b.itemId)?.branchIds.includes(b.id))
+    if (!itemIds.has(b.itemId)) {
+      fail(p + ".branchItem");
+    }
+    if (!byItem.get(b.itemId)?.branchIds.includes(b.id)) {
       fail(p + ".branchItemLink");
+    }
     dependencies(b.contentPacks);
     if (
       deviceNames.has(b.machineId) &&
       deviceNames.get(b.machineId) !== b.machineName
-    )
+    ) {
       fail(p + ".machineName");
+    }
     deviceNames.set(b.machineId, b.machineName);
     for (const row of b.cases) {
-      if (byCase.has(row.id)) fail(p + ".duplicateCase");
+      if (byCase.has(row.id)) {
+        fail(p + ".duplicateCase");
+      }
       byCase.set(row.id, { branch: b, row });
       ref(row.input.itemId);
       ref(row.input.preserve);
       ref(row.output.preserve);
-      for (const e of row.extraInputs)
-        for (const value of e.itemIds) ref(value);
+      const hasNectarFlower =
+        b.inputRole === "nearby-flower" && row.input.itemId !== null;
+      if (
+        hasNectarFlower !== (row.nectarFlowerSeasons !== null) ||
+        (hasNectarFlower && row.input.itemId !== row.output.preserve)
+      ) {
+        fail(p + ".nectarFlowerSeasons");
+      }
+      for (const e of row.extraInputs) {
+        for (const value of e.itemIds) {
+          ref(value);
+        }
+      }
+      unique(
+        row.byproducts.map((value) => value.id),
+        p + ".byproducts",
+      );
+      for (const value of row.byproducts) {
+        ref(value.itemId);
+        dependencies(value.requires);
+      }
       for (const value of row.variantIds) {
         const variant = byVariant.get(value);
         if (
@@ -453,17 +558,22 @@ function profile(v: unknown, p: "vanilla" | "modded"): MobileArtisanProfile {
           variant.groupId !== row.groupId ||
           (row.output.quality !== null &&
             row.output.quality !== variant.quality)
-        )
+        ) {
           fail(p + ".caseVariant");
+        }
       }
     }
   }
   for (const row of variants) {
-    if (!itemIds.has(row.itemId)) fail(p + ".variantItem");
-    if (!byItem.get(row.itemId)?.variantIds.includes(row.id))
+    if (!itemIds.has(row.itemId)) {
+      fail(p + ".variantItem");
+    }
+    if (!byItem.get(row.itemId)?.variantIds.includes(row.id)) {
       fail(p + ".variantItemLink");
+    }
     dependencies(row.contentPacks);
     ref(row.preserve);
+    ref(row.priceOrigin);
     for (const value of row.sourceCaseIds) {
       const c = byCase.get(value);
       if (
@@ -471,8 +581,9 @@ function profile(v: unknown, p: "vanilla" | "modded"): MobileArtisanProfile {
         c.branch.itemId !== row.itemId ||
         !c.row.variantIds.includes(row.id) ||
         c.row.groupId !== row.groupId
-      )
+      ) {
         fail(p + ".variantCase");
+      }
     }
   }
   return {
@@ -494,11 +605,12 @@ function profile(v: unknown, p: "vanilla" | "modded"): MobileArtisanProfile {
   };
 }
 export function parseMobileArtisanData(value: unknown): MobileArtisanData {
-  const x = obj(value, "data"),
-    profiles = obj(x.profiles, "profiles");
-  if (x.schemaVersion !== 2) fail("schemaVersion");
+  const x = obj(value, "data");
+  const profiles = obj(x.profiles, "profiles");
+  if (Object.keys(x).length !== 1) {
+    fail("data");
+  }
   return {
-    schemaVersion: 2,
     profiles: {
       vanilla: profile(profiles.vanilla, "vanilla"),
       modded: profile(profiles.modded, "modded"),

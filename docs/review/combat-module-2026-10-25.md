@@ -2,7 +2,7 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/combat-module-checks.json":{"batch":"combat-module-2026-10-25","status":"passed","/checks/8/candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html","/checks/8/buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\build5"},"../../outputs/checks/current/combat-original-delta-validation.json":{"buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\build5","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html","status":"passed"},"../../outputs/checks/current/combat-browser-validation.json":{"batch":"combat-module","startedAt":"2026-10-25T07:37:55.594Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\build5","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html","/artifact/bytes":24431411,"status":"passed"},"../../outputs/checks/current/combat-home-validation.json":{"batch":"module-home","startedAt":"2026-10-25T07:37:41.265Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\build5","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html","/artifact/bytes":24431411,"status":"passed"},"../../outputs/checks/current/combat-module-performance-before.json":{"startedAt":"2026-10-25T05:13:17.955Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\baseline-candidate\\index.html","/candidate/bytes":23556200},"../../outputs/checks/current/combat-module-performance-after.json":{"startedAt":"2026-10-25T07:46:21.838Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html","/candidate/bytes":24431411},"../../outputs/checks/current/combat-local-publication.json":{"batch":"combat-module-2026-10-25","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\build5","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\candidate5\\index.html"}} -->
+<!-- docs-evidence: {"../../.build/pc/validation/performance-reference/combat-module-performance-before.json":{"startedAt":"2026-10-25T05:13:17.955Z","/candidate/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\baseline-candidate\\index.html","/candidate/bytes":23556200}} -->
 
 保留用途：战斗模块实施与验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -36,19 +36,19 @@
 
 ## 检查与最终产物
 
-[当前检查台账](../../outputs/checks/current/combat-module-checks.json)收敛 **28个不同登记检查**，逐项保留实际最新执行阶段。未变化的检查沿用同批通过身份，不能称全部28项都在第五候选重新执行。C5新执行9项codec／战斗检查、4项共享及料理产物检查、2项维护和2项读取／渲染检查；存在依赖重复，不能直接相加为不同检查总数。
+当前检查台账（原回执 `outputs/checks/current/combat-module-checks.json` 已退出）收敛 **28个不同登记检查**，逐项保留实际最新执行阶段。未变化的检查沿用同批通过身份，不能称全部28项都在第五候选重新执行。C5新执行9项codec／战斗检查、4项共享及料理产物检查、2项维护和2项读取／渲染检查；存在依赖重复，不能直接相加为不同检查总数。
 
 | 当前证据 | 结果 |
 | --- | --- |
-| [原业务有限保护](../../outputs/checks/current/combat-original-delta-validation.json) | 36完整原模型、10原整页、12报告受保护，22负例拒绝；只允许明确的完整启动资源及料理技术承载资源替换 |
+| 原业务有限保护（原回执 `outputs/checks/current/combat-original-delta-validation.json` 已退出） | 36完整原模型、10原整页、12报告受保护，22负例拒绝；只允许明确的完整启动资源及料理技术承载资源替换 |
 | C2→C3呈现修正（当时输出：`outputs/checks/current/combat-final-delta.json`） | 原版6、Mod23项冗余摘要移除；12个BF店记录两投影共24处分号修正，其他事实保持 |
 | C3→C5运输差异（当时输出：`outputs/checks/current/combat-transport-delta.json`） | 38完整业务JSON逐字节相等、12报告相等、12整页仅明确技术资源／data slot变化，解码后事实完整相等 |
 | 当前载荷（当时输出：`outputs/checks/current/handbook-payload-validation.json`） | 两环境12内页、6公共definition；实际shared UMD和原生解压读取真实载荷，10负例拒绝 |
-| 实际战斗产物（当时输出：`outputs/checks/current/combat-artifact-validation.json`） | 两环境及部分内容组合的90项公开查询／关系通过，实际解码数据等同批raw模型 |
+| 实际战斗产物（旧结果已退出，当时输出 `outputs/checks/current/combat-artifact-validation.json`） | 两环境及部分内容组合的90项公开查询／关系通过，实际解码数据等同批raw模型 |
 | 正式当前严格读回（当时输出：`outputs/checks/current/architecture-semantics-validation.json`） | 已推进的正式index、38完整模型、12整页、12报告及完整源码装配一致，26负例拒绝 |
 | 生产绑定（当时输出：`outputs/checks/current/combat-production-binding.json`） | 删除前按当前每环境255输入、共510冻结副本完整字节核对；删除后继承此前实际证据 |
 
-[最终战斗浏览器](../../outputs/checks/current/combat-browser-validation.json)为C5 **200项通过、0失败／错误、8上下文**；[最终首页](../../outputs/checks/current/combat-home-validation.json)为C5 **48项通过**，page／console／request错误均0。环境是Windows Chrome155.0.8059.85、Node24.19.0、Playwright1.62.1；file／HTTP×原版／Mod×PC1366×900／手机390×844触摸模拟。覆盖完整表格、详情回链、排序／列设置、筛选／搜索、全局条件、手机草稿、合法偏好、内容回退、跨模块恢复及激活／停用／释放。没有真机、iOS或HTTPS测试承诺。
+最终战斗浏览器（原路径 `outputs/checks/current/combat-browser-validation.json`，原执行 `2026-10-25T07:37:55.594Z`，回执已覆盖）为C5 **200项通过、0失败／错误、8上下文**；最终首页（原回执 `outputs/checks/current/combat-home-validation.json` 已退出）为C5 **48项通过**，page／console／request错误均0。环境是Windows Chrome155.0.8059.85、Node24.19.0、Playwright1.62.1；file／HTTP×原版／Mod×PC1366×900／手机390×844触摸模拟。覆盖完整表格、详情回链、排序／列设置、筛选／搜索、全局条件、手机草稿、合法偏好、内容回退、跨模块恢复及激活／停用／释放。没有真机、iOS或HTTPS测试承诺。
 
 人工视觉记录（当时输出：`outputs/checks/current/combat-visual-validation.json`）分别查看C2七张、C3五张、C5四张代表页面；C5产出72张，仅是临时视觉材料数，不等于全部逐张人工查看或72个独立场景。最终PC工艺表、手机背包、六入口首页和手机说明页接受；表格内部横向滚动符合全站约定。
 
@@ -64,14 +64,14 @@ C3性能20个fresh上下文、28组、错误0；24个旧预算组22通过，原�
 
 ## 性能、本地交付与清理
 
-[性能前测](../../outputs/checks/current/combat-module-performance-before.json)[和最终后测](../../outputs/checks/current/combat-module-performance-after.json)各20个fresh上下文，每组5样本，浏览器与测量环境一致。最终28组有效、错误0，全部24个可比较组满足原预算：中位数before+max(50ms,25%)，最高值before+max(100ms,50%)。新增战斗准备组单列，没有旧基线；未测无关交互。C3两项真实失败留在最终后测priorAttempts，旧v6临时前测读取分支已退出，后续采集只接当前六模块。
+[性能前测](../../.build/pc/validation/performance-reference/combat-module-performance-before.json)和最终后测（原回执 `outputs/checks/current/combat-module-performance-after.json` 已退出）各20个fresh上下文，每组5样本，浏览器与测量环境一致。最终28组有效、错误0，全部24个可比较组满足原预算：中位数before+max(50ms,25%)，最高值before+max(100ms,50%)。新增战斗准备组单列，没有旧基线；未测无关交互。C3两项真实失败留在最终后测priorAttempts，旧v6临时前测读取分支已退出，后续采集只接当前六模块。
 
 | 六模块全部就绪 | file中位数／最高值 | HTTP中位数／最高值 |
 | --- | ---: | ---: |
 | 原版 | 545.7／553.4ms | 558.4／574.5ms |
 | Mod | 1268.6／1289.9ms | 1291.2／1318.5ms |
 
-[本地交付回执](../../outputs/checks/current/combat-local-publication.json)确认15份正式输出按index最后写入并完整读回；正式index24,431,411字节等接受候选与功能基准。两个完整profile gzip已实际解压等同批完整bundle，料理及战斗各两个载荷实际解压成功。下一比较集为build5的52文件＝38业务JSON＋2完整bundle＋12报告，255生产输入／环境。
+本地交付回执（原回执 `outputs/checks/current/combat-local-publication.json` 已退出）确认15份正式输出按index最后写入并完整读回；正式index24,431,411字节等接受候选与功能基准。两个完整profile gzip已实际解压等同批完整bundle，料理及战斗各两个载荷实际解压成功。下一比较集为build5的52文件＝38业务JSON＋2完整bundle＋12报告，255生产输入／环境。
 
 唯一schema3工具已按原生Windows PowerShell5.1.26100.9711固定入口完成Plan、独立全范围before、一次Apply及预加载stdin独立after，均exit0。删除165目标／4,689文件／2,096,862,437字节，52保留／373保护、excluded0，残留／错误／缺失均0；12空、129单文件、24多文件目标的统计已独立核对。缓存外19项为9份替代源码／缓存／诊断、已合并的方案review及9份同用途结果；旧日志与截图未归档。删除后.build物理恰52文件／40JSON，正式24,431,411字节、15输出、12内页、两完整gzip真解压、料理与战斗各2载荷及412证据引用闭合重新读回通过。255生产输入存在，510冻结副本与已删候选的绑定只继承删除前完整实读，不虚称删除后重读。清单与独立复核（当时输出：`outputs/checks/current/cleanup-verification.json`）为当前结果；后续只保留明确消费者，下一接受批次整组替换52文件与功能基准。
 

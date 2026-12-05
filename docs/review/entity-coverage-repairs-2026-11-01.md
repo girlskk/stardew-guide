@@ -2,7 +2,6 @@
 
 > 类型：验收记录；适用：PC 与当时共同窄屏呈现；状态：按原批次保留；执行结果见正文。
 
-<!-- docs-evidence: {"../../outputs/checks/current/entity-coverage-repairs-browser.json":{"batch":"entity-details","startedAt":"2026-11-01T11:39:17.325Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\build-accepted","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\candidate-accepted\\index.html","/artifact/bytes":27911828},"../../outputs/checks/current/entity-coverage-repairs-performance-after.json":{"batch":"entity-coverage-repairs","startedAt":"2026-11-01T11:45:28.134Z","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\build-accepted","/artifact/path":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\candidate-accepted\\index.html","/artifact/bytes":27911828,"status":"passed"},"../../outputs/checks/current/entity-coverage-repairs-delivery.json":{"batch":"entity-coverage-repairs-2026-11-01","buildRoot":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\build-accepted","candidate":"C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\entity-coverage-repairs\\candidate-accepted\\index.html","status":"passed"}} -->
 
 保留用途：实体归属、设备获取与覆盖清单修复验收的当次需求、实施边界及执行限制。文中的版本、数量、“当前”和命令只对应所述批次；项目现在的状态见[项目状态](../status.md)，现役规则从[架构入口](../architecture/README.md)查询。
 
@@ -37,11 +36,11 @@
 
 最终注册检查（当时输出：`outputs/checks/current/entity-coverage-repairs-checks.json`）8项通过，包含同批输入、实际载荷、料理、战斗、页面和元数据；客户端及各领域/设备/来源的必要定点验证通过。构建边界45项通过；维护台账12组fixture通过。执行身份分别记录，不将重复或前置项相加成唯一测试总数。
 
-[实际浏览器](../../outputs/checks/current/entity-coverage-repairs-browser.json)在Windows Chrome156.0.8078.74完成file/HTTP×原版/Mod×PC1366×900/390×844触摸80项流程核对：76适用功能与4原版不适用确认，正常页面/控制台/请求错误0。181个物品逐ID实际公共查询、原八项跨provider、内部对象不可查询、来源停用恢复、设备渠道/制作/费用、材料历史返回、品质、生命周期及独立宿主均通过。PC和手机费用详情两幅真实截图经root逐张实看，关闭角、12,000齐币与正文可读；验收后原图按唯一清单退出，不承诺真机或其他浏览器。
+实际浏览器（原回执 `outputs/checks/current/entity-coverage-repairs-browser.json` 已退出）在Windows Chrome156.0.8078.74完成file/HTTP×原版/Mod×PC1366×900/390×844触摸80项流程核对：76适用功能与4原版不适用确认，正常页面/控制台/请求错误0。181个物品逐ID实际公共查询、原八项跨provider、内部对象不可查询、来源停用恢复、设备渠道/制作/费用、材料历史返回、品质、生命周期及独立宿主均通过。PC和手机费用详情两幅真实截图经root逐张实看，关闭角、12,000齐币与正文可读；验收后原图按唯一清单退出，不承诺真机或其他浏览器。
 
-性能before（当时输出：`outputs/checks/current/entity-coverage-repairs-performance-before.json`）保留上一接受测量的原执行身份，正式原字节相同后复用。[本批后测](../../outputs/checks/current/entity-coverage-repairs-performance-after.json)独占读取最终第三候选，8组40样本全部成功、三类错误0，median/max均通过原固定预算，同Chrome/CPU/方法/视口。未重测全站其他操作、未放宽预算；第一次性能命令误指不存在的本地依赖，在采样前停止，现役依赖发现后使用已安装Playwright1.62.1继续，未安装升级。
+性能before（当时输出：`outputs/checks/current/entity-coverage-repairs-performance-before.json`）保留上一接受测量的原执行身份，正式原字节相同后复用。本批后测（原回执 `outputs/checks/current/entity-coverage-repairs-performance-after.json` 已退出）独占读取最终第三候选，8组40样本全部成功、三类错误0，median/max均通过原固定预算，同Chrome/CPU/方法/视口。未重测全站其他操作、未放宽预算；第一次性能命令误指不存在的本地依赖，在采样前停止，现役依赖发现后使用已安装Playwright1.62.1继续，未安装升级。
 
-[本地交付](../../outputs/checks/current/entity-coverage-repairs-delivery.json)15输出全部读回，index最后；功能基准及两完整gzip推进并实际解压相等。正式严格校验（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）读取同一正式产物，38模型/12页/12报告/558当前冻结源、26破坏负例全部通过。无暂存、提交、推送或部署。
+本地交付（原回执 `outputs/checks/current/entity-coverage-repairs-delivery.json` 已退出）15输出全部读回，index最后；功能基准及两完整gzip推进并实际解压相等。正式严格校验（当时输出：`outputs/checks/current/architecture-semantics-validation.json`）读取同一正式产物，38模型/12页/12报告/558当前冻结源、26破坏负例全部通过。无暂存、提交、推送或部署。
 
 [现役覆盖清单](entity-coverage-inventory-2026-11-01.md)合同2已按正式接受回执更新：V1594/M3756、物品1385/3215、并集3757，内部对象0/1单列；归属分歧和未知具体Mod均0。设备制作和获取分开，本轮6/7均known；另9个原有部分资料项明确partial，不冒称整类完整。20类目标全集仍null；动物与设备公共桥接已登记，综合图鉴主页面仍未实现。
 

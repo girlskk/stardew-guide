@@ -1,13 +1,73 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><style>${theme_style}</style><meta name="viewport" content="width=device-width,initial-scale=1"><title>星露谷数据手册</title>
-<style>${base_style}${global_style}${layout_style}</style></head><body class="app-at-home">
-<header class="app-header"><div class="app-top"><div class="app-brand"><h1>星露谷数据手册</h1><a id="app-home-link" href="#/home">首页</a></div><nav id="app-module-navigation" class="app-domain" aria-label="资料分类">${module_navigation}</nav></div>
-<div class="app-mobile-bar"><button id="app-mobile-location" type="button" aria-haspopup="dialog" aria-controls="app-navigation-dialog" aria-expanded="false" hidden></button></div>
-<div class="app-settings"><div class="app-mod-control"><span>游戏环境</span><details id="app-mod-picker" class="app-mod-picker"><summary id="app-mod-summary" aria-label="游戏环境：选择显示的 Mod 内容">纯原版</summary><div class="app-mod-panel"><div class="app-mod-actions"><button id="app-mod-all" type="button">全选</button><button id="app-mod-none" type="button">仅原版</button><button id="app-mod-apply" type="button" disabled>应用</button></div><p id="app-mod-pending" role="status" hidden>关闭面板或点击“应用”后生效</p><p class="app-mod-base">原版内容始终保留</p><div id="app-mod-options"></div></div></details></div>${global_controls}</div>
-<p id="app-storage-status" role="status" hidden>游戏环境未保存；当前选择在关闭页面后可能丢失。</p></header><div class="app-workspace"><aside class="app-sidebar"><nav id="app-tabs" aria-label="查看内容"></nav></aside><main id="app-content"><section id="app-home" aria-labelledby="app-home-title"><div class="app-home-intro"><p class="app-home-eyebrow">STARDEW VALLEY</p><h2 id="app-home-title">今天想了解什么？</h2><p>从农场经营到战斗探索，选择一份资料开始查看。</p></div><div id="app-home-modules" class="app-home-modules">${module_cards}</div><p id="app-home-progress" role="status" aria-live="polite">已就绪 0 / 7 · 加载完成后即可进入</p></section><section id="app-catalogue" aria-label="综合图鉴" hidden></section><div id="app-loading" role="status" hidden><div style="text-align:center"><p id="app-loading-message">正在载入数据…</p><button id="app-load-retry" type="button" hidden>重试</button></div></div></main></div>
-<dialog data-guide-dialog-close="#app-navigation-close" id="app-navigation-dialog" class="app-navigation-dialog" aria-labelledby="app-navigation-title"><header><h2 id="app-navigation-title">切换子模块</h2><button id="app-navigation-close" type="button">关闭</button></header><nav id="app-mobile-navigation" aria-label="当前模块的子页面"></nav></dialog>
-<script id="app-payload" type="application/json">${payload}</script>
-${initial_page_templates}
-<script id="app-script">${scripts}</script>
-${page_templates}
-</body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <style>${theme_style}</style>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>星露谷数据手册</title>
+    <style>${base_style}${global_style}${layout_style}</style>
+  </head>
+  <body class="app-at-home">
+    <header class="app-header">
+      <div class="app-top">
+        <div class="app-brand">
+          <h1>星露谷数据手册</h1>
+          <a id="app-home-link" href="#/home">首页</a>
+        </div>
+        <nav id="app-module-navigation" class="app-domain" aria-label="资料分类">${module_navigation}</nav>
+      </div>
+      <div class="app-settings">
+        <div class="app-mod-control">
+          <span>游戏环境</span>
+
+          <details id="app-mod-picker" class="app-mod-picker">
+            <summary id="app-mod-summary" aria-label="游戏环境：选择显示的 Mod 内容">纯原版</summary>
+            <div class="app-mod-panel">
+              <div class="app-mod-actions">
+                <button id="app-mod-all" type="button">全选</button>
+                <button id="app-mod-none" type="button">仅原版</button>
+                <button id="app-mod-apply" type="button" disabled>应用</button>
+              </div>
+              <p id="app-mod-pending" role="status" hidden>关闭面板或点击“应用”后生效</p>
+              <p class="app-mod-base">原版内容始终保留</p>
+              <div id="app-mod-options"></div>
+            </div>
+          </details>
+        </div>
+        ${global_controls}
+      </div>
+      <p id="app-storage-status" role="status" hidden>游戏环境未保存；当前选择在关闭页面后可能丢失。</p>
+    </header>
+    <div class="app-workspace">
+      <aside class="app-sidebar">
+        <nav id="app-tabs" aria-label="查看内容"></nav>
+      </aside>
+
+      <main id="app-content">
+        <section id="app-home" aria-labelledby="app-home-title">
+          <div class="app-home-intro">
+            <p class="app-home-eyebrow">STARDEW VALLEY</p>
+            <h2 id="app-home-title">今天想了解什么？</h2>
+            <p>从农场经营到战斗探索，选择一份资料开始查看。</p>
+          </div>
+          <div id="app-home-modules" class="app-home-modules">${module_cards}</div>
+          <p id="app-home-progress" role="status" aria-live="polite">已就绪 0 / 7 · 可直接打开任一模块</p>
+        </section>
+
+        <section id="app-catalogue" aria-label="综合图鉴" hidden></section>
+        <div id="app-loading" role="status" hidden>
+          <div style="text-align:center">
+            <p id="app-loading-message">正在载入数据…</p>
+            <button id="app-load-retry" type="button" hidden>重试</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script id="app-payload" type="application/json">${payload}</script>
+    <script id="app-catalogue-data" type="application/json">${catalogue_payload}</script>
+    ${initial_page_templates}
+    <script id="app-script">${scripts}</script>
+    ${page_templates}
+  </body>
+</html>

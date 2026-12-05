@@ -53,17 +53,38 @@ export const cropSeasons: readonly CropSeason[] = [
   "winter",
 ];
 export const defaultsCropQuery: CropQuery = Object.freeze({
+  harvestType: "all",
   search: "",
   season: "all",
   contentPack: "all",
-  sort: "name",
+  sort: "price-desc",
 });
 
+export function normalizeHarvestType(value: unknown): CropQuery["harvestType"] {
+  return value === "single" || value === "repeat" ? value : "all";
+}
+
+export function matchesPlanting(
+  planting: CropPlanting,
+  { season, harvestType }: Pick<CropQuery, "season" | "harvestType">,
+) {
+  const type = (planting.regrowDays ?? 0) > 0 ? "repeat" : "single";
+  return (
+    (harvestType === "all" || harvestType === type) &&
+    (season === "all" ||
+      (season === "special"
+        ? planting.special
+        : planting.seasons.includes(season)))
+  );
+}
+
 export function normalizeCropQuery(value: unknown): CropQuery {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ...defaultsCropQuery };
+  }
   const input = value as Record<string, unknown>;
   return {
+    harvestType: normalizeHarvestType(input.harvestType),
     search: typeof input.search === "string" ? input.search : "",
     season:
       input.season === "special"
@@ -73,10 +94,7 @@ export function normalizeCropQuery(value: unknown): CropQuery {
       typeof input.contentPack === "string" && input.contentPack
         ? input.contentPack
         : "all",
-    sort:
-      input.sort === "price-desc" || input.sort === "price-asc"
-        ? input.sort
-        : "name",
+    sort: input.sort === "growth-asc" ? input.sort : "price-desc",
   };
 }
 
@@ -103,6 +121,23 @@ export function selectCropPrices(
   return crop.prices[cropConditions(professions).tiller ? 1 : 0];
 }
 
+/** Keep a quality when any of the visible planting paths can yield it. */
+export function cropQualityCells<T>(
+  plantings: readonly Pick<CropPlanting, "qualityMask">[],
+  values: readonly [T, T, T, T],
+): readonly [T | null, T | null, T | null, T | null] {
+  const available = plantings.reduce(
+    (mask, row) => mask | (row.qualityMask ?? 0),
+    0,
+  );
+  return [
+    available & 1 ? values[0] : null,
+    available & 2 ? values[1] : null,
+    available & 4 ? values[2] : null,
+    available & 8 ? values[3] : null,
+  ];
+}
+
 const paddyAppliedBit = 4;
 
 /** Python owns growth_calendar, including stage rounding and early harvest. */
@@ -115,12 +150,16 @@ export function selectCropGrowth(
   const fertilizer = fertilizers.find(
     (row) => row.id === settings.fertilizerId,
   );
-  if (!fertilizer) throw new Error("Unsupported current planting fertilizer");
+  if (!fertilizer) {
+    throw new Error("Unsupported current planting fertilizer");
+  }
   const f = planting.growth.axes.fertilizer.indexOf(fertilizer.speedScenarioId);
-  const a = cropConditions(professions).agriculturist ? 1 : 0,
-    p = settings.paddyWatered ? 1 : 0;
+  const a = cropConditions(professions).agriculturist ? 1 : 0;
+  const p = settings.paddyWatered ? 1 : 0;
   const cell = planting.growth.cells[f * 4 + a * 2 + p];
-  if (!cell) throw new Error("Missing current crop growth scenario");
+  if (!cell) {
+    throw new Error("Missing current crop growth scenario");
+  }
   return {
     days: cell[0],
     applied: {
@@ -162,10 +201,10 @@ export function summarizePlantingGrowth(
   const selected = plantings.map((row) =>
     selectCropGrowth(row, professions, settings, fertilizers),
   );
-  const days = selected.map((row) => row.days),
-    regrow = plantings.flatMap((row) =>
-      row.regrowDays === null ? [] : [row.regrowDays],
-    );
+  const days = selected.map((row) => row.days);
+  const regrow = plantings.flatMap((row) =>
+    row.regrowDays === null ? [] : [row.regrowDays],
+  );
   const effect = (key: keyof GrowthSelection["applied"]) => {
     const count = selected.filter((row) => row.applied[key]).length;
     return { active: count > 0, partial: count > 0 && count < selected.length };
@@ -206,50 +245,63 @@ export function queryCrops(
   query: CropQuery,
   professions: ProfessionSelections,
   pinnedIds: readonly string[],
+  plantingSettings: PlantingSettings,
 ): CropListResult {
   const search = query.search.trim().toLocaleLowerCase("zh-CN");
   const pins = new Set(pinnedIds);
   const entries = profile.crops
     .filter((crop) => {
-      if (crop.categoryId === -80) return false;
-      if (query.contentPack !== "all" && crop.contentPack !== query.contentPack)
+      if (crop.categoryId === -80) {
         return false;
-      const season = query.season;
+      }
       if (
-        season !== "all" &&
-        !crop.plantings.some((planting) =>
-          season === "special"
-            ? planting.special
-            : planting.seasons.includes(season),
-        )
-      )
+        query.contentPack !== "all" &&
+        crop.contentPack !== query.contentPack
+      ) {
         return false;
-      return (
+      }
+      const matches = (part: string) =>
+        part.toLocaleLowerCase("zh-CN").includes(search);
+      const cropMatches =
         !search ||
-        [
-          crop.name,
-          crop.en,
-          crop.id,
-          cropEntityId(crop),
-          ...crop.plantings.flatMap((planting) => [
-            planting.seed.name,
-            planting.seed.en,
-            planting.seed.id,
-            `(O)${planting.seed.id}`,
-          ]),
-        ].some((part) => part.toLocaleLowerCase("zh-CN").includes(search))
+        [crop.name, crop.en, crop.id, cropEntityId(crop)].some(matches);
+      return crop.plantings.some(
+        (planting) =>
+          matchesPlanting(planting, query) &&
+          (cropMatches ||
+            [
+              planting.seed.name,
+              planting.seed.en,
+              planting.seed.id,
+              `(O)${planting.seed.id}`,
+            ].some(matches)),
       );
     })
-    .map((crop) => ({ crop, price: selectCropPrices(crop, professions)[0] }));
+    .map((crop) => ({
+      crop,
+      price: selectCropPrices(crop, professions)[0],
+      minimumDays:
+        query.sort === "growth-asc"
+          ? Math.min(
+              ...crop.plantings.map(
+                (planting) =>
+                  selectCropGrowth(
+                    planting,
+                    professions,
+                    plantingSettings,
+                    profile.fertilizers,
+                  ).days,
+              ),
+            )
+          : 0,
+    }));
   entries.sort((left, right) => {
-    const priceOrder =
-      query.sort === "price-desc"
-        ? right.price - left.price
-        : query.sort === "price-asc"
-          ? left.price - right.price
-          : 0;
+    const order =
+      query.sort === "growth-asc"
+        ? left.minimumDays - right.minimumDays
+        : right.price - left.price;
     return (
-      priceOrder ||
+      order ||
       left.crop.name.localeCompare(right.crop.name, "zh-CN") ||
       left.crop.id.localeCompare(right.crop.id)
     );

@@ -1,4 +1,9 @@
-import { parseCropFertilizers, parseCropGrowth } from "../crops/validation";
+import {
+  parseCropFertilizers,
+  parseCropGrowth,
+  parseCropQualityMask,
+  parseSeedOffer,
+} from "../crops/validation";
 import { isPlantIdentity } from "./catalogue";
 import type {
   MobilePlantsData,
@@ -63,11 +68,15 @@ function list<T>(
     : fail(path);
 }
 function unique<T>(values: readonly T[], path: string): void {
-  if (new Set(values).size !== values.length) fail(path);
+  if (new Set(values).size !== values.length) {
+    fail(path);
+  }
 }
 function texts(value: unknown, path: string, nonempty = false): string[] {
   const result = list(value, path, (entry, p) => text(entry, p, true));
-  if (nonempty && !result.length) fail(path);
+  if (nonempty && !result.length) {
+    fail(path);
+  }
   return result;
 }
 function refs(value: unknown, path: string): void {
@@ -92,8 +101,9 @@ function icon(value: unknown, path: string, profile: string): void {
     (typeof value !== "string" ||
       !new RegExp(`^plants/${profile}/[A-Za-z0-9_.%~-]+\\.png$`).test(value) ||
       value.includes(".."))
-  )
+  ) {
     fail(path);
+  }
 }
 function seasons(value: unknown, path: string): void {
   const result = list(value, path, (item, p) =>
@@ -103,7 +113,9 @@ function seasons(value: unknown, path: string): void {
 }
 function quality(value: unknown, path: string, minimum = -Infinity): void {
   const result = list(value, path, (item, p) => integer(item, p, minimum));
-  if (result.length !== 4) fail(path);
+  if (result.length !== 4) {
+    fail(path);
+  }
 }
 function dependencies(
   value: unknown,
@@ -112,7 +124,11 @@ function dependencies(
 ): void {
   const result = texts(value, path);
   unique(result, path);
-  for (const item of result) if (!packs.has(item)) fail(path);
+  for (const item of result) {
+    if (!packs.has(item)) {
+      fail(path);
+    }
+  }
 }
 function item(
   value: unknown,
@@ -124,7 +140,9 @@ function item(
   oid(data.id, path + ".id");
   text(data.name, path + ".name", true);
   nullableText(data.en, path + ".en");
-  if (!packs.has(text(data.contentPack, path + ".contentPack"))) fail(path);
+  if (!packs.has(text(data.contentPack, path + ".contentPack"))) {
+    fail(path);
+  }
   icon(data.icon, path + ".icon", profile);
   text(data.description, path + ".description");
   integer(data.categoryId, path + ".categoryId");
@@ -135,12 +153,15 @@ function item(
     oneOf(row.kind, ["flower", "herb"], p);
     dependencies(row.requires, p + ".requires", packs);
     refs(row.sourceRefs, p + ".sourceRefs");
-    if (row.kind === "flower" && data.categoryId !== -80) fail(p);
+    if (row.kind === "flower" && data.categoryId !== -80) {
+      fail(p);
+    }
     return row.kind;
   });
   const prices = record(data.prices, path + ".prices");
-  for (const key of ["none", "tiller", "bear", "tillerBear"])
+  for (const key of ["none", "tiller", "bear", "tillerBear"]) {
     quality(prices[key], path + ".prices." + key, 0);
+  }
   if (data.restoration !== null) {
     const food = record(data.restoration, path + ".restoration");
     quality(food.energy, path + ".energy");
@@ -156,7 +177,9 @@ function item(
     }
     const duration = record(buff.duration, p);
     oneOf(duration.kind, ["day", "timed", "none"], p);
-    if (duration.milliseconds !== null) number(duration.milliseconds, p, 0);
+    if (duration.milliseconds !== null) {
+      number(duration.milliseconds, p, 0);
+    }
     const regen = record(buff.regen, p);
     number(regen.healthPerSecond, p);
     number(regen.energyPerSecond, p);
@@ -179,13 +202,16 @@ function item(
         parseCropGrowth(row.growth, p + ".growth");
         nullableInteger(row.regrowDays, p, 1);
         nullableInteger(row.harvestExperience, p);
+        parseCropQualityMask(row.qualityMask, p + ".qualityMask");
         boolean(row.sickle, p);
         boolean(row.trellis, p);
         return row.id;
       },
     );
     unique(plantings, path + ".annual.plantings");
-    if (!plantings.length) fail(path + ".annual");
+    if (!plantings.length) {
+      fail(path + ".annual");
+    }
   }
   if (data.forage !== null) {
     const forage = record(data.forage, path + ".forage");
@@ -208,7 +234,9 @@ function item(
   const detail = record(data.detail, path + ".detail");
   oneOf(detail.kind, ["crop", "forage", "plant-item"], path + ".detail.kind");
   oid(detail.id, path + ".detail.id");
-  if (detail.id !== data.id) fail(path + ".detail.id");
+  if (detail.id !== data.id) {
+    fail(path + ".detail.id");
+  }
   return data as unknown as PlantItem;
 }
 function plant(
@@ -218,7 +246,9 @@ function plant(
   packs: ReadonlySet<string>,
 ): WoodyPlant {
   const data = record(value, path);
-  if (!isPlantIdentity(data.id)) fail(path + ".id");
+  if (!isPlantIdentity(data.id)) {
+    fail(path + ".id");
+  }
   text(data.nativeId, path + ".nativeId", true);
   const kind = oneOf(
     data.kind,
@@ -231,12 +261,15 @@ function plant(
       !Array.isArray(native) ||
       native[1] !== kind ||
       native[2] !== data.nativeId
-    )
+    ) {
       fail(path + ".id");
+    }
   }
   text(data.name, path + ".name", true);
   nullableText(data.en, path);
-  if (!packs.has(text(data.contentPack, path))) fail(path);
+  if (!packs.has(text(data.contentPack, path))) {
+    fail(path);
+  }
   dependencies(data.requires, path, packs);
   icon(data.icon, path + ".icon", profile);
   text(data.description, path);
@@ -251,8 +284,9 @@ function plant(
     path,
   );
   nullableInteger(growth.days, path, 1);
-  if ((growthKind === "fixed") !== (growth.days !== null))
+  if ((growthKind === "fixed") !== (growth.days !== null)) {
     fail(path + ".growth.days");
+  }
   probability(growth.growthChance, path);
   probability(growth.fertilizedGrowthChance, path);
   oneOf(
@@ -270,18 +304,25 @@ function plant(
       text(row.id, p, true);
       const items = list(row.itemIds, p + ".itemIds", oid);
       unique(items, p);
-      if (!items.length) fail(p);
-      const min = nullableInteger(row.minCount, p),
-        max = nullableInteger(row.maxCount, p);
-      if (min !== null && max !== null && min > max) fail(p);
+      if (!items.length) {
+        fail(p);
+      }
+      const min = nullableInteger(row.minCount, p);
+      const max = nullableInteger(row.maxCount, p);
+      if (min !== null && max !== null && min > max) {
+        fail(p);
+      }
       probability(row.chance, p);
       seasons(row.seasons, p);
       if (row.dates !== null) {
         const dates = list(row.dates, p, (val, at) => integer(val, at, 1));
         unique(dates, p);
-        if (dates.some((day) => day > 28)) fail(p);
+        if (dates.some((day) => day > 28)) {
+          fail(p);
+        }
       }
       nullableInteger(row.intervalDays, p, 1);
+      parseCropQualityMask(row.qualityMask, p + ".qualityMask");
       text(row.qualityText, p);
       texts(row.conditions, p);
       texts(row.notes, p);
@@ -293,8 +334,38 @@ function plant(
   unique(productionIds, path + ".production");
   const acquisition = record(data.acquisition, path + ".acquisition");
   oneOf(acquisition.coverage, ["known", "partial", "unknown"], path);
-  text(acquisition.summary, path);
-  text(acquisition.detail, path);
+  const methodIds = list(
+    acquisition.methods,
+    path + ".acquisition.methods",
+    (value, at) => {
+      const method = record(value, at);
+      const mode = oneOf(
+        method.mode,
+        ["method", "shop-access", "shop-alternative"],
+        at,
+      );
+      const shopId = nullableText(method.shopId, at);
+      if ((mode === "method") !== (shopId === null)) {
+        fail(at);
+      }
+      text(method.label, at, true);
+      const cost = nullableText(method.cost, at);
+      texts(method.notes, at, cost === null);
+      dependencies(method.contentPacks, at, packs);
+      return text(method.id, at, true);
+    },
+  );
+  unique(methodIds, path + ".acquisition.methods");
+  const offerIds = list(
+    acquisition.offers,
+    path + ".acquisition.offers",
+    (value, at) => {
+      const offer = parseSeedOffer(value, at);
+      dependencies(offer.contentPacks, at, packs);
+      return offer.id;
+    },
+  );
+  unique(offerIds, path + ".acquisition.offers");
   refs(acquisition.sourceRefs, path);
   return data as unknown as WoodyPlant;
 }
@@ -303,7 +374,9 @@ function profile(
   name: "vanilla" | "modded",
 ): MobilePlantsProfile {
   const data = record(value, name);
-  if (data.profile !== name) fail(name);
+  if (data.profile !== name) {
+    fail(name);
+  }
   const provenance = record(data.provenance, name);
   text(provenance.sourceId, name, true);
   text(provenance.gameVersion, name, true);
@@ -313,7 +386,9 @@ function profile(
     return text(pack.id, path, true);
   });
   unique(packs, name);
-  if (!packs.includes("V")) fail(name);
+  if (!packs.includes("V")) {
+    fail(name);
+  }
   const allowed = new Set(packs);
   parseCropFertilizers(data.fertilizers, name + ".fertilizers");
   const items = list(data.items, name + ".items", (entry, p) =>
@@ -333,27 +408,42 @@ function profile(
   const itemIds = new Set(items.map((item) => item.id));
   const plantIds = new Set(plants.map((plant) => plant.id));
   for (const item of items) {
-    if (item.producerIds.some((id) => !plantIds.has(id)))
+    if (item.producerIds.some((id) => !plantIds.has(id))) {
       fail(name + ".producerIds");
-    for (const row of item.annual?.plantings ?? [])
-      if (!itemIds.has(row.seedId)) fail(name + ".seedId");
+    }
+    for (const row of item.annual?.plantings ?? []) {
+      if (!itemIds.has(row.seedId)) {
+        fail(name + ".seedId");
+      }
+    }
   }
   for (const plant of plants) {
-    for (const id of plant.seedItemIds)
-      if (!itemIds.has(id)) fail(name + ".seedItemIds");
-    for (const rule of plant.production)
-      for (const id of rule.itemIds)
-        if (!itemIds.has(id)) fail(name + ".production.itemIds");
+    for (const id of plant.seedItemIds) {
+      if (!itemIds.has(id)) {
+        fail(name + ".seedItemIds");
+      }
+    }
+    for (const rule of plant.production) {
+      for (const id of rule.itemIds) {
+        if (!itemIds.has(id)) {
+          fail(name + ".production.itemIds");
+        }
+      }
+    }
   }
   const coverage = record(data.coverage, name);
-  if (coverage.kind !== "partial") fail(name);
+  if (coverage.kind !== "partial") {
+    fail(name);
+  }
   texts(coverage.notes, name);
   refs(coverage.sourceRefs, name);
   return data as unknown as MobilePlantsProfile;
 }
 export function parseMobilePlantsData(value: unknown): MobilePlantsData {
   const data = record(value, "data");
-  if (data.schemaVersion !== 1) fail("schemaVersion");
+  if (Object.keys(data).length !== 1) {
+    fail("data");
+  }
   const profiles = record(data.profiles, "profiles");
   profile(profiles.vanilla, "vanilla");
   profile(profiles.modded, "modded");

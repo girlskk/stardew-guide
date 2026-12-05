@@ -37,7 +37,7 @@
 }
 
 .professionIndicator {
-  border: 1px solid;
+  border: 1px solid transparent;
   border-radius: 10px;
   padding: 4px 10px;
   font-size: 23px;
@@ -46,13 +46,11 @@
 }
 
 .professionActive {
-  border-color: #a9d8b9;
   background: #e1f3e6;
   color: #247543;
 }
 
 .professionInactive {
-  border-color: #e3e6e3;
   background: #f3f4f2;
   color: #8d968e;
 }
@@ -69,6 +67,7 @@
 }
 
 .qualityHeader {
+  align-self: start;
   text-align: center;
   min-width: 0;
 }
@@ -126,14 +125,6 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.priceFootnote {
-  display: block;
-  margin-top: 12px;
-  color: #7c8877;
-  font-size: 21px;
-  text-align: center;
-}
-
 .availabilityNote {
   display: block;
   color: #8d8065;

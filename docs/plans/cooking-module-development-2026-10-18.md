@@ -169,7 +169,7 @@
 - 无新 Buff 的普通消费不主动清空 food／drink；明确消除状态、传送等专属行为另按其规则执行。
 - Data/Objects.Duration 是游戏原始时长参数，经过游戏换算才成为毫秒；Data/Buffs.Duration 已为毫秒。品质倍率与外引 Buff 的覆盖关系分别处理，不能给所有特殊效果统一乘倍率。
 
-主要现役证据：[Object.cs 的消费效果](../../data_sources/semantic-evidence/game/Object.cs)、[物品上下文标签](../../data_sources/semantic-evidence/game/ItemContextTagManager.cs)、[矿井特殊效果](../../data_sources/semantic-evidence/game/MineShaft.cs)，以及当前来源包中登记的消费规则。具体核对入口为 Object.GetFoodOrDrinkBuffs／TryCreateBuffsFromData、Farmer.doneEating、BuffManager.Apply／GetValues、SpaceCore.SkillBuffPatcher 和 SkillBuff.OnAdded／OnRemoved。各入口按真实版本和用途登记，不通过替换函数源码字符串接入业务逻辑。
+主要现役证据：[Object.cs 的消费效果](../../data_sources/semantics/game/Object.cs)、[物品上下文标签](../../data_sources/semantics/game/ItemContextTagManager.cs)、[矿井特殊效果](../../data_sources/semantics/game/MineShaft.cs)，以及当前来源包中登记的消费规则。具体核对入口为 Object.GetFoodOrDrinkBuffs／TryCreateBuffsFromData、Farmer.doneEating、BuffManager.Apply／GetValues、SpaceCore.SkillBuffPatcher 和 SkillBuff.OnAdded／OnRemoved。各入口按真实版本和用途登记，不通过替换函数源码字符串接入业务逻辑。
 
 ### 6.2 当前 43 项药剂／药用物品的分组
 
@@ -201,7 +201,7 @@ ObjectExtensionData 还明确覆盖：冈纳的古怪药剂生命恢复 -25，�
 
 墨汁意面 921 同时携带普通 food 和独立 28。后吃新的 food 只能按实际身份替换其普通效果，不能顺便清掉 28；加入墨汁意面也不能只提取免疫而忽略它同时应用的普通效果。
 
-当前乳品合法品质与结构化获取字段按[实体详情契约](../architecture/entity-details.md#玩家可读获取记录当前facet9)维护。
+当前乳品合法品质与结构化获取字段按[实体详情契约](../architecture/entity-details.md#玩家可读获取记录)维护。
 
 ## 7. 原方案数据契约
 

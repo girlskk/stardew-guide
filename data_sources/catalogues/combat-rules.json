@@ -1,0 +1,1898 @@
+{
+  "schemaVersion": 1,
+  "packageId": "public-data",
+  "evidenceGroup": "rules",
+  "entries": [
+    {
+      "id": "combat.rules.vanilla.Data.Monsters",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Data_Monsters.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Data_Monsters",
+      "assetRef": {
+        "id": "Data/Monsters",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Data.Locations",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Data_Locations.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Data_Locations",
+      "assetRef": {
+        "id": "Data/Locations",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Data.MonsterSlayerQuests",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Data_MonsterSlayerQuests.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Data_MonsterSlayerQuests",
+      "assetRef": {
+        "id": "Data/MonsterSlayerQuests",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Strings.Locations",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Strings_Locations.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Strings_Locations",
+      "assetRef": {
+        "id": "Strings/Locations",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Strings.EnchantmentNames",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Strings_EnchantmentNames.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Strings_EnchantmentNames",
+      "assetRef": {
+        "id": "Strings/EnchantmentNames",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Data.Machines",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Data_Machines.json",
+        "sourceModifiedAt": "2026-10-25T13:23:21+08:00"
+      },
+      "key": "game/Data_Machines",
+      "assetRef": {
+        "id": "Data/Machines",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Data.Monsters.zh-CN",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Data_Monsters.zh-CN.json",
+        "sourceModifiedAt": "2026-10-25T13:33:57+08:00"
+      },
+      "key": "game/Data_Monsters.zh-CN",
+      "assetRef": {
+        "id": "Data/Monsters.zh-CN",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Strings.Locations.zh-CN",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Strings_Locations.zh-CN.json",
+        "sourceModifiedAt": "2026-10-25T13:33:57+08:00"
+      },
+      "key": "game/Strings_Locations.zh-CN",
+      "assetRef": {
+        "id": "Strings/Locations.zh-CN",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.vanilla.Strings.EnchantmentNames.zh-CN",
+      "consumer": "combat_rules vanilla facts",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "sourcePath": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\rules-vanilla\\Strings_EnchantmentNames.zh-CN.json",
+        "sourceModifiedAt": "2026-10-25T13:33:57+08:00"
+      },
+      "key": "game/Strings_EnchantmentNames.zh-CN",
+      "assetRef": {
+        "id": "Strings/EnchantmentNames.zh-CN",
+        "origin": "game"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.Data.Monsters",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Monsters.json",
+        "sourceModifiedAt": "2026-10-25T11:46:15+08:00"
+      },
+      "key": "content/Data_Monsters",
+      "assetRef": {
+        "id": "Data/Monsters",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.Data.Locations",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Locations.json",
+        "sourceModifiedAt": "2026-10-25T11:46:15+08:00"
+      },
+      "key": "content/Data_Locations",
+      "assetRef": {
+        "id": "Data/Locations",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.Data.MonsterSlayerQuests",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_MonsterSlayerQuests.json",
+        "sourceModifiedAt": "2026-10-25T11:46:15+08:00"
+      },
+      "key": "content/Data_MonsterSlayerQuests",
+      "assetRef": {
+        "id": "Data/MonsterSlayerQuests",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.spacechase0.SpaceCore.SpawnableDefinitions",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\spacechase0.SpaceCore_SpawnableDefinitions.json",
+        "sourceModifiedAt": "2026-10-25T12:01:00+08:00"
+      },
+      "key": "content/spacechase0.SpaceCore_SpawnableDefinitions",
+      "assetRef": {
+        "id": "spacechase0.SpaceCore/SpawnableDefinitions",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.spacechase0.SpaceCore.SpawningGroups",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\spacechase0.SpaceCore_SpawningGroups.json",
+        "sourceModifiedAt": "2026-10-25T12:01:00+08:00"
+      },
+      "key": "content/spacechase0.SpaceCore_SpawningGroups",
+      "assetRef": {
+        "id": "spacechase0.SpaceCore/SpawningGroups",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.spacechase0.SpaceCore.Dungeons",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\spacechase0.SpaceCore_Dungeons.json",
+        "sourceModifiedAt": "2026-10-25T12:01:00+08:00"
+      },
+      "key": "content/spacechase0.SpaceCore_Dungeons",
+      "assetRef": {
+        "id": "spacechase0.SpaceCore/Dungeons",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.runtime.Data.TriggerActions",
+      "consumer": "combat_rules runtime facts",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_TriggerActions.json",
+        "sourceModifiedAt": "2026-10-25T12:01:00+08:00"
+      },
+      "key": "content/Data_TriggerActions",
+      "assetRef": {
+        "id": "Data/TriggerActions",
+        "origin": "content"
+      }
+    },
+    {
+      "id": "combat.rules.semantic.MineShaft.Combat",
+      "path": "semantics/game/MineShaft.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\MineShaft.cs",
+        "consumedMembers": [
+          "getMonsterForThisLevel",
+          "BuffMonsterIfNecessary",
+          "getMineArea",
+          "populateLevel",
+          "spawnFlyingMonsterOffScreen",
+          "checkForBuriedItem",
+          "monsterDrop",
+          "getSpecialItemForThisMineLevel",
+          "getTreasureRoomItem"
+        ]
+      },
+      "key": "semantic/game/MineShaft.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.GameLocation.Combat",
+      "path": "semantics/game/GameLocation.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\GameLocation.cs",
+        "consumedMembers": [
+          "monsterDrop",
+          "onMonsterKilled",
+          "performTenMinuteUpdate",
+          "setUpLocationSpecificFlair",
+          "digUpArtifactSpot",
+          "checkForBuriedItem"
+        ]
+      },
+      "key": "semantic/game/GameLocation.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.Object.Combat",
+      "path": "semantics/game/Object.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\Object.cs",
+        "consumedMembers": [
+          "OutputAnvil"
+        ]
+      },
+      "key": "semantic/game/Object.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.FarmAnimal.Combat",
+      "path": "semantics/game/FarmAnimal.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\FarmAnimal.cs",
+        "consumedMembers": [
+          "DigUpProduce"
+        ]
+      },
+      "key": "semantic/game/FarmAnimal.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.FishingRod.Combat",
+      "path": "semantics/game/FishingRod.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\FishingRod.cs",
+        "consumedMembers": [
+          "doDoneFishing",
+          "tickUpdate"
+        ]
+      },
+      "key": "semantic/game/FishingRod.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.ItemQueryResolver.Combat",
+      "path": "semantics/game/ItemQueryResolver.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\ItemQueryResolver.cs",
+        "consumedMembers": [
+          "RANDOM_ARTIFACT_FOR_DIG_SPOT"
+        ]
+      },
+      "key": "semantic/game/ItemQueryResolver.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.Utility.Combat",
+      "path": "semantics/game/Utility.Combat.cs",
+      "consumer": "combat_rules native generation, kill, and forge qualification",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "registeredSemanticSource": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\Utility.cs",
+        "consumedMembers": [
+          "trySpawnRareObject",
+          "getRandomCosmeticItem",
+          "tryRollMysteryBox"
+        ]
+      },
+      "key": "semantic/game/Utility.Combat.cs"
+    },
+    {
+      "id": "combat.rules.semantic.MeleeWeapon.Forge",
+      "path": "semantics/game/MeleeWeapon.Forge.cs",
+      "consumer": "combat_rules full forge qualifications, innate groups, transformation and appearance",
+      "sourceVersion": "1.6.15.24356",
+      "captureContext": {
+        "selectedNativeType": "StardewValley.Tools.MeleeWeapon",
+        "decompiler": "ilspycmd 8.2.0.7535"
+      },
+      "key": "semantic/game/MeleeWeapon.Forge.cs"
+    },
+    {
+      "id": "combat.rules.author.sns-dungeon",
+      "path": "facts/rules/raw/authors/sns-dungeon.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "DN.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Dungeon.json",
+        "sourceModifiedAt": "2025-12-06T00:11:22+08:00"
+      },
+      "key": "authors/sns-dungeon"
+    },
+    {
+      "id": "combat.rules.author.sns-arsenal",
+      "path": "facts/rules/raw/authors/sns-arsenal.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "DN.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Arsenal.json",
+        "sourceModifiedAt": "2025-12-06T00:11:24+08:00"
+      },
+      "key": "authors/sns-arsenal"
+    },
+    {
+      "id": "combat.rules.author.sns-smapi-config",
+      "path": "facts/rules/raw/authors/sns-smapi-config.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "KCC.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\config.json",
+        "sourceModifiedAt": "2026-10-25T11:23:44+08:00"
+      },
+      "key": "authors/sns-smapi-config"
+    },
+    {
+      "id": "combat.rules.author.sns-cp-config",
+      "path": "facts/rules/raw/authors/sns-cp-config.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "DN.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\config.json",
+        "sourceModifiedAt": "2026-10-25T11:23:48+08:00"
+      },
+      "key": "authors/sns-cp-config"
+    },
+    {
+      "id": "combat.rules.author.sns-smapi-manifest",
+      "path": "facts/rules/raw/authors/sns-smapi-manifest.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "KCC.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\manifest.json",
+        "sourceModifiedAt": "2025-12-06T00:13:24+08:00"
+      },
+      "key": "authors/sns-smapi-manifest"
+    },
+    {
+      "id": "combat.rules.author.sns-cp-manifest",
+      "path": "facts/rules/raw/authors/sns-cp-manifest.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "DN.SnS@2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\manifest.json",
+        "sourceModifiedAt": "2025-12-06T00:13:13+08:00"
+      },
+      "key": "authors/sns-cp-manifest"
+    },
+    {
+      "id": "combat.rules.author.ftm-sve",
+      "path": "facts/rules/raw/authors/ftm-sve.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "FlashShifter.SVE-FTM@1.15.11",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[FTM] Stardew Valley Expanded\\content.json",
+        "sourceModifiedAt": "2026-10-25T11:25:26+08:00"
+      },
+      "key": "authors/ftm-sve"
+    },
+    {
+      "id": "combat.rules.author.ftm-rsv",
+      "path": "facts/rules/raw/authors/ftm-rsv.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "Rafseazz.RSVFTM@2.5.17",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[FTM] Ridgeside Village\\content.json",
+        "sourceModifiedAt": "2026-10-25T11:25:26+08:00"
+      },
+      "key": "authors/ftm-rsv"
+    },
+    {
+      "id": "combat.rules.author.ftm-manifest",
+      "path": "facts/rules/raw/authors/ftm-manifest.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "Esca.FarmTypeManager@1.26.1",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\FarmTypeManager\\manifest.json",
+        "sourceModifiedAt": "2025-11-14T11:32:30+08:00"
+      },
+      "key": "authors/ftm-manifest"
+    },
+    {
+      "id": "combat.rules.author.spacecore-manifest",
+      "path": "facts/rules/raw/authors/spacecore-manifest.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "spacechase0.SpaceCore@1.28.4",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\SpaceCore\\manifest.json",
+        "sourceModifiedAt": "2025-10-19T10:25:52+08:00"
+      },
+      "key": "authors/spacecore-manifest"
+    },
+    {
+      "id": "combat.rules.author.sve-monsters",
+      "path": "facts/rules/raw/authors/sve-monsters.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "FlashShifter.StardewValleyExpandedCP@1.15.11",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Other\\Monsters.json",
+        "sourceModifiedAt": "2025-03-15T09:22:25+08:00"
+      },
+      "key": "authors/sve-monsters"
+    },
+    {
+      "id": "combat.rules.author.sve-shadow-peace",
+      "path": "facts/rules/raw/authors/sve-shadow-peace.json",
+      "consumer": "combat_rules author conditions",
+      "sourceVersion": "FlashShifter.StardewValleyExpandedCP@1.15.11",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Krobus.json",
+        "sourceModifiedAt": "2025-03-15T09:22:24+08:00"
+      },
+      "key": "authors/sve-shadow-peace"
+    },
+    {
+      "id": "combat.rules.author.sns-i18n-default",
+      "path": "facts/rules/raw/authors/sns-i18n-default.json",
+      "consumer": "combat skill and operation display resources",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\i18n\\default.json",
+        "sourceModifiedAt": "2025-12-06T00:11:24+08:00"
+      },
+      "key": "authors/sns-i18n-default"
+    },
+    {
+      "id": "combat.rules.author.sns-i18n-zh",
+      "path": "facts/rules/raw/authors/sns-i18n-zh.json",
+      "consumer": "combat skill and operation display resources",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\i18n\\zh.json",
+        "sourceModifiedAt": "2026-08-08T12:40:39+08:00"
+      },
+      "key": "authors/sns-i18n-zh"
+    },
+    {
+      "id": "combat.rules.author.sns-handbook-default",
+      "path": "facts/rules/raw/authors/sns-handbook-default.json",
+      "consumer": "combat skills full author explanations",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\i18n\\default\\Handbook.json",
+        "sourceModifiedAt": "2025-12-06T00:11:24+08:00"
+      },
+      "key": "authors/sns-handbook-default"
+    },
+    {
+      "id": "combat.rules.author.sns-handbook-zh",
+      "path": "facts/rules/raw/authors/sns-handbook-zh.json",
+      "consumer": "combat skills full author explanations",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\i18n\\zh\\Handbook.json",
+        "sourceModifiedAt": "2026-08-11T09:20:32+08:00"
+      },
+      "key": "authors/sns-handbook-zh"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Debris",
+      "path": "semantics/game/StardewValley.Debris.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Debris.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.AmethystEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.AmethystEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.AmethystEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.AquamarineEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.AquamarineEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.AquamarineEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.ArchaeologistEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.ArchaeologistEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.ArchaeologistEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.ArtfulEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.ArtfulEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.ArtfulEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.AttackEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.AttackEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.AttackEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.AutoHookEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.AutoHookEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.AutoHookEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.AxeEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.AxeEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.AxeEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.BaseEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.BaseEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.BaseEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.BaseWeaponEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.BaseWeaponEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.BaseWeaponEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.BottomlessEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.BottomlessEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.BottomlessEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.BugKillerEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.BugKillerEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.BugKillerEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.CritEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.CritEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.CritEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.CritPowerEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.CritPowerEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.CritPowerEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.CrusaderEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.CrusaderEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.CrusaderEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.DefenseEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.DefenseEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.DefenseEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.DiamondEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.DiamondEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.DiamondEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.EfficientToolEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.EfficientToolEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.EfficientToolEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.EmeraldEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.EmeraldEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.EmeraldEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.FisherEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.FisherEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.FisherEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.FishingRodEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.FishingRodEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.FishingRodEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.GalaxySoulEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.GalaxySoulEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.GalaxySoulEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.GenerousEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.GenerousEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.GenerousEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.HaymakerEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.HaymakerEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.HaymakerEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.HoeEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.HoeEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.HoeEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.JadeEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.JadeEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.JadeEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.LightweightEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.LightweightEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.LightweightEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.MasterEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.MasterEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.MasterEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.PowerfulEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.PowerfulEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.PowerfulEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.PreservingEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.PreservingEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.PreservingEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.ReachingToolEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.ReachingToolEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.ReachingToolEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.RubyEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.RubyEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.RubyEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.ShavingEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.ShavingEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.ShavingEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.SlimeGathererEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.SlimeGathererEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.SlimeGathererEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.SlimeSlayerEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.SlimeSlayerEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.SlimeSlayerEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.SwiftToolEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.SwiftToolEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.SwiftToolEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.TopazEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.TopazEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.TopazEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.VampiricEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.VampiricEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.VampiricEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.WateringCanEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.WateringCanEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.WateringCanEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Enchantments.WeaponSpeedEnchantment",
+      "path": "semantics/game/StardewValley.Enchantments.WeaponSpeedEnchantment.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Enchantments.WeaponSpeedEnchantment.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Farm",
+      "path": "semantics/game/StardewValley.Farm.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Farm.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.BugLand",
+      "path": "semantics/game/StardewValley.Locations.BugLand.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.BugLand.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.IslandSecret",
+      "path": "semantics/game/StardewValley.Locations.IslandSecret.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.IslandSecret.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.IslandWest",
+      "path": "semantics/game/StardewValley.Locations.IslandWest.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.IslandWest.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.Summit",
+      "path": "semantics/game/StardewValley.Locations.Summit.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.Summit.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.VolcanoDungeon",
+      "path": "semantics/game/StardewValley.Locations.VolcanoDungeon.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.VolcanoDungeon.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Locations.Woods",
+      "path": "semantics/game/StardewValley.Locations.Woods.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Locations.Woods.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Menus.ForgeMenu",
+      "path": "semantics/game/StardewValley.Menus.ForgeMenu.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Menus.ForgeMenu.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Bat",
+      "path": "semantics/game/StardewValley.Monsters.Bat.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Bat.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.BigSlime",
+      "path": "semantics/game/StardewValley.Monsters.BigSlime.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.BigSlime.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Bug",
+      "path": "semantics/game/StardewValley.Monsters.Bug.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Bug.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.DinoMonster",
+      "path": "semantics/game/StardewValley.Monsters.DinoMonster.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.DinoMonster.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Duggy",
+      "path": "semantics/game/StardewValley.Monsters.Duggy.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Duggy.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Ghost",
+      "path": "semantics/game/StardewValley.Monsters.Ghost.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Ghost.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.GreenSlime",
+      "path": "semantics/game/StardewValley.Monsters.GreenSlime.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.GreenSlime.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Grub",
+      "path": "semantics/game/StardewValley.Monsters.Grub.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Grub.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.HotHead",
+      "path": "semantics/game/StardewValley.Monsters.HotHead.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.HotHead.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.LavaLurk",
+      "path": "semantics/game/StardewValley.Monsters.LavaLurk.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.LavaLurk.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Leaper",
+      "path": "semantics/game/StardewValley.Monsters.Leaper.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Leaper.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.MetalHead",
+      "path": "semantics/game/StardewValley.Monsters.MetalHead.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.MetalHead.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Monster",
+      "path": "semantics/game/StardewValley.Monsters.Monster.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Monster.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Mummy",
+      "path": "semantics/game/StardewValley.Monsters.Mummy.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Mummy.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.RockCrab",
+      "path": "semantics/game/StardewValley.Monsters.RockCrab.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.RockCrab.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.RockGolem",
+      "path": "semantics/game/StardewValley.Monsters.RockGolem.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.RockGolem.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Serpent",
+      "path": "semantics/game/StardewValley.Monsters.Serpent.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Serpent.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.ShadowBrute",
+      "path": "semantics/game/StardewValley.Monsters.ShadowBrute.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.ShadowBrute.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.ShadowShaman",
+      "path": "semantics/game/StardewValley.Monsters.ShadowShaman.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.ShadowShaman.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Shooter",
+      "path": "semantics/game/StardewValley.Monsters.Shooter.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Shooter.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Skeleton",
+      "path": "semantics/game/StardewValley.Monsters.Skeleton.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Skeleton.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.SquidKid",
+      "path": "semantics/game/StardewValley.Monsters.SquidKid.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.SquidKid.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Objects.BreakableContainer",
+      "path": "semantics/game/StardewValley.Objects.BreakableContainer.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Objects.BreakableContainer.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Objects.Ring",
+      "path": "semantics/game/StardewValley.Objects.Ring.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Objects.Ring.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.TerrainFeatures.FruitTree",
+      "path": "semantics/game/StardewValley.TerrainFeatures.FruitTree.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.TerrainFeatures.FruitTree.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.TerrainFeatures.GiantCrop",
+      "path": "semantics/game/StardewValley.TerrainFeatures.GiantCrop.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.TerrainFeatures.GiantCrop.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.TerrainFeatures.ResourceClump",
+      "path": "semantics/game/StardewValley.TerrainFeatures.ResourceClump.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.TerrainFeatures.ResourceClump.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.TerrainFeatures.Tree",
+      "path": "semantics/game/StardewValley.TerrainFeatures.Tree.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.TerrainFeatures.Tree.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Tool",
+      "path": "semantics/game/StardewValley.Tool.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Tool.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Tools.Pan",
+      "path": "semantics/game/StardewValley.Tools.Pan.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Tools.Pan.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.ArsenalExtensions",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.ArsenalExtensions.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.ArsenalExtensions.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.ArsenalMenu",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.ArsenalMenu.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.ArsenalMenu.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.DuskspireMonster",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.DuskspireMonster.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.DuskspireMonster.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.FarmerLessDamageForExquisiteTopazPatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.FarmerLessDamageForExquisiteTopazPatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.FarmerLessDamageForExquisiteTopazPatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.Menus.ShieldSigilMenu",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.Menus.ShieldSigilMenu.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.Menus.ShieldSigilMenu.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.ModSkills.BardicsSkill",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.ModSkills.BardicsSkill.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.ModSkills.BardicsSkill.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.ModSkills.DruidicsSkill",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.ModSkills.DruidicsSkill.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.ModSkills.DruidicsSkill.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.ModSkills.PaladinSkill",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.ModSkills.PaladinSkill.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.ModSkills.PaladinSkill.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.ModSkills.RogueSkill",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.ModSkills.RogueSkill.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.ModSkills.RogueSkill.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.Framework.NEA.ModNEA",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.Framework.NEA.ModNEA.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.Framework.NEA.ModNEA.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.GameLocationBatWingDamagePatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.GameLocationBatWingDamagePatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.GameLocationBatWingDamagePatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.GameLocationBugMeatCoatingMoreLootPatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.GameLocationBugMeatCoatingMoreLootPatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.GameLocationBugMeatCoatingMoreLootPatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch1",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch1.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch1.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch2",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch2.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.MeleeWeaponTooltipPatch2.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.MeleeWeaponVoidEssenceCoatingPatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.MeleeWeaponVoidEssenceCoatingPatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.MeleeWeaponVoidEssenceCoatingPatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.MonsterTakeDamagePatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.MonsterTakeDamagePatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.MonsterTakeDamagePatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.SecondEnchantmentForgeRecipe",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.SecondEnchantmentForgeRecipe.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.SecondEnchantmentForgeRecipe.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.SorcerySkill",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.SorcerySkill.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.SorcerySkill.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SwordAndSorcerySMAPI.WeaponDataDefinitionCreateBowPatch",
+      "path": "semantics/sns/SwordAndSorcerySMAPI.WeaponDataDefinitionCreateBowPatch.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/sns/SwordAndSorcerySMAPI.WeaponDataDefinitionCreateBowPatch.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.FarmTypeManager.ModEntry+Utility",
+      "path": "semantics/ftm/FarmTypeManager.ModEntry+Utility.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "FarmTypeManager assembly 1.26.1.0",
+      "captureContext": {
+        "assemblyGroup": "ftm",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/ftm/FarmTypeManager.ModEntry+Utility.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SpaceCore.Dungeons.SpawnableImpl",
+      "path": "semantics/spacecore/SpaceCore.Dungeons.SpawnableImpl.decompiled.cs",
+      "consumer": "combat_rules verified rule semantics",
+      "sourceVersion": "SpaceCore assembly 1.28.4.0",
+      "captureContext": {
+        "assemblyGroup": "spacecore",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "maintenance selected types; not executed during build"
+      },
+      "key": "semantic/spacecore/SpaceCore.Dungeons.SpawnableImpl.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.ModSnS.ArsenalMappings",
+      "path": "semantics/sns/ModSnS.ArsenalMappings.cs",
+      "consumer": "combat_rules Arsenal slot materials and amounts",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourceType": "SwordAndSorcerySMAPI.ModSnS",
+        "decompiler": "ilspycmd 8.2.0.7535"
+      },
+      "key": "semantic/sns/ModSnS.ArsenalMappings.cs"
+    },
+    {
+      "id": "combat.rules.semantic.ModSnS.MonsterLifecycle",
+      "path": "semantics/sns/ModSnS.MonsterLifecycle.cs",
+      "consumer": "combat_rules global monster health and Duskspire spawn conditions",
+      "sourceVersion": "SNS manifest 2.3.10",
+      "captureContext": {
+        "sourceType": "SwordAndSorcerySMAPI.ModSnS",
+        "decompiler": "ilspycmd 8.2.0.7535"
+      },
+      "key": "semantic/sns/ModSnS.MonsterLifecycle.cs"
+    },
+    {
+      "id": "combat.rules.runtime.SkillRecipes.crafting",
+      "path": "facts/skill-recipes/crafting.json",
+      "consumer": "combat skill level native recipe display and qualified outputs",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_CraftingRecipes.json",
+        "sourceModifiedAt": "2026-10-25T11:46:15+08:00"
+      },
+      "key": "content/SkillRecipes-crafting"
+    },
+    {
+      "id": "combat.rules.runtime.SkillRecipes.cooking",
+      "path": "facts/skill-recipes/cooking.json",
+      "consumer": "combat skill level native recipe display and qualified outputs",
+      "sourceVersion": "1.6.15.24356 with declared content manifests",
+      "captureContext": {
+        "sourcePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_CookingRecipes.json",
+        "sourceModifiedAt": "2026-10-18T02:09:35+08:00"
+      },
+      "key": "content/SkillRecipes-cooking"
+    },
+    {
+      "id": "combat.rules.facts",
+      "path": "facts/combat.json",
+      "consumer": "data.combat_rules.build",
+      "sourceVersion": "schema1",
+      "captureContext": {
+        "capturedAt": "2026-10-25T14:00:04+08:00",
+        "purpose": "Public combat catalogue; no save-state eligibility filtering",
+        "gameRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+        "exportRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export",
+        "semanticTool": "official ilspycmd 8.2.0.7535 / net6.0"
+      },
+      "key": "rules"
+    },
+    {
+      "id": "combat.rules.semantic.FarmTypeManager.ModEntry+Generation",
+      "path": "semantics/ftm/FarmTypeManager.ModEntry+Generation.decompiled.cs",
+      "consumer": "combat_rules._ftm_facts explicit weighted selection evidence",
+      "sourceVersion": "FarmTypeManager assembly 1.26.1.0",
+      "captureContext": {
+        "assemblyGroup": "ftm",
+        "sourceAssembly": "C:/Program Files (x86)/Steam/steamapps/common/Stardew Valley/Mods/FarmTypeManager/FarmTypeManager.dll",
+        "installedManifestVersion": "1.26.1",
+        "decompiler": "official ilspycmd 8.2.0.7535 / net6.0",
+        "toolPackage": "https://api.nuget.org/v3-flatcontainer/ilspycmd/8.2.0.7535/ilspycmd.8.2.0.7535.nupkg",
+        "selectedMembers": [
+          "FarmTypeManager.ModEntry.Generation.MonsterGeneration",
+          "FarmTypeManager.ModEntry.Utility.ValidateMonsterTypes"
+        ],
+        "capturedAt": "2026-10-25T20:28:06+08:00",
+        "purpose": "Same-version minimal semantic extension for conditional candidate selection; no save data or current progress."
+      },
+      "key": "semantic/ftm/FarmTypeManager.ModEntry+Generation.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.BlueSquid",
+      "path": "semantics/game/StardewValley.Monsters.BlueSquid.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.BlueSquid.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.DustSpirit",
+      "path": "semantics/game/StardewValley.Monsters.DustSpirit.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.DustSpirit.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.DwarvishSentry",
+      "path": "semantics/game/StardewValley.Monsters.DwarvishSentry.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.DwarvishSentry.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Fly",
+      "path": "semantics/game/StardewValley.Monsters.Fly.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Fly.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.ShadowGuy",
+      "path": "semantics/game/StardewValley.Monsters.ShadowGuy.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.ShadowGuy.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.StardewValley.Monsters.Spiker",
+      "path": "semantics/game/StardewValley.Monsters.Spiker.decompiled.cs",
+      "consumer": "combat_monster_behaviors native movement, attack, protection and defeat rules",
+      "sourceVersion": "Stardew Valley assembly 1.6.15.24356",
+      "captureContext": {
+        "assemblyGroup": "game",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/game/StardewValley.Monsters.Spiker.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.SpaceCore.Skills",
+      "path": "semantics/spacecore/SpaceCore.Skills.decompiled.cs",
+      "consumer": "combat_rules native cumulative skill experience thresholds",
+      "sourceVersion": "SpaceCore assembly 1.28.4.0",
+      "captureContext": {
+        "assemblyGroup": "spacecore",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "captureContext": "finite current-entity behavior members; not executed during build"
+      },
+      "key": "semantic/spacecore/SpaceCore.Skills.decompiled.cs"
+    },
+    {
+      "id": "combat.rules.semantic.ModSnS.MonsterFactories",
+      "path": "semantics/sns/ModSnS.MonsterFactories.cs",
+      "consumer": "combat_monster_behaviors native SNS Skull and MagmaSprite factories",
+      "sourceVersion": "KCC.SnS manifest 2.3.10; assembly 2.3.9.0",
+      "captureContext": {
+        "assemblyGroup": "sns",
+        "decompiler": "ilspycmd 8.2.0.7535",
+        "sourceMember": "SwordAndSorcerySMAPI.ModSnS.GameLoop_GameLaunched",
+        "nativeRegistrationKeys": [
+          "Skull",
+          "MagmaSprite"
+        ]
+      },
+      "key": "semantic/sns/ModSnS.MonsterFactories.cs"
+    }
+  ],
+  "provenance": {
+    "capturedAt": "2026-10-25T14:00:04+08:00",
+    "purpose": "Public combat catalogue; no save-state eligibility filtering",
+    "gameRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
+    "exportRoot": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export",
+    "semanticTool": "official ilspycmd 8.2.0.7535 / net6.0"
+  }
+}

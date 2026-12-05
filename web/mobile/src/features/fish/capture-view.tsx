@@ -6,8 +6,9 @@ import type {
 } from "../../../../core/domains/fish/contracts";
 import { EmptyState, openDetail, SectionTitle } from "../../ui/components";
 import { SeasonTags } from "../../ui/season-tags";
-import { captureFacts, presentCapture } from "./capture";
+import { captureFacts, captureRuleGroups, presentCapture } from "./capture";
 import styles from "../../ui/fish-capture.module.scss";
+import common from "../../ui/mobile.module.scss";
 
 function CaptureFacts({ habitat }: { habitat: Habitat }) {
   return (
@@ -45,7 +46,9 @@ function RecordDetails({
       {habitat.notes && <Text className={styles.notes}>{habitat.notes}</Text>}
       {habitat.siteIds.map((siteId) => {
         const site = sites.get(siteId);
-        if (!site) return null;
+        if (!site) {
+          return null;
+        }
         return (
           <Button
             key={siteId}
@@ -83,11 +86,6 @@ export function FishCapture({
         />
       ) : (
         <>
-          <Text className={styles.hint}>
-            {presentation.locations.length > 1
-              ? "左右滑动查看各地点，满足其中一条规则即可。"
-              : "满足下列其中一条规则即可。"}
-          </Text>
           <View
             className={styles.viewport}
             role="region"
@@ -100,45 +98,55 @@ export function FishCapture({
               showScrollbar={false}
               data-capture-scroll="locations"
             >
-              {presentation.locations.map((location) => (
-                <View
-                  className={`${styles.card} ${presentation.locations.length === 1 ? styles.singleCard : ""}`}
-                  role="group"
-                  aria-label={`捕获地点：${location.name}`}
-                  data-location-id={location.id}
-                  key={location.id}
-                >
-                  <Text className={styles.location}>{location.name}</Text>
-                  {location.habitats.map((habitat, index) => {
-                    const special = habitat.context.specialReasons.length > 0;
-                    return (
-                      <View
-                        className={styles.record}
-                        role="group"
-                        aria-label="捕获规则"
-                        data-habitat-id={habitat.id}
-                        data-rule-kind={special ? "special" : "general"}
-                        key={habitat.id}
-                      >
-                        <View className={styles.recordHeading}>
-                          <Text
-                            className={`${styles.badge} ${special ? styles.special : styles.general}`}
-                          >
-                            {special ? "特殊" : "通用"}
-                          </Text>
-                          {location.habitats.length > 1 && (
-                            <Text className={styles.ruleNumber}>
-                              规则 {index + 1}
+              {presentation.locations.map((location) => {
+                const ruleGroups = captureRuleGroups(location.habitats);
+                return (
+                  <View
+                    className={[
+                      common.card,
+                      styles.card,
+                      presentation.locations.length === 1
+                        ? styles.singleCard
+                        : "",
+                    ].join(" ")}
+                    role="group"
+                    aria-label={`捕获地点：${location.name}`}
+                    data-location-id={location.id}
+                    key={location.id}
+                  >
+                    <Text className={styles.location}>{location.name}</Text>
+                    {ruleGroups.map(([habitat, ...equivalent], index) => {
+                      const special = habitat.context.specialReasons.length > 0;
+                      return (
+                        <View
+                          className={styles.record}
+                          role="group"
+                          aria-label="捕获规则"
+                          data-habitat-id={habitat.id}
+                          data-native-rule-count={1 + equivalent.length}
+                          data-rule-kind={special ? "special" : "general"}
+                          key={habitat.id}
+                        >
+                          <View className={styles.recordHeading}>
+                            <Text
+                              className={`${styles.badge} ${special ? styles.special : styles.general}`}
+                            >
+                              {special ? "特殊" : "通用"}
                             </Text>
-                          )}
+                            {ruleGroups.length > 1 && (
+                              <Text className={styles.ruleNumber}>
+                                规则 {index + 1}
+                              </Text>
+                            )}
+                          </View>
+                          <CaptureFacts habitat={habitat} />
+                          <RecordDetails habitat={habitat} sites={sites} />
                         </View>
-                        <CaptureFacts habitat={habitat} />
-                        <RecordDetails habitat={habitat} sites={sites} />
-                      </View>
-                    );
-                  })}
-                </View>
-              ))}
+                      );
+                    })}
+                  </View>
+                );
+              })}
             </ScrollView>
           </View>
         </>
