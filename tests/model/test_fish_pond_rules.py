@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def fixture():
@@ -58,7 +58,7 @@ def fixture():
 
 
 def evaluate(fish, objects, rules):
-    from stardew_guide.domain.fish import ponds
+    from pipeline.domain.fish import ponds
 
     return ponds.evaluate(fish, objects, rules)
 
@@ -122,7 +122,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.fish import ponds
+    from pipeline.domain.fish import ponds
 
     result = ponds.evaluate(fish, objects, rules)
     assert "schemaVersion" not in result
@@ -130,10 +130,10 @@ with (
     assert result["roePrice"] == 80 and result["artisanAgedPrice"] == 224
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.fish_animal_content",
-        "stardew_guide.data.device_acquisition",
-        "stardew_guide.build.stages.fish_ponds",
+        "pipeline.data.guide_context",
+        "pipeline.data.fish_animal_content",
+        "pipeline.data.device_acquisition",
+        "pipeline.build.stages.fish_ponds",
     }
     & sys.modules.keys()
 )
@@ -148,7 +148,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
                 str(Path(__file__).parent),
             ],
             capture_output=True,
@@ -408,7 +407,7 @@ assert (
             with self.subTest(fish=value), self.assertRaises(KeyError):
                 evaluate(value, objects, rules)
         with self.assertRaises(TypeError):
-            from stardew_guide.domain.fish import ponds
+            from pipeline.domain.fish import ponds
 
             ponds.evaluate(fish, objects)
         with self.assertRaises(AssertionError):

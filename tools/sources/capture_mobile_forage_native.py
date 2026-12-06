@@ -70,7 +70,7 @@ def capture(game_root, output):
                 captureMethod="Complete native member IL using Mono.Cecil; game not executed",
                 snapshotUpgraded=False,
             ),
-            consumers=["pipeline/src/stardew_guide/data/mobile_forage_sources.py"],
+            consumers=["pipeline/data/mobile_forage_sources.py"],
             purpose="Prove ordinary forage pickup capability, IsSpawnedObject and config pickup rejection",
             methods=[
                 dict(

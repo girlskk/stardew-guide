@@ -14,28 +14,28 @@ from urllib.parse import quote
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.mobile_plants import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.mobile_plants import (
     build_acquisition_input,
     project,
 )
-from stardew_guide.data.public_icons import collection, image, read_catalogue
-from stardew_guide.domain.plants.rules import stage_probabilities
+from pipeline.data.public_icons import collection, image, read_catalogue
+from pipeline.domain.plants.rules import stage_probabilities
 
 WORK = Path(__file__).resolve().parents[2]
 
 
 def actual_profile(profile):
-    from stardew_guide.data.content_packs import catalogue
-    from stardew_guide.data.cooking_inputs import object_owners
-    from stardew_guide.data.cooking_sources import load
-    from stardew_guide.data.guide_context import asset, provenance
-    from stardew_guide.data.mobile_crops import project as crop_project
-    from stardew_guide.data.mobile_forage import project as forage_project
-    from stardew_guide.data.mobile_forage_sources import load_ftm, load_location_labels
-    from stardew_guide.data.mobile_seed_acquisition import load as seed_acquisition
-    from stardew_guide.data.processing_planting_conditions import conditions
-    from stardew_guide.data.woody_acquisition import build as woody_acquisition
+    from pipeline.data.content_packs import catalogue
+    from pipeline.data.cooking_inputs import object_owners
+    from pipeline.data.cooking_sources import load
+    from pipeline.data.guide_context import asset, provenance
+    from pipeline.data.mobile_crops import project as crop_project
+    from pipeline.data.mobile_forage import project as forage_project
+    from pipeline.data.mobile_forage_sources import load_ftm, load_location_labels
+    from pipeline.data.mobile_seed_acquisition import load as seed_acquisition
+    from pipeline.data.planting_conditions import conditions
+    from pipeline.data.woody_acquisition import build as woody_acquisition
 
     sources = load(WORK, profile)
     owners = object_owners(sources)

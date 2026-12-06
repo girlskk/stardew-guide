@@ -11,8 +11,8 @@ from pathlib import Path
 WORK = Path(__file__).resolve().parents[2]
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(WORK / "pipeline/src"))
-from stardew_guide.domain.crops import object_queries as queries  # noqa: E402
+sys.path.insert(0, str(WORK))
+from pipeline.domain.shared import object_queries as queries  # noqa: E402
 
 
 def record(**values):
@@ -425,7 +425,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import object_queries as q
+    from pipeline.domain.shared import object_queries as q
 
     obj = {
         "Name": "Fixture Seed",
@@ -442,11 +442,11 @@ with (
     assert q.query_matches("ALL_ITEMS (O) @requirePrice", "A", obj, avoid_repeat=False)
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.planting_acquisition",
-        "stardew_guide.data.purchase_availability",
-        "stardew_guide.data.woody_acquisition",
-        "stardew_guide.build.stages.compute",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_acquisition",
+        "pipeline.data.purchase_availability",
+        "pipeline.data.woody_acquisition",
+        "pipeline.build.stages.compute",
     }
     & sys.modules.keys()
 )
@@ -460,7 +460,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

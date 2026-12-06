@@ -7,9 +7,7 @@ const { environment } = require("../helpers/dom-environment.cjs");
 const read = (relative) =>
   fs.readFileSync(path.resolve(__dirname, "../..", relative), "utf8");
 const script = (relative) => "<script>" + read(relative) + "</script>";
-const template = read(
-  "pipeline/src/stardew_guide/render/templates/crop-detail-dialog.html",
-);
+const template = read("pipeline/render/templates/crop-detail-dialog.html");
 const result = {
   status: "ready",
   reference: {

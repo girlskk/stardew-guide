@@ -8,16 +8,16 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.pig_planning import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.pig_planning import (
     ASSETS_ID,
     METHOD_IDS,
     METHODS_ID,
     evidence_files,
     load,
 )
-from stardew_guide.data.public_evidence import clear_evidence_cache, read_evidence_json
-from stardew_guide.domain.animals.planning import weather_reference
+from pipeline.data.public_evidence import clear_evidence_cache, read_evidence_json
+from pipeline.domain.animals.planning import weather_reference
 
 WORK = Path(__file__).resolve().parents[2]
 

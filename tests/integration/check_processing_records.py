@@ -9,7 +9,6 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
 from processing_records import (  # noqa: E402

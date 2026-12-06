@@ -12,10 +12,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.build.validation import validate_handbook_profiles
-from stardew_guide.domain.crops.returns import require_plant_identity
+from pipeline.build.validation import validate_handbook_profiles
+from pipeline.domain.crops.returns import require_plant_identity
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ("vanilla", "modded")
@@ -443,7 +443,7 @@ def audit_profile_data(data, profile, professions, skill_codes, descriptions):
                 "id": row["seed"],
                 "nativeSeedId": row["nativeSeedId"],
                 "ruleId": row["harvestRuleId"],
-                "evidence": "pipeline/src/stardew_guide/build/stages/compute.py:explicit early=True branch",
+                "evidence": "pipeline/build/stages/compute.py:explicit early=True branch",
             }
             for row in plants
             if row["harvestRuleId"] == "early-harvest"

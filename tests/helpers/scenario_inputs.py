@@ -74,7 +74,7 @@ def scenario_inputs(description: str, *, default: str = "modded") -> ScenarioInp
     )
     args = parser.parse_args()
     inputs = ScenarioInputs(args.profile, args.build_root)
-    loaded = sys.modules.get("stardew_guide.data.guide_context")
+    loaded = sys.modules.get("pipeline.data.guide_context")
     if loaded and loaded.PROFILE != inputs.data_profile:
         raise ValueError(
             "Parse scenario inputs before importing modules that use guide_context"

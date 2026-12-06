@@ -1,5 +1,5 @@
 import { Button, Text, View } from "@tarojs/components";
-import { PlanningFilterGroup } from "../../../features/planning/filter-group";
+import { FilterGroup } from "../../../ui/filter-group";
 import { useCallback, useMemo, useState } from "react";
 import {
   queryRecovery,
@@ -10,9 +10,9 @@ import {
 } from "../../../../../core/domains/meals/recovery";
 import { formatNumber } from "../../../../../core/shared/format-number.mjs";
 import { SearchField } from "../../../features/planning/parameter-fields";
+import { ResultToolbar } from "../../../ui/result-toolbar";
 import {
   PlanningResults,
-  PlanningResultToolbar,
   PlanningViewToggle,
   type PlanningRow,
 } from "../../../features/planning/results";
@@ -24,7 +24,7 @@ import {
 } from "../../../features/planning/condition-panel";
 import { createDeliveredLoader } from "../../../platform/delivered-data";
 import { usePlanningData } from "../../../platform/planning-data";
-import { useMobile } from "../../../platform/state";
+import { useMobilePreferences } from "../../../platform/state";
 import { EmptyState, Heading, Notice, Page } from "../../../ui/components";
 import { SortCycle } from "../../../ui/list-toolbar";
 import toolbar from "../../../ui/list-toolbar.module.scss";
@@ -173,7 +173,7 @@ function recoveryPrice(row: RecoveryRow, basis: RecoveryQuery["basis"]) {
 }
 
 function RecoveryResults({ data }: { data: RecoveryData }) {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const [sort, setSort] = useState<RecoveryQuery["sort"]>("efficiency");
   const [target, setTarget] = useState<RecoveryQuery["target"]>("health");
   const [basis, setBasis] = useState<RecoveryQuery["basis"]>("purchase");
@@ -350,7 +350,7 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
             setDraft(null);
           }}
         >
-          <PlanningFilterGroup
+          <FilterGroup
             single
             label="普通食物和饮品增益"
             options={[
@@ -362,7 +362,7 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
           />
         </PlanningConditionPanel>
       )}
-      <PlanningResultToolbar
+      <ResultToolbar
         count={rows.length}
         sortControl={
           <SortCycle

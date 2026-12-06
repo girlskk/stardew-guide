@@ -5,7 +5,7 @@ import type {
 import type { Preferences } from "../platform/preferences";
 import { usePlanningData } from "../platform/planning-data";
 import { createDeliveredLoader } from "../platform/delivered-data";
-import { isPlanningWaySelected } from "../platform/processing-ways";
+import { isPlanningWaySelected } from "../features/planning/processing-ways";
 
 export function selectedPlantingDevices(
   devices: readonly Device[],

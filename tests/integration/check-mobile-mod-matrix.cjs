@@ -391,6 +391,7 @@ function loadCore() {
     smoking: "fish/smoking.mjs",
     sites: "fish/sites.mjs",
     processing: "processing/planning",
+    processingConditions: "processing/conditions",
   };
   const contents = Object.entries(imports)
     .map(
@@ -1035,6 +1036,7 @@ function checkPlanning(core, facts, mods, equipment, label, professions) {
   };
 
   const processing = profile(facts["processing-planning"], mods);
+  const processingInput = core.processingConditions.processingConditions(prefs);
   const routes = processing.routes.filter(
     (row) =>
       allowed.has(row.owner) &&
@@ -1049,7 +1051,7 @@ function checkPlanning(core, facts, mods, equipment, label, professions) {
       const model = core.processing.evaluateRoute(
         processing,
         route,
-        waterConditions,
+        processingInput,
         false,
       );
       assert(

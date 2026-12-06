@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { EmptyState, Heading, Page } from "../ui/components";
 import { PlanningSettingsButton } from "../features/planning/settings-button";
-import { useMobile } from "../platform/state";
+import { useMobilePreferences } from "../platform/state";
 import { useWaters } from "./data";
 import type { WaterProfile } from "../../../core/domains/fish/water-planning";
 import type { Preferences } from "../platform/preferences";
@@ -15,7 +15,7 @@ export function WaterFrame({
   subtitle: string;
   children: (profile: WaterProfile, preferences: Preferences) => ReactNode;
 }) {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const { data, error, retry } = useWaters();
   return (
     <Page detail>

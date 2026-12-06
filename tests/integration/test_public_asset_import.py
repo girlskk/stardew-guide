@@ -12,9 +12,9 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build import cleanup
-from stardew_guide.data.public_assets import evidence_files, read_asset
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build import cleanup
+from pipeline.data.public_assets import evidence_files, read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 

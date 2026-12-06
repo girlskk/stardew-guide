@@ -20,12 +20,15 @@ from pathlib import Path
 
 # 从工作区导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
 
-from stardew_guide.data.combat_equipment import (  # noqa: E402
+from capture_content_packs import PACK_ROOTS  # noqa: E402
+from unpack_assets import collect_assets  # noqa: E402
+
+from pipeline.data.combat_equipment import (  # noqa: E402
     BUFF_FIELDS,
     QUALIFIERS,
     acquisition_facts,
@@ -33,12 +36,11 @@ from stardew_guide.data.combat_equipment import (  # noqa: E402
     fill_basic_melee_mechanisms,
     prepare,
 )
-from stardew_guide.data.combat_equipment import (  # noqa: E402
+from pipeline.data.combat_equipment import (  # noqa: E402
     validate_capture as validate,
 )
-from stardew_guide.data.public_evidence import evidence_record, read_evidence_text  # noqa: E402
-from stardew_guide.data.source_json import read_source_json  # noqa: E402
-from unpack_assets import collect_assets  # noqa: E402
+from pipeline.data.public_evidence import evidence_record, read_evidence_text  # noqa: E402
+from pipeline.data.source_json import read_source_json  # noqa: E402
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -48,17 +50,6 @@ SEMANTIC_IDS = {
     "FishingRod": "game.fishing-rod",
 }
 
-PACK_ROOTS = {
-    "SVE": "Stardew Valley Expanded/[CP] Stardew Valley Expanded",
-    "RSV": "Ridgeside Village/[CP] Ridgeside Village",
-    "ES": "East Scarp REMASTERED/East Scarp Core",
-    "SNS": "Sword & Sorcery/[CP] Sword & Sorcery",
-    "BF": "Bear Family Custom NPCs",
-    "MC": "[CP] Cornucopia More Crops",
-    "MF": "[CP] Cornucopia More Flowers",
-    "AM": "[CP] Cornucopia Artisan Machines",
-    "CR": "[CP] Cornucopia Cooking Recipes",
-}
 ASSETS = (
     "Data/Weapons",
     "Data/Boots",
@@ -319,7 +310,7 @@ def capture(
             dict(
                 id=identity,
                 path=relative,
-                consumer="stardew_guide.data.combat_equipment.build",
+                consumer="pipeline.data.combat_equipment.build",
                 sourceVersion=version,
                 captureContext=context,
                 capturedFrom=str(source.resolve()),
@@ -954,7 +945,7 @@ def capture(
         dict(
             id="combat.equipment.catalogue",
             path="equipment.json",
-            consumer="stardew_guide.data.combat_equipment.build",
+            consumer="pipeline.data.combat_equipment.build",
             sourceVersion="schema1",
             captureContext="Normalized explicit native facts for both current profiles.",
         )
@@ -1759,7 +1750,7 @@ def extend_acquisitions(game_root, staging, package, *, refresh=False):
                 dict(
                     id=identity,
                     path=relative,
-                    consumer="stardew_guide.data.combat_equipment.build",
+                    consumer="pipeline.data.combat_equipment.build",
                     sourceVersion="1.6.15.24356"
                     if ":BF:" not in identity
                     else "MadDog.HashtagBearFam 1.1.1",
@@ -2179,7 +2170,7 @@ def capture_trinket_appearance(game_root, staging, package, tool):
     need(tool.is_file(), "Explicit official ILSpyCmd tool required")
     assembly = game_root / "Stardew Valley.dll"
     need(assembly.is_file(), "Current native game assembly required")
-    from collect_cooking_icons import XnbTextures
+    from native_textures import XnbTextures
 
     texts = {}
     for typename, directory in (
@@ -2267,7 +2258,7 @@ def capture_trinket_appearance(game_root, staging, package, tool):
         "utf8",
     )
     image.save(package / "TileSheets_companions.png", format="PNG")
-    data_consumer = "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+    data_consumer = "pipeline.data.combat_rules.trinket_reforge_appearance"
     manifest = dict(
         schemaVersion=1,
         packageId=package.name,

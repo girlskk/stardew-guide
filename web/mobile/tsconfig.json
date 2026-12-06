@@ -14,5 +14,5 @@
     "types": ["node", "@tarojs/taro"],
     "paths": { "@mobile-data/*": ["../../.build/mobile/inputs/current/data/*"] }
   },
-  "include": ["src", "config", "../core"]
+  "include": ["src", "config", "../core", "../../tools/mobile/*.ts"]
 }

@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import type { MobileCookingData } from "../../../core/domains/meals/catalogue";
+import { useEffect, useMemo, useState } from "react";
+import {
+  selectCookingProfile,
+  type MobileCookingData,
+} from "../../../core/domains/meals/catalogue";
 import { createDeliveredLoader } from "../platform/delivered-data";
 import { useMobile } from "../platform/state";
 
@@ -36,7 +39,7 @@ function loadCookingData(): Promise<LoadedCooking> {
   return prepared;
 }
 
-export function useCookingData() {
+function useCookingData() {
   const { registerCookingPins } = useMobile();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{
@@ -72,4 +75,26 @@ export function useCookingData() {
   }, [attempt, registerCookingPins]);
 
   return { ...state, retry: () => setAttempt((value) => value + 1) };
+}
+
+export function useCookingCatalogue() {
+  const { preferences, storageError, togglePin } = useMobile();
+  const { data, loading, error, retry } = useCookingData();
+  const { selectedMods, artisanEvents } = preferences;
+  const profile = useMemo(
+    () =>
+      data
+        ? selectCookingProfile(data, selectedMods, artisanEvents.susan)
+        : null,
+    [data, selectedMods, artisanEvents.susan],
+  );
+  return {
+    profile,
+    error,
+    loading,
+    retry,
+    preferences,
+    storageError,
+    togglePin,
+  };
 }

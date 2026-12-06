@@ -30,7 +30,7 @@ import {
   catalogueSourcePacks,
   CatalogueSourceGroup,
 } from "../../features/catalogue/source-panel";
-import { PlanningFilterGroup } from "../../features/planning/filter-group";
+import { FilterGroup } from "../../ui/filter-group";
 import { SearchableOptions } from "../../features/catalogue/searchable-options";
 
 const pageSize = 36;
@@ -130,7 +130,7 @@ export default function FishListPage() {
                   )}
                   onChange={(contentPack) => update({ contentPack })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="传说类别"
                   selected={draft.legend}

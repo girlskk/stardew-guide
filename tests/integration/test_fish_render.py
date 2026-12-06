@@ -8,8 +8,8 @@ from copy import deepcopy
 from html.parser import HTMLParser
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.render.fish_page import fragments, render_page
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.render.fish_page import fragments, render_page
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -307,10 +307,12 @@ class FishRenderTests(unittest.TestCase):
             "semantic-columns.js",
             "page-lifecycle.js",
             "ui/column-order.js",
+            "features/processing/atlas-query.js",
             "ui/processing-atlas-state.js",
             "features/fish/state.js",
             "features/fish/storage.js",
             ".build/pc/browser-runtime/fish-smoking.js",
+            ".build/pc/browser-runtime/item-sale-price.js",
             ".build/pc/browser-runtime/fish-pond.js",
             "features/fish/processing-model.js",
             "features/fish/season-query.js",

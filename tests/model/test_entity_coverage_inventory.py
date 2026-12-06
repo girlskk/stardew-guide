@@ -26,8 +26,9 @@ from entity_coverage_inventory import (
     validate_descriptor,
     validate_profile,
 )
-from stardew_guide.build.handbook_payload import pack_profiles, render_templates
 from test_handbook_pool import fixture as handbook_fixture
+
+from pipeline.build.handbook_payload import pack_profiles, render_templates
 
 WORK = Path(__file__).resolve().parents[2]
 

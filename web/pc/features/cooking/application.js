@@ -10,7 +10,7 @@
           require("../../ui/semantic-columns.js"),
           require("../items/descriptor.js"),
           require("../items/facts.js"),
-          require("../../../core/domains/fish/pond.mjs"),
+          require("../../../core/domains/items/sale-price.mjs"),
         )
       : factory(
           root.GuideCookingModel,
@@ -20,7 +20,7 @@
           root.GuideSemanticColumns,
           root.GuideEntityDescriptor,
           root.GuideItemFacts,
-          root.FishPondModel,
+          root.GuideItemSalePrice,
         );
   if (typeof module === "object" && module.exports) {
     module.exports = api;
@@ -1831,7 +1831,7 @@
           ownFacts &&
           ownFacts.baseSalePrice !== null
             ? {
-                value: ObjectPrice.salePrice(
+                value: ObjectPrice.itemSalePrice(
                   {
                     id: reference.id.slice(3),
                     type: nativeObject.nativeType,

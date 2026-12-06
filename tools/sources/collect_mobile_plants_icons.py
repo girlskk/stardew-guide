@@ -10,19 +10,20 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_cooking_icons import (
+from capture_content_packs import declared_textures
+from native_textures import (
     XnbTextures,
-    collect_profile,
+    collect_object_sprites,
     exported_texture,
-    specifications,
+    object_sprite_specs,
 )
-from collect_mobile_equipment_icons import declared_textures
 from public_icon_collection import merge_capture
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.mobile_plants import icon_objects
-from stardew_guide.data.public_assets import asset_reference, read_asset
+
+from pipeline.data.cooking_sources import load
+from pipeline.data.mobile_plants import icon_objects
+from pipeline.data.public_assets import asset_reference, read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -58,7 +59,7 @@ def main():
         wanted = icon_objects(
             source_root=WORK, profile=profile, sources=source, extracted=extracted
         )
-        specs[profile] = specifications(
+        specs[profile] = object_sprite_specs(
             dict(items=[dict(id=item) for item in sorted(wanted)]),
             source["assets"]["Data/Objects"],
         )
@@ -80,7 +81,7 @@ def main():
 
     profiles = {}
     for profile in ("vanilla", "modded"):
-        profiles[profile] = collect_profile(
+        profiles[profile] = collect_object_sprites(
             profile, specs[profile], native.read if profile == "vanilla" else runtime
         )
         for item, entry in profiles[profile]["items"].items():

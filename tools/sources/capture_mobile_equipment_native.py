@@ -144,8 +144,8 @@ def capture(game_root, output, *, extend=False):
                 snapshotUpgraded=False,
             ),
             consumers=[
-                "pipeline/src/stardew_guide/data/mobile_equipment.py",
-                "pipeline/src/stardew_guide/domain/combat/equipment_values.py",
+                "pipeline/data/mobile_equipment.py",
+                "pipeline/domain/combat/equipment_values.py",
                 "tools/sources/collect_mobile_equipment_icons.py",
             ],
             purpose="Native base equipment level, sale, tooltip display, item sprite "

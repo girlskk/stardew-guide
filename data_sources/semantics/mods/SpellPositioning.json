@@ -19,7 +19,7 @@
     "System.Int32 SwordAndSorcerySMAPI.Framework.Abilities.Spells/PositioningAbil::get_XP()"
   ],
   "consumers": [
-    "pipeline/src/stardew_guide/data/combat_rules.py"
+    "pipeline/data/combat_rules.py"
   ],
   "purpose": "Position confirmation, cancellation and experience multiplier for native positioned spells"
 }

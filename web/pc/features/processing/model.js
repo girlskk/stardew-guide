@@ -2,8 +2,8 @@
   "use strict";
   const costs =
     typeof module === "object" && module.exports
-      ? require("../../../core/domains/crops/processing-costs.mjs")
-      : root.CropProcessingCosts;
+      ? require("../../../core/domains/processing/route-costs.mjs")
+      : root.ProcessingRouteCosts;
   const api = factory(costs);
   if (typeof module === "object" && module.exports) {
     module.exports = api;

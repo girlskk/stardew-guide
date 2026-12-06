@@ -1,4 +1,4 @@
-import { writeCatalogueCounts } from "./mobile-catalogue-counts.mjs";
+import { prepareMobileData } from "./mobile/prepare-data.mjs";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -25,6 +25,9 @@ const planningNames = Object.keys(
 const planningCarriers = planningNames.map((name) => `${name}.packed.json`);
 const datasets = JSON.parse(
   readFileSync(path.join(app, "datasets.json"), "utf8"),
+);
+const weappAssetRoots = Object.entries(
+  JSON.parse(readFileSync(path.join(app, "weapp-asset-roots.json"), "utf8")),
 );
 const datasetFile = (name, format) =>
   `${name}${format === "packed" ? ".packed" : ""}.json`;
@@ -104,8 +107,9 @@ function checkTypes(args = []) {
 }
 
 async function prepareMobile() {
-  await writeCatalogueCounts(root);
+  const catalogueIconIds = await prepareMobileData(root);
   checkTypes();
+  return catalogueIconIds;
 }
 
 async function installWeappArtisanPackages(directory) {
@@ -154,7 +158,12 @@ async function installWeappArtisanPackages(directory) {
   await writeFile(appPath, JSON.stringify(config, null, 2) + "\n");
 }
 
-async function buildTarget(target, project, temporary = false) {
+async function buildTarget(
+  target,
+  project,
+  catalogueIconIds,
+  temporary = false,
+) {
   const cli = path.join(root, "node_modules/@tarojs/cli/bin/taro");
   const h5 = target === "h5";
   const id = randomUUID();
@@ -167,7 +176,7 @@ async function buildTarget(target, project, temporary = false) {
     NODE_ENV: "production",
     STARDEW_MOBILE_BUILD_ID: id,
   });
-  await writeCatalogueIcons(root, directory);
+  await writeCatalogueIcons(root, directory, catalogueIconIds);
   if (h5) {
     const dataDirectory = path.join(directory, "static/data");
     await mkdir(dataDirectory, { recursive: true });
@@ -333,25 +342,9 @@ async function buildTarget(target, project, temporary = false) {
     ) {
       throw new Error("Invalid current image path");
     }
-    const domainRoot = icon.startsWith("crops/")
-      ? "crop/"
-      : icon.startsWith("forage/")
-        ? "forage/"
-        : icon.startsWith("equipment/")
-          ? "equipment/"
-          : icon.startsWith("artisan/")
-            ? "artisan/"
-            : icon.startsWith("plants/")
-              ? "plants/"
-              : icon.startsWith("devices/")
-                ? "devices/"
-                : icon.startsWith("animals/")
-                  ? "animals/"
-                  : icon.startsWith("cooking/")
-                    ? "cooking/"
-                    : icon.startsWith("monsters/")
-                      ? "monsters/"
-                      : "";
+    const domainRoot = weappAssetRoots.find(([prefix]) =>
+      icon.startsWith(prefix),
+    )?.[1];
     const assetRoots =
       target === "h5"
         ? ["static/assets"]
@@ -359,7 +352,7 @@ async function buildTarget(target, project, temporary = false) {
           ? ["artisandetail", ...(artisanIconRoots.get(icon) ?? [])].map(
               (name) => `${name}/static/assets`,
             )
-          : [`${domainRoot}static/assets`];
+          : [domainRoot ? `${domainRoot}/static/assets` : "static/assets"];
     for (const assetRoot of assetRoots) {
       const destination = path.join(directory, assetRoot, icon);
       await mkdir(path.dirname(destination), { recursive: true });
@@ -448,6 +441,7 @@ async function checkMobile() {
     "web/core",
     "web/mobile/src",
     "web/mobile/config",
+    "tools/mobile",
   ]);
   node([
     "node_modules/prettier/bin/prettier.cjs",
@@ -458,22 +452,29 @@ async function checkMobile() {
     "tools/mobile-output.mjs",
     "tools/mobile-catalogue-icons.mjs",
     "tools/public-icons.mjs",
-    "tools/mobile-catalogue-counts.mjs",
-    "tools/mobile-catalogue-counts.ts",
-    "tools/mobile-artisan-data.ts",
+    "tools/mobile/*.{mjs,ts}",
     "tools/mobile-eslint.config.mjs",
   ]);
   const { build } = await import("esbuild");
-  const tests = path.join(root, ".build/tests/mobile/core.test.cjs");
+  const tests = path.join(root, ".build/tests/mobile");
+  const testEntries = {
+    "model.test": "tests/model/mobile/suite.ts",
+    "preferences.test": "tests/model/mobile/preferences.test.cjs",
+    "generated-data.test": "tests/integration/mobile/suite.ts",
+  };
   await build({
-    entryPoints: [path.join(root, "tests/mobile/core.test.ts")],
-    outfile: tests,
+    absWorkingDir: root,
+    entryPoints: testEntries,
+    outdir: tests,
+    outExtension: { ".js": ".cjs" },
     bundle: true,
     platform: "node",
     format: "cjs",
   });
-  node(["--test", tests]);
-  node(["tests/model/check-mobile-preferences.cjs"]);
+  node([
+    "--test",
+    ...Object.keys(testEntries).map((name) => path.join(tests, name + ".cjs")),
+  ]);
   const receipt = path.join(
     root,
     ".build/mobile/validation/mobile-quality.json",
@@ -485,7 +486,14 @@ async function checkMobile() {
       {
         runId: randomUUID(),
         status: "passed",
-        checks: ["typescript", "eslint", "prettier", "core", "preferences"],
+        checks: [
+          "typescript",
+          "eslint",
+          "prettier",
+          "model",
+          "preferences",
+          "generated-data",
+        ],
         data: [
           ".build/mobile/inputs/current/data/catalogue.json",
           ".build/mobile/inputs/current/data/crops.json",
@@ -525,14 +533,14 @@ if (command === "build") {
   }
   const project = target === "weapp" ? wechatProjectConfiguration() : null;
   requireBuildData();
-  await prepareMobile();
-  await buildTarget(target, project, option === "--tmp");
+  const catalogueIconIds = await prepareMobile();
+  await buildTarget(target, project, catalogueIconIds, option === "--tmp");
 } else if (command === "batch") {
   const project = wechatProjectConfiguration();
   requireBuildData();
-  await prepareMobile();
-  await buildTarget("h5", null);
-  await buildTarget("weapp", project);
+  const catalogueIconIds = await prepareMobile();
+  await buildTarget("h5", null, catalogueIconIds);
+  await buildTarget("weapp", project, catalogueIconIds);
   await checkMobile();
 } else if (command === "typecheck") {
   checkTypes(process.argv.slice(3));

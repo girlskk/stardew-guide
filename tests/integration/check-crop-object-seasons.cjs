@@ -6,10 +6,7 @@ const path = require("node:path");
 const { environment } = require("../helpers/dom-environment.cjs");
 const work = path.resolve(__dirname, "../..");
 const detailDialog = fs.readFileSync(
-  path.join(
-    work,
-    "pipeline/src/stardew_guide/render/templates/crop-detail-dialog.html",
-  ),
+  path.join(work, "pipeline/render/templates/crop-detail-dialog.html"),
   "utf8",
 );
 const sources = [
@@ -31,6 +28,7 @@ const sources = [
   "web/pc/features/crops/columns.js",
   "web/pc/features/crops/planting-state.js",
   "web/pc/features/crops/storage.js",
+  ".build/pc/browser-runtime/processing-route-costs.js",
   ".build/pc/browser-runtime/processing-costs.js",
   ".build/pc/browser-runtime/season-calendar.js",
   ".build/pc/browser-runtime/planting-model.js",

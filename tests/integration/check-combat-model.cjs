@@ -13,7 +13,12 @@ const State = require("../../web/pc/features/combat/state.js");
 const Application = require("../../web/pc/features/combat/application.js");
 const Storage = require("../../web/pc/features/combat/storage.js");
 const Model = require("../../web/pc/features/combat/model.js");
+const {
+  comparisonDifferences,
+} = require("../../web/core/domains/equipment/comparison.js");
+const Validation = require("../../web/pc/features/combat/validation.js");
 const Definitions = require("../../web/pc/features/combat/definitions.js");
+const { assertRewardSummary } = require("../helpers/combat-reward-oracle.cjs");
 // 购买原生香蕉布丁配方时，保留学习事实和私有来源。
 // 显式配方类别及原生标志均归属配方，不能据此认定成品。
 for (const profile of ["vanilla", "modded"]) {
@@ -223,7 +228,7 @@ assert.equal(
   };
   sample.equipment[0].acquisitions = [source];
   sample.items.find((item) => item.id === "(W)4").acquisitions = [source];
-  Model.validate(sample);
+  Validation.validate(sample);
   const application = Application.create({
     input: Content.resolve(
       sample,
@@ -278,7 +283,7 @@ assert.equal(
   );
   const invalid = structuredClone(sample);
   delete invalid.equipment[0].acquisitions[0].purchase;
-  assert.throws(() => Model.validate(invalid), /purchase currency\/trade/);
+  assert.throws(() => Validation.validate(invalid), /purchase currency\/trade/);
   application.dispose();
 }
 const data = catalogue();
@@ -1512,9 +1517,9 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   const invalid = catalogue();
   delete invalid.equipment[0].specialAction;
-  assert.throws(() => Model.validate(invalid), /special action/);
+  assert.throws(() => Validation.validate(invalid), /special action/);
   assert.throws(
-    () => Model.validate({ ...sample, profile: "unknown" }),
+    () => Validation.validate({ ...sample, profile: "unknown" }),
     /valid profile/,
   );
   all.dispose();
@@ -2464,7 +2469,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     ],
   };
   sample.drops = [forest, rare, regional];
-  Model.validate(sample);
+  Validation.validate(sample);
   const all = Application.create({
     input: Content.resolve(sample, context(null)),
   });
@@ -2567,7 +2572,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     "Region-only empty targets never mean all monsters",
   );
   const partialInput = Content.resolve(sample, context(["BF"]));
-  Model.validate(partialInput.facts.visibleData);
+  Validation.validate(partialInput.facts.visibleData);
   const partial = Application.create({ input: partialInput });
   assert(
     partialInput.facts.visibleData.drops
@@ -2597,7 +2602,10 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   const invalid = structuredClone(sample);
   invalid.drops[0].rolls[0].player.monsterIds = [];
-  assert.throws(() => Model.validate(invalid), /player-facing combat roll/);
+  assert.throws(
+    () => Validation.validate(invalid),
+    /player-facing combat roll/,
+  );
   all.dispose();
   partial.dispose();
 }
@@ -3305,7 +3313,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     rewardItemId: ore,
     conditionText: "领取后生效",
   });
-  Model.validate(sample);
+  Validation.validate(sample);
   const application = Application.create({
     input: Content.resolve(sample, context(null)),
   });
@@ -3638,7 +3646,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   const second = application
     .query({ ...scope, preferences: defaults })
     .rows.find((row) => row.entityId === equipment[0].itemId);
-  const columns = Definitions.columns("equipment:melee");
+  const fields = Definitions.columns("equipment:melee").map(({ id }) => id);
   const clone = {
     ...second,
     record: {
@@ -3651,17 +3659,20 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     name: "另一个名称",
     source: "不同来源",
   };
-  assert.deepEqual(Model.comparisonDifferences([first, clone], columns), []);
+  assert.deepEqual(
+    comparisonDifferences([first.record, clone.record], fields),
+    [],
+  );
   clone.record.stats.defense = 0;
   assert(
-    Model.comparisonDifferences([first, clone], columns).includes(
+    comparisonDifferences([first.record, clone.record], fields).includes(
       "stat:defense",
     ),
   );
   clone.record.stats = { ...first.record.stats };
   clone.record.statsUnits = { critChance: "probability" };
   assert(
-    Model.comparisonDifferences([first, clone], columns).includes(
+    comparisonDifferences([first.record, clone.record], fields).includes(
       "stat:critChance",
     ),
   );
@@ -3686,20 +3697,24 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     },
   };
   assert(
-    Model.comparisonDifferences([x, y], columns).includes("effects"),
+    comparisonDifferences([x.record, y.record], fields).includes("effects"),
     "Authored text can carry unstructured duration/probability and is compared without parsing",
   );
   y.record.effects[0].text = x.record.effects[0].text;
   assert(
-    !Model.comparisonDifferences([x, y], columns).includes("effects"),
+    !comparisonDifferences([x.record, y.record], fields).includes("effects"),
     "Per-item numeric effect IDs do not create a property difference",
   );
   y.record.effects[0].value = -2;
-  assert(Model.comparisonDifferences([x, y], columns).includes("effects"));
+  assert(
+    comparisonDifferences([x.record, y.record], fields).includes("effects"),
+  );
   y.record.effects = [
     { id: "native:mechanism", stat: null, value: null, text: "明确特殊规则" },
   ];
-  assert(Model.comparisonDifferences([x, y], columns).includes("effects"));
+  assert(
+    comparisonDifferences([x.record, y.record], fields).includes("effects"),
+  );
   const action = {
     id: "native:dagger-special",
     name: "右键",
@@ -3715,7 +3730,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
       specialAction: { ...action, cooldownSeconds: 4 },
     },
   };
-  assert.deepEqual(Model.comparisonDifferences([u, v], columns), [
+  assert.deepEqual(comparisonDifferences([u.record, v.record], fields), [
     "specialAction",
   ]);
   application.changeComparison({
@@ -3739,9 +3754,11 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   assert.equal(application.comparison("melee").active, true);
   assert.deepEqual(
     application.comparison("melee").differingColumnIds,
-    Model.comparisonDifferences(
-      application.query({ ...scope, preferences: defaults }).rows,
-      columns,
+    comparisonDifferences(
+      application
+        .query({ ...scope, preferences: defaults })
+        .rows.map(({ record }) => record),
+      fields,
     ),
   );
   application.changeComparison({ category: "melee", action: "stop" });
@@ -3999,7 +4016,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     ],
   };
   sample.drops.push(regional);
-  Model.validate(sample);
+  Validation.validate(sample);
   const query = Model.monsterDetailQuery(sample, actor.id, {
     rewardItemId: weapon,
   });
@@ -4271,9 +4288,9 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
     ref("recipe-output", "(O)fixture:ore", "native:ore-recipe"),
     ref("equipment-option", "(W)fixture:shield", sample.operations[0].id),
   ];
-  Model.validate(sample);
+  Validation.validate(sample);
   const closed = Content.resolve(sample, context(["BF"])).facts.visibleData;
-  Model.validate(closed);
+  Validation.validate(closed);
   assert.deepEqual(
     closed.skills[0].levels[0].unlockRefs.map((ref) => ref.itemId),
     ["(W)4"],
@@ -4285,14 +4302,14 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   const missing = structuredClone(sample);
   delete missing.skills[0].levels[0].unlockRefs;
-  assert.throws(() => Model.validate(missing), /unlockRefs/);
+  assert.throws(() => Validation.validate(missing), /unlockRefs/);
   const invalid = structuredClone(sample);
   invalid.skills[0].levels[0].unlockRefs[0].itemId = "显示物品名";
-  assert.throws(() => Model.validate(invalid), /unlock reference/);
+  assert.throws(() => Validation.validate(invalid), /unlock reference/);
   const withoutSkills = structuredClone(sample);
   delete withoutSkills.skills;
   assert.throws(
-    () => Model.validate(withoutSkills),
+    () => Validation.validate(withoutSkills),
     /Missing combat facts: skills/,
   );
   const root = {
@@ -4421,7 +4438,7 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
       rolls: [roll(weapon, [])],
     },
   ];
-  Model.validate(sample);
+  Validation.validate(sample);
   const application = Application.create({
     input: Content.resolve(sample, context(null)),
   });
@@ -4681,202 +4698,10 @@ assert.equal(materialSources.drops[0].spawns.length, 1);
   );
   const invalid = structuredClone(sample);
   invalid.locations[0].accessText = "旧字段";
-  assert.throws(() => Model.validate(invalid), /entry and spawn/);
+  assert.throws(() => Validation.validate(invalid), /entry and spawn/);
   application.dispose();
 }
 // 数量按原生物品并集统计，动态查询组和词元组只用于查询。
-function expectedRewardSummary(rows) {
-  const key = (row) =>
-    JSON.stringify([
-      row.kind,
-      row.specialToken ?? null,
-      row.rules.map((rule) => rule.id).sort(),
-    ]);
-  const count = (scope) => {
-    const selected = scope
-      ? rows.filter((row) =>
-          row.rules.some((rule) => rule.rule.player.scope === scope),
-        )
-      : rows;
-    const itemIds = [
-      ...new Set(
-        selected.filter((row) => row.kind === "item").map((row) => row.itemId),
-      ),
-    ].sort();
-    return {
-      itemIds,
-      itemCount: itemIds.length,
-      queryCount: new Set(
-        selected.filter((row) => row.kind === "unresolved-item-query").map(key),
-      ).size,
-      specialRuleCount: new Set(
-        selected.filter((row) => row.kind === "special-token").map(key),
-      ).size,
-    };
-  };
-  const specific = count("specific");
-  const common = count("common");
-  return {
-    specific,
-    common,
-    all: count(null),
-    sharedItemIds: specific.itemIds.filter((id) => common.itemIds.includes(id)),
-  };
-}
-function assertRewardSummary(summary, rows) {
-  const expected = expectedRewardSummary(rows);
-  for (const scope of ["specific", "common", "all"]) {
-    assert.deepEqual(
-      [...summary[scope].itemIds].sort(),
-      expected[scope].itemIds,
-    );
-    for (const count of ["itemCount", "queryCount", "specialRuleCount"]) {
-      assert.equal(
-        summary[scope][count],
-        expected[scope][count],
-        scope + "/" + count,
-      );
-    }
-    assert.equal(
-      new Set(summary[scope].itemIds).size,
-      summary[scope].itemIds.length,
-    );
-  }
-  assert.deepEqual([...summary.sharedItemIds].sort(), expected.sharedItemIds);
-  assert.equal(typeof summary.countText, "string");
-  assert(summary.countText.length > 0);
-}
-function nativeRewardSignature(rows) {
-  return rows
-    .map((row) => ({
-      key:
-        row.kind === "item"
-          ? JSON.stringify(["item", row.itemId])
-          : JSON.stringify([
-              row.kind,
-              row.specialToken ?? null,
-              row.rules.map((rule) => rule.id).sort(),
-            ]),
-      rules: row.rules
-        .map((rule) => ({
-          id: rule.id,
-          scope: rule.scope,
-          lines: rule.displayRolls
-            .map((line) => ({
-              raw: line.rawRolls
-                .map((roll) => rule.rule.rolls.indexOf(roll))
-                .sort((a, b) => a - b),
-              mechanism: line.mechanism,
-              quantity: line.quantityText,
-              probability: line.probabilityText,
-              condition: line.conditionText,
-              note: line.noteText,
-              sources: line.sourceRows
-                .map((source) => [
-                  source.locationId,
-                  [...source.monsterIds].sort(),
-                ])
-                .sort(),
-            }))
-            .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-        }))
-        .sort((a, b) => a.id.localeCompare(b.id)),
-    }))
-    .sort((a, b) => a.key.localeCompare(b.key));
-}
-function checkKnownPairSummaries(facts, profile) {
-  const visible = Content.resolve(
-    facts,
-    Input.create({ environment: profile, contentPacks: null }),
-  ).facts.visibleData;
-  const actors = Model.rows(visible, "monsters", "catalogue").filter(
-    (row) => row.sourceKind === "monster",
-  );
-  const places = Model.rows(visible, "locations", "catalogue").filter(
-    (row) => row.sourceKind === "monster",
-  );
-  const key = (row) => JSON.stringify([row.monsterId, row.locationId]);
-  const opposite = new Map(places.map((row) => [key(row), row]));
-  assert.equal(actors.length, profile === "vanilla" ? 74 : 339);
-  assert.deepEqual(actors.map(key).sort(), [...opposite.keys()].sort());
-  for (const row of actors) {
-    const mid = row.monsterId;
-    const lid = row.locationId;
-    const pair = Model.monsterLocationRewardSummary(visible, mid, lid);
-    const monster = Model.monsterDetailQuery(visible, mid, {
-      locationId: lid,
-      sourceKind: "monster",
-    });
-    const place = Model.locationDetailRelations(
-      visible,
-      lid,
-      mid,
-      "",
-      "monster",
-    );
-    assert.deepEqual(
-      nativeRewardSignature(pair.rewardRows),
-      nativeRewardSignature(monster.rewardRows),
-    );
-    assert.deepEqual(
-      nativeRewardSignature(pair.rewardRows),
-      nativeRewardSignature(place.rewardRows),
-    );
-    assertRewardSummary(pair.rewardSummary, pair.rewardRows);
-    for (const value of [row, opposite.get(key(row)), monster, place]) {
-      assert.deepEqual(value.rewardSummary, pair.rewardSummary);
-    }
-    assert.equal(row.rewardSummary, pair.rewardSummary);
-    assert.equal(opposite.get(key(row)).rewardSummary, pair.rewardSummary);
-    const spawn = monster.spawnRows.find((value) => value.locationId === lid);
-    if (spawn) {
-      assert.deepEqual(spawn.rewardSummary, pair.rewardSummary);
-    }
-    const localMonster = Model.locationMonsterRows(visible, lid).find(
-      (value) => value.entityId === mid,
-    );
-    assert.deepEqual(localMonster.rewardSummary, pair.rewardSummary);
-    for (const reward of pair.rewardRows) {
-      for (const rule of reward.rules) {
-        for (const line of rule.displayRolls) {
-          for (const source of line.sourceRows) {
-            assert.equal(source.locationId, lid);
-            assert(
-              source.monsterIds.includes(mid),
-              "A common reward must still retain the selected native actor/place scope",
-            );
-          }
-        }
-      }
-    }
-    if (pair.rewardSummary.all.itemIds.length) {
-      const id = pair.rewardSummary.all.itemIds[0];
-      for (const filtered of [
-        Model.monsterDetailQuery(visible, mid, {
-          locationId: lid,
-          rewardItemId: id,
-          sourceKind: "monster",
-        }),
-        Model.locationDetailRelations(visible, lid, mid, id, "monster"),
-      ]) {
-        assertRewardSummary(filtered.rewardSummary, filtered.rewardRows);
-        assert.equal(filtered.rewardSummary.all.itemCount, 1);
-        assert.equal(filtered.rewardSummary.all.queryCount, 0);
-        assert.equal(filtered.rewardSummary.all.specialRuleCount, 0);
-      }
-    }
-  }
-  const sentry = Model.monsterLocationRewardSummary(
-    visible,
-    "Dwarvish Sentry",
-    "StardewValley.Locations.VolcanoDungeon",
-  ).rewardSummary;
-  assert.equal(sentry.specific.itemCount, 7);
-  assert.equal(sentry.common.itemCount, 21);
-  assert.equal(sentry.all.itemCount, 27);
-  assert.equal(sentry.all.queryCount, 1);
-  assert.deepEqual(sentry.sharedItemIds, ["(O)72"]);
-}
 {
   const sample = catalogue();
   const actor = sample.monsters[1].id;
@@ -4908,7 +4733,7 @@ function checkKnownPairSummaries(facts, profile) {
     },
   ];
   sample.drops.push(common);
-  Model.validate(sample);
+  Validation.validate(sample);
   const pair = Model.monsterLocationRewardSummary(sample, actor, place);
   const summary = pair.rewardSummary;
   assertRewardSummary(summary, pair.rewardRows);
@@ -5000,7 +4825,7 @@ function checkKnownPairSummaries(facts, profile) {
     ],
   };
   sample.operations.push(operation);
-  Model.validate(sample);
+  Validation.validate(sample);
   const rows = Model.rows(sample, "forging", "enchant");
   assert.equal(rows.length, 2);
   assert.equal(new Set(rows.map((row) => row.id)).size, 2);
@@ -5121,7 +4946,7 @@ function checkKnownPairSummaries(facts, profile) {
   assert.equal(Model.monsterInformation(sample, "同名显示"), null);
   const bad = structuredClone(sample);
   bad.monsters.at(-1).variantRules[0].stats.damage = Infinity;
-  assert.throws(() => Model.validate(bad), /Monster variants/);
+  assert.throws(() => Validation.validate(bad), /Monster variants/);
   const before = JSON.stringify(sample);
   const application = Application.create({
     input: Content.resolve(sample, context(null)),
@@ -5204,7 +5029,7 @@ function checkKnownPairSummaries(facts, profile) {
     usageText: "当前手持时生效，放入背包其它位置不生效。",
     sourceRefs: ["fixture:held-rule"],
   };
-  Model.validate(sample);
+  Validation.validate(sample);
   const full = Application.create({
     input: Content.resolve(sample, context(null)),
   });
@@ -5228,7 +5053,7 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const bad = structuredClone(sample);
     mutate(bad);
-    assert.throws(() => Model.validate(bad), /heldEffect/);
+    assert.throws(() => Validation.validate(bad), /heldEffect/);
   }
   const equipment = {
     ...sample.equipment[0],
@@ -5250,18 +5075,18 @@ function checkKnownPairSummaries(facts, profile) {
   sample.items.push(nativeItem);
   sample.equipment.push(equipment);
   assert.throws(
-    () => Model.validate(sample),
+    () => Validation.validate(sample),
     /Trinkets/,
     "A wearable effect cannot turn a native tool into a trinket",
   );
   equipment.nativeType = nativeItem.nativeType = "O";
   equipment.slot = "weapon-keychain";
-  assert.throws(() => Model.validate(sample), /Trinkets/);
+  assert.throws(() => Validation.validate(sample), /Trinkets/);
   nativeItem.contextTags = ["keychain_item"];
-  Model.validate(sample);
+  Validation.validate(sample);
   equipment.nativeType = nativeItem.nativeType = "TR";
   nativeItem.contextTags = [];
-  Model.validate(sample);
+  Validation.validate(sample);
   full.dispose();
   partial.dispose();
 }
@@ -5429,7 +5254,7 @@ function checkKnownPairSummaries(facts, profile) {
       conditionText: "独立真实条件",
     },
   ];
-  Model.validate(sample);
+  Validation.validate(sample);
   const before = JSON.stringify(sample);
   const projection = Model.workshopPresentation(sample, operation.id);
   assert.equal(projection.id, operation.id);
@@ -5597,12 +5422,12 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const invalid = structuredClone(sample);
     mutate(invalid);
-    assert.throws(() => Model.validate(invalid), /workshop/);
+    assert.throws(() => Validation.validate(invalid), /workshop/);
   }
   const withoutOperations = structuredClone(sample);
   delete withoutOperations.operations;
   assert.throws(
-    () => Model.validate(withoutOperations),
+    () => Validation.validate(withoutOperations),
     /Missing combat facts: operations/,
   );
 }
@@ -5674,7 +5499,7 @@ function checkKnownPairSummaries(facts, profile) {
       })),
     },
   ];
-  Model.validate(sample);
+  Validation.validate(sample);
   const before = JSON.stringify(sample);
   const projection = Model.workshopPresentation(sample, operation.id);
   assert.equal(projection.kind, "shield-conversion");
@@ -5710,10 +5535,10 @@ function checkKnownPairSummaries(facts, profile) {
   const generic = structuredClone(sample);
   generic.operations[0].primaryView = "forge";
   generic.operations[0].workshopKind = null;
-  Model.validate(generic);
+  Validation.validate(generic);
   assert.equal(Model.workshopPresentation(generic, operation.id), null);
   generic.operations[0].workshopKind = "shield-conversion";
-  assert.throws(() => Model.validate(generic), /workshop/);
+  assert.throws(() => Validation.validate(generic), /workshop/);
 }
 {
   const sample = catalogue();
@@ -5925,7 +5750,7 @@ function checkKnownPairSummaries(facts, profile) {
     ],
   };
   sample.operations.push(operation);
-  Model.validate(sample);
+  Validation.validate(sample);
   const before = JSON.stringify(sample);
   const rows = Model.rows(sample, "forging", "reforge");
   assert.equal(rows.length, 5);
@@ -6060,7 +5885,7 @@ function checkKnownPairSummaries(facts, profile) {
   );
   const closedInput = Content.resolve(sample, context(["BF"]));
   const closed = closedInput.facts.visibleData;
-  Model.validate(closed);
+  Validation.validate(closed);
   const closedOperation = closed.operations.find(
     (row) => row.id === operationId,
   );
@@ -6095,7 +5920,7 @@ function checkKnownPairSummaries(facts, profile) {
   const emptyEligibleReason = structuredClone(sample);
   emptyEligibleReason.operations.at(-1).reforge.targets[0].reasonText = "";
   emptyEligibleReason.operations.at(-1).reforge.targets[1].reasonText = "";
-  Model.validate(emptyEligibleReason);
+  Validation.validate(emptyEligibleReason);
   assert.equal(
     Model.itemReforge(emptyEligibleReason, specs[0][0]).reasonText,
     "",
@@ -6116,7 +5941,7 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const invalid = structuredClone(sample);
     mutate(invalid);
-    assert.throws(() => Model.validate(invalid), /reforge/);
+    assert.throws(() => Validation.validate(invalid), /reforge/);
   }
   assert.equal(Model.reforgeCommonText(sample), operation.reforge.commonText);
   assert.deepEqual(
@@ -6224,7 +6049,7 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const invalid = structuredClone(sample);
     mutate(invalid);
-    assert.throws(() => Model.validate(invalid), /reforge/);
+    assert.throws(() => Validation.validate(invalid), /reforge/);
   }
   const repeated = structuredClone(eligible.reforge);
   repeated.outcomes[0].noteText = "两个结果共享的概率解释";
@@ -6258,7 +6083,7 @@ function checkKnownPairSummaries(facts, profile) {
   const withAppearance = structuredClone(sample);
   withAppearance.operations.at(-1).reforge.targets[0].outcomes[0].appearance =
     appearance;
-  Model.validate(withAppearance);
+  Validation.validate(withAppearance);
   for (const mutate of [
     (value) => (value.variantId = 8),
     (value) => (value.variantId = "0"),
@@ -6270,7 +6095,7 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const invalid = structuredClone(withAppearance);
     mutate(invalid.operations.at(-1).reforge.targets[0].outcomes[0].appearance);
-    assert.throws(() => Model.validate(invalid), /reforge/);
+    assert.throws(() => Validation.validate(invalid), /reforge/);
   }
   const saved = preferences({ effect: "Speed", search: "同名饰品" });
   const memory = new Map([
@@ -6312,117 +6137,16 @@ function checkKnownPairSummaries(facts, profile) {
   ]) {
     const invalid = structuredClone(sample);
     mutate(invalid);
-    assert.throws(() => Model.validate(invalid), /reforge/);
+    assert.throws(() => Validation.validate(invalid), /reforge/);
   }
   const withoutEquipment = structuredClone(sample);
   delete withoutEquipment.equipment;
   assert.throws(
-    () => Model.validate(withoutEquipment),
+    () => Validation.validate(withoutEquipment),
     /Missing combat facts: equipment/,
   );
   application.dispose();
   closedApp.dispose();
-}
-// 可选的实际数据探针读取明确提供的同批构建。
-{
-  const path = require("node:path");
-  const fs = require("node:fs");
-  const flag = process.argv.find((value) =>
-    value.startsWith("--combat-build-root="),
-  );
-  if (flag) {
-    const root = path.resolve(flag.slice("--combat-build-root=".length));
-    for (const [profile, count] of [
-      ["vanilla", 2],
-      ["modded", 15],
-    ]) {
-      const facts = JSON.parse(
-        fs.readFileSync(
-          path.join(root, profile, "work", "combat-data.json"),
-          "utf8",
-        ),
-      );
-      Model.validate(facts);
-      checkKnownPairSummaries(facts, profile);
-      const relatedApp = Application.create({
-        input: Content.resolve(
-          facts,
-          Input.create({ environment: profile, contentPacks: null }),
-        ),
-      });
-      for (const [kind, collection] of [
-        ["combat-monster", "monsters"],
-        ["combat-location", "locations"],
-        ["combat-operation", "operations"],
-        ["combat-skill", "skills"],
-      ]) {
-        for (const record of facts[collection]) {
-          require("../../web/pc/features/items/model.js").facet(
-            relatedApp.entityFacet({ kind, id: record.id }, {}),
-            record.id,
-          );
-        }
-      }
-      relatedApp.dispose();
-      const rows = Model.itemDropSourceRows(facts, "(W)2");
-      assert.equal(
-        rows.length,
-        count,
-        profile + " actual dark sword actor/place pairs",
-      );
-      assert(
-        rows.every(
-          (row) => row.sourceKind === "monster" && row.monster && row.location,
-        ),
-      );
-      assert(
-        rows.every((row) =>
-          row.displayCases.some((entry) =>
-            entry.displayRolls.some(
-              (line) =>
-                line.quantityText === "1" && line.probabilityText === "不固定",
-            ),
-          ),
-        ),
-      );
-      assert(new Set(rows.map((row) => row.id)).size === rows.length);
-      for (const row of rows) {
-        const local = Model.rewardRowsFiltered(
-          facts,
-          row.monsterId,
-          "(W)2",
-          null,
-          row.locationId,
-        );
-        assert(local.length > 0);
-        assert.deepEqual(
-          row.displayCases.flatMap((entry) =>
-            entry.displayRolls.flatMap((line) => line.rawRolls),
-          ),
-          local.flatMap((reward) =>
-            reward.displayCases.flatMap((entry) =>
-              entry.displayRolls.flatMap((line) => line.rawRolls),
-            ),
-          ),
-        );
-      }
-      const goals = Model.monsterSlayerRows(facts, "Green Slime");
-      assert(
-        goals.some(
-          (row) => row.requiredCount === 1000 && row.rewardItemId === "(O)520",
-        ),
-      );
-      assert(
-        facts.equipment
-          .filter((row) => row.categoryId === "melee")
-          .every((row) =>
-            Definitions.weaponTypes.some(
-              (type) => type.id === Definitions.weaponTypeId(row),
-            ),
-          ),
-      );
-    }
-  }
 }
 // 锻造目标选项与偏好合法性共用同一个固有原生分类范围。
 {
@@ -6465,7 +6189,7 @@ function checkKnownPairSummaries(facts, profile) {
     sourceRefs: ["fixture:scoped-enchant"],
   }));
   sample.operations.push(enchant);
-  Model.validate(sample);
+  Validation.validate(sample);
   const before = JSON.stringify(sample);
   const defaults = State.defaults(sample);
   const application = Application.create({

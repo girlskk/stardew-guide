@@ -16,11 +16,12 @@ from datetime import datetime
 from io import StringIO
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.data.public_evidence import evidence_record, read_evidence_text
-from stardew_guide.data.source_json import read_source_json
 from unpack_assets import collect_assets
+
+from pipeline.data.public_evidence import evidence_record, read_evidence_text
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -297,7 +298,7 @@ def capture_monster_behaviors(game, package, staging, tool):
 
 def capture_placement_devices(game, package, staging, tool):
     """只保留已记录的两种设备用到的原生成员。"""
-    from stardew_guide.data.semantic_evidence import read_semantic_text
+    from pipeline.data.semantic_evidence import read_semantic_text
 
     if assembly_version(game / "Stardew Valley.dll") != "1.6.15.24356":
         raise ValueError(

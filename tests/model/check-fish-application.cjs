@@ -613,6 +613,7 @@ function measuredApplication(facts, options, rejectProcessing = false) {
     GuideFishContentModel: require("../../web/pc/features/fish/content-model.js"),
     FishSmokingModel: require("../../web/core/domains/fish/smoking.mjs"),
     FishPondModel: require("../../web/core/domains/fish/pond.mjs"),
+    GuideItemSalePrice: require("../../web/core/domains/items/sale-price.mjs"),
     FishSeasonQuery: require("../../web/pc/features/fish/season-query.js"),
     FishingSitePresenter: Presenter,
     GuideConditions: Conditions,

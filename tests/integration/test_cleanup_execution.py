@@ -16,8 +16,8 @@ import unittest
 from pathlib import Path, PureWindowsPath
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build import cleanup
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build import cleanup
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT
@@ -761,6 +761,51 @@ $taskErrors = $null
         self.assertEqual(
             self.saved()["actualDeleted"], {"targets": 1, "files": 1, "bytes": 0}
         )
+
+    def test_exact_obsolete_file_named_con_uses_the_real_directory_entry(self):
+        target = self.base / "CON"
+        # 扩展路径只用于在隔离夹具中创建并核对该普通文件。
+        literal_target = Path("\\\\?\\" + str(target))
+        contents = b"search output\r\n"
+        literal_target.write_bytes(contents)
+        protected = self.write("console-notes.txt", b"current notes")
+        self.save(
+            self.manifest(
+                retained=[".build/good.bin"],
+                obsolete=["CON"],
+                protected=["console-notes.txt"],
+            )
+        )
+
+        counts = {"targets": 1, "files": 1, "bytes": len(contents)}
+        self.assertEqual(self.success("Plan"), counts)
+        planned = self.saved()["planned"]
+        self.assertEqual(
+            planned["targetEntries"],
+            [{"category": "obsoleteFiles", "path": str(target), "kind": "file"}],
+        )
+        self.assertEqual(
+            planned["fileEntries"], [{"path": str(target), "bytes": len(contents)}]
+        )
+        self.assertEqual(literal_target.read_bytes(), contents)
+
+        updated_contents = contents + b"another line\r\n"
+        literal_target.write_bytes(updated_contents)
+        rejected = self.run_script("Apply")
+        self.assertNotEqual(rejected.returncode, 0, rejected.stdout)
+        self.assertIn("Cleanup inputs changed or were not planned", rejected.stderr)
+        self.assertEqual(literal_target.read_bytes(), updated_contents)
+
+        literal_target.write_bytes(contents)
+        applied = self.success("Apply")
+        self.assertEqual(
+            (applied["deletedFiles"], applied["deletedBytes"], applied["remaining"]),
+            (1, len(contents), 0),
+        )
+        self.assertEqual(self.saved()["actualDeleted"], counts)
+        self.assertFalse(literal_target.exists())
+        self.assertEqual(self.good.read_bytes(), b"keep-until-apply")
+        self.assertEqual(protected.read_bytes(), b"current notes")
 
     def test_retired_outputs_root_removes_only_the_empty_tree(self):
         target = self.base / "outputs"

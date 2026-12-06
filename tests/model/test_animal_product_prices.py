@@ -4,8 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.domain.crops.prices import sale_price
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.domain.shared.object_prices import sale_price
 
 WORK = Path(__file__).resolve().parents[2]
 

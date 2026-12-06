@@ -14,13 +14,13 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.build.cleanup import (
+from pipeline.build.cleanup import (
     prepare_capture_cleanup,
     retire_consumed_source_file,
 )
-from stardew_guide.data.public_evidence import (
+from pipeline.data.public_evidence import (
     GAME_VERSION,
     clear_evidence_cache,
     read_evidence_json,

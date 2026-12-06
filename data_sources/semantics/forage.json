@@ -12,7 +12,7 @@
     "snapshotUpgraded": false
   },
   "consumers": [
-    "pipeline/src/stardew_guide/data/mobile_forage_sources.py"
+    "pipeline/data/mobile_forage_sources.py"
   ],
   "purpose": "Prove ordinary forage pickup capability, IsSpawnedObject and config pickup rejection",
   "methodIds": [

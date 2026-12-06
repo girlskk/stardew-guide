@@ -1,12 +1,12 @@
-import { salePrice } from "../fish/pond.mjs";
-import { auxiliaryCost } from "../crops/processing-costs.mjs";
 import {
   assertProfiles,
   record,
   requireData,
   type Profiles,
-  type WaterConditions,
-} from "../fish/water-planning";
+} from "../../shared/planning-profiles";
+import { auxiliaryCost } from "./route-costs.mjs";
+import { itemSalePrice } from "../items/sale-price.mjs";
+import type { ProcessingConditions } from "./conditions";
 type CashMode = Record<string, readonly [number, number, number]>;
 interface PlanStep {
   machine: string;
@@ -194,7 +194,7 @@ function needed<T>(value: T | undefined, field: string): T {
 export function evaluateRoute(
   data: ProcessingProfile,
   r: PlanRoute,
-  c: WaterConditions,
+  c: ProcessingConditions,
   indoors: boolean,
 ) {
   const coalUnits = r.fuels.reduce(
@@ -231,7 +231,7 @@ export function evaluateRoute(
     );
   } else {
     const price = (id: string, base: number, quality: number) =>
-      salePrice(
+      itemSalePrice(
         {
           ...needed(data.objects[id], id),
           salePrice: Math.floor(base * (1 + quality * 0.25)),

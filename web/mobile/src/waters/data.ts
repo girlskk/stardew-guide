@@ -1,7 +1,5 @@
-import type {
-  Profiles,
-  WaterProfile,
-} from "../../../core/domains/fish/water-planning";
+import type { WaterProfile } from "../../../core/domains/fish/water-planning";
+import type { Profiles } from "../../../core/shared/planning-profiles";
 import { createDeliveredLoader } from "../platform/delivered-data";
 import { usePlanningData } from "../platform/planning-data";
 const load = createDeliveredLoader<Profiles<WaterProfile>>(

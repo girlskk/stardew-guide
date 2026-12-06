@@ -1,17 +1,12 @@
 import type { CropSeason } from "../crops/contracts";
+import type {
+  ProductionEventConditions,
+  ProductionEvents,
+} from "../processing/events";
 import type { ProfessionSelections } from "../professions/catalogue";
-export interface ArtisanEvents {
-  readonly susan: boolean;
-  readonly morganAnimalGoods: boolean;
-  readonly morganAnimalGoodsCurrent: boolean;
-  readonly marnieCheese: boolean;
-  readonly sigMansplainsHoney: boolean;
-}
-export interface ArtisanConditions {
+export interface ArtisanConditions extends ProductionEventConditions {
   readonly professions: ProfessionSelections;
   readonly rivera: boolean;
-  readonly artisanEvents: ArtisanEvents;
-  readonly selectedMods: readonly string[];
 }
 export interface ArtisanQuery {
   readonly search: string;
@@ -85,7 +80,7 @@ export interface ArtisanVariant {
     readonly isDebuff: boolean;
   }[];
   readonly actions: readonly { readonly id: string; readonly text: string }[];
-  readonly when: Readonly<Partial<ArtisanEvents>>;
+  readonly when: Readonly<Partial<ProductionEvents>>;
   readonly sourceCaseIds: readonly string[];
   readonly sourceRefs: readonly string[];
 }
@@ -101,7 +96,7 @@ export interface ArtisanCase {
   readonly id: string;
   readonly groupId: string;
   readonly variantIds: readonly string[];
-  readonly when: Readonly<Partial<ArtisanEvents>>;
+  readonly when: Readonly<Partial<ProductionEvents>>;
   readonly status: "exact" | "conditional" | "unresolved";
   readonly input: {
     readonly itemId: string | null;

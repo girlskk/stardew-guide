@@ -11,14 +11,18 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+WORK = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(WORK))
+
 import run_checks  # noqa: E402
-from stardew_guide.build.delivery import (  # noqa: E402
+
+from pipeline.build.delivery import (  # noqa: E402
     formal_delivery_lock,
     ordinary_path_exists,
     work_directory_exists,
 )
-from stardew_guide.build.inputs import (  # noqa: E402
+from pipeline.build.inputs import (  # noqa: E402
     PC_ENTITY_COVERAGE_RECEIPT,
     PC_FORMAL_ACCEPTANCE_RECEIPT,
     PC_FORMAL_ROOT,
@@ -26,7 +30,6 @@ from stardew_guide.build.inputs import (  # noqa: E402
     PC_VALIDATION_ROOT,
 )
 
-WORK = Path(__file__).resolve().parents[2]
 MANAGED_OPTIONS = (
     "--candidate",
     "--build-root",
@@ -230,7 +233,7 @@ def run_acceptance(batch, options, check_args, summary):
         for item in report["checks"]
     ):
         comparison = json.loads(
-            (options.output.parent / "performance-content-validation.json").read_text(
+            (options.output.parent / "functional-content-equivalence.json").read_text(
                 "utf8"
             )
         )
@@ -251,7 +254,7 @@ def run_acceptance(batch, options, check_args, summary):
             return returncode
 
     summary["phase"] = "cleanup"
-    from stardew_guide.build.cleanup import retire_build_roots
+    from pipeline.build.cleanup import retire_build_roots
 
     formal = WORK / PC_FORMAL_ROOT
     cleanup = {"status": "failed"}

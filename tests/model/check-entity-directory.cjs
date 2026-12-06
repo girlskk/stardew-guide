@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const D = require("../../web/pc/features/items/descriptor.js");
 const Directory = require("../../web/pc/features/items/directory.js");
-const { description: make } = require("../helpers/catalogue-fixtures.cjs");
+const { description: make } = require("../fixtures/pc-catalogue.cjs");
 const copy = (value) => structuredClone(value);
 const claim = make("(O)1", {
   methods: ["purchase"],

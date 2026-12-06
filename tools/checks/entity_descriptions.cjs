@@ -10,7 +10,7 @@ const assert = require("node:assert/strict");
 const {
   modules,
   createApplications,
-} = require("../../pipeline/src/stardew_guide/build/page_applications.cjs");
+} = require("../../pipeline/build/page_applications.cjs");
 
 function describeBundle(bundle, { contentPacks = null } = {}) {
   const {

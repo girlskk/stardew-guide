@@ -2,7 +2,7 @@
 
 > 类型：操作指南；适用：PC、共享核心、独立手机与维护工具；状态：现役。
 
-检查以真实改动影响为范围。先定位规则、合同、生产者和消费者，再选择对应检查；已接受且未受影响的结果不重复全量执行。当前接受入口和已知限制见[项目状态](../status.md)。
+检查以真实改动影响为范围。新增、移动或退出用例前，按[测试组织与维护规范](../standards/test-organization.md)确定归属、命名和执行入口。运行时先定位规则、合同、生产者和消费者，再选择对应检查；已接受且未受影响的结果不重复全量执行。当前接受入口和已知限制见[项目状态](../status.md)。
 
 ## 源码格式与可读性
 
@@ -22,27 +22,43 @@ npm run style:format -- tools/checks/check_style.py
 - 模板检查识别同一行挤放的结构标签，分开处理 PC 原样片段、Python 占位符语法与手机入口插值边界。新增原样片段时同步核对检查工具的消费方式分类。变量绑定、转义、空白呈现、生成后 DOM 和编译样式仍按实际产物验证。
 - 定点通过只对所选范围有效。修复本次引入的问题，区分已有诊断并如实报告。全量未通过时不得宣称全仓合规。涉及产品输入时按下文执行对应构建与功能检查，最后运行文档审计。
 
+修改书写检查入口或模板检查器时，分别用下列隔离回归验证扫描范围、工具失败以及模板空白与嵌入代码的合同。
+
+```powershell
+py -3.12 -B -X utf8 tests/integration/test_style_entry.py
+py -3.12 -B -X utf8 tests/integration/test_template_style.py
+```
+
 ## 检查逐项分类
 
 产品检查只有 `tests/` 一份来源，统一注册入口为 `tools/checks/run_checks.py`。`--domain` 选择登记领域，`--only` 选择注册检查 ID；加工相关检查按实际注册的 crops／shell 等域选择，不能自行假设存在 `--domain processing`。注册项、前置依赖、输入要求和可选浏览器／性能范围以当前源码及 `--list` 为准。普通文档修改可以单独使用下方轻量入口；产品检查实际执行后也必须经过同一文档审计才能完成。
 
 | 层次或入口 | 实际验证范围 | 不能替代的证据 |
 | --- | --- | --- |
-| `tests/model/` | 独立公式、原生身份、合法条件、边界、当前状态规范化与注入式存储；预期不能由被测实现自证 | 实际产物连接、Chrome 行为、视觉或性能 |
-| `tests/integration/` | 当前契约、页面资源／输入绑定、生命周期、DOM 组件、实际候选模型／报告及完整装配 | 未运行的真实浏览器、触摸模拟和发布验收 |
-| `tests/browser/` | PC 使用明确同批实际产物的 Windows Chrome file／HTTP；独立 H5 通过 mobile 模式运行实际手机构建的 Chrome 视口／触摸模拟 | Android 真机、微信运行、未约定浏览器或未经执行的性能预算 |
-| `tests/helpers/`、`tests/fixtures/` | 当前公开检查辅助、DOM／HTTP／输入读取与独立小型预期 | 产品运行模块；产品不得反向导入或截取测试源码 |
 | `check_architecture_semantics.py` | 当前六页完整装配、声明模型、两环境报告及现役资源的精确比较；输入必须同批且基线在接受前真实保留 | 构建本身、浏览器功能和性能；不能先推进基线再自比接受新实现 |
 | `check_environment.py` | Python／Node／依赖和明确浏览器路径的离线预检，分别报告失败与未运行 | 安装、构建、游戏或浏览器执行 |
 | `compare_browser_performance.py` | 同合同／环境、分组、方法与原预算的精简数值比较，拒绝诊断记录冒充接受结果 | 新的采样或任意不同负载间的速度比较 |
 | `cleanup_workspace.ps1` 及维护契约检查 | 唯一 schema3 的预检／Plan／Apply、范围保护、空来源子树、reparse 与首错停止；测试只操作隔离夹具 | 实际用户目标的删除授权或被拒绝后的重试许可 |
 
-测试夹具统一放在 `.build/tests/` 下。该目录的 `workspace-maintenance/boundary-tests/` 和 `workspace-maintenance/cleanup-tests/` 分别供[构建边界测试](../../tests/integration/test_build_boundaries.py)和[清理契约测试](../../tests/integration/test_cleanup_execution.py)使用，`shell-table/` 供[外壳表格测试](../../tests/integration/test_shell_tables.py)使用。用例结束时清理本次临时文件，保留暂存入口。
+各层的目录和证据要求见[测试分层](../standards/test-organization.md#先选验证层次)。下面按功能示范如何选择实际登记项。
+
+| 功能 | 模型或组件 | 实际产物或运行时 |
+| --- | --- | --- |
+| 综合图鉴 | `comprehensive-catalogue-model` 核对数据和查询，`comprehensive-catalogue-view` 在模拟 DOM 验证视图接线 | `chrome-comprehensive-catalogue` 验证同批实际候选页面的目录和详情入口 |
+| 鱼类状态与水域规划 | `fish-page-state` 核对状态，`fish-input-runtime` 核对模拟 DOM 的挂载和释放，`mobile-waters-planning-model` 检查手机资料进入共同模型 | `mobile-planning` 验证 H5 规划操作。微信模拟器入口见[手机开发](mobile.md#检查与输出) |
+| 战斗与奖励 | `combat-model` 使用独立事实夹具，`actual-combat-model` 在 `input-set` 后核对两套同批战斗资料 | `actual-combat` 核对实际手册内嵌资料及入口。`chrome-combat-module` 验证实际页面操作 |
+
+上表只提供常见查找入口。每次选择及依赖以 `--list` 为准。
+
+运行时临时夹具按[构建产物的归属与生命周期](../architecture/repository-layout.md#构建产物的归属与生命周期)放在 `.build/tests/` 下。该目录的 `workspace-maintenance/boundary-tests/` 和 `workspace-maintenance/cleanup-tests/` 分别供[构建边界测试](../../tests/integration/test_build_boundaries.py)和[清理契约测试](../../tests/integration/test_cleanup_execution.py)使用，`shell-table/` 供[外壳表格测试](../../tests/integration/test_shell_tables.py)使用。用例结束时清理本次临时文件，保留暂存入口。
+
+[手机动物导出检查](../../tests/model/test_mobile_animals_export.py)读取正式手机输入中的工匠资料，在 `.build/tests/mobile/animal-export/<本次运行>/<场景>/` 分别生成原版和 Mod 的 `animal-data.json`。每轮分配独立目录，测试结束或准备失败时释放本轮夹具。
 
 ```powershell
 py -3.12 -B -X utf8 tools/checks/run_checks.py --mode quick --list
 py -3.12 -B -X utf8 tools/checks/run_checks.py --mode domain --domain crops --list
 py -3.12 -B -X utf8 tools/checks/run_checks.py --mode domain --domain shell --list
+py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile --list
 ```
 
 这些命令只查看选择，不生成产物、不运行文档或产品检查、不写回执。每个注册项同时声明 `target`、领域、检查层次和前置依赖；`scope` 表示模型／实际产物／浏览器等检查层次，`target` 表示实际产品对象，两者不能混用。PC quick／domain／delivery 只接受 PC 或维护对象；mobile 只接受独立手机数据、质量、产物及 H5 对象。只读 `selection_contracts()` 返回各模式的真实选择并校验范围，供文档工具核对，无产品执行或文件写入。

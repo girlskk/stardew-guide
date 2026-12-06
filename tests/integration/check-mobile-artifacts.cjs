@@ -426,7 +426,7 @@ function checkWechatCatalogueFilterStyles(directory) {
     const reachable = reachableWechatStyles(directory, page);
     assert.match(
       reachable,
-      /\.results-module__toolbar___[\w-]+\s*\{[^}]*\balign-items:\s*center\b/,
+      /\.result-toolbar-module__toolbar___[\w-]+\s*\{[^}]*\balign-items:\s*center\b/,
       page,
     );
     assert.match(

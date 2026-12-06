@@ -9,17 +9,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build.stages.bundle_profile import compose
-from stardew_guide.data.cooking_localization import Localizer
-from stardew_guide.render.crop_inputs import (
-    native_item_metadata,
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build.stages.bundle_profile import compose
+from pipeline.data.native_localization import Localizer
+from pipeline.data.planting_facts import native_item_metadata
+from pipeline.data.planting_facts import prepare as prepare_facts
+from pipeline.render.crop_inputs import (
     prepare,
     validate_views,
 )
-from stardew_guide.render.global_controls import context_script
-from stardew_guide.render.page_assembly import PageAssembly
-from stardew_guide.render.processing_rows import ProcessingRows
+from pipeline.render.global_controls import context_script
+from pipeline.render.page_assembly import PageAssembly
+from pipeline.render.processing_rows import ProcessingRows
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -33,7 +34,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, sys.argv[1])
-sys.path.insert(0, sys.argv[2])
 
 
 def reject(*args, **kwargs):
@@ -45,20 +45,20 @@ with (
     patch.object(Path, "read_text", reject),
     patch.object(Path, "read_bytes", reject),
 ):
-    from stardew_guide.domain.crops import prices
-    import stardew_guide.render.planting_fertilizer as planting_fertilizer
-    from stardew_guide.domain.crops import fertilizer, processing_work, planting_methods
+    from pipeline.domain.shared.object_prices import sale_price
+    import pipeline.data.planting_fertilizer as planting_fertilizer
+    from pipeline.domain.crops import fertilizer, processing_work, planting_methods
 
     assert callable(fertilizer.speed_phases)
     assert callable(processing_work.select_routes)
     assert callable(planting_methods.evaluate)
-    assert prices.sale_price("402", -80, 50, "artisan") == 55
-    assert prices.sale_price("176", -5, 50, "rancher") == 60
-    assert prices.sale_price("410", -79, 20, "artisan", bear=True) == 66
+    assert sale_price("402", -80, 50, "artisan") == 55
+    assert sale_price("176", -5, 50, "rancher") == 60
+    assert sale_price("410", -79, 20, "artisan", bear=True) == 66
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.render.farming_professions",
+        "pipeline.data.guide_context",
+        "pipeline.data.farming_professions",
         "priority_modes",
         "farming_prices",
     }
@@ -75,7 +75,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
             ],
             capture_output=True,
             text=True,
@@ -162,25 +161,35 @@ assert (
         }
 
     def prepared(self, unlocks=None):
-        return prepare(
+        if unlocks is None:
+            unlocks = [self.unlock]
+        seed_item = {
+            "id": "(O)stable:seed",
+            "name": "原生种苗",
+            "description": "",
+            "contentPack": "V",
+        }
+        facts = prepare_facts(
             {"plants": [self.plant]},
             {"stable:seed": self.crop},
-            unlocks or [self.unlock],
+            unlocks,
             self.methods,
             {"stable:seed": self.source},
             {"plants": {}},
-            views={
+            seed_items={"stable:seed": seed_item},
+            honey={},
+            aging={},
+        )
+        return prepare(
+            facts,
+            unlocks,
+            {
                 "plants": {
                     "stable:seed": {
                         "nativeSeedId": "stable:seed",
                         "harvestRuleId": "normal",
                         "kindLabel": "作物",
-                        "seedItem": {
-                            "id": "(O)stable:seed",
-                            "name": "原生种苗",
-                            "description": "",
-                            "contentPack": "V",
-                        },
+                        "seedItem": seed_item,
                     }
                 },
                 "memberships": {},
@@ -290,19 +299,16 @@ assert (
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             self.prepared([self.unlock, dict(self.unlock)])
         with self.assertRaisesRegex(ValueError, "Missing"):
-            prepare(
+            prepare_facts(
                 {"plants": [self.plant]},
                 {"stable:seed": self.crop},
                 [self.unlock],
                 {},
                 {},
                 {},
-                views={
-                    "plants": {},
-                    "memberships": [],
-                    "honey": {},
-                    "aging": {},
-                },
+                seed_items={},
+                honey={},
+                aging={},
             )
 
     def test_model_does_not_mutate_inputs(self):

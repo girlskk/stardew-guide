@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.domain.crops.season_transition import build_transition_data
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.domain.crops.season_transition import build_transition_data
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -200,7 +200,7 @@ class SeasonTransitionContracts(unittest.TestCase):
                 )
 
     def test_woody_same_price_sources_use_shop_and_rule_ids(self):
-        import stardew_guide.data.woody_acquisition as woody
+        import pipeline.data.woody_acquisition as woody
 
         objects = {"sapling": {"Name": "Native Sapling", "Price": 50}}
         shops = {
@@ -252,7 +252,7 @@ class SeasonTransitionContracts(unittest.TestCase):
         self.assertEqual(value["sources"][0].partition("#")[2], "SeedShop/z")
 
     def test_woody_current_source_ids_are_required_without_name_fallback(self):
-        import stardew_guide.data.woody_acquisition as woody
+        import pipeline.data.woody_acquisition as woody
 
         for shop_id, rule_id in [
             ("SeedShop", None),
@@ -273,7 +273,7 @@ class SeasonTransitionContracts(unittest.TestCase):
                 )
 
     def test_traveler_descriptions_use_ids_and_structured_source_references(self):
-        import stardew_guide.data.woody_acquisition as woody
+        import pipeline.data.woody_acquisition as woody
 
         shops = {"Traveler": {"Items": [{"Id": "a"}, {"Id": "b"}]}}
         rows = [
@@ -288,7 +288,7 @@ class SeasonTransitionContracts(unittest.TestCase):
         with (
             patch.object(woody, "purchase_sources", return_value=rows),
             patch.object(
-                woody, "_mod_source", return_value=({}, "captured/native/cart.json")
+                woody, "read_mod_source", return_value=({}, "captured/native/cart.json")
             ) as mod_source,
         ):
             value = {
@@ -338,7 +338,7 @@ class SeasonTransitionContracts(unittest.TestCase):
             )
 
     def test_purchase_source_asset_and_mod_path_are_explicit(self):
-        import stardew_guide.data.purchase_availability as purchase
+        import pipeline.data.purchase_availability as purchase
 
         objects = {"sapling": {"Name": "Native Sapling", "Price": 50}}
         shops = {"Traveler": {"Items": [{"Id": "rule:a", "ItemId": "(O)sapling"}]}}
@@ -351,7 +351,9 @@ class SeasonTransitionContracts(unittest.TestCase):
             purchase.purchase_sources.cache_clear()
             try:
                 with (
-                    patch.object(purchase, "_assets", return_value=(objects, shops)),
+                    patch.object(
+                        purchase, "purchase_assets", return_value=(objects, shops)
+                    ),
                     patch.object(
                         purchase, "_captured_random_candidates", return_value=candidates
                     ),
@@ -368,7 +370,7 @@ class SeasonTransitionContracts(unittest.TestCase):
             self.assertNotIn("source", rows[0])
 
     def test_gunnar_display_translation_does_not_define_shop_identity(self):
-        import stardew_guide.data.woody_acquisition as woody
+        import pipeline.data.woody_acquisition as woody
 
         native_shop = "MadDog.HashtagBearFam_GunShop"
         trigger_id = "MadDog.Bearfam_BearsArriveLetter"
@@ -407,7 +409,7 @@ class SeasonTransitionContracts(unittest.TestCase):
         woody._shop_gate.cache_clear()
         try:
             with (
-                patch.object(woody, "_mod_source", side_effect=mod_source),
+                patch.object(woody, "read_mod_source", side_effect=mod_source),
                 patch.object(
                     woody,
                     "_supplement",
@@ -424,7 +426,7 @@ class SeasonTransitionContracts(unittest.TestCase):
         self.assertIn("captured/Data/Triggers.json#" + trigger_id, refs)
 
     def test_east_scarp_npc_labels_do_not_define_shop_or_owner_codes(self):
-        import stardew_guide.data.transition_acquisition as adapter
+        import pipeline.data.transition_acquisition as adapter
 
         jessie = "Lemurkat.EastScarp_JessieSeedShop"
         aideen = "Lemurkat.EastScarp_AideenFlowerShop"
@@ -501,7 +503,7 @@ class SeasonTransitionContracts(unittest.TestCase):
         )
 
     def test_location_translation_uses_native_ids_and_translation_tokens(self):
-        import stardew_guide.data.transition_acquisition as adapter
+        import pipeline.data.transition_acquisition as adapter
 
         seed = "Lemurkat.EastScarp_GiggleFitSeeds"
         locations = {
@@ -570,7 +572,7 @@ from unittest.mock import patch
 sys.path[:0] = sys.argv[1:]
 from test_season_transition import _fixture
 
-sys.modules.pop("stardew_guide.domain.crops.season_transition", None)
+sys.modules.pop("pipeline.domain.crops.season_transition", None)
 
 
 def reject(*args, **kwargs):
@@ -583,14 +585,14 @@ with (
     patch.object(Path, "read_text", reject),
     patch.object(Path, "read_bytes", reject),
 ):
-    from stardew_guide.domain.crops.season_transition import build_transition_data
+    from pipeline.domain.crops.season_transition import build_transition_data
 
     assert build_transition_data(*_fixture())["spring"][0]["growth"] == 5
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.plant_acquisition",
-        "stardew_guide.data.processing_planting_conditions",
+        "pipeline.data.guide_context",
+        "pipeline.data.plant_acquisition",
+        "pipeline.data.planting_conditions",
     }
     & sys.modules.keys()
 )
@@ -605,7 +607,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
                 str(Path(__file__).parent),
             ],
             capture_output=True,

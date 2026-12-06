@@ -19,7 +19,7 @@ import {
 import styles from "../../ui/mobile.module.scss";
 import { DataNotes } from "../../ui/data-notes";
 
-export default function SitePage() {
+export default function FishingSiteDetailPage() {
   const router = useRouter();
   const { profile, error, loading, retry, preferences } = useFishCatalogue();
   const id = decodeEntityParam(router.params.id);

@@ -7,8 +7,7 @@ const path = require("node:path");
 const { environment } = require("../helpers/dom-environment.cjs");
 const work = path.resolve(__dirname, "../..");
 const read = (relative) => fs.readFileSync(path.join(work, relative), "utf8");
-const template = (name) =>
-  read("pipeline/src/stardew_guide/render/templates/" + name);
+const template = (name) => read("pipeline/render/templates/" + name);
 const sources = [
   "web/pc/ui/dialog-chrome.js",
   "web/pc/ui/table-toolbar.js",
@@ -23,6 +22,7 @@ const sources = [
   "web/pc/platform/page-lifecycle.js",
   "web/pc/ui/presentation.js",
   "web/pc/ui/column-order.js",
+  "web/pc/features/processing/atlas-query.js",
   "web/pc/ui/processing-atlas-state.js",
   "web/pc/features/fish/state.js",
   "web/pc/features/fish/storage.js",
@@ -30,6 +30,7 @@ const sources = [
   "web/pc/features/fish/content-model.js",
   ".build/pc/browser-runtime/fish-smoking.js",
   ".build/pc/browser-runtime/fish-pond.js",
+  ".build/pc/browser-runtime/item-sale-price.js",
   "web/pc/features/fish/processing-model.js",
   "web/pc/features/fish/season-query.js",
   ".build/pc/browser-runtime/fish-sites.js",

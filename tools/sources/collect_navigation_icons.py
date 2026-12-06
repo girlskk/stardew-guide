@@ -12,12 +12,13 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from collect_cooking_icons import XnbTextures, data_url, texture_name
+from native_textures import XnbTextures, data_url, texture_name
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from public_icon_collection import merge_ui_capture
-from stardew_guide.data.public_assets import asset_path, asset_reference, read_asset
+
+from pipeline.data.public_assets import asset_path, asset_reference, read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 

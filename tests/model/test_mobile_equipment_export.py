@@ -7,10 +7,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.combat_equipment import build
-from stardew_guide.data.combat_rules import build as build_combat_rules
-from stardew_guide.data.mobile_equipment import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.combat_equipment import build
+from pipeline.data.combat_rules import build as build_combat_rules
+from pipeline.data.mobile_equipment import (
     acquisition_details,
     native_definitions,
     native_reward_acquisitions,
@@ -18,8 +18,8 @@ from stardew_guide.data.mobile_equipment import (
     trinket_english,
     trinket_source_evidence,
 )
-from stardew_guide.data.public_icons import collection, image, read_catalogue
-from stardew_guide.domain.combat.equipment_values import weapon_display, weapon_level
+from pipeline.data.public_icons import collection, image, read_catalogue
+from pipeline.domain.combat.equipment_values import weapon_display, weapon_level
 
 WORK = Path(__file__).resolve().parents[2]
 

@@ -2,6 +2,9 @@
 // FarmAnimal 的金色动物饼干排除规则和鱼塘生产规则。
 const assert = require("node:assert/strict");
 const Pond = require("../../web/core/domains/fish/pond.mjs");
+const {
+  itemSalePrice,
+} = require("../../web/core/domains/items/sale-price.mjs");
 const Animals = require("../../web/core/domains/animals/planning.js");
 const pigPlanning = require("../helpers/pig-planning-fixture.cjs");
 const Conditions = require("../../web/pc/contracts/global-conditions.js");
@@ -81,7 +84,7 @@ for (const [item, flags, expected] of [
   [reward("812", 130, -23), { fishingProfession: 2 }, 130],
 ]) {
   assert.equal(
-    Pond.salePrice(item, flags),
+    itemSalePrice(item, flags),
     expected,
     item.id + " effect/exclusion",
   );
@@ -93,7 +96,7 @@ const trapper = Conditions.selectProfession(
   "7",
 );
 assert.equal(
-  Pond.salePrice(reward("717", 100, -4), Conditions.derive(trapper)),
+  itemSalePrice(reward("717", 100, -4), Conditions.derive(trapper)),
   100,
   "Trapper does not imply a fish sale profession",
 );

@@ -30,7 +30,7 @@ def icon_texture_source(scope, asset, game_root, runtime_textures):
             raise ValueError(
                 "--icons-index with modded items requires --runtime-textures"
             )
-        from collect_cooking_icons import exported_texture
+        from native_textures import exported_texture
 
         directory = runtime_textures
         try:
@@ -201,7 +201,10 @@ def main():
                 path=relative,
                 profile=scope,
                 purpose="Recipe ingredient tags, processing/flavor and output acquisition facts",
-                consumer="cooking_sources.load and cooking_model.build_catalogue",
+                consumer=(
+                    "pipeline.data.cooking_sources.load and "
+                    "pipeline.data.cooking_catalogue.build_catalogue"
+                ),
                 capturedFrom=str(source.resolve()),
                 recordedAt=datetime.now(timezone.utc).isoformat(),
                 sourceFileModifiedAt=datetime.fromtimestamp(
@@ -222,7 +225,10 @@ def main():
                 profile="modded",
                 format="json",
                 purpose="Profile-specific native item sprites and actual EMC preserved-ingredient tints",
-                consumer="cooking_sources.load chooses profile; cooking_model item/variant iconDataUrl",
+                consumer=(
+                    "pipeline.data.cooking_sources.load chooses profile; "
+                    "pipeline.data.cooking_catalogue supplies item/variant iconDataUrl"
+                ),
                 capturedFrom=str(args.icons_index.resolve()),
                 recordedAt=datetime.now(timezone.utc).isoformat(),
             )

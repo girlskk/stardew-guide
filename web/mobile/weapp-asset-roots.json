@@ -1,0 +1,11 @@
+{
+  "crops/": "crop",
+  "forage/": "forage",
+  "equipment/": "equipment",
+  "artisan/": "artisan",
+  "plants/": "plants",
+  "devices/": "devices",
+  "animals/": "animals",
+  "cooking/": "cooking",
+  "monsters/": "monsters"
+}

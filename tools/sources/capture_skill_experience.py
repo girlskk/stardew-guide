@@ -83,8 +83,8 @@ def capture(game_root, scope, output):
             str(game_root / "Stardew Valley.dll")
         ).FileVersion
     )
-    sys.path.insert(0, str(WORK / "pipeline/src"))
-    from stardew_guide.data.source_json import read_source_json
+    sys.path.insert(0, str(WORK))
+    from pipeline.data.source_json import read_source_json
 
     manifest = read_source_json(
         (game_root / definition["assembly"]).parent / "manifest.json"
@@ -153,7 +153,7 @@ def capture(game_root, scope, output):
                 captureMethod="Complete finite native IL using installed SMAPI Mono.Cecil; game not executed",
                 snapshotUpgraded=False,
             ),
-            consumers=["pipeline/src/stardew_guide/data/combat_rules.py"],
+            consumers=["pipeline/data/combat_rules.py"],
             purpose=definition["purpose"],
             methods=members,
         )

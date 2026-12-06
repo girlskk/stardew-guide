@@ -580,6 +580,14 @@
     }
     return packedCatalogue[profile];
   }
+  function professionModel() {
+    professionDetails ??= window.GuideProfessionModel.create({
+      skills: C.skills,
+      effects: C.professionEffects,
+      sourceLabel: "原版",
+    });
+    return professionDetails;
+  }
   function loadDirectory() {
     const key = catalogueContext();
     if (directoryCache?.key === key) {
@@ -608,18 +616,12 @@
         if (claims === null) {
           return { packedRows: catalogueRows(profile) };
         }
-        if (!professionDetails) {
-          professionDetails = window.GuideProfessionModel.create({
-            skills: C.skills,
-            effects: C.professionEffects,
-            sourceLabel: "原版",
-          });
-        }
+        const model = professionModel();
         const professions = window.GuideEntityDescriptor.enumerate(
-          professionDetails
+          model
             .entries()
             .map((entry) => ({ kind: "profession", id: entry.id })),
-          (reference) => professionDetails.describe(reference),
+          (reference) => model.describe(reference),
         );
         return {
           descriptors: window.GuideEntityDirectory.combine([
@@ -637,113 +639,14 @@
     directoryCache = { key, pending };
     return pending;
   }
-  async function queryItemDetail(
-    value,
-    conditions = R.current(),
-    preview = window.GuideItemDetailModel.preview(),
-  ) {
-    preview = window.GuideItemDetailModel.preview(preview);
-    conditions = {
-      ...conditions,
-      events: { ...conditions.events, ...preview.events },
-    };
-    let reference = window.GuideItemDetailModel.reference(value);
-    if (!reference.kind && reference.id.startsWith("(BC)")) {
-      const context = frameKey("processing");
-      const provider = await itemProvider("processing", "describe");
-      if (disposed || !itemPageActive || context !== frameKey("processing")) {
-        throw new Error("内容环境已改变，请重新查看。");
-      }
-      reference = window.GuideItemDetailModel.resolveReference(
-        reference,
-        provider.describe(reference),
-      );
-    }
-    if (reference.kind === "profession") {
-      if (disposed || !itemPageActive) {
-        throw new Error("详情查询已取消。");
-      }
-      if (!professionDetails) {
-        professionDetails = window.GuideProfessionModel.create({
-          skills: C.skills,
-          effects: C.professionEffects,
-          sourceLabel: "原版",
-        });
-      }
-      return window.GuideItemDetailModel.combine(reference, [
-        {
-          owner: "professions",
-          value: professionDetails.entityFacet(reference),
-        },
-      ]);
-    }
-    if (reference.kind) {
-      const owner =
-        reference.kind === "animal"
-          ? "animals"
-          : reference.kind === "processing-device"
-            ? "processing"
-            : reference.kind === "fishing-site"
-              ? "fish"
-              : "combat";
-      const context = frameKey(owner);
-      const provider = await itemProvider(owner, "entity");
-      const facet = provider.entity(
-        reference,
-        C.normalize(conditions),
-        preview,
-      );
-      if (disposed || !itemPageActive || context !== frameKey(owner)) {
-        throw new Error("内容环境已改变，请重新查看。");
-      }
-      return window.GuideItemDetailModel.combine(reference, [
-        { owner, value: facet },
-      ]);
-    }
-    const context = frameKey("cooking");
-    const snapshot = C.normalize(conditions);
-    const providers = await Promise.all(
-      ["cooking", "combat", "fish", "animals", "planting"].map(
-        async (owner) => ({ owner, provider: await itemProvider(owner) }),
-      ),
-    );
-    const initial = providers.map(({ owner, provider }) => ({
-      owner,
-      value: provider.query(reference, snapshot, preview),
-    }));
-    const selected = window.GuideItemDetailModel.initialReference(
-      reference,
-      initial,
-    );
-    const facets = providers.map(({ owner, provider }, index) => {
-      const projected = window.GuideItemDetailModel.providerReference(
-        selected,
-        initial,
-        owner,
-      );
-      const value = initial[index].value;
-      const current = value.variants?.find(
-        (variant) => variant.id === value.selectedVariantId,
-      );
-      const matches =
-        current &&
-        (projected.variantId
-          ? projected.variantId === current.id
-          : (projected.quality === undefined ||
-              projected.quality === current.quality) &&
-            (projected.preserve === undefined ||
-              projected.preserve === current.preserve));
-      return value.status === "unavailable" ||
-        JSON.stringify(projected) === JSON.stringify(reference) ||
-        matches
-        ? initial[index]
-        : { owner, value: provider.query(projected, snapshot, preview) };
-    });
-    if (disposed || !itemPageActive || context !== frameKey("cooking")) {
-      throw new Error("内容环境已改变，请重新查看。");
-    }
-    return window.GuideItemDetailModel.combine(selected, facets);
-  }
+  const queryItemDetail = window.GuideItemDetailQuery.create({
+    readConditions: R.current,
+    normalizeConditions: C.normalize,
+    itemProvider,
+    frameKey,
+    isActive: () => !disposed && itemPageActive,
+    professionFacet: (reference) => professionModel().entityFacet(reference),
+  });
   function finishItemDetail() {
     const previous = itemOrigin;
     itemOrigin = null;

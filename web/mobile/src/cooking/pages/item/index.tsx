@@ -8,10 +8,7 @@ import {
   type CookingItem,
   type CookingProfile,
 } from "../../../../../core/domains/meals/catalogue";
-import {
-  CatalogueLoading,
-  useCookingCatalogue,
-} from "../../../features/cooking/common";
+import { CatalogueLoading } from "../../../features/cooking/common";
 import {
   appliesToVariant,
   CookingAcquisition,
@@ -32,6 +29,7 @@ import {
   SectionTitle,
 } from "../../../ui/components";
 import { DataNotes } from "../../../ui/data-notes";
+import { useCookingCatalogue } from "../../data";
 import { displayEnglish } from "../../../ui/display-name";
 import { SourceBadge } from "../../../ui/source-badge";
 import styles from "../../../ui/cooking.module.scss";

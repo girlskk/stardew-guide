@@ -8,7 +8,7 @@
   "capturedAt": "2026-11-08T02:44:31.573041+00:00",
   "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley",
   "consumers": [
-    "pipeline/src/stardew_guide/data/mobile_plants.py",
+    "pipeline/data/mobile_plants.py",
     "tools/sources/collect_mobile_plants_icons.py"
   ],
   "scope": "Native Data/WildTrees plus five separately declared complete authored additions; not a merged runtime or arbitrary CP replay",

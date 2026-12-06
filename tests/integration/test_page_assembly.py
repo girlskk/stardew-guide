@@ -6,14 +6,14 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.render.page_assembly import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.render.page_assembly import (
     TOKEN_START,
     PageAssembly,
     expand_assembly,
 )
-from stardew_guide.render.page_assets import json_script
-from stardew_guide.render.processing_rows import ProcessingRows
+from pipeline.render.page_assets import json_script
+from pipeline.render.processing_rows import ProcessingRows
 
 WORK = Path(__file__).resolve().parents[2]
 

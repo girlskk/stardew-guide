@@ -10,7 +10,7 @@ import {
   type AnimalPlans,
   selectLivestock,
 } from "../../../../../core/domains/animals/planning-input";
-import { useMobile } from "../../../platform/state";
+import { useMobile, useMobilePreferences } from "../../../platform/state";
 import { usePlanningData } from "../../../platform/planning-data";
 import { createDeliveredLoader } from "../../../platform/delivered-data";
 import {
@@ -25,15 +25,15 @@ import {
 import { PlanningSettingsButton } from "../../../features/planning/settings-button";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../../../features/planning/filter-group";
+} from "../../../ui/filter-group";
 import {
   PlanningConditionRow,
   PlanningConditionTrigger,
   PlanningConditionPanel,
 } from "../../../features/planning/condition-panel";
-import { isPlanningWaySelected } from "../../../platform/processing-ways";
+import { isPlanningWaySelected } from "../../../features/planning/processing-ways";
 import { SortCycle } from "../../../ui/list-toolbar";
 import {
   Choice,
@@ -102,7 +102,7 @@ const tableFields = {
 };
 export default function FarmPage() {
   const state = usePlanningData(load);
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const facts = useMemo(
     () =>
       state.data ? selectLivestock(state.data, preferences.selectedMods) : null,
@@ -595,7 +595,7 @@ function Scenario({ facts }: { facts: LivestockFacts }) {
               {farmInput("days", "计算周期（天）", 112, 1)}
               {farmInput("friendship", "好感度", 1000)}
               {farmInput("hayDays", "喂干草（天）", draftFarm.days)}
-              <PlanningFilterGroup
+              <FilterGroup
                 single
                 label="产物品质"
                 selected={draftFarm.quality}
@@ -618,7 +618,7 @@ function Scenario({ facts }: { facts: LivestockFacts }) {
             </>
           )}
           {tab === "products" && (
-            <PlanningFilterGroup
+            <FilterGroup
               single
               label="建筑"
               selected={draft.house}

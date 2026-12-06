@@ -7,9 +7,9 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.mobile_crops import project
-from stardew_guide.data.mobile_seed_acquisition import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.mobile_crops import project
+from pipeline.data.mobile_seed_acquisition import (
     ancient_seed_museum,
     coffee_drop,
     contains_offer_rule,
@@ -19,9 +19,9 @@ from stardew_guide.data.mobile_seed_acquisition import (
     random_seed_offers,
     readable_conditions,
 )
-from stardew_guide.data.source_json import read_source_json
-from stardew_guide.domain.crops.harvest import farming_experience
-from stardew_guide.domain.crops.shop_prices import offer_price_range
+from pipeline.data.source_json import read_source_json
+from pipeline.domain.crops.harvest import farming_experience
+from pipeline.domain.crops.shop_prices import offer_price_range
 
 WORK = Path(__file__).resolve().parents[2]
 

@@ -9,10 +9,9 @@ from unittest.mock import patch
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-import stardew_guide.data.planting_acquisition as acquisition  # noqa: E402
-from stardew_guide.data.planting_acquisition import seed_cost  # noqa: E402
-from stardew_guide.domain.crops.seed_costs import effective_seed_cost  # noqa: E402
+import pipeline.data.planting_acquisition as acquisition  # noqa: E402
+from pipeline.data.planting_acquisition import seed_cost  # noqa: E402
+from pipeline.domain.crops.seed_costs import effective_seed_cost  # noqa: E402
 
 
 class SeedExpenseTests(unittest.TestCase):
@@ -117,9 +116,7 @@ class SeedQuoteTests(unittest.TestCase):
 
     def quote(self, offers):
         # 利用明确的来源样例验证价格和供应规则，避免依赖文件读写。
-        with patch(
-            "stardew_guide.data.planting_acquisition.offers", return_value=offers
-        ):
+        with patch("pipeline.data.planting_acquisition.offers", return_value=offers):
             return seed_cost("fixture-seed", {})
 
     def test_limited_ancient_seed_quote_is_not_unknown(self):
@@ -312,8 +309,8 @@ class SeedOfferAdapterTests(unittest.TestCase):
 
 class AcquisitionIdentityContracts(unittest.TestCase):
     def test_retired_seasonal_combinations_have_no_special_source_handlers(self):
-        import stardew_guide.data.processing_special_acquisition as special
-        import stardew_guide.data.vanilla_support as vanilla
+        import pipeline.data.processing_special_acquisition as special
+        import pipeline.data.vanilla_support as vanilla
 
         self.assertFalse(hasattr(special, "WILD"))
         self.assertFalse(hasattr(special, "wild_seeds"))
@@ -332,7 +329,7 @@ class AcquisitionIdentityContracts(unittest.TestCase):
                 )
 
     def test_generic_crafting_reference_cost_still_supports_fiber_seeds(self):
-        import stardew_guide.data.vanilla_support as vanilla
+        import pipeline.data.vanilla_support as vanilla
 
         recipes = {"Fiber Seeds": "770 1 92 5 330 1/Field/885 4/false/null"}
         objects = {"770": {"Price": 0}, "92": {"Price": 2}, "330": {"Price": 20}}
@@ -341,7 +338,7 @@ class AcquisitionIdentityContracts(unittest.TestCase):
             self.assertEqual(vanilla.seed_cost("885", objects)[0], 7.5)
 
     def qi_source(self, title, *, rule="QI_BEANS, DROP_QI_BEANS"):
-        import stardew_guide.data.processing_special_acquisition as special
+        import pipeline.data.processing_special_acquisition as special
 
         orders = {
             "QiChallenge2": {
@@ -364,21 +361,23 @@ class AcquisitionIdentityContracts(unittest.TestCase):
             }
         }
 
-        def supplement(filename):
+        def read_evidence(evidence_id):
             return (
                 orders
-                if filename == "Data_SpecialOrders.json"
+                if evidence_id == "asset.game:Data/SpecialOrders"
                 else {"QiChallenge2_Name": title}
-            ), "fixture/" + filename
+            ), "fixture/" + evidence_id
 
         special.qi_bean.cache_clear()
         self.addCleanup(special.qi_bean.cache_clear)
         with (
-            patch.object(special, "_supplement", side_effect=supplement),
+            patch.object(
+                special, "read_evidence_with_reference", side_effect=read_evidence
+            ),
             patch.object(special, "asset", return_value=locations),
             patch.object(
                 special,
-                "_asset_source",
+                "current_asset_reference",
                 side_effect=lambda asset, key: asset + "#" + key,
             ),
         ):
@@ -398,7 +397,7 @@ class AcquisitionIdentityContracts(unittest.TestCase):
             self.qi_source("齐先生的作物", rule="ANOTHER_ORDER")
 
     def fern_source(self, native_code, *, loot_code=None):
-        import stardew_guide.data.processing_mod_acquisition as mod
+        import pipeline.data.processing_mod_acquisition as mod
 
         seed = mod.SVE_ID + "Ancient_Ferns_Seed"
         area = {
@@ -433,10 +432,12 @@ class AcquisitionIdentityContracts(unittest.TestCase):
         mod._sve.cache_clear()
         self.addCleanup(mod._sve.cache_clear)
         with (
-            patch.object(mod, "_mod_source", return_value=(source, "fixture/FTM")),
+            patch.object(mod, "read_mod_source", return_value=(source, "fixture/FTM")),
             patch.object(mod, "asset", return_value=objects),
             patch.object(
-                mod, "_asset_source", side_effect=lambda asset, key: asset + "#" + key
+                mod,
+                "current_asset_reference",
+                side_effect=lambda asset, key: asset + "#" + key,
             ),
         ):
             return mod._sve(seed)

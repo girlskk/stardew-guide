@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MOBILE = ROOT / ".build/mobile"
+MOBILE = ROOT / ".build/mobile/inputs/current"
 ASSETS = ROOT / "data_sources/assets"
 SKULL_CAVERN = "StardewValley.Locations.MineShaft:getMineArea:121"
 
@@ -43,7 +43,7 @@ class MobileMonstersExportTests(unittest.TestCase):
                 self.assertEqual(json.loads(raw), export)
         self.assertEqual(len(self.monsters), len(self.export["items"]))
         for monster in self.monsters.values():
-            path = MOBILE / "static/assets" / monster["icon"]
+            path = MOBILE / "assets" / monster["icon"]
             self.assertEqual(path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", path)
 
     def test_common_rewards_share_native_rolls_and_preserve_applicability(self):

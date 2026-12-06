@@ -17,12 +17,13 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_cooking_icons import XnbTextures, data_url, texture_name
+from native_textures import XnbTextures, data_url, texture_name
 from public_icon_collection import merge_ui_capture
-from stardew_guide.data.public_assets import asset_reference, read_asset
-from stardew_guide.data.public_icons import image, read_catalogue, ui_images
+
+from pipeline.data.public_assets import asset_reference, read_asset
+from pipeline.data.public_icons import image, read_catalogue, ui_images
 
 WORK = Path(__file__).resolve().parents[2]
 

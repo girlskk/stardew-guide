@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from base64 import urlsafe_b64encode
 from copy import deepcopy
@@ -17,11 +18,11 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.mobile_animals import project
-from stardew_guide.data.mobile_artisan_codec import read_artisan_data
-from stardew_guide.data.public_assets import read_asset
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.cooking_sources import load
+from pipeline.data.mobile_animals import project
+from pipeline.data.mobile_artisan_codec import read_artisan_data
+from pipeline.data.public_assets import read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -46,14 +47,21 @@ class MobileAnimalExportContracts(unittest.TestCase):
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(sys.argv[1]) / "pipeline/src"))
-from stardew_guide.data.animal_data import build
+sys.path.insert(0, str(Path(sys.argv[1])))
+from pipeline.data.animal_data import build
 
 build()
 """
+        fixture_root = WORK / ".build/tests/mobile/animal-export"
+        fixture_root.mkdir(parents=True, exist_ok=True)
+        run_directory = Path(
+            cls.enterClassContext(
+                tempfile.TemporaryDirectory(prefix="run-", dir=fixture_root)
+            )
+        )
         for profile in ("vanilla", "modded"):
-            directory = WORK / ".build/mobile-animal-export-tests" / profile
-            directory.mkdir(parents=True, exist_ok=True)
+            directory = run_directory / profile
+            directory.mkdir()
             environment = dict(
                 os.environ,
                 STARDEW_GUIDE_SOURCE=str(WORK),

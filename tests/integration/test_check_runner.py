@@ -108,7 +108,7 @@ class ManagedEntityCoverageChecks(unittest.TestCase):
                     patch.object(AcceptPC, "WORK", root),
                     patch.object(AcceptPC.subprocess, "run", side_effect=run_step),
                     patch(
-                        "stardew_guide.build.cleanup.retire_build_roots",
+                        "pipeline.build.cleanup.retire_build_roots",
                         return_value={"status": "complete"},
                     ) as clean,
                 ):
@@ -194,9 +194,9 @@ class RunnerChecks(unittest.TestCase):
         self.assertIn("not-run", report["wechatRuntime"])
         self.assertFalse(any("input-set" in check.requires for check in checks))
         for identity, path in [
-            ("mobile-monsters", "tests/browser/check-mobile-monsters.cjs"),
-            ("mobile-cooking", "tests/browser/check-mobile-cooking.cjs"),
-            ("mobile-planning", "tests/browser/check-mobile-planning.cjs"),
+            ("mobile-monsters", "tests/runtime/h5/check-monsters.cjs"),
+            ("mobile-cooking", "tests/runtime/h5/check-cooking.cjs"),
+            ("mobile-planning", "tests/runtime/h5/check-planning.cjs"),
             (
                 "mobile-waters-planning-model",
                 "tests/model/check-mobile-water-planning.cjs",
@@ -213,9 +213,9 @@ class RunnerChecks(unittest.TestCase):
             ("mobile-data-model", "tests/model/test_mobile_fish_export.py"),
             ("mobile-crop-data-model", "tests/model/test_mobile_crops_export.py"),
             ("mobile-forage-data-model", "tests/model/test_mobile_forage_export.py"),
-            ("mobile-forage", "tests/browser/check-mobile-forage.cjs"),
-            ("mobile-seeds", "tests/browser/check-mobile-seeds.cjs"),
-            ("mobile-equipment", "tests/browser/check-mobile-equipment.cjs"),
+            ("mobile-forage", "tests/runtime/h5/check-forage.cjs"),
+            ("mobile-seeds", "tests/runtime/h5/check-seeds.cjs"),
+            ("mobile-equipment", "tests/runtime/h5/check-equipment.cjs"),
             (
                 "mobile-equipment-data-model",
                 "tests/model/test_mobile_equipment_export.py",
@@ -224,26 +224,26 @@ class RunnerChecks(unittest.TestCase):
                 "mobile-trinkets-data-model",
                 "tests/model/test_mobile_trinkets_export.py",
             ),
-            ("mobile-trinkets", "tests/browser/check-mobile-trinkets.cjs"),
+            ("mobile-trinkets", "tests/runtime/h5/check-trinkets.cjs"),
             ("mobile-artisan-data-model", "tests/model/test_mobile_artisan_export.py"),
-            ("mobile-artisan", "tests/browser/check-mobile-artisan.cjs"),
+            ("mobile-artisan", "tests/runtime/h5/check-artisan.cjs"),
             ("mobile-plants-data-model", "tests/model/test_mobile_plants_export.py"),
-            ("mobile-plants", "tests/browser/check-mobile-plants.cjs"),
-            ("mobile-devices", "tests/browser/check-mobile-devices.cjs"),
-            ("mobile-animals", "tests/browser/check-mobile-animals.cjs"),
+            ("mobile-plants", "tests/runtime/h5/check-plants.cjs"),
+            ("mobile-devices", "tests/runtime/h5/check-devices.cjs"),
+            ("mobile-animals", "tests/runtime/h5/check-animals.cjs"),
             ("mobile-animals-data-model", "tests/model/test_mobile_animals_export.py"),
             ("mobile-quality", "tools/mobile.mjs"),
             ("mobile-artifacts", "tests/integration/check-mobile-artifacts.cjs"),
             (
                 "mobile-catalogue-icons",
-                "tests/browser/check-mobile-catalogue-icons.cjs",
+                "tests/runtime/h5/check-catalogue-icons.cjs",
             ),
             (
                 "mobile-settings-presentation",
-                "tests/browser/check-mobile-settings-presentation.cjs",
+                "tests/runtime/h5/check-settings-presentation.cjs",
             ),
-            ("mobile-list-ui", "tests/browser/check-mobile-list-ui.cjs"),
-            ("mobile-h5", "tests/browser/check-mobile-h5.cjs"),
+            ("mobile-list-ui", "tests/runtime/h5/check-list-ui.cjs"),
+            ("mobile-h5", "tests/runtime/h5/check-app.cjs"),
         ]:
             self.assertIn(
                 str(WORK / path),
@@ -299,7 +299,7 @@ class RunnerChecks(unittest.TestCase):
         self.assertEqual(check.scope, "browser")
         self.assertEqual(check.requires, ("mobile-quality", "mobile-artifacts"))
         self.assertIn(
-            str(WORK / "tests/browser/check-mobile-catalogue-icons.cjs"), check.command
+            str(WORK / "tests/runtime/h5/check-catalogue-icons.cjs"), check.command
         )
         for flag in ("--chrome", "--playwright", "--output"):
             self.assertIn(flag, check.command)
@@ -359,7 +359,7 @@ class RunnerChecks(unittest.TestCase):
             self.assertEqual(command[command.index("--cases") + 1], cases)
             self.assertEqual(
                 Path(command[1]),
-                WORK / "tests/browser" / (identity.removeprefix("chrome-") + ".cjs"),
+                WORK / "tests/runtime/pc" / (identity.removeprefix("chrome-") + ".cjs"),
             )
         for check in checks:
             if check.scope == "browser":
@@ -666,6 +666,9 @@ class RunnerChecks(unittest.TestCase):
                 "actual-payload",
                 "fish-application",
                 "fish-page-state",
+                "fish-pack-filters",
+                "fish-page-lifecycle",
+                "fish-input-runtime",
             },
             "chrome-animal-pig-planning": {
                 "input-set",
@@ -693,7 +696,7 @@ class RunnerChecks(unittest.TestCase):
                 selected = Runner.select_checks(Runner.registry(args), args)
                 self.assertEqual(selected, dependencies | {identity})
 
-    def test_combat_model_actual_pairs_require_explicit_current_build(self):
+    def test_combat_build_model_requires_bound_artifact_inputs(self):
         current = WORK / ".build" / "declared-current-batch"
         args = Runner.arguments(
             [
@@ -705,19 +708,22 @@ class RunnerChecks(unittest.TestCase):
                 "--build-root",
                 str(current),
                 "--only",
-                "combat-model",
+                "actual-combat-model",
             ]
         )
         check = next(
-            check for check in Runner.registry(args) if check.id == "combat-model"
+            check
+            for check in Runner.registry(args)
+            if check.id == "actual-combat-model"
         )
         self.assertEqual(
-            [
-                part
-                for part in check.command
-                if str(part).startswith("--combat-build-root=")
-            ],
-            ["--combat-build-root=" + str(current.resolve())],
+            check.command[check.command.index("--build-root") + 1],
+            str(current.resolve()),
+        )
+        self.assertEqual(check.scope, "artifact")
+        self.assertEqual(
+            Runner.select_checks(Runner.registry(args), args),
+            {"actual-combat-model", "input-set", "combat-model"},
         )
         defaults = Runner.arguments(
             ["--mode", "quick", "--list", "--only", "combat-model"]
@@ -725,9 +731,7 @@ class RunnerChecks(unittest.TestCase):
         check = next(
             check for check in Runner.registry(defaults) if check.id == "combat-model"
         )
-        self.assertFalse(
-            any(str(part).startswith("--combat-build-root=") for part in check.command)
-        )
+        self.assertFalse(any(part == "--build-root" for part in check.command))
 
     def test_shared_search_presentation_uses_actual_six_domain_candidate(self):
         args = Runner.arguments(
@@ -757,7 +761,7 @@ class RunnerChecks(unittest.TestCase):
         )
         self.assertEqual(check.scope, "browser")
         self.assertIn(
-            "tests/browser/search-presentation.cjs",
+            "tests/runtime/pc/search-presentation.cjs",
             " ".join(check.command).replace("\\", "/"),
         )
         for flag in (
@@ -829,7 +833,7 @@ class RunnerChecks(unittest.TestCase):
         )
         self.assertEqual(check.scope, "browser")
         self.assertIn(
-            "tests/browser/cooking-ingredient-overview.cjs",
+            "tests/runtime/pc/cooking-ingredient-overview.cjs",
             " ".join(check.command).replace("\\", "/"),
         )
         for flag in (
@@ -902,6 +906,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
                 "combat-runtime",
@@ -913,7 +918,7 @@ class RunnerChecks(unittest.TestCase):
         )
         self.assertEqual(check.scope, "browser")
         self.assertIn(
-            "tests/browser/combat-search-details.cjs",
+            "tests/runtime/pc/combat-search-details.cjs",
             " ".join(check.command).replace("\\", "/"),
         )
         for flag in (
@@ -990,6 +995,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
             },
         )
@@ -1117,15 +1123,13 @@ class RunnerChecks(unittest.TestCase):
             )
         )
 
-    def test_actual_pages_registers_current_acquisition_details_only(self):
+    def test_actual_pages_checks_bound_inputs_without_a_comparison_scope(self):
         args = Runner.arguments(["--mode", "delivery", "--list"])
         check = next(
             check for check in Runner.registry(args) if check.id == "actual-pages"
         )
-        self.assertEqual(
-            check.command[check.command.index("--changes") + 1], "acquisition-details"
-        )
-        self.assertNotIn("acquisition-disclosure", check.command)
+        self.assertNotIn("--changes", check.command)
+        self.assertNotIn("--baseline", check.command)
         self.assertIn("--candidate", check.command)
         self.assertIn("--build-root", check.command)
 
@@ -1768,7 +1772,9 @@ class RunnerChecks(unittest.TestCase):
                     "-B",
                     "-X",
                     "utf8",
-                    str(WORK / "tests/integration/check_performance_content.py"),
+                    str(
+                        WORK / "tests/integration/check_handbook_content_equivalence.py"
+                    ),
                     "--candidate",
                     str(index),
                     "--baseline",
@@ -1862,6 +1868,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
                 "combat-runtime",
@@ -1874,7 +1881,7 @@ class RunnerChecks(unittest.TestCase):
         self.assertEqual(check.target, "pc")
         self.assertEqual(check.scope, "browser")
         self.assertIn(
-            str(WORK / "tests/browser/combat-skill-experience.cjs"), check.command
+            str(WORK / "tests/runtime/pc/combat-skill-experience.cjs"), check.command
         )
         self.assertNotIn("--visual-output", check.command)
 
@@ -1900,6 +1907,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
                 "combat-runtime",
@@ -1949,6 +1957,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
             },
@@ -1961,7 +1970,9 @@ class RunnerChecks(unittest.TestCase):
             check.requires,
             ("input-set", "actual-payload", "actual-combat", "combat-view"),
         )
-        self.assertIn(str(WORK / "tests/browser/workshop-clarity.cjs"), check.command)
+        self.assertIn(
+            str(WORK / "tests/runtime/pc/workshop-clarity.cjs"), check.command
+        )
         for flag in (
             "--candidate",
             "--build-root",
@@ -1983,7 +1994,7 @@ class RunnerChecks(unittest.TestCase):
                 "workshop-clarity-browser.json"
             )
         )
-        generic = (WORK / "tests/browser/combat-forging-localization.cjs").read_text(
+        generic = (WORK / "tests/runtime/pc/combat-forging-localization.cjs").read_text(
             "utf8"
         )
         categories = re.search(r"\bconst\s+categories\s*=\s*(\[[^;]+\])", generic)
@@ -2020,6 +2031,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
                 "combat-runtime",
@@ -2039,7 +2051,7 @@ class RunnerChecks(unittest.TestCase):
                 "combat-runtime",
             ),
         )
-        self.assertIn(str(WORK / "tests/browser/trinket-reforge.cjs"), check.command)
+        self.assertIn(str(WORK / "tests/runtime/pc/trinket-reforge.cjs"), check.command)
         for flag in (
             "--candidate",
             "--build-root",
@@ -2061,7 +2073,7 @@ class RunnerChecks(unittest.TestCase):
                 "trinket-reforge-browser.json"
             )
         )
-        generic = (WORK / "tests/browser/combat-forging-localization.cjs").read_text(
+        generic = (WORK / "tests/runtime/pc/combat-forging-localization.cjs").read_text(
             "utf8"
         )
         categories = re.search(r"\bconst\s+categories\s*=\s*(\[[^;]+\])", generic)
@@ -2088,6 +2100,7 @@ class RunnerChecks(unittest.TestCase):
                 "input-set",
                 "actual-payload",
                 "actual-combat",
+                "actual-combat-model",
                 "combat-model",
                 "combat-view",
                 "chrome-combat-forging-localization",

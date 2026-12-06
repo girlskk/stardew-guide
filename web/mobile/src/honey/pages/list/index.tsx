@@ -4,7 +4,7 @@ import {
   catalogueSourcePacks,
 } from "../../../features/catalogue/source-panel";
 import { PlanningConditionRow } from "../../../features/planning/condition-panel";
-import { hasSourceFilter } from "../../../features/planning/filter-group";
+import { hasSourceFilter } from "../../../ui/filter-group";
 import { useListSession } from "../../../platform/list-session";
 import {
   defaultsHoneyQuery,

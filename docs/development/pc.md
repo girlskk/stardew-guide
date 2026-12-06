@@ -65,7 +65,7 @@ py -3.12 -B -X utf8 tools/build_unified.py --assemble-only
 
 首次建立固定正式工作目录、游戏数据或公共证据发生变化时执行完整构建。早先批次的接受目录和记录仍按其原批次解释。
 
-首页和综合图鉴改动后，可用 `node tests/browser/pc-catalogue-startup.cjs` 测量正式入口。Windows Chrome 分别打开 file 与本地 HTTP，每种协议使用三个新浏览器上下文。计时从导航和实际首页点击分别读取，结束条件为全 Mod 完整目录与首屏四十行可见。结果写入 `.build/pc/validation/pc-catalogue-startup.json`。原版、部分 Mod、筛选排序及关联详情另按当前浏览器功能脚本验收。仅复验首页的单页和关联子页失败时，为 `tests/browser/home-modules.cjs` 的实际产物命令附 `--retry-only true` 和独立回执路径。
+首页和综合图鉴改动后，可用 `node tests/runtime/pc/pc-catalogue-startup.cjs` 测量正式入口。Windows Chrome 分别打开 file 与本地 HTTP，每种协议使用三个新浏览器上下文。计时从导航和实际首页点击分别读取，结束条件为全 Mod 完整目录与首屏四十行可见。结果写入 `.build/pc/validation/pc-catalogue-startup.json`。原版、部分 Mod、筛选排序及关联详情另按当前浏览器功能脚本验收。仅复验首页的单页和关联子页失败时，为 `tests/runtime/pc/home-modules.cjs` 的实际产物命令附 `--retry-only true` 和独立回执路径。
 
 `--profile vanilla` 或 `--profile modded` 只生成指定环境，不交付统一手册；`--prepare-only` 只准备显式输入。具体参数以 [build_unified.py](../../tools/build_unified.py) 为准。
 

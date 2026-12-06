@@ -26,8 +26,8 @@
 - `web/pc/contracts/global-conditions.js`：消费共同职业目录与规范化，保留PC事件目录、完整条件及职业标志派生。输入显式 JSON，输出规范条件；无 DOM、存储和金额公式。浏览器资源先装载共同职业的明确构建产物，Node消费者直接消费同一TS源码。
 - `web/pc/shell/conditions-runtime.js`：外壳条件状态与页面传输适配。外壳及独立报告管理唯一选择，内嵌页面只接收；输入存储、用户选择、环境及版本消息，输出完整条件和订阅通知。直接依赖上述纯契约及浏览器存储/消息接口。
 - `web/pc/shell/conditions-panel.js/css`：维护视图。消费契约目录与 runtime，输出合法 5/10 级选择和事件选择；不计算领域收益。统一外壳在作物、鱼类和动物页面顶部始终使用同一面板。
-- `pipeline/src/stardew_guide/render/global_controls.py` 与 `render/templates/global-controls.html`：显式嵌入公共资源与维护模板。独立报告有一个面板，统一手册内页没有重复面板；脚本位于领域控制器之前。构建输入显式登记上述真实文件，不递归打包依赖环境。
-- `pipeline/src/stardew_guide/domain/shared/object_prices.py`：物品售价资格的纯共享规则，接收游戏原始英文内部名和类别，输出牧场主适用资格。作物、动物和鱼塘的数据适配使用同一公开接口；页面模型接收显式 `rancherEligible` 布尔字段。英语内部名匹配沿用 Object 游戏规则，不从中文显示名或 DOM 判断；无文件、环境或具体领域依赖。植物奶酪、植物蛋黄酱等虽非动物原料但符合游戏英文名规则的加工物，仍按该公开资格判断。
+- `pipeline/render/global_controls.py` 与 `render/templates/global-controls.html`：显式嵌入公共资源与维护模板。独立报告有一个面板，统一手册内页没有重复面板；脚本位于领域控制器之前。构建输入显式登记上述真实文件，不递归打包依赖环境。
+- `pipeline/domain/shared/object_prices.py`：物品售价资格的纯共享规则，接收游戏原始英文内部名和类别，输出牧场主适用资格。作物、动物和鱼塘的数据适配使用同一公开接口；页面模型接收显式 `rancherEligible` 布尔字段。英语内部名匹配沿用 Object 游戏规则，不从中文显示名或 DOM 判断；无文件、环境或具体领域依赖。植物奶酪、植物蛋黄酱等虽非动物原料但符合游戏英文名规则的加工物，仍按该公开资格判断。
 
 `global_controls.script_source(shell=True)`仅由外壳显式组装启动上下文；默认资源组装不覆盖普通／嵌入报告自己的profile/context。物品资料提供宿主以明确`readOnly`运行时启动：不读写环境／全局条件键、不调用持久化setContext，也不注册会保存条件的BFCache恢复监听；环境和条件只来自父报告当前请求。普通手册及独立报告的合法保存与恢复策略保持，公开provider查询不激活业务视图。完整引用、准备／取消／重试和实际验收见[实体详情](entity-details.md)。
 

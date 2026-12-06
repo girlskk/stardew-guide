@@ -45,7 +45,8 @@
       variant,
       targetAttributes: Contract.targetAttributes,
       targetValue: Contract.targetValue,
-      sortRows,
+      sortRows: (data, rows, sort) =>
+        sortRows(data, rows, "pairingCandidates", sort),
     });
     function index(data) {
       if (cache.has(data)) {

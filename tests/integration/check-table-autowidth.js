@@ -1681,6 +1681,7 @@ function detachedFixture(count = 100) {
     "web/pc/features/fish/content-model.js",
     ".build/pc/browser-runtime/fish-smoking.js",
     ".build/pc/browser-runtime/fish-pond.js",
+    ".build/pc/browser-runtime/item-sale-price.js",
     "web/pc/features/fish/processing-model.js",
     "web/pc/features/fish/season-query.js",
     ".build/pc/browser-runtime/fish-sites.js",

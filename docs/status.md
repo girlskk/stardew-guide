@@ -14,6 +14,68 @@
 | 微信小程序 | 正式产物位于 `.build/mobile/weapp/current/`，包含 53 个页面。主包 845,924 字节，主包及 23 个普通分包满足 2 MiB 预算，11 份 WXSS 通过原生编译。 | [手机产物检查](../.build/mobile/validation/mobile-artifacts.json) |
 | 旧网页手机端 | 旧共同网页的设计与验收记录保留原批次。现役手机交付由独立 Taro 工程负责。 | [历史范围](architecture/mobile-integration.md) |
 
+### 测试目录与执行入口
+
+运行验收的入口和用例按 PC、H5、微信归入 `tests/runtime/`。Web 规则、手机状态与偏好、实际手机生成资料的合同分别归入 `tests/model/web/`、`tests/model/mobile/`、`tests/integration/mobile/`。PC 常规交付 210 项、手机 33 项的注册选择与依赖经迁移前后对照一致。手机质量通过 158 项，其中模型和端内规则 112 项、偏好 19 项、生成资料合同 27 项。 [测试分层](development/testing.md#检查逐项分类) · [最新手机质量](../.build/mobile/validation/mobile-quality.json)
+<!-- docs-latest: ["../.build/mobile/validation/mobile-quality.json"] -->
+
+迁移后的入口读取现有产物。PC 正式手册在 Windows Chrome 158.0.8127.108 下通过原版和 Mod 的 file／HTTP 四组花蜜检查。正式 H5 通过 3 项料理、13 项鱼类和 10 项日历检查。微信候选 `a5d24f04-ce40-4530-a6ec-1ae85135f65a` 在开发者工具模拟器通过两页鱼塘专项。 [PC 花蜜](../.build/pc/validation/runtime-layout-crop-honey.json) · [H5 料理](../.build/mobile/h5/validation/runtime-layout-meals-browser.json) · [H5 鱼类](../.build/mobile/h5/validation/runtime-layout-fish-browser.json) · [H5 日历](../.build/mobile/h5/validation/runtime-layout-calendar-browser.json) · [微信鱼塘](../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-planning-wechat.json)
+<!-- docs-latest: ["../.build/pc/validation/runtime-layout-crop-honey.json","../.build/mobile/h5/validation/runtime-layout-meals-browser.json","../.build/mobile/h5/validation/runtime-layout-fish-browser.json","../.build/mobile/h5/validation/runtime-layout-calendar-browser.json","../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-planning-wechat.json"] -->
+
+原生清理退出旧手机质量检查编译缓存一份，589,709 字节。独立复核正式手册、两套场景资料、正式报告、手机入口和新质量测试等 22 份文件的原始字节，前后读回一致。同用途回执已由根目录诊断文件清理覆盖。
+
+### 跨端与检查职责整理
+
+12 月 6 日将同场景业务事实、端内页面和验收执行分开。PC 与手机分别消费共同的物品估价、加工条件、配餐、装备比较和种植、鱼类、料理、战斗事实。PC 报告生成和浏览器资源只在 PC 交付中执行，手机端管理自己的界面与持久化。模型、实际产物和浏览器检查分别登记。 [事实生产合同](architecture/data-pipeline.md#跨领域接口的所有权) · [测试分层](development/testing.md)
+
+与当前正式 PC 对照，原版及完整 Mod 的种植结果、作物页面模型、鱼价、鱼塘和动物数据一致。两套料理资料的 7,513 个来源锚点从 PC 页面模型改指种植事实。两套战斗资料各更新了两个证据消费者引用。脚本装配及这些来源身份变化使完整内容严格对照报告差异。PC、H5 和微信正式产物继续以本页上表所列入口为准。 [事实对照](../.build/pc/tmp/responsibility-20261206-final-candidate/checks/formal-facts-comparison.json) · [完整内容严格对照](../.build/pc/tmp/responsibility-20261206-final-candidate/checks/formal-content-comparison.json)
+
+种植和鱼类资料阶段拆出后重建了最终 PC 临时候选。与首个候选对照，两套场景共 18 份业务资料逐字节一致。只代入由项目 Prettier 配置验证等价的四份 JavaScript 格式差异，12 个内嵌页面、12 份独立报告和外壳一致。手机用最终资料阶段分别执行原版及 Mod，全量导出后标准资料目录的 193 份文件逐字节一致，13 项注册资料检查通过。 [最终 PC 候选](../.build/pc/tmp/responsibility-20261206-final-candidate/candidate/index.html) · [候选内容复核](../.build/pc/tmp/responsibility-20261206-final-candidate/checks/formatting-equivalence.json) · [手机全量资料对照](../.build/mobile/validation/responsibility-source-parity.json)
+<!-- docs-latest: ["../.build/mobile/validation/responsibility-source-parity.json"] -->
+
+定向手机规划导出从最终 PC 候选读取两套同批场景，生成相同的种植规划资料。场景中 712 个文件的路径、长度和修改时间在执行前后相同。 [定向导出复核](../.build/pc/tmp/responsibility-20261206-final-candidate/checks/mobile-planning-from-pc-facts.json)
+
+最终 PC 临时候选通过 12 项定点检查，包含实际输入、载荷、页面、外壳和战斗模型，以及 Windows Chrome 158.0.8127.108 下的加工设备、战斗页面和首页导航。 [最终 PC 产物与浏览器复验](../.build/pc/tmp/responsibility-20261206-final-candidate/checks/final-artifact-and-chrome.json)
+
+首个 PC 临时候选的常规交付检查共 210 项。首轮通过 207 项，其中包括全部 42 项浏览器检查。剩余三项分别因种子来源和动物来源测试仍替换旧读取函数，以及鱼类渲染测试期待旧脚本顺序失败。更新测试后，三项定点复验全部通过。整套首轮结果及定点复验分别保留。 [常规交付首轮](../.build/pc/tmp/responsibility-20261206-accept/checks/delivery.json) · [三项定点复验](../.build/pc/tmp/responsibility-20261206-accept/checks/relocated-fixtures.json)
+
+H5 临时候选 `aa6e32cf-0711-4b6d-b0ba-1ea680f5f571` 使用 Windows Chrome 158.0.8127.108，通过 23 组首页与图鉴、39 组规划、20 组列表操作。微信临时候选 `a5d24f04-ce40-4530-a6ec-1ae85135f65a` 完成实际载荷、53 个页面入口及 11 份 WXSS 原生编译检查。两端固定临时产物回执随后由下方的复验覆盖。当时手机质量检查通过 158 项规则和偏好测试，同用途回执已由测试目录迁移批次覆盖。
+
+微信开发者工具 iPhone 12/13 (Pro) 模拟器通过 15 个规划入口。图鉴筛选组通过 19 项，规划条件组通过 10 项，两组各含 1 项环境准备。外壳检查首轮 26 项中 25 项通过，旧测试按 14 个规划入口等待。按现行 15 个入口更新判定后，在同一候选定点复验通过。未运行真机。 [微信规划](../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-wechat-planning-audit.json) · [导航复验](../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-wechat-shell-followup-audit.json)
+<!-- docs-latest: ["../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-wechat-planning-audit.json","../.build/mobile/weapp/validation/a5d24f04-ce40-4530-a6ec-1ae85135f65a/mobile-wechat-shell-followup-audit.json"] -->
+
+首轮清理退出 15 份已被替代的源码和检查，以及 7 个中间构建目录。原生 Plan／Apply 处理 1,248 份文件、201,744,508 字节，独立核对 23 份正式入口、同批资料、报告和候选入口的原始字节，两次读回一致。随后退出已迁往资料层的原料来源旧模块一份，59,348 字节，复核 22 份保留文件逐字节一致。首个 PC 候选的交付回归结束后，退出其构建和入口目录，以及本批诊断截图目录，共 22 个目标、942 份文件、306,878,391 字节。独立复核确认正式入口、报告、最终候选及验收回执等 27 份文件前后逐字节一致。
+
+同日补齐手机外部场景资料的前置校验。缺少种植事实的旧 PC 场景在全量和规划导出写入前被拒绝。使用完整场景或由手机自行生成时，在 PATH 无 Node 的环境完成全量、规划、恢复、料理和怪物导出，5,257 份手机输入逐字节一致。借用场景的 724 个文件及 PC 浏览器资源的执行前后元数据一致。内容包归属检查和端内页面入口同步明确命名。PC 补验候选与此前同格式候选的 38 份模型、12 个页面和独立报告通过严格对照，并通过 26 个反例检查。 [PC 内容复核](../.build/pc/validation/ownership-followup-content.json)
+<!-- docs-latest: ["../.build/pc/validation/ownership-followup-content.json"] -->
+
+H5 临时候选 `7c44ca21-95d0-472b-b7fa-457e22d671d8` 通过载荷检查。Windows Chrome 158.0.8127.108 定点通过 13 组图鉴和钓点流程、2 组规划条件，以及花蜜详情和蜂房花蜜两个入口。微信临时候选 `2a76cb07-83b6-46f8-919f-c954055d5de4` 通过实际载荷、53 个页面入口和 11 份 WXSS 原生编译检查。两端固定临时产物回执已由下方的领域职责复验覆盖。 [H5 图鉴与钓点](../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/mobile-fish-list-browser.json) · [H5 规划条件](../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/mobile-planning-boundaries-browser.json) · [H5 花蜜入口](../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/honey-routes-browser.json)
+<!-- docs-latest: ["../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/mobile-fish-list-browser.json","../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/mobile-planning-boundaries-browser.json","../.build/mobile/h5/validation/7c44ca21-95d0-472b-b7fa-457e22d671d8/honey-routes-browser.json"] -->
+
+复验后退出旧手机资源地址模块和本轮三个临时构建目录。原生 Plan／Apply 共处理 10,417 份文件、309,968,334 字节。清理前后读回正式入口、两套场景资料与报告、正式手机产物、手机输入和所列验收资料，共 14,974 份文件逐字节一致。
+
+**领域职责复验。** 手机水域和加工规划各自投影所属事实，图标交付按导出器提供的原生身份取证据。PC 报告由构建阶段提供场景资料，实体详情查询归详情模块，煤价和辅料成本归加工领域。手机料理管理自己的装载与置顶，共同规划模型服务种植、养殖和加工。无 Node 环境完成手机全量导出，5,257 份资料和图标逐字节一致。加工路线归属调整为投影的显式输入后，用两套完整场景定向复验，手机输入仍逐字节一致，借用场景的 724 个文件路径、长度及修改时间一致。 [手机导出复核](../.build/mobile/validation/responsibility-layout-followup-export.json)
+<!-- docs-latest: ["../.build/mobile/validation/responsibility-layout-followup-export.json"] -->
+
+PC 临时候选 `c4e2bf41-dd64-4440-a705-553b54d7de27` 的 40 份模型与同格式候选逐字节一致。12 个内嵌页面和 12 份独立报告各有 8 份逐字节一致、4 份仅含本轮脚本差异。实际载荷、外壳及 14 个生成页面通过检查。Windows Chrome 158.0.8127.108 在 file 和 HTTP 下通过 16 组实体详情及 10 组加工与种植用例。 [PC 内容对照](../.build/pc/validation/responsibility-layout-followup-content.json) · [PC 页面检查](../.build/pc/validation/responsibility-layout-followup-artifacts.json) · [PC 实体详情](../.build/pc/validation/responsibility-layout-followup-chrome-entity-details.json) · [PC 加工与种植](../.build/pc/validation/responsibility-layout-followup-chrome-processing-atlases-season-profit.json)
+<!-- docs-latest: ["../.build/pc/validation/responsibility-layout-followup-content.json","../.build/pc/validation/responsibility-layout-followup-artifacts.json","../.build/pc/validation/responsibility-layout-followup-chrome-entity-details.json","../.build/pc/validation/responsibility-layout-followup-chrome-processing-atlases-season-profit.json"] -->
+
+H5 临时候选 `7dfbab59-d62c-4b07-abae-7d270759b262` 在同版 Chrome 通过 9 组料理和 39 组规划浏览器检查。微信临时候选 `b0ec9422-2e9e-40b8-b1e6-1778011e6d05` 通过实际载荷、53 个页面入口、分包预算及 11 份 WXSS 原生编译检查，本轮未运行微信模拟器与真机。固定临时产物回执随后由 Python 包迁移批次覆盖。 [H5 料理](../.build/mobile/h5/validation/7dfbab59-d62c-4b07-abae-7d270759b262/mobile-cooking-browser.json) · [H5 规划](../.build/mobile/h5/validation/7dfbab59-d62c-4b07-abae-7d270759b262/mobile-planning-browser.json)
+<!-- docs-latest: ["../.build/mobile/h5/validation/7dfbab59-d62c-4b07-abae-7d270759b262/mobile-cooking-browser.json","../.build/mobile/h5/validation/7dfbab59-d62c-4b07-abae-7d270759b262/mobile-planning-browser.json"] -->
+
+复验后通过原生 Plan／Apply 退出三个旧源码路径及三个临时构建目录，共 10,428 份文件、310,258,729 字节。清理前后读回正式手册、完整资料、报告、手机交付及所列保留输入，共 14,985 份文件逐字节一致。
+
+**Python 包迁移。** `pipeline/` 直接持有数据适配、领域规则、页面生成与构建编排，共用包名 `pipeline`。生产清单、命令、证据消费者、检查和编辑器使用现役路径。原版与 Mod 隔离执行用例均从各自工作副本加载包。快速检查首轮 133 项通过 132 项，一项测试仍读取已移除的第二个源码搜索参数。修正夹具后，该项 19 个用例定点通过。 [源码地图](architecture/repository-layout.md#目录职责) · [快速检查首轮](../.build/pc/validation/pipeline-package-migration-quick.json) · [页面输入复验](../.build/pc/validation/pipeline-package-migration-page-inputs.json)
+<!-- docs-latest: ["../.build/pc/validation/pipeline-package-migration-quick.json","../.build/pc/validation/pipeline-package-migration-page-inputs.json"] -->
+
+PC 临时候选 `a3f805b8-a15a-404e-8061-f7ec527a7759` 核对 666 份执行输入。40 份业务模型中 38 份逐字节一致，两份战斗资料各更新 5 个证据消费者引用。12 个内嵌页面和 12 份报告与保留基准对照通过，差异限于这次的消费者引用和上批已核对的脚本调整。Windows Chrome 158.0.8127.108 在 file 与 HTTP 下通过 24 组主页及模块导航检查。独立原版鱼类报告两份产物读回通过，HTML 的详情入口解析到正式手册。 [PC 内容对照](../.build/pc/validation/pipeline-package-migration-pc-content.json) · [PC 页面检查](../.build/pc/validation/pipeline-package-migration-pc-artifacts.json) · [PC 浏览器](../.build/pc/validation/pipeline-package-migration-pc-chrome.json) · [独立鱼类报告](../.build/pc/validation/pipeline-package-migration-fish-report.json)
+<!-- docs-latest: ["../.build/pc/validation/pipeline-package-migration-pc-content.json","../.build/pc/validation/pipeline-package-migration-pc-artifacts.json","../.build/pc/validation/pipeline-package-migration-pc-chrome.json","../.build/pc/validation/pipeline-package-migration-fish-report.json"] -->
+
+在可执行搜索路径中无 Node 的环境里完成全量手机导出，并从新 PC 候选借用场景定向导出规划。两次均有 5,257 份手机输入与执行前逐字节一致，借用场景的 732 个文件路径、长度及修改时间保持一致。H5 候选 `5beee399-9c59-4465-8851-9bc6d7cf52ee` 核对 20 份载荷，在同版 Chrome 通过 2 组规划条件。微信候选 `0e0a00c4-1c77-4f3c-9eb3-bcbeddc7b179` 通过实际载荷、分包预算、53 个页面入口及 11 份 WXSS 原生编译检查。本轮微信验收覆盖实际产物结构。 [手机导出复核](../.build/mobile/validation/pipeline-package-migration-mobile-export.json) · [H5 临时产物](../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json) · [H5 规划复验](../.build/mobile/h5/validation/5beee399-9c59-4465-8851-9bc6d7cf52ee/mobile-planning-boundaries-browser.json) · [微信临时产物](../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json)
+<!-- docs-latest: ["../.build/mobile/validation/pipeline-package-migration-mobile-export.json","../.build/mobile/h5/validation/mobile-h5-temporary-acceptance.json","../.build/mobile/h5/validation/5beee399-9c59-4465-8851-9bc6d7cf52ee/mobile-planning-boundaries-browser.json","../.build/mobile/weapp/validation/mobile-weapp-temporary-acceptance.json"] -->
+
+原生 Plan／Apply 退出迁移后的空旧包目录及本批四个候选，共处理 10,769 份文件、322,342,751 字节。正式手册、报告、手机产物及保留资料的 14,983 份文件在清理前后逐字节一致。该次回执已由后续同用途结果覆盖。
+
 此前 PC 固定工作目录切换时，正式构建的 684 份工作文件和根 `index.html` 与当时接受产物逐字节一致。Windows Chrome 158.0.8127.108 在 file 和 HTTP 入口通过 8 组独立报告详情检查。该轮临时候选通过 3 项同批产物检查及文档审计，通过后清理该批。
 
 PC 浏览器脚本目录迁移的临时候选通过输入绑定、实际载荷、实际页面和外壳检查。两套场景共 12 个页面的业务数据一致。只对浏览器资源路径标记进行归一化后，12 个页面与外壳内容一致。通过后清理该临时批次。同用途回执已由路径适配批次覆盖。
@@ -51,14 +113,18 @@ PC 浏览器脚本目录迁移的临时候选通过输入绑定、实际载荷�
 
 ## 手机当前验收入口
 
+12 月 6 日手机工具迁移将资料生产归入 `pipeline/`，首页计数和微信图标分包声明归到 `web/mobile/`。全量导出前后 5,257 份文件逐字节一致，其中 PNG 5,064 份。恢复、料理、怪物定向导出各自产物与该次全量结果一致。怪物模型检查改读现役输入路径，七项通过。手机质量运行 `6b359e4d-f75f-4b01-8044-a2064c53ae4c` 通过 139 项核心规则和 18 项偏好测试，同用途回执已由职责整理批次覆盖。
+
+同批 H5 临时构建 `8cf09a29-86a9-4d15-94c3-2d3995340def` 核对 20 份载荷与 152 份工匠详情。Windows Chrome 158.0.8127.108 的 iPhone 16 模拟视口核对原版和全部 Mod 的 17 个分类及图标，并打开鱼类图鉴验证按需载荷。微信临时构建 `ffbf40a7-57a3-425d-9530-a6b441a559a4` 通过 53 个页面入口、分包和 11 份 WXSS 原生编译。验收后退出六个被替代脚本和两个临时候选，正式 PC、H5、微信产物和现役手机输入通过清理前后字节复核，同用途回执已由职责整理批次覆盖。
+
 12 月 6 日将工匠标准输入改为单文件身份表。实测 `artisan.json` 由 62,242,652 降至 35,921,884 字节，共用表存储 29,535 个复合身份。Python 重新导出后，TypeScript 还原得到与上一份标准资料逐项一致的两种场景，并重新编码核对同一身份表。单独运行恢复规划生产逻辑，得到与现役资料一致的两套结果。H5 正式构建 `33fda110-a67c-46c9-85ba-5342e9016bfd` 的 4,694 份交付文件与上一份逐字节一致，另有本批构建标记。Windows Chrome 158.0.8127.108 的工匠专项 20 组和花蜜专项 10 组通过。 [H5 工匠](../.build/mobile/h5/validation/mobile-artisan-browser.json) · [H5 花蜜](../.build/mobile/h5/validation/mobile-honey-browser.json)
 <!-- docs-latest: ["../.build/mobile/h5/validation/mobile-artisan-browser.json","../.build/mobile/h5/validation/mobile-honey-browser.json"] -->
 
 微信候选 `5275bc6f-07b0-41bd-a4d6-c4c3001921f3` 的 152 份工匠资料模块与上一份逐字节一致。Node.js 26.14.0 重建的 20 份脚本与样式文件有编译输出差异，抽查共用样式规则及脚本绑定，并核验 53 个页面和 11 份原生 WXSS。模拟器首轮 16 组检查通过 15 组，其中工匠、花蜜、设备和动物专项通过，运行错误为 0。一条原版装备测试仍查找多来源筛选按钮，按现役界面修正后，同一候选复验通过。候选替换正式产物后，双端文件与实际载荷再次核对，上一份正式产物经原生入口清理。 [双端正式产物](../.build/mobile/validation/mobile-artifacts.json) · [微信模拟器复验](../.build/mobile/weapp/validation/mobile-wechat-catalogue-equipment-candidate-audit.json) · [微信正式替换清理](../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json)
 <!-- docs-latest: ["../.build/mobile/weapp/validation/mobile-wechat-catalogue-equipment-candidate-audit.json","../.build/mobile/weapp/validation/mobile-weapp-replacement-cleanup.json"] -->
 
-同批两端各通过 512 种 Mod 组合、8,704 个分类计数及 20 份交付载荷的对照。手机质量检查通过 139 项核心规则和 18 项偏好检查。 [组合核对](../.build/mobile/validation/mobile-mod-matrix.json) · [手机质量](../.build/mobile/validation/mobile-quality.json)
-<!-- docs-latest: ["../.build/mobile/validation/mobile-mod-matrix.json","../.build/mobile/validation/mobile-quality.json"] -->
+同批两端各通过 512 种 Mod 组合、8,704 个分类计数及 20 份交付载荷的对照。手机质量检查通过 139 项核心规则和 18 项偏好检查，质量回执已由手机工具迁移批次覆盖。 [组合核对](../.build/mobile/validation/mobile-mod-matrix.json)
+<!-- docs-latest: ["../.build/mobile/validation/mobile-mod-matrix.json"] -->
 
 此前 12 月 6 日微信正式构建 `4e7ca9b8-4310-4005-ad40-7ede9a0922da` 将工匠详情拆为共用页面、共用资料及 5 个商品专包。原版和收录 Mod 全启用的两份资料合计计数，分包交界两侧分别为精油 1,120 条和香烛 758 条。该批采用 1,000 条作为分包线，果酒、熏鱼、风味酸奶、果汁和精油各自成包，每包为 107,731 至 168,411 字节。共用详情页为 107,951 字节，其余 147 件商品的共用资料包为 1,101,844 字节。产物检查执行了 152 个加载入口，逐一核对单个异步调用及交付的数据内容。H5 当时继续使用同一批构建的 152 份详情，实际产物一并复验。
 
@@ -146,12 +212,16 @@ H5 固定产物位于 `.build/mobile/h5/current/`。目录迁移的实际构建 
 
 ## 公共来源与维护
 
+测试迁移期间的一次检索使用 `Set-Content -Path 'CON'`，将 209 行诊断文本写到根目录。原生 Windows PowerShell 5.1 的文件系统提供程序将该路径误判为缺失。统一清理入口补齐同名普通文件的精确读取后，通过 37 项原生清理契约测试，按单文件清单退出 `CON`，共 24,938 字节。独立复核正式手册、两套场景资料、报告及手机入口等 19 份文件前后逐字节一致。 [命令诊断输出规范](standards/code-style.md#各语言的书写选择) · [最新清理复核](../.build/maintenance/cleanup-verification.json)
+<!-- docs-latest: ["../.build/maintenance/cleanup-verification.json"] -->
+
+手机动物导出检查的夹具归 `.build/tests/mobile/animal-export/`，每次运行分配独立子目录。四项检查通过，模拟准备失败后同样释放了临时目录。原生清理退出旧 `.build/mobile-animal-export-tests/`，共 2 份文件、1,102,096 字节。清理前后独立比对的 35 份文件逐字节一致，复跑后旧目录未重新出现。同用途清理复核已由测试目录迁移批次覆盖。 [夹具入口](development/testing.md#检查逐项分类)
+
 PC 与独立手机共用公共来源。逐实体覆盖核验绑定根 `index.html`、正式验收回执和同批两套 PC 资料包。12 月 5 日的独立核验覆盖原版 1,595 个实体、完整 Mod 3,757 个实体。精简回执原随该次正式构建保存，已随其工作产物退出。 [逐实体覆盖计划](plans/comprehensive-catalogue-coverage.md#覆盖依据)
 
 公共库按稳定来源身份维护一份已接受数据，增量导入核对已登记版本。退役日期包的空目录与到期构建缓存已有独立退出记录。[公共来源合同](architecture/data-pipeline.md#公共来源的归并合同) · [退役来源目录清理](review/public-data-reorganization.md#11-月-21-日退役来源目录清理)
 
-PC 与手机目录迁移后，52 份既有回执、预算和性能资料归入各自位置。正式和临时验收通过后，清理了旧根 `outputs/` 的 53 份文件、旧 PC 和手机路径及本批验证临时产物，共 18,906 个文件、175,866,489 字节，再移除空的根目录树。两阶段分别对 139 份保留文件做前后逐字节复核。复跑 PC 浏览器资源生成、PC 定点检查及手机正式产物检查，根 `outputs/` 仍不存在。PC、手机输入、H5 和微信的临时目录均为空。 [最近清理回执](../.build/maintenance/cleanup-verification.json)
-<!-- docs-latest: ["../.build/maintenance/cleanup-verification.json"] -->
+PC 与手机目录迁移后，52 份既有回执、预算和性能资料归入各自位置。正式和临时验收通过后，清理了旧根 `outputs/` 的 53 份文件、旧 PC 和手机路径及本批验证临时产物，共 18,906 个文件、175,866,489 字节，再移除空的根目录树。两阶段分别对 139 份保留文件做前后逐字节复核。复跑 PC 浏览器资源生成、PC 定点检查及手机正式产物检查，确认根 `outputs/` 仍不存在。当时 PC、手机输入、H5 和微信的临时目录均为空，清理回执已由手机工具迁移批次覆盖。
 
 此前清理了 `outputs/checks/current/` 的 1 份旧 PC 资料结构验收回执及 2 份 11 月 28 日微信性能回执，共 56,006 字节。该次逐字节复核了 87 份保留文件，执行身份与历史结论留在本页及原验收记录。
 

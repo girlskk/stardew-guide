@@ -7,8 +7,8 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.domain.animals.routes import evaluate
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.domain.animals.routes import evaluate
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -58,7 +58,7 @@ class AnimalRouteRuleContracts(unittest.TestCase):
         self.assertTrue(evaluate(items, tagged, ["egg"])["egg"][0])
 
     def test_obtain_evidence_uses_animal_event_mail_and_translation_keys(self):
-        import stardew_guide.data.animal_data as animal_data
+        import pipeline.data.animal_data as animal_data
 
         bear = "FlashShifter.StardewValleyExpandedCP_Bear"
         goats = ("LemurKat.EastScarp_VoidBilly", "LemurKat.EastScarp_VoidNanny")
@@ -129,7 +129,7 @@ class AnimalRouteRuleContracts(unittest.TestCase):
         }
         before = deepcopy(animals)
         with patch.object(
-            animal_data, "_mod_source", side_effect=lambda key: (values[key], key)
+            animal_data, "read_mod_source", side_effect=lambda key: (values[key], key)
         ):
             descriptions, sources, methods = animal_data.verified_mod_obtain(animals)
             self.assertEqual(set(descriptions), {bear, *goats})
@@ -176,7 +176,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.animals.routes import evaluate
+    from pipeline.domain.animals.routes import evaluate
 
     objects = {
         "egg": {"Name": "Egg", "Price": 50},
@@ -199,10 +199,10 @@ with (
     assert result["egg"][0][0]["amount"] == 1 and result["egg"][0][0]["work"] == 0.5
 assert (
     not {
-        "stardew_guide.data.animal_data",
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.fish_animal_content",
-        "stardew_guide.data.device_acquisition",
+        "pipeline.data.animal_data",
+        "pipeline.data.guide_context",
+        "pipeline.data.fish_animal_content",
+        "pipeline.data.device_acquisition",
     }
     & sys.modules.keys()
 )
@@ -216,7 +216,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

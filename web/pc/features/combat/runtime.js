@@ -13,7 +13,7 @@
         return null;
       }
       dataNode.textContent = text;
-      window.CombatModel.validate(data);
+      window.CombatValidation.validate(data);
       const State = window.CombatState;
       const input = window.CombatContent.resolve(
         data,

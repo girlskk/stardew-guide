@@ -1,10 +1,13 @@
 import type { CropSeason } from "../crops/contracts";
-import { effectiveArtisanEvents, selectArtisanPrice } from "./catalogue";
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+} from "../processing/events";
+import { selectArtisanPrice } from "./catalogue";
 import type {
   ArtisanBranch,
   ArtisanCase,
   ArtisanConditions,
-  ArtisanEvents,
   ArtisanItem,
   ArtisanQuery,
   ArtisanReference,
@@ -344,11 +347,8 @@ function currentPrice(
 }
 
 function matchingEvents(conditions: ArtisanConditions) {
-  const active = effectiveArtisanEvents(conditions);
-  return (when: When) =>
-    (Object.keys(when) as (keyof ArtisanEvents)[]).every(
-      (key) => active[key] === when[key],
-    );
+  const active = effectiveProductionEvents(conditions);
+  return (when: When) => matchesProductionEvents(when, active);
 }
 
 function addPrice(range: Range, price: number | null): Range {

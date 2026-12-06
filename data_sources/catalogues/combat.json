@@ -9,8 +9,8 @@
     "rules": "catalogues/combat-rules.json"
   },
   "consumers": {
-    "equipment": "stardew_guide.data.combat_equipment.build",
-    "rules": "stardew_guide.data.combat_rules.build"
+    "equipment": "pipeline.data.combat_equipment.build",
+    "rules": "pipeline.data.combat_rules.build"
   },
   "captureContexts": [
     {

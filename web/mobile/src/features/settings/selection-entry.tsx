@@ -1,6 +1,6 @@
 import { Button, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
-import { useMobile } from "../../platform/state";
+import { useMobilePreferences } from "../../platform/state";
 import { catalogueContentPacks } from "../../platform/catalogue-counts";
 import { isSettingsEventSelected, settingsEvents } from "./events";
 import styles from "./settings.module.scss";
@@ -66,7 +66,7 @@ export function ModSelectionEntry({
 }
 
 export function EventSelectionSummary() {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const selected = settingsEvents.filter((event) =>
     isSettingsEventSelected(event, preferences),
   );

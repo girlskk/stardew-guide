@@ -1,5 +1,8 @@
 import type { ProfessionSelections } from "../professions/catalogue";
-import type { ArtisanEvents } from "../artisan/contracts";
+import type {
+  ProductionEventConditions,
+  ProductionEvents,
+} from "../processing/events";
 
 export type AnimalValues = readonly [number, number, number, number];
 export type AnimalPriceMode =
@@ -100,18 +103,16 @@ export interface AnimalProduct extends AnimalProductValue {
   /** 提供条件组合时，须覆盖所声明事件的全部合法状态。 */
   readonly eventCases: readonly (AnimalProductValue & {
     readonly id: string;
-    readonly when: Readonly<Partial<ArtisanEvents>>;
+    readonly when: Readonly<Partial<ProductionEvents>>;
     readonly sourceRefs: readonly string[];
   })[];
   readonly notes: readonly string[];
   readonly sourceRefs: readonly string[];
 }
-export interface AnimalProductConditions {
+export interface AnimalProductConditions extends ProductionEventConditions {
   readonly professions: ProfessionSelections;
   readonly bearKnowledge: boolean;
   readonly artifactBook: boolean;
-  readonly selectedMods: readonly string[];
-  readonly artisanEvents: ArtisanEvents;
 }
 export interface MobileAnimalProfile {
   readonly profile: "vanilla" | "modded";

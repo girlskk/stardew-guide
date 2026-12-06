@@ -9,11 +9,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import stardew_guide.data.device_acquisition as acquisition
-from stardew_guide.data.guide_context import asset
-from stardew_guide.data.public_evidence import read_evidence_json
+import pipeline.data.device_acquisition as acquisition
+from pipeline.data import guide_context
+from pipeline.data.guide_context import asset
+from pipeline.data.public_evidence import read_evidence_json
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -41,23 +41,25 @@ class NativeDeviceLearning(unittest.TestCase):
             for vanilla in (False, True):
                 with (
                     self.subTest(vanilla=vanilla),
-                    patch.object(acquisition, "DATA_ROOT", root),
-                    patch.object(acquisition, "IS_VANILLA", vanilla),
+                    patch.object(guide_context, "DATA_ROOT", root),
+                    patch.object(guide_context, "IS_VANILLA", vanilla),
                 ):
-                    base = acquisition._asset_source("Data/mail", "")
+                    base = guide_context.current_asset_reference("Data/mail", "")
                     self.assertEqual(base, "public-data:game/SharedLetters.json")
                     self.assertEqual(
                         base + "#georgeGifts",
                         "public-data:game/SharedLetters.json#georgeGifts",
                     )
                     self.assertEqual(
-                        acquisition._asset_source("Data/mail", "georgeGifts"),
+                        guide_context.current_asset_reference(
+                            "Data/mail", "georgeGifts"
+                        ),
                         base + "#georgeGifts",
                     )
                     with self.assertRaisesRegex(
                         ValueError, "Unknown public native asset"
                     ):
-                        acquisition._asset_source("Data_mail.json", "")
+                        guide_context.current_asset_reference("Data_mail.json", "")
 
     def test_eight_real_learning_paths_preserve_the_native_recipe_tokens(self):
         expected = {

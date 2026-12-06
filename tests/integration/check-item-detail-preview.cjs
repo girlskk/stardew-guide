@@ -44,6 +44,7 @@ function shellFixture(hidden) {
     "features/catalogue/runtime.js",
     "features/professions/model.js",
     "features/items/view.js",
+    "features/items/query.js",
   ];
   const modules = [
     "catalogue",
@@ -59,9 +60,7 @@ function shellFixture(hidden) {
     base_style: "",
     global_style: "",
     layout_style: "",
-    global_controls: read(
-      "pipeline/src/stardew_guide/render/templates/global-controls.html",
-    ),
+    global_controls: read("pipeline/render/templates/global-controls.html"),
     module_navigation: modules
       .map((id) => '<button data-domain="' + id + '">' + id + "</button>")
       .join(""),
@@ -78,12 +77,13 @@ function shellFixture(hidden) {
     ...require("../helpers/item-shell-pages.cjs")(),
     scripts: files.map((file) => read("web/pc/" + file)).join("\n"),
   };
-  const html = read(
-    "pipeline/src/stardew_guide/render/templates/unified-shell.html",
-  ).replace(/\$\{([^}]+)\}/g, (_, key) => {
-    assert(Object.hasOwn(values, key), key);
-    return values[key];
-  });
+  const html = read("pipeline/render/templates/unified-shell.html").replace(
+    /\$\{([^}]+)\}/g,
+    (_, key) => {
+      assert(Object.hasOwn(values, key), key);
+      return values[key];
+    },
+  );
   const e = environment(html, new Map(), { initialHash: "#/animals/farming" });
   e.context.URL = URL;
   e.context.location.href =

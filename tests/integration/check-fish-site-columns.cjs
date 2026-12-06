@@ -65,6 +65,7 @@ const modules = [
   "web/pc/ui/presentation.js",
   "web/pc/ui/device-picker.js",
   "web/pc/ui/semantic-columns.js",
+  "web/pc/features/processing/atlas-query.js",
   "web/pc/ui/processing-atlas-state.js",
   "web/pc/platform/page-lifecycle.js",
   "web/pc/features/fish/state.js",
@@ -72,6 +73,7 @@ const modules = [
   "web/pc/platform/report-visibility.js",
   ".build/pc/browser-runtime/fish-smoking.js",
   ".build/pc/browser-runtime/fish-pond.js",
+  ".build/pc/browser-runtime/item-sale-price.js",
   "web/pc/features/fish/season-query.js",
   ".build/pc/browser-runtime/fish-sites.js",
   "web/pc/features/fish/sites-presenter.js",
@@ -85,10 +87,7 @@ const modules = [
   "web/pc/features/fish/content-view.js",
 ];
 const markup = (name) =>
-  fs.readFileSync(
-    path.join(work, "pipeline/src/stardew_guide/render/templates", name),
-    "utf8",
-  );
+  fs.readFileSync(path.join(work, "pipeline/render/templates", name), "utf8");
 const siteSection = markup("fishing-sites.html");
 const siteDialog = markup("fishing-site-dialog.html");
 assert(

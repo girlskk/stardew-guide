@@ -4,13 +4,3 @@ export function harvest(
   routes: Record<string, Route[]>,
   conditions: { selectedMethods: Set<string>; coalPrice: number },
 ): Harvest | null;
-export function net(
-  route: { coalUnits: number; coalReferencePrice: number },
-  base: number,
-  coalPrice: number,
-): number;
-export function auxiliaryCost(
-  route: { coalUnits: number; coalReferencePrice: number },
-  base: number,
-  coalPrice: number,
-): number;

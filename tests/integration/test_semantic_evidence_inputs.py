@@ -12,9 +12,9 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
-from stardew_guide.data.public_evidence import clear_evidence_cache  # noqa: E402
-from stardew_guide.data.semantic_evidence import (  # noqa: E402
+sys.path.insert(0, str(WORK))
+from pipeline.data.public_evidence import clear_evidence_cache  # noqa: E402
+from pipeline.data.semantic_evidence import (  # noqa: E402
     read_semantic_bytes,
     read_semantic_text,
     semantic_source_ref,

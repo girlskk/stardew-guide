@@ -8,18 +8,18 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data import cooking_inputs
-from stardew_guide.data.cooking_acquisition import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data import cooking_inputs
+from pipeline.data.cooking_acquisition import (
     condition_label,
     learning_patch_condition_label,
     teaching_recipes,
     used_item_learning_context,
 )
-from stardew_guide.data.cooking_localization import object_display_text
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.public_assets import read_asset
-from stardew_guide.render.cooking_model import build, scene_object_metadata
+from pipeline.data.cooking_catalogue import build, scene_object_metadata
+from pipeline.data.cooking_sources import load
+from pipeline.data.native_localization import object_display_text
+from pipeline.data.public_assets import read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -85,7 +85,7 @@ class CookingCatalogueTests(unittest.TestCase):
         cls.items = {item["id"]: item for item in cls.modded["items"]}
 
     def test_scene_objects_preserve_native_set_and_known_interactions(self):
-        from stardew_guide.data.semantic_evidence import read_semantic_text
+        from pipeline.data.semantic_evidence import read_semantic_text
 
         native_object = read_semantic_text(WORK, "game.object")
         native_location = read_semantic_text(WORK, "game.game-location")
@@ -414,7 +414,7 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
         self.assertEqual(json.loads(result.stdout), {"cases": 30, "immutable": True})
 
     def test_current_native_ownership_and_internal_objects(self):
-        from stardew_guide.data.content_ownership import declared_owners
+        from pipeline.data.content_ownership import declared_owners
 
         sources = load(WORK, "modded")
         owners = cooking_inputs.object_owners(sources)
@@ -1234,7 +1234,7 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
         )
 
     def test_query_offer_order_uses_stable_native_ids(self):
-        from stardew_guide.data.cooking_acquisition import shop_offers
+        from pipeline.data.cooking_acquisition import shop_offers
 
         objects = {
             key: dict(
@@ -1830,7 +1830,7 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
         )
 
     def test_generic_machine_variants_reference_the_real_native_output_member(self):
-        from stardew_guide.data.semantic_evidence import read_semantic_text
+        from pipeline.data.semantic_evidence import read_semantic_text
 
         source = read_semantic_text(WORK, "game.object")
         self.assertIn("public virtual bool OutputMachine(", source)
@@ -1862,7 +1862,7 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
             )
 
     def test_native_detail_slot_semantics_and_real_factory_members(self):
-        from stardew_guide.data.semantic_evidence import read_semantic_text
+        from pipeline.data.semantic_evidence import read_semantic_text
 
         evidence = read_semantic_text(WORK, "game.object-data-definition")
         for catalogue in (self.vanilla, self.modded):
@@ -1922,7 +1922,7 @@ console.log(JSON.stringify({ cases: count, immutable: true }));
                 )
 
     def test_shop_progress_name_comes_from_the_native_order_grant(self):
-        from stardew_guide.data.cooking_acquisition import (
+        from pipeline.data.cooking_acquisition import (
             condition_progress_refs,
             progress_flag_labels,
         )

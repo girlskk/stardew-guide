@@ -1,7 +1,7 @@
 import { Button, Text, View } from "@tarojs/components";
 import { useState } from "react";
 import type { Fish, Habitat } from "../../../../core/domains/fish/contracts";
-import { useMobile } from "../../platform/state";
+import { useMobilePreferences } from "../../platform/state";
 import { ItemIcon, PinButton } from "../../ui/components";
 import { displayEnglish } from "../../ui/display-name";
 import { SeasonTags } from "../../ui/season-tags";
@@ -184,7 +184,7 @@ export function FishCoreDetails({
   pinned: boolean;
   onTogglePin(): void;
 }) {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const summary = captureSummary(fish);
   const english = displayEnglish(fish.en, fish.id);
   const { catchProfile } = fish;

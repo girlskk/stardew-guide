@@ -16,10 +16,10 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.data.public_assets import read_asset, read_manifest
-from stardew_guide.data.source_json import read_source_json
+from pipeline.data.public_assets import read_asset, read_manifest
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -142,7 +142,7 @@ def capture_item_exchange_dialogue(game, destination):
             id=identity,
             path=filename,
             profiles=["vanilla"],
-            consumer="pipeline/src/stardew_guide/data/item_details.py",
+            consumer="pipeline/data/item_details.py",
             unit=None,
         )
     ]
@@ -257,7 +257,7 @@ def capture_event_item_context(game, destination, ilspy, stage):
             id=semantic_id,
             path="Event.ItemContext.cs",
             format="csharp-source",
-            consumer="pipeline/src/stardew_guide/data/item_details.py",
+            consumer="pipeline/data/item_details.py",
         )
     ]
     manifest["entries"] = [
@@ -267,7 +267,7 @@ def capture_event_item_context(game, destination, ilspy, stage):
             id=identity,
             path=filename,
             profiles=["vanilla"],
-            consumer="pipeline/src/stardew_guide/data/item_details.py",
+            consumer="pipeline/data/item_details.py",
             unit=None,
         )
     ]
@@ -339,7 +339,7 @@ def capture_special_orders(game, destination, stage):
             id=identity,
             path=filename,
             profiles=["vanilla"],
-            consumer="pipeline/src/stardew_guide/data/item_details.py",
+            consumer="pipeline/data/item_details.py",
             unit=None,
         )
         for identity, _, filename in SPECIAL_ORDER_ASSETS
@@ -958,35 +958,35 @@ def capture(game, accepted, destination, ilspy):
                 id="detail.content.map-connections",
                 path="map-connections.json",
                 profiles=["vanilla", "modded"],
-                consumer="pipeline/src/stardew_guide/data/fishing_access.py",
+                consumer="pipeline/data/fishing_access.py",
                 unit=None,
             ),
             dict(
                 id="asset.game:Data/Quests",
                 path="vanilla-quests.json",
                 profiles=["vanilla"],
-                consumer="pipeline/src/stardew_guide/data/item_details.py",
+                consumer="pipeline/data/item_context.py",
                 unit=None,
             ),
             dict(
                 id="asset.game:Data/Quests.zh-CN",
                 path="vanilla-quests.zh-CN.json",
                 profiles=["vanilla"],
-                consumer="pipeline/src/stardew_guide/data/item_details.py",
+                consumer="pipeline/data/item_context.py",
                 unit=None,
             ),
             dict(
                 id="detail.content.native-location-access",
                 path="native-location-access.cs",
                 profiles=["vanilla", "modded"],
-                consumer="pipeline/src/stardew_guide/data/fishing_access.py",
+                consumer="pipeline/data/fishing_access.py",
                 unit=None,
             ),
             dict(
                 id="detail.content.sns-pocket-dimension",
                 path="sns-pocket-dimension.cs",
                 profiles=["modded"],
-                consumer="pipeline/src/stardew_guide/data/fishing_access.py",
+                consumer="pipeline/data/fishing_access.py",
                 unit=None,
             ),
         ],

@@ -6,8 +6,8 @@
     node ? require("./model.js") : root.ProcessingModel,
     node ? require("./state.js") : root.ProcessingState,
     node
-      ? require("../../../core/domains/crops/processing-costs.mjs")
-      : root.CropProcessingCosts,
+      ? require("../../../core/domains/processing/route-costs.mjs")
+      : root.ProcessingRouteCosts,
     node
       ? require("../../contracts/global-conditions.js")
       : root.GuideConditions,

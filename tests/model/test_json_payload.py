@@ -7,8 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build.json_payload import encode_json_payload as encode_explicit
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build.json_payload import encode_json_payload as encode_explicit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "helpers"))
 from cooking_payload import decode_cooking_payload

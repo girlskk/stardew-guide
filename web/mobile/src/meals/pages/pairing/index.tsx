@@ -21,13 +21,11 @@ import {
   selectMeals,
   orderedMealGoals,
 } from "../../../../../core/domains/meals/planning";
-import { useMobile } from "../../../platform/state";
+import { useMobilePreferences } from "../../../platform/state";
 import { usePlanningData } from "../../../platform/planning-data";
 import { createDeliveredLoader } from "../../../platform/delivered-data";
-import {
-  PlanningResultToolbar,
-  PlanningViewToggle,
-} from "../../../features/planning/results";
+import { ResultToolbar } from "../../../ui/result-toolbar";
+import { PlanningViewToggle } from "../../../features/planning/results";
 import { PlanningSettingsButton } from "../../../features/planning/settings-button";
 import {
   PlanningConditionRow,
@@ -44,11 +42,11 @@ import {
 } from "../../../ui/components";
 import { NumberField } from "../../../ui/planning-controls";
 import {
-  PlanningFilterChip,
+  FilterChip,
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../../../features/planning/filter-group";
+} from "../../../ui/filter-group";
 import styles from "../../../ui/mobile.module.scss";
 const load = createDeliveredLoader<MealPlans>(
   "meals-planning",
@@ -98,7 +96,7 @@ function VariantExclusions({
       }));
     const visibleIds = new Set(options.map((option) => option.value));
     return (
-      <PlanningFilterGroup
+      <FilterGroup
         label={item.name + "的品质与口味"}
         options={options}
         selected={excludedVariants.filter((id) => visibleIds.has(id))}
@@ -125,7 +123,7 @@ function VariantExclusions({
       {candidates.slice(0, limit).map((i) => (
         <View key={i.id}>
           <View className={`${styles.row} ${layout.exclusionRow}`}>
-            <PlanningFilterChip
+            <FilterChip
               value={i.id}
               label={`排除 ${i.name}`}
               active={excluded.includes(i.id)}
@@ -150,7 +148,7 @@ function VariantExclusions({
 }
 export default function PairingPage() {
   const state = usePlanningData(load);
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const data = useMemo(
     () =>
       state.data
@@ -419,7 +417,7 @@ function Pairing({ data }: { data: Meals }) {
               })
             }
           />
-          <PlanningFilterGroup
+          <FilterGroup
             label="成员类型"
             options={selections(data.kinds)}
             selected={kinds.filter((id) => !draft.hiddenKinds.includes(id))}
@@ -443,7 +441,7 @@ function Pairing({ data }: { data: Meals }) {
           />
         </PlanningConditionPanel>
       )}
-      <PlanningResultToolbar
+      <ResultToolbar
         count={matchingRows.length}
         sortControl={
           <SortCycle

@@ -43,7 +43,7 @@ import {
   CatalogueSourceGroup,
 } from "../../../features/catalogue/source-panel";
 import { PlanningConditionRow } from "../../../features/planning/condition-panel";
-import { PlanningFilterGroup } from "../../../features/planning/filter-group";
+import { FilterGroup } from "../../../ui/filter-group";
 import forageStyles from "../../../ui/forage.module.scss";
 
 function ForageRow({
@@ -185,7 +185,7 @@ export default function ForageListPage() {
                 value={draft.contentPack}
                 onChange={(contentPack) => update({ contentPack })}
               />
-              <PlanningFilterGroup
+              <FilterGroup
                 single
                 label="采集地点"
                 options={[{ value: "all", label: "全部地点" }, ...locations]}

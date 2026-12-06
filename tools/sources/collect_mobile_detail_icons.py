@@ -16,7 +16,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
 
-from collect_cooking_icons import XnbTextures, data_url
+from native_textures import XnbTextures, data_url
 from public_icon_collection import merge_ui_capture
 
 WORK = Path(__file__).resolve().parents[2]

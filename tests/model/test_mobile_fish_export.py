@@ -11,10 +11,10 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_sources import load as load_cooking_sources
-from stardew_guide.data.mobile_fish import habitat_context, project, restoration
-from stardew_guide.domain.fish.habitats import catch_profile
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.cooking_sources import load as load_cooking_sources
+from pipeline.data.mobile_fish import habitat_context, project, restoration
+from pipeline.domain.fish.habitats import catch_profile
 
 WORK = Path(__file__).resolve().parents[2]
 

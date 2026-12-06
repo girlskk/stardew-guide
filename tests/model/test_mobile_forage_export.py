@@ -10,16 +10,16 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_localization import Localizer as NativeLocalizer
-from stardew_guide.data.mobile_forage import project
-from stardew_guide.data.mobile_forage_sources import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.mobile_forage import project
+from pipeline.data.mobile_forage_sources import (
     _conditions,
     _location_label,
     load_location_labels,
     occurrences,
 )
-from stardew_guide.data.source_json import read_source_json
+from pipeline.data.native_localization import Localizer as NativeLocalizer
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 

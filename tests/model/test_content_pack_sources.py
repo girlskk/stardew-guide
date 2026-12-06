@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-import stardew_guide.data.content_packs as content_packs
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import pipeline.data.content_packs as content_packs
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -18,7 +18,7 @@ class ContentPackSourceContracts(unittest.TestCase):
     def test_native_declarations_are_authoritative_and_unknown_cornucopia_is_not_mc(
         self,
     ):
-        import stardew_guide.data.guide_context as guide_context
+        import pipeline.data.guide_context as guide_context
 
         with (
             patch.object(guide_context, "object_packs", return_value={}),
@@ -38,7 +38,7 @@ class ContentPackSourceContracts(unittest.TestCase):
             )
 
     def test_object_ownership_uses_creation_evidence_not_spelling_or_patch_labels(self):
-        from stardew_guide.data.content_ownership import object_owners
+        from pipeline.data.content_ownership import object_owners
 
         definitions = [
             (
@@ -96,9 +96,9 @@ class ContentPackSourceContracts(unittest.TestCase):
     def test_current_complete_ordinary_object_owners_share_creation_evidence(self):
         from collections import Counter
 
-        import stardew_guide.data.guide_context as guide_context
-        from stardew_guide.data import cooking_inputs
-        from stardew_guide.data.cooking_sources import load
+        import pipeline.data.guide_context as guide_context
+        from pipeline.data import cooking_inputs
+        from pipeline.data.cooking_sources import load
 
         sys.path.insert(0, str(WORK / ".build/dependencies/pylibs"))
         try:
@@ -147,9 +147,11 @@ class ContentPackSourceContracts(unittest.TestCase):
             for owner in ids
         ]
         before = copy.deepcopy((plants, fish, animals))
-        self.assertIsNone(content_packs.validate_sources(plants, fish, animals))
+        self.assertIsNone(
+            content_packs.validate_content_pack_owners(plants, fish, animals)
+        )
         self.assertEqual((plants, fish, animals), before)
-        self.assertIsNone(content_packs.validate_sources([], [], []))
+        self.assertIsNone(content_packs.validate_content_pack_owners([], [], []))
         self.assertFalse(hasattr(content_packs, "ALIASES"))
 
     def test_missing_and_invalid_current_owner_is_not_recovered(self):
@@ -180,7 +182,7 @@ class ContentPackSourceContracts(unittest.TestCase):
                     # 第一行有效，确保诊断能定位错误记录，并检查分组中的后续成员。
                     rows[index] = [{field: "V"}, invalid]
                     with self.assertRaisesRegex(ValueError, rf"{group}\[1\]\.{field}"):
-                        content_packs.validate_sources(*rows)
+                        content_packs.validate_content_pack_owners(*rows)
             if field == "contentPack":
                 for display in ["原版", "SVE", "East Scarp", "更多花卉"]:
                     rows = [[], [], []]
@@ -188,7 +190,7 @@ class ContentPackSourceContracts(unittest.TestCase):
                     with self.assertRaisesRegex(
                         ValueError, rf"{group}\[0\]\.contentPack"
                     ):
-                        content_packs.validate_sources(*rows)
+                        content_packs.validate_content_pack_owners(*rows)
 
     def test_fish_and_animals_do_not_read_display_pack(self):
         class DisplayMustNotBeRead(dict):
@@ -203,7 +205,9 @@ class ContentPackSourceContracts(unittest.TestCase):
                 return super().__getitem__(key)
 
         value = DisplayMustNotBeRead(contentPack="ES", pack="原版")
-        self.assertIsNone(content_packs.validate_sources([], [value], [value]))
+        self.assertIsNone(
+            content_packs.validate_content_pack_owners([], [value], [value])
+        )
 
     def test_pure_import_and_validation_do_not_load_environment_or_read_data(self):
         script = r"""
@@ -223,8 +227,8 @@ def reject(*args, **kwargs):
 
 def guarded_import(name, *args, **kwargs):
     if (
-        name.startswith("stardew_guide.data.")
-        and name != "stardew_guide.data.content_packs"
+        name.startswith("pipeline.data.")
+        and name != "pipeline.data.content_packs"
     ):
         raise AssertionError("Pure ownership checks must not load source adapters")
     return original_import(name, *args, **kwargs)
@@ -238,21 +242,21 @@ with (
     patch.object(os, "getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.data.content_packs import validate_sources
+    from pipeline.data.content_packs import validate_content_pack_owners
 
     assert (
-        validate_sources(
+        validate_content_pack_owners(
             [{"pack": "MC"}], [{"contentPack": "RSV"}], [{"contentPack": "ES"}]
         )
         is None
     )
     try:
-        validate_sources([], [{"pack": "原版"}], [])
+        validate_content_pack_owners([], [{"pack": "原版"}], [])
     except ValueError:
         pass
     else:
         raise AssertionError("Missing stable owner must fail")
-assert "stardew_guide.data.guide_context" not in sys.modules
+assert "pipeline.data.guide_context" not in sys.modules
 """
         result = subprocess.run(
             [
@@ -263,7 +267,7 @@ assert "stardew_guide.data.guide_context" not in sys.modules
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,
@@ -290,9 +294,9 @@ assert "stardew_guide.data.guide_context" not in sys.modules
             ]
         }
         before = copy.deepcopy(captured)
-        adapter = types.ModuleType("stardew_guide.data.guide_context")
+        adapter = types.ModuleType("pipeline.data.guide_context")
         adapter.manifest = lambda: captured
-        with patch.dict(sys.modules, {"stardew_guide.data.guide_context": adapter}):
+        with patch.dict(sys.modules, {"pipeline.data.guide_context": adapter}):
             self.assertEqual(
                 content_packs.catalogue(),
                 [

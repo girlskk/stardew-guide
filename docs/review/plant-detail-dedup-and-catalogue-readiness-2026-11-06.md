@@ -41,7 +41,7 @@ Chrome专项（原回执 `outputs/checks/current/plant-detail-dedup-browser.json
 
 Mod原味普通果酒引用`{id:'(O)348',quality:0,preserve:null}`，当前已接受应用在`susan=false/true`两态均显示体力150、生命67，且没有对应原味食用事件开关。原生[SpecialOrder.json](<../../data_sources/assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/OtherEvents/SpecialOrder.json>)的Changes13明确在任意玩家完成5407917后将348 Edibility20改60，按[Object恢复规则](../../data_sources/semantics/game/Object.cs:3912)应分别为50／22与150／67。
 
-现役[价格事件适配](../../pipeline/src/stardew_guide/data/price_events.py:26)只投影Price，[料理事件投影](../../web/pc/features/cooking/model.js:42)也只更新价格；这是已有合法条件数值不正确，不是未核资料。优先级P1，建议在复用现有详情进入综合图鉴前处理。验收为原味四品质×事件两态，并保护带preserve的果酒：原生[ObjectDataDefinition](../../data_sources/semantics/game/ObjectDataDefinition.cs:292)会按投入水果覆盖风味实例Edibility，不能把泛型348补丁直接套给全部口味。上古水果果酒当前两态138／62，已有证据不要求改变。
+现役[价格事件适配](../../pipeline/data/price_events.py:26)只投影Price，[料理事件投影](../../web/pc/features/cooking/model.js:42)也只更新价格；这是已有合法条件数值不正确，不是未核资料。优先级P1，建议在复用现有详情进入综合图鉴前处理。验收为原味四品质×事件两态，并保护带preserve的果酒：原生[ObjectDataDefinition](../../data_sources/semantics/game/ObjectDataDefinition.cs:292)会按投入水果覆盖风味实例Edibility，不能把泛型348补丁直接套给全部口味。上古水果果酒当前两态138／62，已有证据不要求改变。
 
 ### 可以与综合表并行补齐的详情资料
 

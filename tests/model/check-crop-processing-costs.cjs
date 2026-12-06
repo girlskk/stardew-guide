@@ -1,14 +1,15 @@
 // 独立核对数量和竞争路线，包括投入与产出的批次单位。
 const assert = require("node:assert/strict");
 const Costs = require("../../web/core/domains/crops/processing-costs.mjs");
+const RouteCosts = require("../../web/core/domains/processing/route-costs.mjs");
 const close = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const base = { coalUnits: 0.4, coalReferencePrice: 15 };
 // 每批使用两个煤炭，投入五份起始物品，最终产出售价 1000g，即每份投入对应 200g。
-close(Costs.net(base, 194, 250), 100);
-close(Costs.auxiliaryCost(base, 6, 250), 100);
-close(Costs.net(base, 194, 0), 200);
-close(Costs.net(base, 194, 12.5), 195);
+close(RouteCosts.netAfterCoal(base, 194, 250), 100);
+close(RouteCosts.auxiliaryCost(base, 6, 250), 100);
+close(RouteCosts.netAfterCoal(base, 194, 0), 200);
+close(RouteCosts.netAfterCoal(base, 194, 12.5), 195);
 const plan = [{ item: "egg", name: "Egg", amount: 2, raw: 50 }];
 const smoker = {
   selectionId: "smoker",
@@ -336,7 +337,7 @@ assert.equal(
   "Valid current metadata keeps an inapplicable method null",
 );
 // 即使最终产物继续陈酿，上游按每份投入分摊的煤炭费用仍应保留。
-close(Costs.net(base, 394, 250), 300);
+close(RouteCosts.netAfterCoal(base, 394, 250), 300);
 console.log(
   "PASS: crop coal-cost, route choice, units, seasonal/woody and aging expectations.",
 );

@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 class FishPriceRuleContracts(unittest.TestCase):
@@ -33,7 +33,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.fish import prices
+    from pipeline.domain.fish import prices
 
     assert prices.raw_prices(65) == [
         [65, 81, 97, 130],
@@ -44,10 +44,11 @@ with (
     assert prices.processing_prices(65, rivera=True)["riveraPrices"][1][0] == 162
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.build.stages.scan_all_fish",
-        "stardew_guide.build.stages.fish_report_render",
-        "stardew_guide.data.content_packs",
+        "pipeline.data.guide_context",
+        "pipeline.build.stages.scan_all_fish",
+        "pipeline.build.stages.fish_facts",
+        "pipeline.build.stages.fish_report_render",
+        "pipeline.data.content_packs",
     }
     & sys.modules.keys()
 )
@@ -62,7 +63,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
             ],
             capture_output=True,
             text=True,
@@ -71,7 +71,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_raw_quality_then_profession_floor_and_axis_order(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         self.assertEqual(
             prices.raw_prices(65),
@@ -83,7 +83,7 @@ assert (
         )
 
     def test_smoked_all_profession_quality_and_artisan_axes(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         result = prices.processing_prices(65, rivera=False)
         self.assertEqual(list(result), ["smoked", "riveraPrices", "riveraSmoked"])
@@ -101,7 +101,7 @@ assert (
         self.assertEqual(result["riveraSmoked"], result["smoked"])
 
     def test_rivera_multiplication_before_final_integer_and_secret_stage(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         result = prices.processing_prices(65, rivera=True)
         self.assertEqual(
@@ -124,7 +124,7 @@ assert (
         )
 
     def test_double_base_before_quality_floor_and_existing_examples(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         self.assertEqual(
             prices.processing_prices(167, rivera=False)["smoked"][0][0][2], 501
@@ -137,7 +137,7 @@ assert (
         )
 
     def test_zero_and_float32_integer_boundary(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         self.assertEqual(prices.raw_prices(0), [[0, 0, 0, 0]] * 3)
         for rivera in (False, True):
@@ -153,7 +153,7 @@ assert (
         self.assertEqual(result["riveraSmoked"][0][0][0], 50_331_648)
 
     def test_explicit_current_input_types_and_required_rivera(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         for base in (None, True, False, 65.0, "65", [], {}):
             with self.subTest(base=base):
@@ -172,7 +172,7 @@ assert (
             prices.processing_prices(65)
 
     def test_inputs_and_independent_results_do_not_mutate_each_other(self):
-        from stardew_guide.domain.fish import prices
+        from pipeline.domain.fish import prices
 
         arguments = {"base": 65, "rivera": True}
         before = deepcopy(arguments)

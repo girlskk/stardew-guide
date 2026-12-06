@@ -11,15 +11,15 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.mobile_artisan import _asset, identity, project
-from stardew_guide.data.mobile_artisan_codec import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.cooking_sources import load
+from pipeline.data.mobile_artisan import _asset, identity, project
+from pipeline.data.mobile_artisan_codec import (
     pack_artisan_data,
     unpack_artisan_data,
 )
-from stardew_guide.data.public_icons import collection, image, read_catalogue
-from stardew_guide.domain.fish.prices import raw_prices
+from pipeline.data.public_icons import collection, image, read_catalogue
+from pipeline.domain.fish.prices import raw_prices
 
 WORK = Path(__file__).resolve().parents[2]
 

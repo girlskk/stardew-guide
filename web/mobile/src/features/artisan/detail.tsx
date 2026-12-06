@@ -18,10 +18,13 @@ import {
   artisanProductionGroups,
   artisanMatrix,
   artisanQualities,
-  artisanWhenMatches,
   defaultArtisanInput,
   selectArtisanPrice,
 } from "../../../../core/domains/artisan/catalogue";
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+} from "../../../../core/domains/processing/events";
 import {
   Choice,
   Fact,
@@ -215,6 +218,7 @@ function ProductionNotes({
   if (!entries.length) {
     return null;
   }
+  const activeEvents = effectiveProductionEvents(conditions);
   return (
     <View className={artisanStyles.productionNotes}>
       <Button
@@ -244,7 +248,7 @@ function ProductionNotes({
               )}
               {Object.keys(row.when).length > 0 && (
                 <Text className={artisanStyles.condition}>
-                  {artisanWhenMatches(row.when, conditions)
+                  {matchesProductionEvents(row.when, activeEvents)
                     ? "所选事件满足本条件"
                     : "所选事件未满足本条件"}
                 </Text>
@@ -428,6 +432,7 @@ export function ArtisanProductionView({
   showCaseBatchInput?: boolean;
   honeyLayout?: boolean;
 }) {
+  const activeEvents = effectiveProductionEvents(conditions);
   const matrix = useMemo(
     () => artisanMatrix(cases, variants, conditions, selection),
     [cases, variants, conditions, selection],
@@ -464,7 +469,7 @@ export function ArtisanProductionView({
               <Text className={artisanStyles.caseHeading}>
                 {row.status === "unresolved"
                   ? "适用条件尚未核实"
-                  : artisanWhenMatches(row.when, conditions)
+                  : matchesProductionEvents(row.when, activeEvents)
                     ? "所选事件满足本条件"
                     : "所选事件未满足本条件"}
               </Text>
@@ -718,6 +723,7 @@ export function ArtisanDetailView({
   togglePin: (id: string) => void;
   storageError: string | null;
 }) {
+  const activeEvents = effectiveProductionEvents(conditions);
   const existing = sessions.get(item.id);
   const english = displayEnglish(item.en, item.id);
   const [machineId, setMachineId] = useState(existing?.machineId ?? "");
@@ -830,7 +836,7 @@ export function ArtisanDetailView({
       activeCases.flatMap((row) =>
         row.variantIds.flatMap((id) => {
           const variant = variants.get(id);
-          return variant && artisanWhenMatches(variant.when, conditions)
+          return variant && matchesProductionEvents(variant.when, activeEvents)
             ? [variant.name]
             : [];
         }),
@@ -1016,7 +1022,7 @@ export function ArtisanDetailView({
                   {output.conditionText && (
                     <Fact label="条件">{output.conditionText}</Fact>
                   )}
-                  {!artisanWhenMatches(when, conditions) && (
+                  {!matchesProductionEvents(when, activeEvents) && (
                     <Text className={artisanStyles.condition}>
                       当前事件条件未满足。
                     </Text>

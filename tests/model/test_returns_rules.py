@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 class ReturnsRuleContracts(unittest.TestCase):
@@ -33,7 +33,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import returns
+    from pipeline.domain.crops import returns
 
     assert (
         returns.require_kind_id({"kindId": "crop", "kind": "arbitrary display"})
@@ -55,10 +55,10 @@ with (
     assert value["seasonBestNet"] == 10000000000000002.0
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.build.stages.compute",
-        "stardew_guide.data.content_packs_crops",
-        "stardew_guide.render.planting_methods",
+        "pipeline.data.guide_context",
+        "pipeline.build.stages.compute",
+        "pipeline.data.content_packs_crops",
+        "pipeline.data.planting_methods",
     }
     & sys.modules.keys()
 )
@@ -72,7 +72,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,
@@ -81,7 +81,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_current_kind_ids_ignore_conflicting_or_missing_display_labels(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for identifier in ("crop", "fruit-tree", "bush"):
             for display in ("作物", "果树", "灌木", "arbitrary translation", None):
@@ -95,7 +95,7 @@ assert (
             )
 
     def test_missing_or_invalid_kind_ids_fail_without_label_fallback(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for record in ({}, {"kind": "作物"}, None, [], "crop"):
             with (
@@ -126,7 +126,7 @@ assert (
                 returns.require_kind_id({"kindId": invalid, "kind": "作物"})
 
     def test_crop_calendar_boundaries_and_nonregrowing_sentinel(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for growth, regrow, expected in [
             (1, -1, 27),
@@ -146,7 +146,7 @@ assert (
                 )
 
     def test_explicit_woody_roles_use_mature_days_or_supplied_dates(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         self.assertEqual(returns.harvest_count("fruit-tree", growth=99, regrow=0), 28)
         self.assertEqual(
@@ -158,7 +158,7 @@ assert (
                 returns.harvest_count(role, growth=7, regrow=0)
 
     def test_mixed_yields_and_exact_operation_order(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         value = returns.evaluate(
             {"a": 2, "b": 0.5},
@@ -203,7 +203,7 @@ assert (
         )
 
     def test_regrowth_pays_one_seed_and_has_no_continuing_seed_expense(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         value = returns.evaluate(
             {"a": 1},
@@ -227,7 +227,7 @@ assert (
         )
 
     def test_unknown_cost_retains_null_season_and_known_regrowth_return(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for regrow, stable in [(0, None), (4, 3.75)]:
             for harvests in (0, 3):
@@ -247,7 +247,7 @@ assert (
                     self.assertEqual(value["stableNet"], stable)
 
     def test_zero_harvest_still_accounts_for_one_planted_seed(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for regrow in (0, 4):
             with self.subTest(regrow=regrow):
@@ -273,7 +273,7 @@ assert (
         self.assertEqual(value["stableNet"], 3.75)
 
     def test_zero_acquisition_cost_is_a_known_value(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         value = returns.evaluate(
             {"a": 1},
@@ -291,7 +291,7 @@ assert (
         )
 
     def test_woody_returns_ignore_initial_unknown_or_positive_purchase_cost(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for harvests, raw_gross, best_gross, stable in [
             (28, 560, 840, 30.0),
@@ -320,7 +320,7 @@ assert (
                     )
 
     def test_builtin_sum_preserves_float_and_mixed_integer_contracts(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         yields = {"a": 1, "b": 1, "c": 1}
         nets = {"a": [], "b": [], "c": []}
@@ -342,7 +342,7 @@ assert (
                 self.assertIs(type(value["yield"]), int)
 
     def test_raw_first_ties_preserve_integer_or_float_values(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         for raw, net, expected_type in [(10, 10.0, int), (10.0, 10, float)]:
             with self.subTest(raw_type=type(raw)):
@@ -360,7 +360,7 @@ assert (
                 self.assertIs(type(value["perHarvestBest"]), expected_type)
 
     def test_all_profession_and_bear_price_inputs_remain_explicit(self):
-        from stardew_guide.domain.crops import prices, returns
+        from pipeline.domain.crops import prices, returns
 
         data = {"objects": {"410": {"category": -79}, "402": {"category": -80}}}
         yields = {"410": 0.5, "402": 0.25}
@@ -399,7 +399,7 @@ assert (
                     self.assertEqual(value["seasonBestNet"], 3 * best_expected - 15)
 
     def test_inputs_are_unmodified_and_current_fields_are_required(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         yields, raw, nets = {"a": 2}, {"a": 10}, {"a": [15, 15]}
         before = copy.deepcopy((yields, raw, nets))
@@ -437,7 +437,7 @@ assert (
                 )
 
     def test_invalid_numbers_are_rejected_without_coercing_legal_values(self):
-        from stardew_guide.domain.crops import returns
+        from pipeline.domain.crops import returns
 
         kwargs = {
             "crop": True,

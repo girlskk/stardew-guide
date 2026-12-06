@@ -31,7 +31,7 @@
 
 只读演示：Python默认格式`1.25→1.2`、`-1.25→-1.2`；现役Decimal `ROUND_HALF_UP`及Node `Intl.NumberFormat`均为`1.25→1.3`、`-1.25→-1.3`；`Math.round(-1.25×10)/10`则为`-1.2`。
 
-当前[Python共同格式器](../../pipeline/src/stardew_guide/render/tables.py)对应条款已经显式使用ROUND_HALF_UP，[浏览器共同格式器](../../web/pc/ui/semantic-columns.js)使用Intl。此项是规范约定遗漏，不是现役两端舍入不一致的产品缺陷。
+当前[Python共同格式器](../../pipeline/render/tables.py)对应条款已经显式使用ROUND_HALF_UP，[浏览器共同格式器](../../web/pc/ui/semantic-columns.js)使用Intl。此项是规范约定遗漏，不是现役两端舍入不一致的产品缺陷。
 
 建议：明确沿用现役显示舍入口径，恰好半数向远离零方向处理；界限判断使用未舍入原值，普通显示最后舍入。登记正负半数及0.1、99.9%边界样例，保持游戏领域取整不变。
 

@@ -1,15 +1,17 @@
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+} from "../processing/events";
 import type {
   ArtisanBranch,
   ArtisanCase,
   ArtisanConditions,
-  ArtisanEvents,
   ArtisanItem,
   ArtisanQuery,
   ArtisanVariant,
   MobileArtisanProfile,
   ArtisanQuality,
 } from "./contracts";
-import { normalizeArtisanEvents } from "./conditions";
 export const artisanQualities: readonly ArtisanQuality[] = [0, 1, 2, 4];
 export const defaultsArtisanQuery: ArtisanQuery = Object.freeze({
   search: "",
@@ -27,29 +29,6 @@ export function normalizeArtisanQuery(value: unknown): ArtisanQuery {
         ? input.contentPack
         : "all",
   };
-}
-export function effectiveArtisanEvents(
-  conditions: ArtisanConditions,
-): ArtisanEvents {
-  const selected = normalizeArtisanEvents(conditions.artisanEvents);
-  const sve = conditions.selectedMods.includes("SVE");
-  return {
-    susan: sve && selected.susan,
-    morganAnimalGoods: sve && selected.morganAnimalGoods,
-    morganAnimalGoodsCurrent: sve && selected.morganAnimalGoodsCurrent,
-    marnieCheese: sve && selected.marnieCheese,
-    sigMansplainsHoney:
-      conditions.selectedMods.includes("BF") && selected.sigMansplainsHoney,
-  };
-}
-export function artisanWhenMatches(
-  when: Readonly<Partial<ArtisanEvents>>,
-  conditions: ArtisanConditions,
-): boolean {
-  const active = effectiveArtisanEvents(conditions);
-  return (Object.keys(when) as (keyof ArtisanEvents)[]).every(
-    (key) => when[key] === active[key],
-  );
 }
 /** 选用 Python 明确提供的单价，售价计算统一由 Python 负责。 */
 export function selectArtisanPrice(
@@ -219,6 +198,7 @@ export function artisanMatrix(
   selectedIds: Readonly<Partial<Record<ArtisanQuality, string>>>,
   referenceVariants: readonly ArtisanVariant[] = [],
 ): ArtisanMatrix {
+  const activeEvents = effectiveProductionEvents(conditions);
   const all = new Map<string, ArtisanVariant>();
   for (const row of cases) {
     for (const id of row.variantIds) {
@@ -226,7 +206,7 @@ export function artisanMatrix(
       if (
         value &&
         value.sourceKind === "production" &&
-        artisanWhenMatches(value.when, conditions)
+        matchesProductionEvents(value.when, activeEvents)
       ) {
         all.set(id, value);
       }
@@ -235,7 +215,7 @@ export function artisanMatrix(
   for (const value of referenceVariants) {
     if (
       value.sourceKind === "reference" &&
-      artisanWhenMatches(value.when, conditions)
+      matchesProductionEvents(value.when, activeEvents)
     ) {
       all.set(value.id, value);
     }

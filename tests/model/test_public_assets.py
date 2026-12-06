@@ -16,16 +16,16 @@ from unittest.mock import patch
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.data.public_assets import (
+from pipeline.data.public_assets import (
     asset_reference,
     evidence_files,
     read_asset,
     read_conditions,
     read_manifest,
 )
-from stardew_guide.data.source_json import read_source_json
+from pipeline.data.source_json import read_source_json
 
 ROOT = Path(__file__).resolve().parents[2]
 

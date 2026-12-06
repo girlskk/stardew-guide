@@ -1,6 +1,4 @@
 declare const styles: {
-  readonly toolbar: string;
-  readonly end: string;
   readonly viewToggle: string;
   readonly cardsIcon: string;
   readonly listIcon: string;

@@ -11,7 +11,6 @@ import {
   CookingCard,
   CookingSearch,
   openCookingTool,
-  useCookingCatalogue,
 } from "../../../features/cooking/common";
 import { useListSession } from "../../../platform/list-session";
 import {
@@ -34,8 +33,9 @@ import {
   catalogueSourcePacks,
   CatalogueSourceGroup,
 } from "../../../features/catalogue/source-panel";
-import { PlanningFilterGroup } from "../../../features/planning/filter-group";
+import { FilterGroup } from "../../../ui/filter-group";
 import { ListContinuation } from "../../../ui/list-continuation";
+import { useCookingCatalogue } from "../../data";
 import styles from "../../../ui/cooking.module.scss";
 import common from "../../../ui/mobile.module.scss";
 
@@ -127,14 +127,14 @@ export default function CookingListPage() {
                   )}
                   onChange={(contentPack) => update({ contentPack })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="料理效果类型"
                   selected={draft.buffMode}
                   options={modes}
                   onChange={(buffMode) => update({ buffMode })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="料理效果属性"
                   selected={draft.attributeId}

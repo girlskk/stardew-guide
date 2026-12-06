@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def definition(*, times="600 2600", weather="both"):
@@ -43,7 +43,7 @@ def facts(
     method="rod",
     inherited=False,
 ):
-    from stardew_guide.domain.fish import habitats
+    from pipeline.domain.fish import habitats
 
     return habitats.evaluate(
         {"_rulekey": "Beach#0"} if rule is None else rule,
@@ -80,7 +80,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.fish import habitats
+    from pipeline.domain.fish import habitats
 
     result = habitats.evaluate(
         {"_rulekey": "Beach#0"},
@@ -96,10 +96,10 @@ with (
     assert habitats.identity("Beach", result, definition())
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.build.stages.fish_habitats",
-        "stardew_guide.data.fishing_sites",
-        "stardew_guide.data.habitat_extract",
+        "pipeline.data.guide_context",
+        "pipeline.build.stages.fish_habitats",
+        "pipeline.data.fishing_sites",
+        "pipeline.data.habitat_extract",
     }
     & sys.modules.keys()
 )
@@ -114,7 +114,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
                 str(Path(__file__).parent),
             ],
             capture_output=True,
@@ -317,7 +316,7 @@ assert (
                     facts({"_rulekey": location + "|legacy"}, location=location)
 
     def test_identity_excludes_display_and_seasons_but_keeps_business_facts(self):
-        from stardew_guide.domain.fish import habitats
+        from pipeline.domain.fish import habitats
 
         original = facts()
         expected = habitats.identity("Beach", original, definition())
@@ -340,7 +339,7 @@ assert (
         )
 
     def test_inputs_are_not_mutated_and_current_required_inputs_fail(self):
-        from stardew_guide.domain.fish import habitats
+        from pipeline.domain.fish import habitats
 
         rule = {"_rulekey": "Beach#0", "condition": "PLAYER_HAS_SEEN_EVENT Current E1"}
         when = {"Toggle": "yes"}
@@ -373,7 +372,7 @@ assert (
             )
 
     def test_summary_groups_real_location_time_and_season_facts_not_labels(self):
-        from stardew_guide.render.fish_habitat_ui import enrich
+        from pipeline.data.fish_habitat_projection import enrich
 
         def habitat(location, area, *, seasons=None, times=None, label="同名地点"):
             return {
@@ -428,7 +427,7 @@ assert (
     def test_summary_requires_area_identity_and_source_counts_keep_same_name_owners(
         self,
     ):
-        from stardew_guide.render.fish_habitat_ui import content_counts, enrich
+        from pipeline.data.fish_habitat_projection import content_counts, enrich
 
         records = [
             {"id": "one", "contentPack": "V", "pack": "同名"},
@@ -466,24 +465,26 @@ assert (
             enrich([{"id": "F"}], {"F": [habitat]})
 
     def test_legendary_order_uses_id_and_rule_while_title_is_only_display(self):
-        import stardew_guide.data.fishing_sites as fishing_sites
+        import pipeline.data.fishing_sites as fishing_sites
 
         order = {"SpecialRule": "LEGENDARY_FAMILY", "Name": "[QiChallenge8_Name]"}
         values = {
-            "Data_SpecialOrders.json": {"QiChallenge8": order},
-            "Strings_SpecialOrderStrings.zh-CN.json": {
+            "asset.game:Data/SpecialOrders": {"QiChallenge8": order},
+            "asset.game:Strings/SpecialOrderStrings.zh-CN": {
                 "QiChallenge8_Name": "Different title"
             },
         }
         fishing_sites.legendary_order_name.cache_clear()
         self.addCleanup(fishing_sites.legendary_order_name.cache_clear)
         with patch.object(
-            fishing_sites, "_supplement", side_effect=lambda key: (values[key], key)
+            fishing_sites,
+            "read_evidence_with_reference",
+            side_effect=lambda key: (values[key], key),
         ):
             self.assertEqual(fishing_sites.legendary_order_name(), "Different title")
-            values["Strings_SpecialOrderStrings.zh-CN.json"]["QiChallenge8_Name"] = (
-                "重译任务"
-            )
+            values["asset.game:Strings/SpecialOrderStrings.zh-CN"][
+                "QiChallenge8_Name"
+            ] = "重译任务"
             fishing_sites.legendary_order_name.cache_clear()
             self.assertEqual(fishing_sites.legendary_order_name(), "重译任务")
             order["SpecialRule"] = "OTHER_RULE"
@@ -492,7 +493,7 @@ assert (
                 fishing_sites.legendary_order_name()
 
     def test_event_evidence_uses_stable_keys_and_tokens_after_retranslation(self):
-        import stardew_guide.data.fishing_sites as fishing_sites
+        import pipeline.data.fishing_sites as fishing_sites
 
         root = "Stardew Valley Expanded/[CP] Stardew Valley Expanded/"
         labels = {
@@ -561,7 +562,7 @@ assert (
 
         fishing_sites.event_description.cache_clear()
         self.addCleanup(fishing_sites.event_description.cache_clear)
-        with patch.object(fishing_sites, "_mod_source", side_effect=source):
+        with patch.object(fishing_sites, "read_mod_source", side_effect=source):
             expected = {
                 identity: fishing_sites.event_description(identity)
                 for identity in ("1056732", "5553210", "69069247")

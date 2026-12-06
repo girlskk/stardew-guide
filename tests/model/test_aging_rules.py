@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def route(final="348", **values):
@@ -55,7 +55,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import aging
+    from pipeline.domain.crops import aging
 
     route = {
         "final": "348",
@@ -85,11 +85,12 @@ with (
     assert aging.evaluate(route, rules)["days"] == 14
 assert (
     not {
-        "stardew_guide.build.stages.compute",
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.machine_data",
-        "stardew_guide.data.content_packs_crops",
-        "stardew_guide.build.stages.report",
+        "pipeline.build.stages.compute",
+        "pipeline.data.guide_context",
+        "pipeline.data.machine_data",
+        "pipeline.data.content_packs_crops",
+        "pipeline.build.stages.crop_facts",
+        "pipeline.build.stages.report",
     }
     & sys.modules.keys()
 )
@@ -103,7 +104,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,
@@ -112,7 +113,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_reference_fallbacks_and_result_field_order(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         for final, days in [("348", 56), ("346", 28), ("303", 34), ("459", 28)]:
             with self.subTest(final=final):
@@ -130,7 +131,7 @@ assert (
         self.assertIsNone(aging.evaluate(route("not-aged"), []))
 
     def test_explicit_machine_and_item_identity_without_display_aliases(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         self.assertEqual(aging.evaluate(route("custom"), [rule()])["days"], 14)
         self.assertEqual(
@@ -148,7 +149,7 @@ assert (
         self.assertIsNone(aging.evaluate(route("custom"), [tags_only]))
 
     def test_last_matching_rule_overrides_earlier_rate_in_source_order(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         self.assertEqual(
             aging.evaluate(
@@ -171,7 +172,7 @@ assert (
         self.assertEqual(aging.evaluate(route("348"), [rule("348", "4")])["days"], 14)
 
     def test_first_output_and_missing_multiplier_default_are_deliberate(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         current = rule()
         current["OutputItem"] = [{}, {"CustomData": {"AgingMultiplier": "99"}}]
@@ -180,7 +181,7 @@ assert (
         self.assertEqual(aging.evaluate(route("custom"), [current])["days"], 56)
 
     def test_batch_counts_raw_inputs_and_fuel_are_separate(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         self.assertEqual(
             aging.evaluate(route(), []),
@@ -203,7 +204,7 @@ assert (
         self.assertIs(type(value["gross"]), float)
 
     def test_epsilon_truncation_happens_before_multiplying_output_quantity(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         value = aging.evaluate(
             route(
@@ -216,7 +217,7 @@ assert (
         self.assertIs(type(value["gross"]), int)
 
     def test_pale_ale_ceil_and_reference_ordinary_susan_prices(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         for final, price, old_gross, days, expected in [
             ("346", 200, 280, 28, 560),
@@ -245,14 +246,14 @@ assert (
                 )
 
     def test_disabled_or_final_zero_multiplier_is_not_an_aging_plan(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         self.assertIsNone(aging.evaluate({"final": "Wine", "disabled": True}, []))
         self.assertIsNone(aging.evaluate(route("custom"), [rule(multiplier="0")]))
         self.assertIsNone(aging.evaluate(route(), [rule("348", 0)]))
 
     def test_invalid_multipliers_counts_and_amounts_fail_explicitly(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         for multiplier in (
             -1,
@@ -286,7 +287,7 @@ assert (
                 aging.evaluate(route(steps=[{"price": price}]), [])
 
     def test_current_required_shapes_fail_without_alternate_fields(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         for invalid in (0, 1, None, "false"):
             with self.subTest(disabled=invalid), self.assertRaises(TypeError):
@@ -309,7 +310,7 @@ assert (
                 aging.evaluate(invalid, [])
 
     def test_inputs_and_outputs_are_independent_of_names_paths_and_sources(self):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         current = route("custom", name="名称", path="任意显示路径")
         rules = [rule()]
@@ -327,7 +328,7 @@ assert (
     def test_conditional_or_unresolved_products_are_not_automatic_aging_recommendations(
         self,
     ):
-        from stardew_guide.domain.crops import aging
+        from pipeline.domain.crops import aging
 
         for status in ["conditional", "unsupported"]:
             self.assertIsNone(aging.evaluate(route(conditionStatus=status), []))

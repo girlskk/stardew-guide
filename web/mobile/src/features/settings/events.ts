@@ -1,4 +1,4 @@
-import type { ArtisanEvents } from "../../../../core/domains/artisan/contracts";
+import type { ProductionEvents } from "../../../../core/domains/processing/events";
 import type { Preferences } from "../../platform/preferences";
 import {
   fishingStoryEvents,
@@ -19,7 +19,7 @@ interface EventPresentation {
 export type SettingsEvent = EventPresentation &
   (
     | { readonly kind: "preference"; readonly field: PreferenceEventField }
-    | { readonly kind: "artisan"; readonly field: keyof ArtisanEvents }
+    | { readonly kind: "artisan"; readonly field: keyof ProductionEvents }
     | { readonly kind: "fishing"; readonly field: FishingStoryId }
   );
 

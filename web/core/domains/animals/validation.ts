@@ -1,4 +1,8 @@
-import type { ArtisanEvents } from "../artisan/contracts";
+import {
+  matchesProductionEvents,
+  productionEventKeys,
+  type ProductionEvents,
+} from "../processing/events";
 import type {
   Animal,
   AnimalBuff,
@@ -10,13 +14,6 @@ import type {
 } from "./contracts";
 
 type Document = Record<string, unknown>;
-const eventKeys: readonly (keyof ArtisanEvents)[] = [
-  "susan",
-  "morganAnimalGoods",
-  "morganAnimalGoodsCurrent",
-  "marnieCheese",
-  "sigMansplainsHoney",
-];
 function invalid(path: string): never {
   throw new Error("动物与畜产品资料合同不合法：" + path);
 }
@@ -183,11 +180,14 @@ function productValue(value: unknown, path: string): AnimalProductValue {
     buffs: array(row.buffs, path, buff),
   };
 }
-function when(value: unknown, path: string): Readonly<Partial<ArtisanEvents>> {
+function when(
+  value: unknown,
+  path: string,
+): Readonly<Partial<ProductionEvents>> {
   const row = object(value, path);
-  const result: { -readonly [Key in keyof ArtisanEvents]?: boolean } = {};
+  const result: { -readonly [Key in keyof ProductionEvents]?: boolean } = {};
   for (const key of Object.keys(row)) {
-    const known = eventKeys.find((entry) => entry === key);
+    const known = productionEventKeys.find((entry) => entry === key);
     if (known === undefined) {
       invalid(path + ".event");
     }
@@ -323,17 +323,18 @@ function verifyEventCases(product: AnimalProduct, path: string): void {
     return;
   }
   const reached = new Set<string>();
-  for (let mask = 0; mask < 1 << eventKeys.length; mask++) {
+  for (let mask = 0; mask < 1 << productionEventKeys.length; mask++) {
     const active = Object.fromEntries(
-      eventKeys.map((key, index) => [key, Boolean(mask & (1 << index))]),
-    ) as unknown as ArtisanEvents;
+      productionEventKeys.map((key, index) => [
+        key,
+        Boolean(mask & (1 << index)),
+      ]),
+    ) as unknown as ProductionEvents;
     if (active.morganAnimalGoodsCurrent && !active.morganAnimalGoods) {
       continue;
     }
     const matches = product.eventCases.filter((row) =>
-      (Object.keys(row.when) as (keyof ArtisanEvents)[]).every(
-        (key) => row.when[key] === active[key],
-      ),
+      matchesProductionEvents(row.when, active),
     );
     const match = matches[0];
     if (matches.length !== 1 || match === undefined) {

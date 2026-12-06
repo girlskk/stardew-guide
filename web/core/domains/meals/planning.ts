@@ -189,7 +189,7 @@ export const mealEngine = create({
   targetAttributes: attributes,
   targetValue: target,
   jointDuration: mealDuration,
-  sortRows: (_data, rows, _table, sort) => rows.sort(mealOrder(sort[0])),
+  sortRows: (_data, rows, sort) => rows.sort(mealOrder(sort[0])),
 });
 
 export function orderedMealGoals(

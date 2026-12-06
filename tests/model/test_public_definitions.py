@@ -5,8 +5,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.public_definitions import apply_change, project_definitions
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.public_definitions import apply_change, project_definitions
 
 WORK = Path(__file__).resolve().parents[2]
 

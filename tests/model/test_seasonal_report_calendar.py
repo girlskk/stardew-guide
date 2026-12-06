@@ -5,8 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.render.seasonal_report import build
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.render.seasonal_report import build
 
 WORK = Path(__file__).resolve().parents[2]
 

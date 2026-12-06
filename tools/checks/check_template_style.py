@@ -10,7 +10,7 @@ from pathlib import Path
 from string import Template
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES = ROOT / "pipeline/src/stardew_guide/render/templates"
+TEMPLATES = ROOT / "pipeline/render/templates"
 MOBILE = ROOT / "web/mobile/src/index.html"
 
 # 渲染器原样插入这些 PC 片段，无需调用 Template.substitute。

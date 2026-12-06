@@ -27,14 +27,14 @@ import {
 } from "../../../features/planning/parameter-fields";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../../../features/planning/filter-group";
+} from "../../../ui/filter-group";
 import {
   PlanningResults,
   PlanningViewToggle,
 } from "../../../features/planning/results";
-import { assetUrl } from "../../../platform/data";
+import { assetUrl } from "../../../platform/asset-url";
 import { Choice, EmptyState, openDetail } from "../../../ui/components";
 import { fishLegendaryOptions } from "../../../features/fish/legendary-options";
 import { SourceBadge } from "../../../ui/source-badge";
@@ -178,14 +178,14 @@ function Smoking({
             setDraft(null);
           }}
         >
-          <PlanningFilterGroup
+          <FilterGroup
             single
             label="捕获季节"
             selected={draft.season}
             onChange={(value) => setDraft({ ...draft, season: value })}
             options={choiceOptions(seasonOptions)}
           />
-          <PlanningFilterGroup
+          <FilterGroup
             single
             label="品质"
             selected={draft.quality}

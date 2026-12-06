@@ -1,9 +1,16 @@
-import type { ProfessionSelections } from "../professions/catalogue";
+import {
+  assertProfiles,
+  record,
+  requireData,
+  type Profiles,
+} from "../../shared/planning-profiles";
+import {
+  fishingProfessionIndex,
+  itemPriceConditions,
+  type ItemPriceSelection,
+} from "../items/price-conditions";
 import type { PriceMatrix } from "./prices";
 
-export type Profiles<T> = {
-  profiles: { vanilla: T; modded: T };
-};
 export interface WaterFish {
   id: string;
   name: string;
@@ -62,27 +69,6 @@ export interface WaterProfile {
   fish: WaterFish[];
   sites: WaterSite[];
   ponds: PondFish[];
-}
-export const record = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === "object" && !Array.isArray(v);
-export function requireData(test: unknown, label: string): asserts test {
-  if (!test) {
-    throw new Error("规划资料字段无效 · " + label);
-  }
-}
-export function assertProfiles(
-  value: unknown,
-): asserts value is Profiles<unknown> {
-  requireData(
-    record(value) &&
-      Object.keys(value).join() === "profiles" &&
-      record(value.profiles),
-    "profiles",
-  );
-  for (const key of ["vanilla", "modded"]) {
-    const profile = value.profiles[key];
-    requireData(record(profile) && profile.profile === key, key);
-  }
 }
 const finite = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const matrix = (v: unknown) =>
@@ -189,14 +175,10 @@ export function parseWaters(v: unknown): Profiles<WaterProfile> {
   }
   return v as Profiles<WaterProfile>;
 }
-export interface PlanConditions {
+export interface PlanConditions extends ItemPriceSelection {
   selectedMods: readonly string[];
-  professions: ProfessionSelections;
   rivera: boolean;
-  bearKnowledge: boolean;
-  artifactBook: boolean;
   goldenCracker: boolean;
-  artisanEvents: { susan: boolean };
   assumptions: { coalPrice: number; dailyLuck: number };
   fishingEvents: Readonly<Record<string, boolean>>;
 }
@@ -208,7 +190,7 @@ export function siteConditions(
 ) {
   const { farming, fishing } = p.professions;
   return {
-    profession: fishing.level10 === "8" ? 2 : fishing.level5 === "6" ? 1 : 0,
+    profession: fishingProfessionIndex(fishing),
     rivera: p.rivera && p.selectedMods.includes("RSV"),
     artisan: farming.level10 === "4",
     coal: p.assumptions.coalPrice,
@@ -219,20 +201,10 @@ export function siteConditions(
   };
 }
 export function waterConditions(p: PlanConditions) {
-  const site = siteConditions(p);
-  const { farming, foraging, mining } = p.professions;
   return {
-    ...site,
-    fishingProfession: site.profession,
-    rancher: farming.level5 === "0",
-    tiller: farming.level5 === "1",
-    tapper: foraging.level10 === "15",
-    blacksmith: mining.level10 === "20",
-    gemologist: mining.level10 === "23",
-    bearKnowledge: p.bearKnowledge,
-    artifactGuide: p.artifactBook,
+    ...siteConditions(p),
+    ...itemPriceConditions(p),
     goldenCracker: p.goldenCracker,
-    susan: p.selectedMods.includes("SVE") && p.artisanEvents.susan,
     coalPrice: p.assumptions.coalPrice,
   };
 }

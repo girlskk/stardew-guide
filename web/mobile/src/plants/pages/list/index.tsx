@@ -48,7 +48,7 @@ import {
   CatalogueSourcePanel,
 } from "../../../features/catalogue/source-panel";
 import { PlanningConditionRow } from "../../../features/planning/condition-panel";
-import { PlanningFilterGroup } from "../../../features/planning/filter-group";
+import { FilterGroup } from "../../../ui/filter-group";
 import cropStyles from "../../../ui/crops.module.scss";
 const pageSize = 36;
 function PlantRow({
@@ -269,7 +269,7 @@ export default function PlantsListPage() {
                   value={draft.contentPack}
                   onChange={(contentPack) => update({ contentPack })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="获取方式"
                   options={

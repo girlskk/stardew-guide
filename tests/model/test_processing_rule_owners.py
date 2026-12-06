@@ -10,9 +10,9 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data import processing_rule_owners
-from stardew_guide.data.cooking_sources import load
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data import processing_rule_owners
+from pipeline.data.cooking_sources import load
 
 WORK = Path(__file__).resolve().parents[2]
 

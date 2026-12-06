@@ -1,116 +1,23 @@
-import {
-  defaultsHoneyQuery,
-  normalizeHoneyQuery,
-  isHoneyIdentity,
-  type HoneyQuery,
-} from "../../../core/domains/artisan/honey";
-import type {
-  MobilePlantsData,
-  PlantQuery,
-  PlantViewKind,
-} from "../../../core/domains/plants/contracts";
-import type {
-  DeviceQuery,
-  MobileDeviceData,
-} from "../../../core/domains/devices/contracts";
-import {
-  defaultsDeviceQuery,
-  deviceMatchesUnlock,
-  normalizeDeviceQuery,
-  isDeviceIdentity,
-} from "../../../core/domains/devices/catalogue";
-import type {
-  MobileAnimalData,
-  AnimalQuery,
-  AnimalProductQuery,
-} from "../../../core/domains/animals/contracts";
-import {
-  defaultsAnimalQuery,
-  normalizeAnimalQuery,
-  defaultsAnimalProductQuery,
-  normalizeAnimalProductQuery,
-  animalEntityId,
-  isAnimalIdentity,
-} from "../../../core/domains/animals/catalogue";
+import { isHoneyIdentity } from "../../../core/domains/artisan/honey";
+import { isDeviceIdentity } from "../../../core/domains/devices/catalogue";
+import { isAnimalIdentity } from "../../../core/domains/animals/catalogue";
 import { isMonsterIdentity } from "../../../core/domains/monsters/identity";
-import {
-  isPlantIdentity,
-  normalizePlantQueries,
-  plantViewKinds,
-} from "../../../core/domains/plants/catalogue";
+import { isPlantIdentity } from "../../../core/domains/plants/catalogue";
 import type { PlantingSettings } from "../../../core/domains/crops/contracts";
 import { normalizePlantingSettings } from "../../../core/domains/crops/catalogue";
-import type {
-  ArtisanEvents,
-  ArtisanQuery,
-} from "../../../core/domains/artisan/contracts";
 import {
-  defaultsArtisanQuery,
-  normalizeArtisanQuery,
-} from "../../../core/domains/artisan/catalogue";
-import {
-  artisanListIds,
-  type ArtisanListData,
-} from "../../../core/domains/artisan/list-data";
-import { normalizeArtisanEvents } from "../../../core/domains/artisan/conditions";
-import { selectAnimalProfile } from "../../../core/domains/animals/content";
-import { selectDeviceProfile } from "../../../core/domains/devices/content";
-import { selectEquipmentProfile } from "../../../core/domains/equipment/content";
-import {
-  defaultsFishQuery,
-  normalizeFishQuery,
-} from "../../../core/domains/fish/catalogue";
-import type {
-  FishQuery,
-  MobileFishData,
-} from "../../../core/domains/fish/contracts";
-import type {
-  CropQuery,
-  MobileCropData,
-} from "../../../core/domains/crops/contracts";
-import {
-  defaultsCropQuery,
-  normalizeCropQuery,
-} from "../../../core/domains/crops/catalogue";
-import {
-  defaultsSeedQuery,
-  normalizeSeedQuery,
-} from "../../../core/domains/crops/seed-catalogue";
-import type { SeedQuery } from "../../../core/domains/crops/seed-catalogue";
-import type {
-  ForageQuery,
-  MobileForageData,
-} from "../../../core/domains/forage/contracts";
-import {
-  defaultsForageQuery,
-  normalizeForageQuery,
-} from "../../../core/domains/forage/catalogue";
-import { selectForageProfile } from "../../../core/domains/forage/content";
-import type {
-  EquipmentQuery,
-  TrinketQuery,
-  MobileEquipmentData,
-} from "../../../core/domains/equipment/contracts";
-import {
-  defaultsEquipmentQuery,
-  normalizeEquipmentQuery,
-} from "../../../core/domains/equipment/catalogue";
-import {
-  defaultsTrinketQuery,
-  normalizeTrinketQuery,
-} from "../../../core/domains/equipment/trinkets";
+  normalizeProductionEvents,
+  type ProductionEvents,
+} from "../../../core/domains/processing/events";
 import { normalizeProfessions } from "../../../core/domains/professions/catalogue";
 import type { ProfessionSelections } from "../../../core/domains/professions/catalogue";
-import { selectContentProfile } from "../../../core/domains/fish/content";
-
 import {
   normalizeAssumptions,
   normalizeFishingEvents,
   type FishingEvents,
   type PlanningAssumptions,
 } from "./planning-conditions";
-
-import { isPlanningWayId } from "./processing-ways";
+import { isPlanningWayId } from "../features/planning/processing-ways";
 
 export const preferencesSchemaVersion = 19;
 
@@ -122,28 +29,13 @@ export interface Preferences {
   readonly rivera: boolean;
   readonly bearKnowledge: boolean;
   readonly artifactBook: boolean;
-  readonly artisanEvents: ArtisanEvents;
+  readonly artisanEvents: ProductionEvents;
   readonly plantingSettings: PlantingSettings;
   readonly processingWaySelections: Readonly<Record<string, boolean>>;
   readonly dryingRackIndoors: boolean;
   readonly assumptions: PlanningAssumptions;
   readonly goldenCracker: boolean;
   readonly fishingEvents: FishingEvents;
-}
-
-export interface ListQueries {
-  readonly query: FishQuery;
-  readonly cropQuery: CropQuery;
-  readonly seedQuery: SeedQuery;
-  readonly forageQuery: ForageQuery;
-  readonly equipmentQuery: EquipmentQuery;
-  readonly trinketQuery: TrinketQuery;
-  readonly artisanQuery: ArtisanQuery;
-  readonly honeyQuery: HoneyQuery;
-  readonly deviceQuery: DeviceQuery;
-  readonly animalQuery: AnimalQuery;
-  readonly animalProductQuery: AnimalProductQuery;
-  readonly plantQueries: Readonly<Record<PlantViewKind, PlantQuery>>;
 }
 
 export function defaultPreferences(): Preferences {
@@ -154,307 +46,13 @@ export function defaultPreferences(): Preferences {
     rivera: false,
     bearKnowledge: false,
     artifactBook: false,
-    artisanEvents: normalizeArtisanEvents(undefined),
+    artisanEvents: normalizeProductionEvents(undefined),
     plantingSettings: normalizePlantingSettings(undefined),
     processingWaySelections: {},
     dryingRackIndoors: false,
     assumptions: normalizeAssumptions(undefined),
     goldenCracker: false,
     fishingEvents: normalizeFishingEvents(undefined),
-  };
-}
-
-export function defaultListQueries(): ListQueries {
-  return {
-    query: { ...defaultsFishQuery },
-    cropQuery: { ...defaultsCropQuery },
-    seedQuery: { ...defaultsSeedQuery },
-    forageQuery: { ...defaultsForageQuery },
-    equipmentQuery: { ...defaultsEquipmentQuery, kind: "all" },
-    trinketQuery: { ...defaultsTrinketQuery },
-    artisanQuery: { ...defaultsArtisanQuery },
-    honeyQuery: { ...defaultsHoneyQuery },
-    deviceQuery: { ...defaultsDeviceQuery },
-    animalQuery: { ...defaultsAnimalQuery },
-    animalProductQuery: { ...defaultsAnimalProductQuery },
-    plantQueries: normalizePlantQueries(undefined),
-  };
-}
-
-/** 仅按已加载的原生标识规范化持久保存的用户选择。 */
-export function availablePreferences(
-  preferences: Preferences,
-  data: MobileFishData | null,
-  cropData: MobileCropData | null = null,
-  forageData: MobileForageData | null = null,
-  equipmentData: MobileEquipmentData | null = null,
-  artisanListData: ArtisanListData<"artisan"> | null = null,
-  plantsData: MobilePlantsData | null = null,
-  devicesData: MobileDeviceData | null = null,
-  animalsData: MobileAnimalData | null = null,
-  cookingPinIds: ReadonlySet<string> | null = null,
-  monsterPinIds: ReadonlySet<string> | null = null,
-  honeyListData: ArtisanListData<"honey"> | null = null,
-): Preferences {
-  const otherDomainsReady =
-    data &&
-    cropData &&
-    forageData &&
-    equipmentData &&
-    artisanListData &&
-    plantsData &&
-    animalsData &&
-    cookingPinIds;
-  const genericPins = preferences.pinnedIds.some(
-    (id) =>
-      !isHoneyIdentity(id) &&
-      !isAnimalIdentity(id) &&
-      !isDeviceIdentity(id) &&
-      !isMonsterIdentity(id),
-  );
-  const validIds = new Set<string>();
-  if (otherDomainsReady && genericPins) {
-    for (const profile of Object.values(data.profiles)) {
-      for (const fish of profile.fish) {
-        validIds.add(`(O)${fish.id}`);
-      }
-    }
-    for (const item of Object.values(cropData.profiles)) {
-      for (const crop of item.crops) {
-        validIds.add(`(O)${crop.id}`);
-        for (const planting of crop.plantings) {
-          validIds.add(`(O)${planting.seed.id}`);
-        }
-      }
-    }
-    for (const profile of Object.values(forageData.profiles)) {
-      for (const item of profile.items) {
-        validIds.add(`(O)${item.id}`);
-      }
-    }
-    for (const profile of Object.values(equipmentData.profiles)) {
-      for (const item of profile.items) {
-        validIds.add(item.id);
-      }
-    }
-    for (const id of artisanListIds(artisanListData)) {
-      validIds.add(id);
-    }
-    for (const profile of Object.values(plantsData.profiles)) {
-      for (const item of profile.items) {
-        validIds.add(item.id);
-      }
-      for (const plant of profile.plants) {
-        validIds.add(plant.id);
-      }
-    }
-    for (const id of cookingPinIds) {
-      validIds.add(id);
-    }
-    for (const profile of Object.values(animalsData.profiles)) {
-      for (const product of profile.products) {
-        validIds.add(product.id);
-      }
-    }
-  }
-  const validDeviceIds = new Set(
-    devicesData && preferences.pinnedIds.some(isDeviceIdentity)
-      ? Object.values(devicesData.profiles).flatMap((profile) =>
-          profile.devices.map((device) => device.id),
-        )
-      : [],
-  );
-  const validAnimalIds = new Set(
-    animalsData && preferences.pinnedIds.some(isAnimalIdentity)
-      ? Object.values(animalsData.profiles).flatMap((profile) =>
-          profile.animals.map((animal) => animalEntityId(animal.id)),
-        )
-      : [],
-  );
-  const validHoneyIds = new Set(
-    honeyListData && preferences.pinnedIds.some(isHoneyIdentity)
-      ? artisanListIds(honeyListData)
-      : [],
-  );
-  // 领域尚未加载时，不能据此判定原生实体标识失效。
-  const pinnedIds = preferences.pinnedIds.filter((id) =>
-    isHoneyIdentity(id)
-      ? !honeyListData || validHoneyIds.has(id)
-      : isAnimalIdentity(id)
-        ? !animalsData || validAnimalIds.has(id)
-        : isDeviceIdentity(id)
-          ? !devicesData || validDeviceIds.has(id)
-          : isMonsterIdentity(id)
-            ? !monsterPinIds || monsterPinIds.has(id)
-            : !otherDomainsReady || validIds.has(id),
-  );
-  return pinnedIds.length === preferences.pinnedIds.length
-    ? preferences
-    : { ...preferences, pinnedIds };
-}
-
-/** 来源数据或 Mod 选择改变时，保证当前可见列表的选项仍合法。 */
-export function availableListQueries(
-  queries: ListQueries,
-  selectedMods: readonly string[],
-  data: MobileFishData | null,
-  cropData: MobileCropData | null = null,
-  forageData: MobileForageData | null = null,
-  equipmentData: MobileEquipmentData | null = null,
-  artisanListData: ArtisanListData<"artisan"> | null = null,
-  plantsData: MobilePlantsData | null = null,
-  devicesData: MobileDeviceData | null = null,
-  animalsData: MobileAnimalData | null = null,
-  honeyListData: ArtisanListData<"honey"> | null = null,
-): ListQueries {
-  type Packs = { readonly contentPacks: readonly { readonly id: string }[] };
-  const source = (
-    id: string,
-    domain: { profiles: { vanilla: Packs; modded: Packs } } | null,
-  ) => {
-    if (id === "all" || !domain) {
-      return id;
-    }
-    const { vanilla, modded } = domain.profiles;
-    const active = modded.contentPacks.some(
-      (pack) => pack.id !== "V" && selectedMods.includes(pack.id),
-    );
-    const available = active
-      ? (id === "V" || selectedMods.includes(id)) &&
-        modded.contentPacks.some((pack) => pack.id === id)
-      : vanilla.contentPacks.some((pack) => pack.id === id);
-    return available ? id : "all";
-  };
-  const query = normalizeFishQuery(queries.query);
-  const fish =
-    query.siteId !== "all" && data
-      ? selectContentProfile(data, selectedMods)
-      : null;
-  const cropQuery = normalizeCropQuery(queries.cropQuery);
-  const seedQuery = normalizeSeedQuery(queries.seedQuery);
-  const forageQuery = normalizeForageQuery(queries.forageQuery);
-  const forage =
-    forageQuery.locationId !== "all" && forageData
-      ? selectForageProfile(forageData, selectedMods)
-      : null;
-  const equipmentQuery = normalizeEquipmentQuery(queries.equipmentQuery);
-  const trinketQuery = normalizeTrinketQuery(queries.trinketQuery);
-  const artisanQuery = normalizeArtisanQuery(queries.artisanQuery);
-  const honeyQuery = normalizeHoneyQuery(queries.honeyQuery);
-  const deviceQuery = normalizeDeviceQuery(queries.deviceQuery);
-  const animalQuery = normalizeAnimalQuery(queries.animalQuery);
-  const animalProductQuery = normalizeAnimalProductQuery(
-    queries.animalProductQuery,
-  );
-  const plantQueries = normalizePlantQueries(queries.plantQueries);
-  const animalScope = animalsData
-    ? selectAnimalProfile(animalsData, selectedMods)
-    : null;
-  const deviceScope = devicesData
-    ? selectDeviceProfile(devicesData, selectedMods)
-    : null;
-  const equipmentScope = equipmentData
-    ? selectEquipmentProfile(equipmentData, selectedMods)
-    : null;
-  return {
-    query: {
-      ...query,
-      contentPack: source(query.contentPack, data),
-      siteId:
-        fish && !fish.sites.some((site) => site.id === query.siteId)
-          ? "all"
-          : query.siteId,
-    },
-    cropQuery: {
-      ...cropQuery,
-      contentPack: source(cropQuery.contentPack, cropData),
-    },
-    seedQuery: {
-      ...seedQuery,
-      contentPack: source(seedQuery.contentPack, cropData),
-    },
-    forageQuery: {
-      ...forageQuery,
-      locationId:
-        forage &&
-        !forage.items.some((item) =>
-          item.sources.some(
-            (rule) => rule.locationId === forageQuery.locationId,
-          ),
-        )
-          ? "all"
-          : forageQuery.locationId,
-      contentPack: source(forageQuery.contentPack, forageData),
-    },
-    equipmentQuery: {
-      ...equipmentQuery,
-      contentPack: source(equipmentQuery.contentPack, equipmentData),
-    },
-    trinketQuery: {
-      ...trinketQuery,
-      contentPack: source(trinketQuery.contentPack, equipmentData),
-      reforge:
-        equipmentScope &&
-        trinketQuery.reforge !== "all" &&
-        !equipmentScope.items.some(
-          (item) =>
-            item.kind === "trinket" &&
-            item.trinket?.reforge.status === trinketQuery.reforge,
-        )
-          ? "all"
-          : trinketQuery.reforge,
-    },
-    artisanQuery: {
-      ...artisanQuery,
-      contentPack: source(artisanQuery.contentPack, artisanListData),
-    },
-    honeyQuery: {
-      ...honeyQuery,
-      contentPack: source(honeyQuery.contentPack, honeyListData),
-    },
-    deviceQuery: {
-      ...deviceQuery,
-      contentPack: source(deviceQuery.contentPack, devicesData),
-      unlock:
-        deviceScope &&
-        deviceQuery.unlock !== "all" &&
-        !deviceScope.devices.some((device) =>
-          deviceMatchesUnlock(device, deviceQuery.unlock),
-        )
-          ? "all"
-          : deviceQuery.unlock,
-    },
-    animalQuery: {
-      ...animalQuery,
-      contentPack: source(animalQuery.contentPack, animalsData),
-      housingId:
-        animalScope &&
-        !animalScope.animals.some(
-          (animal) => animal.housing.id === animalQuery.housingId,
-        )
-          ? "all"
-          : animalQuery.housingId,
-    },
-    animalProductQuery: {
-      ...animalProductQuery,
-      contentPack: source(animalProductQuery.contentPack, animalsData),
-      animalId:
-        animalScope &&
-        !animalScope.products.some((product) =>
-          product.animalIds.includes(animalProductQuery.animalId),
-        )
-          ? "all"
-          : animalProductQuery.animalId,
-    },
-    plantQueries: Object.fromEntries(
-      plantViewKinds.map((kind) => [
-        kind,
-        {
-          ...plantQueries[kind],
-          contentPack: source(plantQueries[kind].contentPack, plantsData),
-        },
-      ]),
-    ) as unknown as Readonly<Record<PlantViewKind, PlantQuery>>,
   };
 }
 
@@ -480,7 +78,7 @@ export function normalizePreferenceChanges(
       assumptions: normalizeAssumptions(changes.assumptions),
     }),
     ...(changes.artisanEvents && {
-      artisanEvents: normalizeArtisanEvents(changes.artisanEvents),
+      artisanEvents: normalizeProductionEvents(changes.artisanEvents),
     }),
     ...(changes.fishingEvents && {
       fishingEvents: normalizeFishingEvents(changes.fishingEvents),
@@ -527,7 +125,7 @@ export function parsePreferences(value: unknown): Preferences {
     rivera: stored.rivera === true,
     bearKnowledge: stored.bearKnowledge === true,
     artifactBook: stored.artifactBook === true,
-    artisanEvents: normalizeArtisanEvents(stored.artisanEvents),
+    artisanEvents: normalizeProductionEvents(stored.artisanEvents),
     plantingSettings: normalizePlantingSettings(stored.plantingSettings),
     processingWaySelections: parseProcessingWaySelections(
       stored.processingWaySelections,

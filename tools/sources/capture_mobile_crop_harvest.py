@@ -58,8 +58,8 @@ def capture(game_root, output):
             ),
             signature=str(method.FullName),
             consumers=[
-                "pipeline/src/stardew_guide/domain/crops/harvest.py",
-                "pipeline/src/stardew_guide/data/mobile_crops.py",
+                "pipeline/domain/crops/harvest.py",
+                "pipeline/data/mobile_crops.py",
             ],
             purpose="Manual ordinary-crop farming experience, native scythe branch "
             "and sunflower seed transformation",

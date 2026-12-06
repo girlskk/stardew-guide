@@ -1,4 +1,6 @@
-// 按明确的事实选择成本和收获路线，计算独立于 DOM、存储和展示文本。
+import { netAfterCoal } from "../processing/route-costs.mjs";
+
+// 从当前允许的方式选择每个产物的加工路线并计算种植收益。
 function kindId(plant) {
   if (
     !plant ||
@@ -11,16 +13,6 @@ function kindId(plant) {
     );
   }
   return plant.kindId;
-}
-function coalAdjustment(route, coalPrice) {
-  const units = route.coalUnits || 0;
-  return units * (coalPrice - (route.coalReferencePrice || 0));
-}
-function net(route, baseNet, coalPrice) {
-  return baseNet - coalAdjustment(route, coalPrice);
-}
-function auxiliaryCost(route, baseCost, coalPrice) {
-  return baseCost + coalAdjustment(route, coalPrice);
 }
 function harvest(plan, routes, { selectedMethods, coalPrice }) {
   if (!(selectedMethods instanceof Set)) {
@@ -43,7 +35,7 @@ function harvest(plan, routes, { selectedMethods, coalPrice }) {
       if (!selectedMethods.has(route.selectionId)) {
         continue;
       }
-      const value = net(route, route.net, coalPrice);
+      const value = netAfterCoal(route, route.net, coalPrice);
       if (value > bestNet) {
         best = route;
         bestNet = value;
@@ -128,12 +120,4 @@ function summary(value, plant) {
           : (value.perHarvest - cost) / plant.growth,
   };
 }
-export {
-  kindId,
-  coalAdjustment,
-  net,
-  auxiliaryCost,
-  harvest,
-  seasonal,
-  summary,
-};
+export { kindId, harvest, seasonal, summary };

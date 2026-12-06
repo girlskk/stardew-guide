@@ -45,8 +45,8 @@ def capture(game_root, output):
     )
     if version != "1.6.15.24356":
         raise ValueError("Native localization must match the maintained game version")
-    sys.path.insert(0, str(WORK / "pipeline/src"))
-    from stardew_guide.data.public_assets import read_asset
+    sys.path.insert(0, str(WORK))
+    from pipeline.data.public_assets import read_asset
 
     definitions = read_asset(
         WORK / "data_sources/assets", "Data/Trinkets", content=False
@@ -89,7 +89,7 @@ def capture(game_root, output):
         capturedFrom=str(game_root / "Content/Strings/1_6_Strings.xnb"),
         captureMethod="Native ContentManager asset load; only the eight declared "
         "native display-name tokens retained",
-        consumers=["pipeline/src/stardew_guide/data/mobile_equipment.py"],
+        consumers=["pipeline/data/mobile_equipment.py"],
         items=items,
     )
     output.parent.mkdir(parents=True, exist_ok=True)

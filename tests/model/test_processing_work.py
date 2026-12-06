@@ -6,8 +6,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.domain.crops.processing_work import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.domain.crops.processing_work import (
     batch_days,
     harvest_work,
     route_work,
@@ -61,7 +61,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops.processing_work import (
+    from pipeline.domain.crops.processing_work import (
         select_routes,
         route_work,
         harvest_work,
@@ -94,10 +94,10 @@ with (
     assert batch_days(selected, routes) == [0.5]
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.render.planting_methods",
-        "stardew_guide.render.planting_fertilizer",
-        "stardew_guide.render.seasonal_report",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_methods",
+        "pipeline.data.planting_fertilizer",
+        "pipeline.render.seasonal_report",
         "seasonal_processing_hours",
     }
     & sys.modules.keys()
@@ -112,7 +112,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

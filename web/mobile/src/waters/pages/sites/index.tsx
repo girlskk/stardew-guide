@@ -33,9 +33,9 @@ import {
 } from "../../../features/planning/condition-panel";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../../../features/planning/filter-group";
+} from "../../../ui/filter-group";
 
 const clock = (hhmm: number) =>
   String(Math.floor(hhmm / 100) % 24).padStart(2, "0") +
@@ -361,7 +361,7 @@ function FishingFields({
         ...numberOptions(0, 5),
       ])}
       {control("level", "钓鱼等级（含加成）", numberOptions(0, 30))}
-      <PlanningFilterGroup
+      <FilterGroup
         single
         label="鱼竿"
         options={[
@@ -381,7 +381,7 @@ function FishingFields({
   );
 }
 
-export default function SitesPage() {
+export default function FishingSiteYieldPage() {
   return (
     <WaterFrame
       title="钓点收益"

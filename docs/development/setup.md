@@ -16,6 +16,8 @@ py -3.12 -B -X utf8 tools/checks/check_environment.py
 
 PC 的共享 core 构建也需要根 npm 依赖中的 esbuild。不要在手机子目录另装一套依赖或锁文件。已有 `.build/dependencies/pylibs` 和 `.build/dependencies/html-qa` 按其真实消费者保留；它们的归属与替换条件见[维护清单](../architecture/maintenance-inventory.md)。预检不会替你安装依赖，也不表示产品已构建或通过浏览器验收。
 
+仅导出手机资料时，公共来源和 Python 构建依赖准备完成后可直接使用 `py -3.12 -B -X utf8 tools/export_mobile.py`。这个 Python 入口使用手机的结构化执行清单。Node 用于 PC 交付与 H5／微信打包，以及通过 npm 启动命令。
+
 ### PowerShell 找不到 Node 或 npm
 
 若找不到 `node` 或 `npm`，安装 Node.js 26 LTS 对应系统架构的 Windows 安装包，并确认 Node.js 的安装目录已加入 Windows 用户或系统 PATH。VS Code 终端从其进程环境查找 Node.js 和 npm。 [官方 Node.js 26.14.0 下载](https://nodejs.org/en/download/archive/v26.14.0)
@@ -34,7 +36,7 @@ npm --version
 
 ## VS Code 的 Python 导入解析
 
-在 VS Code 中打开仓库根目录。构建和导出脚本在运行时加入本仓库的 Python 包路径。Pylance 通过[工作区设置](../../.vscode/settings.json)在编辑时从 `pipeline/src` 解析 `stardew_guide`。该设置只增加导入搜索路径，编辑器沿用所选的诊断级别。
+在 VS Code 中打开仓库根目录。Pylance 通过[工作区设置](../../.vscode/settings.json)从该根目录解析 `pipeline` 包，编辑器沿用所选的诊断级别。构建和导出命令运行时也从仓库根定位包，隔离的场景阶段从各自的执行根加载同批源码。
 
 ## 代码书写工具
 

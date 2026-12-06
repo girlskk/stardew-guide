@@ -1,12 +1,10 @@
 import { Button, Input, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
-import { useMemo } from "react";
 import {
   cookingActiveBuffs,
   cookingCatalogueRank,
   cookingPriceRange,
   defaultCookingVariant,
-  selectCookingProfile,
   type CookingAttribute,
   type CookingItem,
   type CookingQuery,
@@ -14,34 +12,10 @@ import {
 } from "../../../../core/domains/meals/catalogue";
 import type { ProfessionSelections } from "../../../../core/domains/professions/catalogue";
 import { formatNumber } from "../../../../core/shared/format-number.mjs";
-import { useCookingData } from "../../cooking/data";
-import { useMobile } from "../../platform/state";
 import { CatalogueCard, CataloguePrice } from "../../ui/catalogue-card";
 import { EmptyState, openDetail } from "../../ui/components";
 import styles from "../../ui/cooking.module.scss";
 import common from "../../ui/mobile.module.scss";
-
-export function useCookingCatalogue() {
-  const { preferences, storageError, togglePin } = useMobile();
-  const { data, loading, error, retry } = useCookingData();
-  const { selectedMods, artisanEvents } = preferences;
-  const profile = useMemo(
-    () =>
-      data
-        ? selectCookingProfile(data, selectedMods, artisanEvents.susan)
-        : null,
-    [data, selectedMods, artisanEvents.susan],
-  );
-  return {
-    profile,
-    error,
-    loading,
-    retry,
-    preferences,
-    storageError,
-    togglePin,
-  };
-}
 
 export function CatalogueLoading({
   error,

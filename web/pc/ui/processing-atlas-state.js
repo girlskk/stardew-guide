@@ -9,13 +9,16 @@
     typeof module === "object" && module.exports
       ? require("./search-text.js")
       : root.GuideSearchText,
+    typeof module === "object" && module.exports
+      ? require("../features/processing/atlas-query.js")
+      : root.GuideProcessingAtlasQuery,
   );
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   } else {
     root.GuideProcessingAtlasState = api;
   }
-})(globalThis, (Columns, Search) => {
+})(globalThis, (Columns, Search, Query) => {
   "use strict";
   const record = (value) =>
     value !== null && typeof value === "object" && !Array.isArray(value);
@@ -345,92 +348,17 @@
       .map((column) => column.id);
   }
   function project(catalogue, allRows, preferences) {
-    const kinds = new Set((catalogue.kinds || []).map((value) => value.id));
-    if (
-      allRows.some(
-        (row) =>
-          !Array.isArray(row.kindIds) ||
-          !row.kindIds.length ||
-          new Set(row.kindIds).size !== row.kindIds.length ||
-          row.kindIds.some((id) => typeof id !== "string" || !kinds.has(id)),
-      )
-    ) {
-      throw new TypeError("Atlas records require current native kindIds");
-    }
     const state = normalize(catalogue, preferences);
     const f = state.filters;
-    const sources = new Set(f.sources);
-    const selected = new Set(
-      catalogue.devices
-        .filter((device) => state.devices[device.id])
-        .map((device) => device.id),
+    const selected = catalogue.devices.filter(
+      (device) => state.devices[device.id],
     );
-    const text = f.search.trim().toLowerCase();
-    const groups = new Map();
-    const routeRows = [];
-    const matches = (row) =>
-      sources.has(row.contentPack) &&
-      (f.quality === "all" || String(row.quality) === f.quality) &&
-      (f.kind === "all" || row.kindIds.includes(f.kind)) &&
-      row.searchText.includes(text);
-    for (const row of allRows) {
-      if (!matches(row)) {
-        continue;
-      }
-      let group = groups.get(row.inputIdentity);
-      if (!group) {
-        group = {
-          id: row.inputIdentity,
-          inputId: row.inputId,
-          inputDetail: row.inputDetail,
-          name: row.name,
-          raw: row.raw,
-          quality: row.quality,
-          sourceText: row.sourceText,
-          searchTexts: [],
-          byDevice: new Map(),
-          routes: [],
-        };
-        groups.set(row.inputIdentity, group);
-      }
-      group.searchTexts.push(
-        [
-          row.name,
-          row.sourceText,
-          row.device,
-          row.recipe,
-          row.auxiliaries,
-          row.searchText,
-        ]
-          .filter(Boolean)
-          .join(" "),
-      );
-      if (!row.deviceId || !selected.has(row.deviceId)) {
-        continue;
-      }
-      const recipe = { ...row, recommended: false };
-      group.routes.push(recipe);
-      if (!group.byDevice.has(row.deviceId)) {
-        group.byDevice.set(row.deviceId, []);
-      }
-      group.byDevice.get(row.deviceId).push(recipe);
-    }
-    for (const group of groups.values()) {
-      const baseline = f.criterion === "sale" ? group.raw : 0;
-      const values = group.routes
-        .map((row) => row[f.criterion])
-        .filter((value) => value != null);
-      const best = Math.max(baseline, ...values);
-      for (const row of group.routes) {
-        row.recommended =
-          row.gain > 0 &&
-          row[f.criterion] != null &&
-          Math.abs(row[f.criterion] - best) < 1e-8;
-        if (!f.bestOnly || row.recommended) {
-          routeRows.push(row);
-        }
-      }
-    }
+    const { groups, routeRows, text } = Query.query(
+      catalogue,
+      allRows,
+      f,
+      selected.map((device) => device.id),
+    );
     const sort = (rows, kind) => {
       const definitions =
         kind === "routes" ? routeDefinitions() : matrixDefinitions(catalogue);
@@ -494,9 +422,7 @@
     return {
       state,
       criterion: f.criterion,
-      selectedDevices: catalogue.devices.filter((device) =>
-        selected.has(device.id),
-      ),
+      selectedDevices: selected,
       usedDeviceIds: [...used],
       matrixRows: present(sort([...groups.values()], "matrix"), "matrix"),
       routes: present(sort(routeRows, "routes"), "routes"),

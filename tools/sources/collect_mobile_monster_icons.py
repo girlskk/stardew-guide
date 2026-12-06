@@ -20,10 +20,11 @@ from collect_mobile_catalogue_icons import (
     read_asset,
 )
 
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 from public_icon_collection import merge_capture, merge_ui_capture
-from stardew_guide.data.public_icons import image
-from stardew_guide.data.source_json import read_source_json
+
+from pipeline.data.public_icons import image
+from pipeline.data.source_json import read_source_json
 
 BASE = "Characters/Monsters/"
 MONSTER_SOURCE = "semantics:game/StardewValley.Monsters."
@@ -172,7 +173,8 @@ def relevant_sprite_instructions(method):
 
 def game_icons(game):
     from PIL import Image, ImageChops
-    from stardew_guide.data.public_icons import read_catalogue
+
+    from pipeline.data.public_icons import read_catalogue
 
     catalogue = read_catalogue(OUTPUT)
     definitions = read_asset(ASSETS_ROOT, "Data/Monsters")

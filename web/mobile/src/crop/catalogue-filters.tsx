@@ -6,7 +6,7 @@ import { CatalogueFilterPanel } from "../features/catalogue/list-controls";
 import { CatalogueSourceGroup } from "../features/catalogue/source-panel";
 import { seasons } from "../features/crops/labels";
 import { PlanningConditionRow } from "../features/planning/condition-panel";
-import { PlanningFilterGroup } from "../features/planning/filter-group";
+import { FilterGroup } from "../ui/filter-group";
 import { Choice } from "../ui/components";
 
 type Filters = Pick<CropQuery, "season" | "contentPack" | "harvestType">;
@@ -47,7 +47,7 @@ export function CropCatalogueFilters({
               value={draft.contentPack}
               onChange={(contentPack) => update({ contentPack })}
             />
-            <PlanningFilterGroup
+            <FilterGroup
               single
               label="收获类型"
               options={

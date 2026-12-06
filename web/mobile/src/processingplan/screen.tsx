@@ -19,9 +19,9 @@ import {
   qualityLabel,
   seasonOptions,
 } from "../features/planning/parameter-fields";
+import { ResultToolbar } from "../ui/result-toolbar";
 import {
   PlanningResults,
-  PlanningResultToolbar,
   PlanningViewToggle,
   type PlanningRow,
 } from "../features/planning/results";
@@ -32,30 +32,30 @@ import {
   PlanningConditionTrigger,
 } from "../features/planning/condition-panel";
 import {
-  hasSourceFilter,
-  PlanningFilterGroup,
-  SourceFilterGroup,
-  plantingTypeLabels,
+  cultivationTypeLabels,
   planningProduceOptions,
-  type PlanningSelection,
-} from "../features/planning/filter-group";
-import filterLayout from "../features/planning/filter-group.module.scss";
+} from "../features/planning/crop-classification";
+import {
+  hasSourceFilter,
+  FilterGroup,
+  SourceFilterGroup,
+  type FilterSelection,
+} from "../ui/filter-group";
+import filterLayout from "../ui/filter-group.module.scss";
 import {
   dryingRackId,
   isPlanningWaySelected,
-} from "../platform/processing-ways";
+} from "../features/planning/processing-ways";
 import { usePlanningData } from "../platform/planning-data";
-import { useMobile } from "../platform/state";
+import { useMobilePreferences } from "../platform/state";
 import type { Preferences } from "../platform/preferences";
-import {
-  waterConditions,
-  type Profiles,
-} from "../../../core/domains/fish/water-planning";
+import { processingConditions } from "../../../core/domains/processing/conditions";
 import {
   evaluateRoute,
   type PlanRoute,
   type ProcessingProfile,
 } from "../../../core/domains/processing/planning";
+import type { Profiles } from "../../../core/shared/planning-profiles";
 import styles from "../ui/mobile.module.scss";
 import layout from "./screen.module.scss";
 const buildings: Record<string, string> = { Coop: "鸡舍", Barn: "畜棚" };
@@ -107,9 +107,9 @@ const pageTitles: Record<ProcessingGroup, string> = {
   animal: "畜产品加工路线",
 };
 interface ProcessingFilters {
-  sources: PlanningSelection;
-  kinds: PlanningSelection;
-  products: PlanningSelection;
+  sources: FilterSelection;
+  kinds: FilterSelection;
+  products: FilterSelection;
 }
 const defaultFilters: ProcessingFilters = {
   sources: null,
@@ -145,7 +145,7 @@ function describeInput(
   r: PlanRoute,
   data: ProcessingProfile,
   active: ReadonlySet<string>,
-  kinds: PlanningSelection,
+  kinds: FilterSelection,
 ): InputDescription | null {
   if (r.group === "crop") {
     const seasonNames = seasonOptions
@@ -155,7 +155,7 @@ function describeInput(
       seasonNames.length === 4 ? "四季" : seasonNames.join("、") || "尚未明确";
     return {
       title: r.label,
-      summary: [plantingTypeLabels[r.kind] ?? r.kind, seasons].join(" · "),
+      summary: [cultivationTypeLabels[r.kind] ?? r.kind, seasons].join(" · "),
       names: [],
       facts: [],
     };
@@ -354,7 +354,7 @@ function Routes({
     () => new Set(["V", ...p.selectedMods]),
     [p.selectedMods],
   );
-  const conditions = useMemo(() => waterConditions(p), [p]);
+  const conditions = useMemo(() => processingConditions(p), [p]);
   const visible = useMemo(
     () =>
       data.routes.filter(
@@ -372,7 +372,10 @@ function Routes({
       const available = new Set(visible.map((route) => route.kind));
       return ["crop", "fruit-tree", "bush"]
         .filter((id) => available.has(id))
-        .map((value) => ({ value, label: plantingTypeLabels[value] ?? value }));
+        .map((value) => ({
+          value,
+          label: cultivationTypeLabels[value] ?? value,
+        }));
     }
     const available = new Set(
       visible.flatMap((route) =>
@@ -594,7 +597,7 @@ function Routes({
             selected={draft.sources}
             onChange={(sources) => setDraft({ ...draft, sources })}
           />
-          <PlanningFilterGroup
+          <FilterGroup
             id={triggerId + "-kinds"}
             label={group === "crop" ? "种植类型" : "饲养建筑"}
             options={kindOptions}
@@ -602,7 +605,7 @@ function Routes({
             onChange={(kinds) => setDraft({ ...draft, kinds })}
           />
           {group === "crop" && (
-            <PlanningFilterGroup
+            <FilterGroup
               id={triggerId + "-products"}
               label="产物类型"
               options={produceOptions}
@@ -617,7 +620,7 @@ function Routes({
           晾晒环境 · {indoors ? "室内" : "室外无雨"}
         </Text>
       )}
-      <PlanningResultToolbar
+      <ResultToolbar
         count={sorted.length}
         sortControl={
           <SortCycle<RouteSort>
@@ -665,7 +668,7 @@ export function ProcessingPage({
   loadPacked: () => Promise<Profiles<ProcessingProfile>>;
 }) {
   const { data, error, retry } = usePlanningData(loadPacked);
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   return (
     <Page detail>
       <Heading title={pageTitles[group]} action={<PlanningSettingsButton />} />

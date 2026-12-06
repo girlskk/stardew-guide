@@ -1,6 +1,7 @@
 import { Button, ScrollView, Text, View } from "@tarojs/components";
 import { useMemo, useState, type ReactNode } from "react";
 import { EmptyState, Fact } from "../../ui/components";
+import { ResultToolbar } from "../../ui/result-toolbar";
 import catalogue from "../../ui/catalogue-card.module.scss";
 import styles from "../../ui/mobile.module.scss";
 import layout from "./results.module.scss";
@@ -20,26 +21,6 @@ export interface PlanningRow {
   readonly fields: readonly ResultField[];
   readonly details?: readonly ResultField[];
   readonly actions?: ReactNode;
-}
-
-export function PlanningResultToolbar({
-  count,
-  sortControl,
-  viewControl,
-}: {
-  count: number;
-  sortControl?: ReactNode;
-  viewControl?: ReactNode;
-}) {
-  return (
-    <View className={layout.toolbar}>
-      <Text className={styles.muted} data-planning-result-count="true">
-        共 {count} 条结果
-      </Text>
-      {sortControl}
-      {viewControl && <View className={layout.end}>{viewControl}</View>}
-    </View>
-  );
 }
 
 export function PlanningViewToggle({
@@ -285,7 +266,7 @@ export function PlanningResults({
     <View className={styles.section}>
       {showToolbar &&
         (sortControl || viewControl ? (
-          <PlanningResultToolbar
+          <ResultToolbar
             count={count}
             sortControl={sortControl}
             viewControl={viewControl}

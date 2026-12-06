@@ -8,9 +8,8 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
-from stardew_guide.render.guide_help import (  # noqa: E402
+from pipeline.render.guide_help import (  # noqa: E402
     domain_help,
     overview_markup,
     processing_help,
@@ -127,7 +126,7 @@ for profile in ("vanilla", "modded"):
     )
 
 w = Path(__file__).resolve().parents[2]
-templates = w / "pipeline/src/stardew_guide/render/templates"
+templates = w / "pipeline/render/templates"
 common = (templates / "guide-help-environment.html").read_text("utf8")
 for event in ["熊的知识", "5407917", "里维拉", "1056732", "5553210", "69069247"]:
     assert event in common

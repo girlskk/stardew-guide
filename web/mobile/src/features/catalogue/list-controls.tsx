@@ -4,8 +4,8 @@ import {
   PlanningConditionPanel,
   PlanningConditionTrigger,
 } from "../planning/condition-panel";
-import filters from "../planning/filter-group.module.scss";
-import { PlanningResultToolbar } from "../planning/results";
+import filters from "../../ui/filter-group.module.scss";
+import { ResultToolbar } from "../../ui/result-toolbar";
 
 export function CatalogueResultToolbar({
   count,
@@ -16,7 +16,7 @@ export function CatalogueResultToolbar({
 }) {
   return (
     <View data-catalogue-results="true">
-      <PlanningResultToolbar count={count} sortControl={sortControl} />
+      <ResultToolbar count={count} sortControl={sortControl} />
     </View>
   );
 }

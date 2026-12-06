@@ -31,9 +31,9 @@ class SourceToolInputs(unittest.TestCase):
 
         def guarded_import(name, *args, **kwargs):
             if name in {
-                "stardew_guide.build.stages.compute",
-                "stardew_guide.data.machine_data",
-                "stardew_guide.data.guide_context",
+                "pipeline.build.stages.compute",
+                "pipeline.data.machine_data",
+                "pipeline.data.guide_context",
             }:
                 raise AssertionError(
                     "Runtime comparison must consume the explicit pure rule API"

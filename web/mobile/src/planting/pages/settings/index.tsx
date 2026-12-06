@@ -9,7 +9,7 @@ import {
   isPlanningWaySelected,
   planningWayId,
   type PlanningSettingsData,
-} from "../../../platform/processing-ways";
+} from "../../../features/planning/processing-ways";
 import { useMobile } from "../../../platform/state";
 import {
   EmptyState,

@@ -26,8 +26,10 @@ const scripts = [
   "ui/column-order.js",
   "features/combat/definitions.js",
   "features/combat/state.js",
-  "features/combat/content-model.js",
   "features/combat/probability.js",
+  "features/combat/validation.js",
+  "features/combat/reward-presentation.js",
+  "features/combat/content-model.js",
   "../core/domains/equipment/comparison.js",
   "features/combat/model.js",
   "features/items/model.js",
@@ -910,7 +912,7 @@ data.operations.push({
 });
 const template = fs
   .readFileSync(
-    path.join(work, "pipeline/src/stardew_guide/render/templates/combat.html"),
+    path.join(work, "pipeline/render/templates/combat.html"),
     "utf8",
   )
   .replace("${help}", '<section id="guide-data-info" hidden></section>')

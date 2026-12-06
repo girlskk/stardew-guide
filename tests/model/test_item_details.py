@@ -10,23 +10,27 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data import cooking_inputs
-from stardew_guide.data.cooking_acquisition import progress_flag_labels, reward_items
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.item_details import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data import cooking_inputs
+from pipeline.data.content_patcher import expand_mod_id
+from pipeline.data.cooking_acquisition import progress_flag_labels, reward_items
+from pipeline.data.cooking_catalogue import scene_object_metadata
+from pipeline.data.cooking_content_packs import cooking_owner_pack
+from pipeline.data.cooking_sources import load
+from pipeline.data.item_acquisition import (
+    crafting_dependencies,
+    crafting_learning,
+    shop_dependencies,
+)
+from pipeline.data.item_details import (
     TRIGGER_USE_ITEMS,
     adventurer_cache_contents,
     build,
-    crafting_dependencies,
-    crafting_learning,
     golden_key_context,
-    shop_dependencies,
     validate_festival_and_tea_uses,
     validate_stardrop_consumption,
 )
-from stardew_guide.data.semantic_evidence import read_semantic_text
-from stardew_guide.render.cooking_model import expand, owner_pack, scene_object_metadata
+from pipeline.data.semantic_evidence import read_semantic_text
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -74,8 +78,8 @@ class RewardQuantityParsing(unittest.TestCase):
                 reward_items("AddItem (O)0 " + amount, {"(O)0"})
 
     def test_three_native_bramble_weeds_rules_match_complete_authored_options(self):
-        from stardew_guide.data.public_assets import read_asset
-        from stardew_guide.data.source_json import read_source_json
+        from pipeline.data.public_assets import read_asset
+        from pipeline.data.source_json import read_source_json
 
         public = {
             row["Id"]: row
@@ -213,10 +217,10 @@ class NativeItemDetails(unittest.TestCase):
                     for native, value in objects.items()
                 },
                 shop_dependencies=shop_dependencies(
-                    sources, owner_pack=owner_pack, expand=expand
+                    sources, owner_pack=cooking_owner_pack, expand=expand_mod_id
                 ),
                 recipe_dependencies=crafting_dependencies(
-                    sources, owner_pack=owner_pack, expand=expand
+                    sources, owner_pack=cooking_owner_pack, expand=expand_mod_id
                 ),
             )
             cls.facts[profile] = {item["id"]: item for item in facts["items"]}

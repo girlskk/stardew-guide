@@ -8,19 +8,20 @@ const assert = require("node:assert/strict");
 const { environment } = require("../helpers/dom-environment.cjs");
 const source = (name) =>
   "<script>" +
-  fs.readFileSync(path.resolve(__dirname, "../../web/pc/ui", name), "utf8") +
+  fs.readFileSync(path.resolve(__dirname, "../../web/pc", name), "utf8") +
   "</script>";
 const app = environment(
   '<html><body><section id="host"></section>' +
     [
-      "dialog-chrome.js",
-      "table-toolbar.js",
-      "table-pagination.js",
-      "search-text.js",
-      "semantic-columns.js",
-      "processing-atlas-state.js",
-      "device-picker.js",
-      "processing-atlas-view.js",
+      "ui/dialog-chrome.js",
+      "ui/table-toolbar.js",
+      "ui/table-pagination.js",
+      "ui/search-text.js",
+      "ui/semantic-columns.js",
+      "features/processing/atlas-query.js",
+      "ui/processing-atlas-state.js",
+      "ui/device-picker.js",
+      "ui/processing-atlas-view.js",
     ]
       .map(source)
       .join("") +

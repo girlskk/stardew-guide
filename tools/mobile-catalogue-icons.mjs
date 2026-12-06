@@ -2,27 +2,6 @@ import { readPublicUiIcons } from "./public-icons.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/** 用于展示的分类身份，独立于各延迟加载的数据领域。 */
-export const catalogueIconIds = Object.freeze([
-  "seeds",
-  "crops",
-  "flowers",
-  "honey",
-  "trees",
-  "shrubs",
-  "fish",
-  "animals",
-  "animal-products",
-  "forage",
-  "cooking",
-  "artisan-goods",
-  "devices",
-  "sites",
-  "equipment",
-  "trinkets",
-  "monsters",
-]);
-
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const plainRecord = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -38,7 +17,7 @@ function fail(identity) {
 }
 
 /** 读取自包含的验证证据，常规构建无需读取游戏安装目录。 */
-export function readCatalogueIcons(root) {
+function readCatalogueIcons(root, catalogueIconIds) {
   const captured = { icons: readPublicUiIcons(root, "catalogue") };
   if (
     !plainRecord(captured) ||
@@ -97,13 +76,17 @@ export function readCatalogueIcons(root) {
 }
 
 /** 将精简的导航资源输出到两种实际手机构建目标的相应位置。 */
-export async function writeCatalogueIcons(root, outputTargetDirectory) {
+export async function writeCatalogueIcons(
+  root,
+  outputTargetDirectory,
+  catalogueIconIds,
+) {
   const target = path.resolve(outputTargetDirectory);
   const buildRoot = path.resolve(root, ".build");
   if (!target.startsWith(buildRoot + path.sep)) {
     throw new Error("Catalogue assets belong under the current .build target");
   }
-  const entries = readCatalogueIcons(root);
+  const entries = readCatalogueIcons(root, catalogueIconIds);
   const directory = path.join(target, "static/assets/ui/catalogue");
   await mkdir(directory, { recursive: true });
   let bytes = 0;

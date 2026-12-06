@@ -1,5 +1,11 @@
-import { effectiveArtisanEvents } from "../artisan/catalogue";
-import type { ArtisanConditions, ArtisanEvents } from "../artisan/contracts";
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+  productionEventKeys,
+  type ProductionEventConditions,
+  type ProductionEvents,
+} from "../processing/events";
+import type { ProfessionSelections } from "../professions/catalogue";
 
 type Flag =
   | "rancher"
@@ -38,7 +44,7 @@ interface VariantCase {
   health: number | null;
   energy: number | null;
   price: Price;
-  when: Partial<ArtisanEvents>;
+  when: Partial<ProductionEvents>;
   requires: string[];
   buffs: [string, string][];
   actions: [string, string, string][];
@@ -60,7 +66,9 @@ interface Profile {
 export interface RecoveryData {
   profiles: Record<"vanilla" | "modded", Profile>;
 }
-export interface RecoveryQuery extends ArtisanConditions {
+export interface RecoveryQuery extends ProductionEventConditions {
+  readonly professions: ProfessionSelections;
+  readonly rivera: boolean;
   search: string;
   sort: "efficiency" | "health" | "energy";
   basis: "purchase" | "sale";
@@ -104,13 +112,6 @@ const flags = [
   "angler",
   "rivera",
   "artifact",
-];
-const eventKeys = [
-  "susan",
-  "morganAnimalGoods",
-  "morganAnimalGoodsCurrent",
-  "marnieCheese",
-  "sigMansplainsHoney",
 ];
 const numberOrNull = (v: unknown) => v === null || Number.isSafeInteger(v);
 const nonnegative = (v: unknown) =>
@@ -193,7 +194,9 @@ export function parseRecovery(raw: unknown): RecoveryData {
             numberOrNull(c.energy) &&
             c.when &&
             Object.entries(c.when).every(
-              ([k, v]) => eventKeys.includes(k) && typeof v === "boolean",
+              ([key, value]) =>
+                productionEventKeys.some((known) => known === key) &&
+                typeof value === "boolean",
             ) &&
             priceValid(c.price) &&
             Array.isArray(c.buffs) &&
@@ -259,7 +262,7 @@ export function queryRecovery(
 ): RecoveryRow[] {
   const current = data.profiles[q.selectedMods.length ? "modded" : "vanilla"];
   const enabled = new Set(["V", ...q.selectedMods]);
-  const events = effectiveArtisanEvents(q);
+  const events = effectiveProductionEvents(q);
   const { farming, fishing, foraging } = q.professions;
   const active = {
     rancher: farming.level5 === "0",
@@ -282,9 +285,7 @@ export function queryRecovery(
     const v = raw.cases.find(
       (c) =>
         c.requires.every((id) => enabled.has(id)) &&
-        (Object.keys(c.when) as (keyof ArtisanEvents)[]).every(
-          (k) => events[k] === c.when[k],
-        ),
+        matchesProductionEvents(c.when, events),
     );
     if (!v || (term && !v.name.toLocaleLowerCase().includes(term))) {
       continue;

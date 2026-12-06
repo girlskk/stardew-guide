@@ -15,9 +15,9 @@ import type { Preferences } from "../platform/preferences";
 import { SearchField } from "../features/planning/parameter-fields";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../features/planning/filter-group";
+} from "../ui/filter-group";
 import {
   PlanningConditionPanel,
   PlanningConditionRow,
@@ -93,7 +93,7 @@ function PondConditions({
             setDraft(null);
           }}
         >
-          <PlanningFilterGroup
+          <FilterGroup
             single
             label="鱼群数量"
             options={pondPopulationOptions}

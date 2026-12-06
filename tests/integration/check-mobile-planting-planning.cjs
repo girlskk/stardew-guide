@@ -32,9 +32,16 @@ const {
   seasonLabel,
   seasonOffset,
 } = load("web/core/domains/crops/planting-planning.ts");
+const { calendarResultFields, searchPlantingRows } = load(
+  "web/mobile/src/planting/results.ts",
+);
 function plantingRows(payload, conditions, query) {
   const rows = calculateRows(payload, conditions, query);
-  return filterPlantingRows(sortPlantingRows(rows, query.sort), query);
+  return searchPlantingRows(
+    filterPlantingRows(sortPlantingRows(rows, query.sort), query),
+    query.search,
+    Boolean(query.date),
+  );
 }
 const input =
   process.argv[2] === "-"
@@ -120,9 +127,10 @@ const retiredDateFields = [
   "per-harvest",
 ];
 assert.deepEqual(
-  row.primary.map((f) => f.label),
+  calendarResultFields(row).map((f) => f.label),
   calendarLabels,
 );
+assert.deepEqual(row.primary, []);
 assert.ok(
   row.details.some((f) => f.key === "first" && f.text === "春季 28 日"),
 );
@@ -152,7 +160,10 @@ assert.ok(
 );
 assert.ok(
   allCalendarRows.every(
-    (r) => r.primary.map((f) => f.label).join("|") === calendarLabels.join("|"),
+    (r) =>
+      calendarResultFields(r)
+        .map((f) => f.label)
+        .join("|") === calendarLabels.join("|"),
   ),
 );
 assert.ok(
@@ -165,7 +176,9 @@ const unknownHarvest = allCalendarRows.find(
 );
 assert.ok(unknownHarvest, "Expected a calendar row with no measured harvests");
 assert.deepEqual(
-  unknownHarvest.primary.find((field) => field.key === "harvests"),
+  calendarResultFields(unknownHarvest).find(
+    (field) => field.key === "harvests",
+  ),
   { key: "harvests", label: "可收获次数", text: "-" },
 );
 for (const profile of Object.values(data.profiles)) {
@@ -475,7 +488,6 @@ for (const mods of [[], allModIds]) {
     ),
   );
   const fruitTrees = filterPlantingRows(rows, {
-    search: "",
     packs: ["V"],
     kinds: ["fruit-tree"],
     types: ["category:-79"],
@@ -551,11 +563,9 @@ assert.deepEqual(
 );
 assert.equal(wheat.details[1].unit, "g");
 assert(
-  filterPlantingRows(allTransitions, {
-    search: "直卖",
-    packs: null,
-    types: null,
-  }).some(({ id }) => id === wheat.id),
+  searchPlantingRows(allTransitions, "直卖", false).some(
+    ({ id }) => id === wheat.id,
+  ),
 );
 assert.deepEqual(
   [wheat.harvests, wheat.sale, wheat.rank, wheat.daily],
@@ -569,7 +579,6 @@ for (const [harvestType, included, excluded] of [
   ["repeat", ancient, wheat],
 ]) {
   const rows = filterPlantingRows(allTransitions, {
-    search: "",
     packs: null,
     types: null,
     harvestType,

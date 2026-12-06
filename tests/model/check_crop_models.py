@@ -14,7 +14,6 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
 from scenario_inputs import scenario_inputs  # noqa: E402
@@ -22,18 +21,18 @@ from scenario_inputs import scenario_inputs  # noqa: E402
 inputs = scenario_inputs(
     "Check independently verified crop models in one explicit scenario"
 )
-from stardew_guide.data.guide_context import IS_VANILLA, asset  # noqa: E402
-from stardew_guide.data.plant_acquisition import build as build_plant_sources  # noqa: E402
-from stardew_guide.data.planting_acquisition import offers  # noqa: E402
-from stardew_guide.data.purchase_availability import purchase_sources  # noqa: E402
-from stardew_guide.domain.crops import cultivation  # noqa: E402
-from stardew_guide.domain.crops import shop_prices as price_rules  # noqa: E402
-from stardew_guide.domain.crops.fertilizer import speed_phases  # noqa: E402
-from stardew_guide.domain.crops.season_transition import build_transition_data  # noqa: E402
-from stardew_guide.domain.crops.unlock import classify  # noqa: E402
-from stardew_guide.render.planting_fertilizer import enrich_fertilizer  # noqa: E402
-from stardew_guide.render.planting_methods import build  # noqa: E402
-from stardew_guide.render.planting_selected import enrich_selected  # noqa: E402
+from pipeline.data.guide_context import IS_VANILLA, asset  # noqa: E402
+from pipeline.data.plant_acquisition import build as build_plant_sources  # noqa: E402
+from pipeline.data.planting_acquisition import offers  # noqa: E402
+from pipeline.data.planting_fertilizer import enrich_fertilizer  # noqa: E402
+from pipeline.data.planting_methods import build  # noqa: E402
+from pipeline.data.planting_selected import enrich_selected  # noqa: E402
+from pipeline.data.purchase_availability import purchase_sources  # noqa: E402
+from pipeline.domain.crops import cultivation  # noqa: E402
+from pipeline.domain.crops import shop_prices as price_rules  # noqa: E402
+from pipeline.domain.crops.fertilizer import speed_phases  # noqa: E402
+from pipeline.domain.crops.season_transition import build_transition_data  # noqa: E402
+from pipeline.domain.crops.unlock import classify  # noqa: E402
 
 W = inputs.work
 d = inputs.read_json("results.json")

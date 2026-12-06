@@ -7,11 +7,11 @@ from copy import deepcopy
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "helpers"))
 from json_payload import decode_combat_payload
-from stardew_guide.build.json_payload import encode_json_payload
-from stardew_guide.render.combat_page import (
+
+from pipeline.build.json_payload import encode_json_payload
+from pipeline.render.combat_page import (
     CONTROLLERS,
     HEAD_RESOURCES,
     TAIL_RESOURCES,

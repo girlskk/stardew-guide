@@ -6,11 +6,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stardew_guide.domain.crops.unlock import classify
+from pipeline.domain.crops.unlock import classify
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -49,10 +47,10 @@ def _seasonal_fixture():
         plant("tree:ordinary", kind="果树", kind_id="fruit-tree"),
     ]
     policies = [
-        (True, ["greenhouse", "gingerIsland"]),
-        (False, ["greenhouse"]),
-        (True, []),
-        (False, []),
+        (True, ["greenhouse", "gingerIsland"], "unrestricted"),
+        (False, ["greenhouse"], "island-or-indoor"),
+        (True, [], "winter-outdoors"),
+        (False, [], None),
     ]
     descriptions = {
         p["seed"]: {
@@ -60,8 +58,17 @@ def _seasonal_fixture():
             "inlineNotes": [],
             "outdoorSeasonal": outdoor,
             "yearRoundLocations": locations,
+            "cultivation": {
+                "locationPolicy": policy,
+                "raised": False,
+                "needsWatering": True,
+                "isPaddy": False,
+                "earlyHarvest": None,
+            }
+            if policy is not None
+            else None,
         }
-        for p, (outdoor, locations) in zip(plants, policies)
+        for p, (outdoor, locations, policy) in zip(plants, policies)
     }
     data = {
         "machines": {},
@@ -73,7 +80,7 @@ def _seasonal_fixture():
 
 def _render_seasons(plants, descriptions, data, devices=None):
     # 实际报告组装并分组所有行。只注入最后的表格与模板序列化，因此无需游戏资产。
-    from stardew_guide.render.seasonal_report import build
+    from pipeline.render.seasonal_report import build
 
     captured = []
 
@@ -87,34 +94,24 @@ def _render_seasons(plants, descriptions, data, devices=None):
     def markdown(headers, rows):
         return json.dumps([headers, rows], ensure_ascii=False)
 
-    with patch(
-        "stardew_guide.render.seasonal_report.planting_conditions",
-        return_value={"notes": ["明确地点限制"]},
-    ) as conditions:
-        output = build(
-            plants,
-            amount,
-            lambda p: p["seed"],
-            lambda p: "直接出售",
-            lambda route: "0",
-            table,
-            markdown,
-            descriptions=descriptions,
-            data=data,
-            comparison_devices=devices
-            if devices is not None
-            else [{"id": "raw", "name": "直接出售", "chain": False, "machines": []}],
-            sort_value=lambda plant, getter: getter(plant),
-            visible_ids={p["seed"] for p in plants},
-            source=lambda path: (
-                "${season}:${all_table}:${comparison_table}:${woody_table}"
-            ),
-        )
-    return (
-        output,
-        captured,
-        [call.args[0]["seed"] for call in conditions.call_args_list],
+    output = build(
+        plants,
+        amount,
+        lambda p: p["seed"],
+        lambda p: "直接出售",
+        lambda route: "0",
+        table,
+        markdown,
+        descriptions=descriptions,
+        data=data,
+        comparison_devices=devices
+        if devices is not None
+        else [{"id": "raw", "name": "直接出售", "chain": False, "machines": []}],
+        sort_value=lambda plant, getter: getter(plant),
+        visible_ids={p["seed"] for p in plants},
+        source=lambda path: "${season}:${all_table}:${comparison_table}:${woody_table}",
     )
+    return output, captured
 
 
 class CropAvailabilityContracts(unittest.TestCase):
@@ -172,9 +169,7 @@ class CropAvailabilityContracts(unittest.TestCase):
                 "machines": ["unavailable"],
             },
         ]
-        (_, markdown, _), tables, _ = _render_seasons(
-            plants, descriptions, data, devices
-        )
+        (_, markdown, _), tables = _render_seasons(plants, descriptions, data, devices)
         rows, options = next(
             (rows, options)
             for rows, options in tables
@@ -199,7 +194,7 @@ class CropAvailabilityContracts(unittest.TestCase):
         self.assertNotIn("单次加工", markdown)
         self.assertNotIn("每批加工天数", markdown)
         plants[0]["growth"] = 29
-        (_, _, _), tables, _ = _render_seasons(plants, descriptions, data, devices)
+        (_, _, _), tables = _render_seasons(plants, descriptions, data, devices)
         rows, _ = next(
             (rows, options)
             for rows, options in tables
@@ -268,15 +263,15 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops.unlock import classify
+    from pipeline.domain.crops.unlock import classify
 
     assert classify(True) == ("unlocked", "可直接购买")
     assert classify(False) == ("unknown", "不可直接购买")
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.purchase_availability",
-        "stardew_guide.data.planting_acquisition",
+        "pipeline.data.guide_context",
+        "pipeline.data.purchase_availability",
+        "pipeline.data.planting_acquisition",
     }
     & sys.modules.keys()
 )
@@ -290,7 +285,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,
@@ -301,9 +296,7 @@ assert (
     def test_seasonal_and_year_round_rows_follow_explicit_location_policy(self):
         plants, descriptions, data = _seasonal_fixture()
         before = copy.deepcopy((plants, descriptions, data))
-        (_, _, meta), tables, condition_seeds = _render_seasons(
-            plants, descriptions, data
-        )
+        (_, markdown, meta), tables = _render_seasons(plants, descriptions, data)
         self.assertEqual(
             meta,
             {
@@ -342,7 +335,10 @@ assert (
             tables[0][1]["sort_values"][0][2:8], [3, 1, 0, 30, 60, 60 / 28]
         )
         self.assertEqual(tables[-1][1]["applicable_seasons"], [["spring"], ["spring"]])
-        self.assertEqual(condition_seeds, ["crop:winter"])
+        self.assertIn(
+            "不列入此榜：crop:winter：仅冬季非姜岛的户外可种；温室及其他室内、姜岛均不可种。",
+            markdown,
+        )
         self.assertEqual((plants, descriptions, data), before)
 
     def test_complete_seasonal_api_ignores_status_and_note_translations(self):
@@ -360,19 +356,19 @@ assert (
 
     def test_kind_display_does_not_select_seasonal_rows_or_production_dates(self):
         plants, descriptions, data = _seasonal_fixture()
-        (before_output, before_md, before_meta), before_tables, before_conditions = (
-            _render_seasons(plants, descriptions, data)
+        (before_output, before_md, before_meta), before_tables = _render_seasons(
+            plants, descriptions, data
         )
         changed = [
             {**plant, "kind": "灌木" if plant["kindId"] == "crop" else "作物"}
             for plant in plants
         ]
-        (after_output, after_md, after_meta), after_tables, after_conditions = (
-            _render_seasons(changed, descriptions, data)
+        (after_output, after_md, after_meta), after_tables = _render_seasons(
+            changed, descriptions, data
         )
         self.assertEqual(
-            (after_output, after_meta, after_conditions),
-            (before_output, before_meta, before_conditions),
+            (after_output, after_meta),
+            (before_output, before_meta),
         )
         for (before_rows, before_options), (after_rows, after_options) in zip(
             before_tables, after_tables

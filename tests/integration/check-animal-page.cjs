@@ -144,6 +144,7 @@ function smallPage(data = fixture) {
       source("web/pc/ui/semantic-columns.js"),
       source("web/pc/platform/page-lifecycle.js"),
       source("web/pc/ui/column-order.js"),
+      source("web/pc/features/processing/atlas-query.js"),
       source("web/pc/ui/processing-atlas-state.js"),
       source("web/pc/features/animals/content-model.js"),
       source("web/core/domains/animals/planning.js"),
@@ -159,12 +160,13 @@ function smallPage(data = fixture) {
     ui: source("web/pc/features/animals/view.js"),
     body_end: "",
   };
-  return source(
-    "pipeline/src/stardew_guide/render/templates/animals.html",
-  ).replace(/\$\{([a-z_]+)\}/g, (_, key) => {
-    assert(Object.hasOwn(slots, key), "Declared animal fixture slot " + key);
-    return slots[key];
-  });
+  return source("pipeline/render/templates/animals.html").replace(
+    /\$\{([a-z_]+)\}/g,
+    (_, key) => {
+      assert(Object.hasOwn(slots, key), "Declared animal fixture slot " + key);
+      return slots[key];
+    },
+  );
 }
 const pages = candidate
   ? Object.entries(readHandbook(path.resolve(candidate)).profiles).map(

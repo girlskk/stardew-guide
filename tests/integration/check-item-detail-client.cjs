@@ -165,15 +165,14 @@ function shellFixture(providerMode = false, bubbleClicks = false) {
     "web/pc/features/catalogue/runtime.js",
     "web/pc/features/professions/model.js",
     "web/pc/features/items/view.js",
+    "web/pc/features/items/query.js",
   ];
   const values = {
     theme_style: "",
     base_style: "",
     global_style: "",
     layout_style: "",
-    global_controls: source(
-      "pipeline/src/stardew_guide/render/templates/global-controls.html",
-    ),
+    global_controls: source("pipeline/render/templates/global-controls.html"),
     module_navigation: modules
       .map(
         ([id, label]) =>
@@ -193,12 +192,13 @@ function shellFixture(providerMode = false, bubbleClicks = false) {
     ...require("../helpers/item-shell-pages.cjs")(),
     scripts: files.map(source).join("\n"),
   };
-  const html = source(
-    "pipeline/src/stardew_guide/render/templates/unified-shell.html",
-  ).replace(/\$\{([^}]+)\}/g, (_, key) => {
-    assert(Object.hasOwn(values, key), "Current shell fixture slot " + key);
-    return values[key];
-  });
+  const html = source("pipeline/render/templates/unified-shell.html").replace(
+    /\$\{([^}]+)\}/g,
+    (_, key) => {
+      assert(Object.hasOwn(values, key), "Current shell fixture slot " + key);
+      return values[key];
+    },
+  );
   const e = environment(html, new Map(), {
     initialHash: "#/animals/farming",
     bubbleClicks,
@@ -223,7 +223,7 @@ function standalonePanelFixture() {
     '<html data-guide-profile="vanilla"><head>' +
     '<meta name="guide-handbook" content="../../../candidate/index.html">' +
     "</head><body>" +
-    source("pipeline/src/stardew_guide/render/templates/global-controls.html") +
+    source("pipeline/render/templates/global-controls.html") +
     files.map(script).join("") +
     `<script>
       window.parent = window;

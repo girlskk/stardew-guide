@@ -69,11 +69,13 @@ function fixture(profile, { partial = false, unknown = false } = {}) {
       "web/pc/platform/page-lifecycle.js",
       "web/pc/ui/presentation.js",
       "web/pc/ui/column-order.js",
+      "web/pc/features/processing/atlas-query.js",
       "web/pc/ui/processing-atlas-state.js",
       "web/pc/features/fish/state.js",
       "web/pc/features/fish/storage.js",
       ".build/pc/browser-runtime/fish-smoking.js",
       ".build/pc/browser-runtime/fish-pond.js",
+      ".build/pc/browser-runtime/item-sale-price.js",
       "web/pc/features/fish/processing-model.js",
       "web/pc/features/fish/season-query.js",
       ".build/pc/browser-runtime/fish-sites.js",
@@ -89,7 +91,7 @@ function fixture(profile, { partial = false, unknown = false } = {}) {
     ];
     const markup = (name) =>
       fs.readFileSync(
-        path.join(work, "pipeline/src/stardew_guide/render/templates", name),
+        path.join(work, "pipeline/render/templates", name),
         "utf8",
       );
     const section = markup("fish-ponds.html");

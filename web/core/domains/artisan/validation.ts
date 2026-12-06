@@ -1,7 +1,10 @@
+import {
+  productionEventKeys,
+  type ProductionEvents,
+} from "../processing/events";
 import type {
   ArtisanBranch,
   ArtisanCase,
-  ArtisanEvents,
   ArtisanItem,
   ArtisanJson,
   ArtisanQuality,
@@ -145,17 +148,12 @@ function composite(v: unknown, p: string, prefixes: readonly string[]): string {
     ? x
     : fail(p);
 }
-const eventKeys: readonly (keyof ArtisanEvents)[] = [
-  "susan",
-  "morganAnimalGoods",
-  "morganAnimalGoodsCurrent",
-  "marnieCheese",
-  "sigMansplainsHoney",
-];
-function when(v: unknown, p: string): Readonly<Partial<ArtisanEvents>> {
+function when(v: unknown, p: string): Readonly<Partial<ProductionEvents>> {
   const x = obj(v, p);
   if (
-    Object.keys(x).some((key) => !eventKeys.some((allowed) => allowed === key))
+    Object.keys(x).some(
+      (key) => !productionEventKeys.some((allowed) => allowed === key),
+    )
   ) {
     fail(p);
   }

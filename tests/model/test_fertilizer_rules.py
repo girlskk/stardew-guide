@@ -6,9 +6,9 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.semantic_evidence import read_semantic_text
-from stardew_guide.domain.crops.fertilizer import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.semantic_evidence import read_semantic_text
+from pipeline.domain.crops.fertilizer import (
     growth_calendar,
     growth_conditions,
     growth_matrix,
@@ -41,7 +41,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops.fertilizer import speed_phases, growth_calendar
+    from pipeline.domain.crops.fertilizer import speed_phases, growth_calendar
 
     assert speed_phases([1, 1, 1, 1], 0.1) == [1, 0, 1, 1]
     assert growth_calendar(
@@ -49,10 +49,10 @@ with (
     ) == {"days": 3, "regrow": 0, "harvests": 9, "seeds": 9}
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.render.planting_fertilizer",
-        "stardew_guide.render.planting_methods",
-        "stardew_guide.render.seasonal_report",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_fertilizer",
+        "pipeline.data.planting_methods",
+        "pipeline.render.seasonal_report",
     }
     & sys.modules.keys()
 )
@@ -66,7 +66,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

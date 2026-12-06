@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,14 +14,14 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_combat_equipment import PACK_ROOTS
-from collect_cooking_icons import XnbTextures, data_url, exported_texture
+from capture_content_packs import declared_textures
+from native_textures import XnbTextures, data_url, exported_texture
 from public_icon_collection import merge_capture
-from stardew_guide.data.combat_equipment import build
-from stardew_guide.data.mobile_equipment import native_definitions
-from stardew_guide.data.source_json import read_source_json
+
+from pipeline.data.combat_equipment import build
+from pipeline.data.mobile_equipment import native_definitions
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -79,61 +78,6 @@ def rectangle(kind, index, width):
         columns = width // 192
         return [192 * (index % columns), 688 * (index // columns) + 672, 16, 16]
     return [index * 16 % width, index * 16 // width * 16, 16, 16]
-
-
-def declared_textures(game, wanted):
-    """核对明确的目标声明，发现不受支持的图像修改时拒绝采集。"""
-    manifest = read_source_json(WORK / "data_sources/catalogues/equipment.json")
-    loads, edits = {}, set()
-    for relative in PACK_ROOTS.values():
-        root = game / "Mods" / relative
-        installed = read_source_json(root / "manifest.json")
-        uid = installed["UniqueID"]
-        if manifest["sourceVersions"][uid] != installed["Version"]:
-            raise ValueError("Installed content version differs: " + uid)
-        for path in root.rglob("*.json"):
-            raw = path.read_bytes()
-            text = raw.decode(
-                "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-            )
-            if not re.search(
-                r'["\']Action["\']\s*:\s*["\'](?:Load|EditImage)["\']', text
-            ):
-                continue
-            # 只有具有精确相关目标标记的文件才会交给 JSON 读取器。
-            targets = re.findall(r'"Target"\s*:\s*"([^"\n]+)"', text)
-            normalized = {
-                value.strip().replace("\\\\", "/").replace("{{ModId}}", uid)
-                for target in targets
-                for value in target.split(",")
-            }
-            if not wanted.intersection(normalized):
-                continue
-            document = read_source_json(path)
-            for patch in (
-                document.get("Changes", []) if isinstance(document, dict) else []
-            ):
-                for target in str(patch.get("Target", "")).split(","):
-                    target = target.strip().replace("\\", "/").replace("{{ModId}}", uid)
-                    if target not in wanted:
-                        continue
-                    if patch.get("Action") == "EditImage":
-                        edits.add(target)
-                    elif patch.get("Action") == "Load":
-                        relative = (
-                            str(patch["FromFile"])
-                            .replace("\\", "/")
-                            .replace("{{ModId}}", uid)
-                        )
-                        relative = relative.replace(
-                            "{{TargetWithoutPath}}", target.rsplit("/", 1)[-1]
-                        )
-                        if "{{" not in relative:
-                            candidate = (root / relative).resolve()
-                            if not candidate.is_relative_to(root.resolve()):
-                                raise ValueError("Texture escapes content pack")
-                            loads.setdefault(target, set()).add(candidate)
-    return loads, edits
 
 
 def main():

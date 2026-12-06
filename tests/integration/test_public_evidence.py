@@ -14,8 +14,8 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.public_evidence import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.public_evidence import (
     clear_evidence_cache,
     evidence_files,
     read_evidence_json,

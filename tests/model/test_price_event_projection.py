@@ -6,9 +6,8 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import stardew_guide.data.guide_context as guide_context
+import pipeline.data.guide_context as guide_context
 
 WORK = Path(__file__).resolve().parents[2]
 

@@ -34,18 +34,18 @@ def decode_handbook(source):
     import sys
     from pathlib import Path
 
-    work = Path(__file__).resolve().parents[2] / "pipeline/src"
+    work = Path(__file__).resolve().parents[2]
     if str(work) not in sys.path:
         sys.path.insert(0, str(work))
-    from stardew_guide.build.handbook_payload import unpack_profiles
+    from pipeline.build.handbook_payload import unpack_profiles
 
     return unpack_profiles(raw, source)
 
 
 def read_bound_handbook(index, build_root):
     """读取已验收的 index 及同次构建的完整场景资料包。"""
-    from stardew_guide.build.handbook_payload import SCENARIOS
-    from stardew_guide.build.validation import validate_handbook_profiles
+    from pipeline.build.handbook_payload import SCENARIOS
+    from pipeline.build.validation import validate_handbook_profiles
 
     source = index.read_text("utf8")
     profiles = {

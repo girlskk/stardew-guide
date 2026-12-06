@@ -1,5 +1,7 @@
-import { effectiveArtisanEvents } from "../artisan/catalogue";
-import type { ArtisanEvents } from "../artisan/contracts";
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+} from "../processing/events";
 import type {
   Animal,
   AnimalProduct,
@@ -98,11 +100,9 @@ export function selectAnimalProductValue(
   if (!product.eventCases.length) {
     return product;
   }
-  const events = effectiveArtisanEvents({ ...conditions, rivera: false });
+  const events = effectiveProductionEvents(conditions);
   const matches = product.eventCases.filter((row) =>
-    (Object.keys(row.when) as (keyof ArtisanEvents)[]).every(
-      (key) => row.when[key] === events[key],
-    ),
+    matchesProductionEvents(row.when, events),
   );
   const match = matches[0];
   if (matches.length !== 1 || match === undefined) {

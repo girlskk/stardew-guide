@@ -7,7 +7,7 @@ import {
   type CatalogueCategory,
 } from "../../features/catalogue/categories";
 import { useCatalogueNavigation } from "../../platform/state";
-import { assetUrl } from "../../platform/data";
+import { assetUrl } from "../../platform/asset-url";
 import { ModSelectionEntry } from "../../features/settings/selection-entry";
 import {
   EmptyState,

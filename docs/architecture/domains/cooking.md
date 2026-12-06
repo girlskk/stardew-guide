@@ -8,11 +8,11 @@
 
 料理提供图鉴、原料、配餐和信息角色，实际表格为 `catalogue`、`ingredients`、`pairingCandidates`。制作与获取属于实体详情及原料反查，不另建同义角色。目录按真实食用、效果和来源事实覆盖食物、饮品、药剂，不能仅凭 `Type=Cooking` 或 `Category=-7` 裁选。全部支持的合法条件可查询，不读取个人存档判断功能是否出现。
 
-Python 证据适配读取原生资产、作者定义和明确语义，纯领域生成消费、效果和制作规则，`render/cooking_model.py` 生产前端载荷；浏览器 Contract 校验、Model 纯查询、Application 管理应用和偏好、View 呈现、Runtime 接入生命周期。规则不在模板、中文文案或 DOM 中实现。`application.itemFacet(reference, conditions[, preview])` 和只读 `GuideItemFacet.query` 不消费表格偏好，不读写规划；公共物品入口复用同一结果。
+Python 证据适配读取原生资产、作者定义和明确语义，纯领域生成消费、效果和制作规则，`data/cooking_catalogue.py` 生产前端载荷；浏览器 Contract 校验、Model 纯查询、Application 管理应用和偏好、View 呈现、Runtime 接入生命周期。规则不在模板、中文文案或 DOM 中实现。`application.itemFacet(reference, conditions[, preview])` 和只读 `GuideItemFacet.query` 不消费表格偏好，不读写规划；公共物品入口复用同一结果。
 
 ## 当前数据入口
 
-`render/cooking_model.py` 生成料理事实，`web/pc/contracts/cooking.js` 校验当前字段、引用和适用条件。完整 JSON 使用 `stardew-cooking-data-gzip` 承载。证据适配继续核对来源包合同和游戏版本，`web/pc/features/cooking/state.js` 继续按 `schemaVersion:8` 保存偏好。
+`data/cooking_catalogue.py` 生成料理事实，`data/cooking_ingredient_sources.py` 组合同批植株、鱼类、动物、加工与原生来源，生成双端消费的原料来源目录。`web/pc/contracts/cooking.js` 校验当前字段、引用和适用条件。完整 JSON 使用 `stardew-cooking-data-gzip` 承载。证据适配继续核对来源包合同和游戏版本，`web/pc/features/cooking/state.js` 继续按 `schemaVersion:8` 保存偏好。
 
 | 事实 | 类型、单位和空值 | 唯一语义 |
 | --- | --- | --- |

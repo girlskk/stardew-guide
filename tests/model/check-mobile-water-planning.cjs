@@ -28,6 +28,9 @@ function core(entry) {
 }
 const water = core("web/core/domains/fish/water-planning.ts");
 const processing = core("web/core/domains/processing/planning.ts");
+const { processingConditions } = core(
+  "web/core/domains/processing/conditions.ts",
+);
 const smoking = require("../../web/core/domains/fish/smoking.mjs");
 const pond = require("../../web/core/domains/fish/pond.mjs");
 const sites = require("../../web/core/domains/fish/sites.mjs");
@@ -78,6 +81,7 @@ const prefs = {
   fishingEvents: {},
 };
 const c = water.waterConditions(prefs);
+const processingInput = processingConditions(prefs);
 const near = (x, y) => assert(Math.abs(x - y) < 1e-7, `${x} vs ${y}`);
 const data = datasets.profiles.vanilla;
 const sturgeon = data.fish.find((f) => f.id === "698");
@@ -246,7 +250,7 @@ const juice = plain.routes.find(
     r.steps.length === 1 &&
     r.steps[0].machine === "12",
 );
-const v = processing.evaluateRoute(plain, juice, c, false);
+const v = processing.evaluateRoute(plain, juice, processingInput, false);
 near(v.raw, 35);
 near(v.sale, 78);
 near(v.gain, 43);
@@ -259,8 +263,8 @@ const drying = rack.routes.find(
     r.work > 0,
 );
 assert(drying, "The complete Mod profile carries native drying-rack routes");
-const outdoor = processing.evaluateRoute(rack, drying, c, false);
-const indoor = processing.evaluateRoute(rack, drying, c, true);
+const outdoor = processing.evaluateRoute(rack, drying, processingInput, false);
+const indoor = processing.evaluateRoute(rack, drying, processingInput, true);
 near(indoor.work, outdoor.work * 2);
 near(indoor.sale, outdoor.sale);
 const pickle = plain.routes.find(
@@ -271,7 +275,7 @@ const pickle = plain.routes.find(
     r.steps.length === 1 &&
     r.steps[0].machine === "24",
 );
-near(processing.evaluateRoute(plain, pickle, c, false).sale, 190);
+near(processing.evaluateRoute(plain, pickle, processingInput, false).sale, 190);
 for (const profile of Object.values(routes.profiles)) {
   assert.deepEqual(
     new Set(profile.routes.map((r) => r.group)),
@@ -282,9 +286,9 @@ for (const profile of Object.values(routes.profiles)) {
   );
   for (const r of profile.routes) {
     for (const conditions of [
-      c,
+      processingInput,
       {
-        ...c,
+        ...processingInput,
         artisan: true,
         susan: true,
         bearKnowledge: true,

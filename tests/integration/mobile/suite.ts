@@ -1,0 +1,17 @@
+// 核对本次检查实际读取的手机标准资料与前端消费者合同。
+import "./animals.test";
+import "./artisan.test";
+import "./catalogue-counts.test";
+import "./cooking.test";
+import "./crop-catalogue.test";
+import "./devices.test";
+import "./equipment-comparison.test";
+import "./equipment.test";
+import "./fish-capture.test";
+import "./fish-catalogue.test";
+import "./forage.test";
+import "./honey.test";
+import "./monsters.test";
+import "./plants.test";
+import "./seed-catalogue.test";
+import "./trinkets.test";

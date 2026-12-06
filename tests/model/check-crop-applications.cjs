@@ -1695,7 +1695,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const PM = require("../../web/pc/features/processing/model.js");
-const PC = require("../../web/core/domains/crops/processing-costs.mjs");
+const routeCosts = require("../../web/core/domains/processing/route-costs.mjs");
 const cacheInputs = copy(pInputs);
 cacheInputs.registry.push(
   record("rule4", "keg", {
@@ -1753,7 +1753,7 @@ const processContext = vm.createContext({
       return PS.matrixColumns(...args);
     },
   },
-  CropProcessingCosts: PC,
+  ProcessingRouteCosts: routeCosts,
   GuideConditions: C,
   GuideEffectiveInput: Fixtures.Input,
   GuideSearchText: require("../../web/pc/ui/search-text.js"),

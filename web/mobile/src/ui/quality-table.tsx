@@ -1,6 +1,6 @@
 import { formatNumber } from "../../../core/shared/format-number.mjs";
 import { Image, Text, View } from "@tarojs/components";
-import { assetUrl } from "../platform/data";
+import { assetUrl } from "../platform/asset-url";
 import styles from "./quality.module.scss";
 
 type FourValues = readonly [

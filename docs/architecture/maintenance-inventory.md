@@ -11,10 +11,10 @@
 | 文件或目录，相对仓库根 | 真实职责与消费者 | 主说明 |
 | --- | --- | --- |
 | `tools/build_unified.py`、`tools/fish_report.py` | PC 统一交付与独立鱼类报告入口 | [PC 开发](../development/pc.md) |
-| `pipeline/src/stardew_guide/build/stages/` 及包内适配 | 现役生成阶段与职责明确的包内适配；只按真实消费者保留 | [迁移映射](migration.md) |
-| `pipeline/src/stardew_guide/data/`、`domain/` | 来源适配、明确事实与纯规则；文件和环境由适配边界准备，规则只消费显式输入 | [数据流](data-pipeline.md) |
-| `pipeline/src/stardew_guide/render/` 及其 `templates/` | 页面模型、结构化投影与 Python 渲染的 HTML 模板 | [数据流](data-pipeline.md) |
-| `pipeline/src/stardew_guide/build/`、`pipeline/src/stardew_guide/build/handbook_payload.py` | 生产输入声明、片段组合和交付；不改变领域规则 | [明文手册](plaintext-handbook.md) |
+| `pipeline/build/stages/` 及包内适配 | 现役生成阶段与职责明确的包内适配；只按真实消费者保留 | [迁移映射](migration.md) |
+| `pipeline/data/`、`domain/` | 来源适配、明确事实与纯规则；文件和环境由适配边界准备，规则只消费显式输入 | [数据流](data-pipeline.md) |
+| `pipeline/render/` 及其 `templates/` | 页面模型、结构化投影与 Python 渲染的 HTML 模板 | [数据流](data-pipeline.md) |
+| `pipeline/build/`、`pipeline/build/handbook_payload.py` | 生产输入声明、片段组合和交付；不改变领域规则 | [明文手册](plaintext-handbook.md) |
 | `web/pc/{contracts,features,ui,platform,shell}/` | PC 数据合同、应用、状态、视图、公共控件及外壳。PC 筛选／规划分组与列设置资源由 presentation.js 和 presentation.css 提供 | [PC 运行时](pc-runtime.md) |
 | `web/core/` | 纯领域合同、查询与跨端计算，包含 TypeScript 和 JavaScript 模块 | [共享边界](README.md#两条交付链与共享边界) |
 | `web/mobile/` | 独立 React／TypeScript／Taro 工程；页面、状态和平台 I/O 由手机端拥有 | [手机开发](../development/mobile.md) |
@@ -39,7 +39,7 @@
 
 生产来源按稳定 ID 读取，按[公共来源合同](data-pipeline.md#公共来源的归并合同)维护唯一现役内容；版本、目录内容与声明文件以相应 manifest 和实际适配器为准。清单不是可重新分发游戏数据的声明；未纳入 Git 的原始证据仍可能是必要输入。
 
-<!-- docs-sources: ../../pipeline/src/stardew_guide/build/inputs.py -->
+<!-- docs-sources: ../../pipeline/build/inputs.py -->
 
 | 来源，相对 `data_sources/` | 直接读取者或用途 |
 | --- | --- |
@@ -55,9 +55,9 @@
 
 | 事实 | 权威入口与边界 |
 | --- | --- |
-| PC 生产输入、命令入口与资源 | `pipeline/src/stardew_guide/build/inputs.py` 的 `EXECUTION_INPUTS`、`ENTRY_INPUTS` 与 `RESOURCE_FILES`；新增模块必须同批接入导入、实际消费者和检查 |
+| PC 生产输入、命令入口与资源 | `pipeline/build/inputs.py` 的 `EXECUTION_INPUTS`、`ENTRY_INPUTS` 与 `RESOURCE_FILES`；新增模块必须同批接入导入、实际消费者和检查 |
 | 构建阶段及数据装配 | [数据流](data-pipeline.md)与实际 `tools/build_unified.py`；只复制显式生产输入，不递归带入 tests／tools 或旧报告 |
-| 共享核心与手机产物 | `tools/build_core.cjs`、`tools/export_mobile.py`、`tools/mobile.mjs`；输出职责见[目录说明](repository-layout.md) |
+| 共享核心与手机产物 | `tools/build_pc_runtime.cjs`、`tools/export_mobile.py`、`tools/mobile.mjs`；输出职责见[目录说明](repository-layout.md) |
 | 数据 schema、存储键与公开接口 | [架构合同索引](README.md#领域与公共合同索引)中对应所有者；不另维护易漂移的版本矩阵 |
 | 当前正式产物、接受输入与发布 | [项目状态](../status.md)指向实际回执、保留输入及独立 review；历史输出字节不作为当前事实 |
 | 发布前功能对照 | 根 `index.html`、`.build/pc/current/` 内同一正式版本的完整场景资料包及报告。候选来自 `.build/pc/tmp/`；替换前完成对照，检验结论与版本身份归回执。 |

@@ -12,7 +12,6 @@ import {
   CatalogueLoading,
   CookingCard,
   CookingSearch,
-  useCookingCatalogue,
 } from "../../../features/cooking/common";
 import {
   CookingAcquisition,
@@ -35,6 +34,7 @@ import {
 import { DataNotes } from "../../../ui/data-notes";
 import { displayEnglish } from "../../../ui/display-name";
 import { ListContinuation } from "../../../ui/list-continuation";
+import { useCookingCatalogue } from "../../data";
 import { SourceBadge } from "../../../ui/source-badge";
 import styles from "../../../ui/cooking.module.scss";
 import common from "../../../ui/mobile.module.scss";

@@ -16,8 +16,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build import cleanup, delivery, inputs
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build import cleanup, delivery, inputs
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT
@@ -178,7 +178,7 @@ class BuildBoundaries(unittest.TestCase):
         for identity in appearance_ids:
             evidence(identity, appearance_paths[identity.rsplit(".", 1)[1]])
             records[identity]["consumers"] = [
-                "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+                "pipeline.data.combat_rules.trinket_reforge_appearance"
             ]
         collections = {
             "world-access": dict(
@@ -230,7 +230,7 @@ class BuildBoundaries(unittest.TestCase):
         path.write_bytes(value)
 
     def validate(self):
-        from stardew_guide.data.public_evidence import clear_evidence_cache
+        from pipeline.data.public_evidence import clear_evidence_cache
 
         clear_evidence_cache()
         return inputs.validate_inputs(self.code, self.data, self.evidence)
@@ -238,7 +238,7 @@ class BuildBoundaries(unittest.TestCase):
     def test_complete_inputs_and_missing_code(self):
         required = self.validate()
         self.assertIn(str(self.code / inputs.EXECUTION_INPUTS[0]), required)
-        missing = self.code / "pipeline/src/stardew_guide/build/stages/report.py"
+        missing = self.code / "pipeline/build/stages/report.py"
         missing.unlink()
         with self.assertRaises(FileNotFoundError) as caught:
             self.validate()
@@ -352,8 +352,176 @@ class BuildBoundaries(unittest.TestCase):
             )
         self.assertEqual(list((execution.parent / "outputs").iterdir()), [])
 
+    def test_stage_imports_pipeline_from_each_declared_execution_copy(self):
+        from pipeline.build.scenarios import PROFILES, run_stage, scenario_environment
+
+        package = "pipeline/__init__.py"
+        stage = "pipeline/build/stages/analyze.py"
+        declared = (package, stage)
+        for path in declared:
+            self.assertIn(path, inputs.EXECUTION_INPUTS)
+            self.assertIn(path, inputs.MOBILE_EXECUTION_INPUTS)
+        self.write(self.code / package, (WORK / package).read_bytes())
+        probe = """
+import os
+import sys
+from pathlib import Path
+
+import pipeline
+
+work = Path.cwd()
+assert Path(pipeline.__file__).resolve() == work / "pipeline/__init__.py"
+assert Path(__file__).resolve() == work / "pipeline/build/stages/analyze.py"
+assert os.environ["STARDEW_GUIDE_PROFILE"] == sys.argv[1]
+"""
+        self.write(self.code / stage, probe.encode("utf8"))
+
+        for profile in PROFILES:
+            with self.subTest(profile=profile):
+                work = inputs.prepare_execution(
+                    self.base / "execution", profile, self.code, declared
+                )
+                with patch.dict(os.environ, {"PYTHONPATH": str(WORK)}):
+                    environment = scenario_environment(work, profile)
+                python_paths = environment["PYTHONPATH"].split(os.pathsep)
+                self.assertEqual(python_paths[0], str(work))
+                self.assertNotIn(str(WORK), python_paths)
+                with redirect_stdout(io.StringIO()):
+                    record = run_stage(
+                        work,
+                        profile,
+                        "pipeline.build.stages.analyze",
+                        environment,
+                        arguments=(profile,),
+                    )
+                self.assertEqual(record["exitCode"], 0)
+
+    def test_mobile_execution_uses_declared_facts_without_pc_presentation(self):
+        for relative in inputs.MOBILE_INPUTS:
+            self.write(self.code / relative, b"mobile adapter")
+        work = inputs.prepare_execution(
+            self.base / "mobile", "vanilla", self.code, inputs.MOBILE_EXECUTION_INPUTS
+        )
+        files = {
+            path.relative_to(work).as_posix()
+            for path in work.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(files, set(inputs.MOBILE_EXECUTION_INPUTS))
+        self.assertFalse(files.intersection(inputs.RESOURCE_FILES))
+        self.assertFalse(files.intersection(inputs.PC_SCENARIO_INPUTS))
+        self.assertFalse(any(path.startswith("pipeline/render/") for path in files))
+
+    def test_mobile_planning_projections_take_independent_facts_and_explicit_profile(
+        self,
+    ):
+        from pipeline.data.mobile_planning_processing import (
+            project_processing_planning,
+        )
+        from pipeline.data.mobile_planning_waters import project_waters_planning
+
+        sites = {"profile": "modded", "sites": []}
+        ponds = {"snapshot": {"profile": "modded"}, "fish": []}
+        crops = {"profile": "vanilla", "objects": {}, "plants": [], "machines": {}}
+        animals = {"profile": "vanilla", "products": [], "animals": [], "machines": {}}
+
+        waters = project_waters_planning([], sites, ponds, profile="modded")
+        processing = project_processing_planning(crops, animals, profile="vanilla")
+
+        self.assertEqual(
+            waters, {"profile": "modded", "fish": [], "sites": [], "ponds": []}
+        )
+        self.assertEqual(processing["profile"], "vanilla")
+        self.assertEqual(processing["routes"], [])
+        with self.assertRaisesRegex(ValueError, "Mixed profiles in waters"):
+            project_waters_planning(
+                [{"profile": "vanilla"}], sites, ponds, profile="modded"
+            )
+        with self.assertRaisesRegex(ValueError, "Mixed profiles in processing"):
+            project_processing_planning(crops, animals, profile="modded")
+
+    def test_borrowed_mobile_facts_are_checked_before_execution_or_projection(self):
+        from pipeline.build import mobile_export
+        from pipeline.data import guide_context
+
+        source = dict(
+            sourceId="public-data",
+            gameVersion="1.6.15.24356",
+            capturedAt="2026-10-02T12:24:02+08:00",
+        )
+        cooking_source = dict(
+            id="public-data",
+            gameVersion="1.6.15 build 24356",
+            capturedAt="2026-10-17T19:01:18+00:00",
+        )
+        borrowed = self.base / "scenarios"
+        current = self.code / ".build/mobile/inputs/current"
+        catalogue = {
+            "profiles": {
+                profile: {"profile": profile, "provenance": source}
+                for profile in ("vanilla", "modded")
+            }
+        }
+        catalogue_path = current / "data/catalogue.json"
+        self.write(catalogue_path, json.dumps(catalogue).encode())
+        vanilla = borrowed / "vanilla/work"
+        self.write(
+            vanilla / "results.json",
+            json.dumps(
+                dict(profile="vanilla", provenance=dict(source, profile="vanilla"))
+            ).encode(),
+        )
+        self.write(
+            vanilla / "cooking-data.json",
+            json.dumps(
+                dict(
+                    profile="vanilla", source=dict(cooking_source, scenarioId="vanilla")
+                )
+            ).encode(),
+        )
+        planting = vanilla / "planting-facts.json"
+        root_args = ["--scenario-data-root", str(borrowed)]
+
+        with (
+            patch.object(guide_context, "manifest", return_value=source) as manifest,
+            patch.object(inputs, "validate_scenario_inputs"),
+            patch.object(inputs, "validate_mobile_inputs"),
+            patch.object(mobile_export.MobileInputDelivery, "icon_catalogue"),
+            patch.object(mobile_export, "run_worker") as run_worker,
+            patch.object(mobile_export, "export_planning") as export_planning,
+        ):
+            with self.assertRaises(FileNotFoundError) as caught:
+                mobile_export.main(self.code, root_args)
+            self.assertEqual(Path(caught.exception.filename), planting)
+
+            self.write(planting, b"{broken")
+            with self.assertRaisesRegex(
+                ValueError, "Invalid scenario fact JSON: .*planting-facts.json"
+            ):
+                mobile_export.main(self.code, ["--planning-only", *root_args])
+
+            self.write(
+                vanilla / "cooking-data.json",
+                json.dumps(
+                    dict(
+                        profile="vanilla",
+                        source=dict(cooking_source, id="other", scenarioId="vanilla"),
+                    )
+                ).encode(),
+            )
+            with self.assertRaisesRegex(
+                ValueError, "Wrong source identity .*cooking-data.json"
+            ):
+                mobile_export.main(self.code, ["--planning-only", *root_args])
+
+        run_worker.assert_not_called()
+        export_planning.assert_not_called()
+        manifest.assert_called_once()
+        self.assertFalse((current.parent / "tmp").exists())
+        self.assertEqual(json.loads(catalogue_path.read_text("utf8")), catalogue)
+
     def test_assembly_reuses_exact_generation_inputs_with_current_shell_only(self):
-        from stardew_guide.build.unified import require_generation_inputs
+        from pipeline.build.unified import require_generation_inputs
 
         execution = inputs.prepare_execution(
             self.base / "execution", "vanilla", self.code
@@ -373,7 +541,7 @@ class BuildBoundaries(unittest.TestCase):
             require_generation_inputs(execution, self.code)
 
     def test_html_templates_have_one_declared_source(self):
-        prefix = Path("pipeline/src/stardew_guide/render/templates")
+        prefix = Path("pipeline/render/templates")
         declared = {
             relative
             for relative in inputs.EXECUTION_INPUTS
@@ -402,11 +570,7 @@ class BuildBoundaries(unittest.TestCase):
         with self.assertRaisesRegex(FileExistsError, "must be empty"):
             inputs.prepare_execution(self.base / "execution", "vanilla", self.code)
         self.assertEqual(stale.read_bytes(), b"old result")
-        self.assertFalse(
-            (
-                stale.parent / "pipeline/src/stardew_guide/build/stages/report.py"
-            ).exists()
-        )
+        self.assertFalse((stale.parent / "pipeline/build/stages/report.py").exists())
 
     def test_invalid_execution_name(self):
         for name in ("../escape", "vanilla/child", ""):
@@ -617,7 +781,7 @@ class BuildBoundaries(unittest.TestCase):
         self.assertEqual((staged / report).read_bytes(), b"changed report")
 
     def test_unified_reports_are_read_from_work_and_excluded_from_publication(self):
-        from stardew_guide.build.unified import (
+        from pipeline.build.unified import (
             PROFILES,
             output_bytes,
             read_work_reports,
@@ -638,7 +802,7 @@ class BuildBoundaries(unittest.TestCase):
         )
 
     def test_assembly_preserves_only_matching_formal_acceptance(self):
-        from stardew_guide.build.unified import preserved_formal_receipt
+        from pipeline.build.unified import preserved_formal_receipt
 
         formal = self.base / inputs.PC_FORMAL_ROOT
         index = self.base / "index.html"
@@ -661,7 +825,7 @@ class BuildBoundaries(unittest.TestCase):
         self.assertFalse(preserved_formal_receipt(receipt, index, b"formal"))
 
     def test_report_link_uses_the_final_work_tree_location(self):
-        from stardew_guide.build.unified import scenario_environment
+        from pipeline.build.scenarios import scenario_environment
 
         temporary = self.base / ".build/pc/tmp/formal-case/build/vanilla/work"
         formal = self.base / ".build/pc/current/vanilla/outputs"
@@ -676,7 +840,7 @@ class BuildBoundaries(unittest.TestCase):
         )
 
     def test_fish_report_leaves_only_its_temporary_scenario_reports(self):
-        from stardew_guide.build import fish_report
+        from pipeline.build import fish_report
 
         def prepare(build, profile, _):
             work = build / profile / "work"
@@ -695,7 +859,7 @@ class BuildBoundaries(unittest.TestCase):
 
         with (
             patch.object(fish_report, "ROOT", self.base),
-            patch.object(fish_report, "validate_sources"),
+            patch.object(fish_report, "prepare_pc_sources"),
             patch.object(fish_report, "prepare_execution", side_effect=prepare),
             patch.object(fish_report, "run_stage", side_effect=run_stage),
             redirect_stdout(io.StringIO()),
@@ -899,7 +1063,7 @@ class BuildBoundaries(unittest.TestCase):
         self.assertFalse((self.base / "invalid-output").exists())
 
     def test_runner_failure_identifies_scene_stage_and_failure_output(self):
-        builder = importlib.import_module("stardew_guide.build.unified")
+        builder = importlib.import_module("pipeline.build.unified")
         calls = []
 
         def runner(command, **options):
@@ -912,21 +1076,21 @@ class BuildBoundaries(unittest.TestCase):
             builder.run_stage(
                 execution,
                 "vanilla",
-                "stardew_guide.build.stages.report",
+                "pipeline.build.stages.report",
                 environment,
                 runner=runner,
             )
         self.assertIn(
-            "Scenario vanilla failed at stardew_guide.build.stages.report",
+            "Scenario vanilla failed at pipeline.build.stages.report",
             str(caught.exception),
         )
         self.assertIn("stage details", str(caught.exception))
         self.assertEqual(caught.exception.stage_result["profile"], "vanilla")
         self.assertEqual(
-            caught.exception.stage_result["stage"], "stardew_guide.build.stages.report"
+            caught.exception.stage_result["stage"], "pipeline.build.stages.report"
         )
         self.assertEqual(caught.exception.stage_result["exitCode"], 9)
-        self.assertEqual(calls[0][0][-1], "stardew_guide.build.stages.report")
+        self.assertEqual(calls[0][0][-1], "pipeline.build.stages.report")
         self.assertEqual(calls[0][1]["cwd"], execution)
         self.assertEqual(calls[0][1]["env"], environment)
 

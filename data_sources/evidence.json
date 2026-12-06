@@ -13,7 +13,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/processing_equipment.py"
+        "pipeline/data/processing_equipment.py"
       ],
       "purpose": "磨坊转换规则与建筑生产条件",
       "path": "semantics/game/Building.cs"
@@ -28,9 +28,9 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/processing_equipment.py",
-        "pipeline/src/stardew_guide/data/item_details.py",
-        "pipeline/src/stardew_guide/data/mobile_devices.py"
+        "pipeline/data/processing_equipment.py",
+        "pipeline/data/item_details.py",
+        "pipeline/data/mobile_devices.py"
       ],
       "purpose": "动物产物陈酿、品质及OutputCask规则；手机设备熟成触发与品质说明",
       "path": "semantics/game/Cask.cs"
@@ -71,8 +71,8 @@
       },
       "usage": "manual-rule-reference",
       "consumers": [
-        "pipeline/src/stardew_guide/render/cooking_model.py",
-        "pipeline/src/stardew_guide/data/mobile_animals.py"
+        "pipeline/data/cooking_catalogue.py",
+        "pipeline/data/mobile_animals.py"
       ],
       "purpose": "动物产物、品质与金色动物饼干排除规则",
       "path": "semantics/game/FarmAnimal.cs"
@@ -113,13 +113,13 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "stardew_guide.render.cooking_model.scene_object_metadata",
+        "pipeline.data.cooking_catalogue.scene_object_metadata",
         "tests/model/test_cooking_catalogue.py::CookingCatalogueTests.test_scene_objects_preserve_native_set_and_known_interactions",
-        "pipeline/src/stardew_guide/data/item_details.py",
-        "pipeline/src/stardew_guide/data/fishing_access.py",
-        "pipeline/src/stardew_guide/data/mobile_equipment.py",
-        "pipeline/src/stardew_guide/render/cooking_model.py",
-        "pipeline/src/stardew_guide/data/mobile_forage.py"
+        "pipeline/data/item_details.py",
+        "pipeline/data/fishing_access.py",
+        "pipeline/data/mobile_equipment.py",
+        "pipeline/data/cooking_catalogue.py",
+        "pipeline/data/mobile_forage.py"
       ],
       "purpose": "钓点候选、季节天气、位置条件及手机饰品的暴击加速和镇长地窖怪物来源",
       "path": "semantics/game/GameLocation.cs"
@@ -134,7 +134,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "农业学家与肥料的float32生长阶段规则",
       "path": "semantics/game/HoeDirt.cs"
@@ -175,8 +175,8 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py",
-        "pipeline/src/stardew_guide/data/mobile_equipment.py"
+        "pipeline/data/item_details.py",
+        "pipeline/data/mobile_equipment.py"
       ],
       "purpose": "矿井特殊鱼类的层数与钓取条件、骷髅洞穴宝箱调用奖励池，以及重新混合矿井第90层宝箱武器候选与领取条件",
       "path": "semantics/game/MineShaft.cs"
@@ -192,8 +192,8 @@
       "usage": "runtime-verification",
       "consumers": [
         "tests/model/test_cooking_rules.py::CookingRulesTests.test_native_flavored_evidence",
-        "pipeline/src/stardew_guide/render/cooking_model.py",
-        "pipeline/src/stardew_guide/data/mobile_artisan.py"
+        "pipeline/data/cooking_catalogue.py",
+        "pipeline/data/mobile_artisan.py"
       ],
       "purpose": "物品类别与HasExplicitCategory语义；CreateFlavored*原生售价、食用值及品质构造的纯规则核对，由定点测试经公开证据适配读取，不作为构建时执行源码。",
       "path": "semantics/game/ObjectDataDefinition.cs"
@@ -260,7 +260,7 @@
       },
       "usage": "manual-rule-reference",
       "consumers": [
-        "pipeline/src/stardew_guide/data/mobile_artisan.py"
+        "pipeline/data/mobile_artisan.py"
       ],
       "purpose": "加工投入、数量、时间和产物判定",
       "path": "semantics/game/MachineDataUtility.cs"
@@ -275,23 +275,23 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/processing_special_acquisition.py",
-        "pipeline/src/stardew_guide/data/processing_mod_acquisition.py",
-        "pipeline/src/stardew_guide/data/transition_special_acquisition.py",
-        "stardew_guide.data.combat_rules.trinket_reforge_facts",
+        "pipeline/data/processing_special_acquisition.py",
+        "pipeline/data/processing_mod_acquisition.py",
+        "pipeline/data/transition_special_acquisition.py",
+        "pipeline.data.combat_rules.trinket_reforge_facts",
         "tests/model/test_cooking_rules.py::CookingRulesTests.test_native_flavored_evidence",
-        "pipeline/src/stardew_guide/data/device_acquisition.py",
-        "stardew_guide.render.cooking_model.scene_object_metadata",
-        "stardew_guide.render.cooking_model.build_catalogue",
+        "pipeline/data/device_acquisition.py",
+        "pipeline.data.cooking_catalogue.scene_object_metadata",
+        "pipeline.data.cooking_catalogue.build_catalogue",
         "tests/model/test_cooking_catalogue.py::CookingCatalogueTests.test_scene_objects_preserve_native_set_and_known_interactions",
-        "pipeline/src/stardew_guide/data/processing_equipment.py",
-        "pipeline/src/stardew_guide/data/item_details.py",
-        "pipeline/src/stardew_guide/render/cooking_model.py",
-        "pipeline/src/stardew_guide/data/mobile_animals.py",
-        "pipeline/src/stardew_guide/data/mobile_artisan.py",
-        "pipeline/src/stardew_guide/data/mobile_forage.py",
-        "pipeline/src/stardew_guide/data/price_events.py",
-        "pipeline/src/stardew_guide/data/mobile_devices.py"
+        "pipeline/data/processing_equipment.py",
+        "pipeline/data/item_details.py",
+        "pipeline/data/cooking_catalogue.py",
+        "pipeline/data/mobile_animals.py",
+        "pipeline/data/mobile_artisan.py",
+        "pipeline/data/mobile_forage.py",
+        "pipeline/data/price_events.py",
+        "pipeline/data/mobile_devices.py"
       ],
       "purpose": "普通对象、种子茶苗材料和实例属性核实；GetObjectDisplayName的原生风味名称与食用恢复规则由定点测试核对；设备原生神像、分解机等OutputMethod完整产出规则，及蘑菇树桩过夜降雨计时。",
       "path": "semantics/game/Object.cs"
@@ -306,12 +306,12 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/processing_special_acquisition.py",
-        "pipeline/src/stardew_guide/data/processing_equipment.py",
-        "pipeline/src/stardew_guide/data/item_details.py",
-        "pipeline/src/stardew_guide/data/mobile_artisan.py",
-        "pipeline/src/stardew_guide/data/mobile_equipment.py",
-        "pipeline/src/stardew_guide/data/mobile_devices.py"
+        "pipeline/data/processing_special_acquisition.py",
+        "pipeline/data/processing_equipment.py",
+        "pipeline/data/item_details.py",
+        "pipeline/data/mobile_artisan.py",
+        "pipeline/data/mobile_equipment.py",
+        "pipeline/data/mobile_devices.py"
       ],
       "purpose": "浣熊种子季节与种子点份数校验，普通／金色谜之盒装备奖励池的候选及前置条件，以及蘑菇树桩过夜计时。",
       "path": "semantics/game/Utility.cs"
@@ -326,7 +326,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "钓鱼基础品质、完美捕获与鱼饵份数",
       "path": "semantics/game/BobberBar.cs"
@@ -341,7 +341,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "钓竿、浮漂、品质和渔获规则",
       "path": "semantics/game/FishingRod.cs"
@@ -386,7 +386,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "已收录火山矿点的典型生成区域与原生节点身份；不枚举全量概率",
       "path": "semantics/game/VolcanoResourceGeneration.cs"
@@ -401,7 +401,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "已收录姜岛资源节点生成5成员与贝啼任务交付IslandWest.checkAction 1成员",
       "path": "semantics/game/IslandResourceGeneration.cs"
@@ -416,7 +416,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "春17金币罐生成与春18移除的Forest.DayUpdate窄证据",
       "path": "semantics/game/ForestGoldPot.cs"
@@ -431,7 +431,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "已收录任务道具的NPC收取、交换及解锁语境；原生O71与P71身份分开",
       "path": "semantics/game/NpcItemExchange.cs"
@@ -446,7 +446,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "黄金浮漂当日挑战的生成、交付任务与30枚三花蛋奖励，不做永久样式推测",
       "path": "semantics/game/DesertFestivalFishingQuest.cs"
@@ -461,7 +461,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "已收录事件物品742的原生海滩剧情关联与addObject展示命令语义",
       "path": "semantics/game/Event.ItemContext.cs"
@@ -476,8 +476,8 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/device_acquisition.py",
-        "pipeline/src/stardew_guide/data/mobile_equipment.py",
+        "pipeline/data/device_acquisition.py",
+        "pipeline/data/mobile_equipment.py",
         "web/core/domains/professions/catalogue.ts",
         "tests/model/test_device_recipe_evidence.py"
       ],
@@ -493,7 +493,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/pig_planning.py",
+        "pipeline/data/pig_planning.py",
         "tests/model/test_pig_planning.py"
       ],
       "purpose": "Native source evidence for pig-planning.native.methods"
@@ -510,8 +510,8 @@
         "kind": "game"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/mobile_equipment.py",
-        "pipeline/src/stardew_guide/domain/combat/equipment_values.py",
+        "pipeline/data/mobile_equipment.py",
+        "pipeline/domain/combat/equipment_values.py",
         "tools/sources/collect_mobile_equipment_icons.py"
       ],
       "purpose": "Native base equipment level, sale, tooltip display, item sprite rectangles and trinket behavior",
@@ -531,7 +531,7 @@
         "kind": "mod"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/mobile_forage_sources.py"
+        "pipeline/data/mobile_forage_sources.py"
       ],
       "purpose": "Prove ordinary forage pickup capability, IsSpawnedObject and config pickup rejection",
       "path": "semantics/forage.json",
@@ -540,7 +540,7 @@
     },
     "plants.native": {
       "consumers": [
-        "pipeline/src/stardew_guide/data/mobile_plants.py",
+        "pipeline/data/mobile_plants.py",
         "tools/sources/collect_mobile_plants_icons.py"
       ],
       "scope": "Native Data/WildTrees plus five separately declared complete authored additions; not a merged runtime or arbitrary CP replay",
@@ -566,8 +566,8 @@
         "kind": "game"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/domain/crops/harvest.py",
-        "pipeline/src/stardew_guide/data/mobile_crops.py"
+        "pipeline/domain/crops/harvest.py",
+        "pipeline/data/mobile_crops.py"
       ],
       "purpose": "Manual ordinary-crop farming experience, native scythe branch and sunflower seed transformation",
       "path": "semantics/crop-harvest.json",
@@ -596,7 +596,7 @@
       },
       "usage": "manual-rule-reference",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "Native source evidence for asset.game:Data/SpecialOrders"
     },
@@ -610,7 +610,7 @@
       },
       "usage": "manual-rule-reference",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "Native source evidence for asset.game:Strings/SpecialOrderStrings.zh-CN"
     },
@@ -625,7 +625,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/device_acquisition.py"
+        "pipeline/data/device_acquisition.py"
       ]
     },
     "asset.game:Data/Events/Town": {
@@ -639,7 +639,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/device_acquisition.py"
+        "pipeline/data/device_acquisition.py"
       ]
     },
     "asset.game:Data/Events/Farm": {
@@ -653,7 +653,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/device_acquisition.py"
+        "pipeline/data/device_acquisition.py"
       ]
     },
     "asset.game:Strings/Locations": {
@@ -667,7 +667,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/device_acquisition.py"
+        "pipeline/data/device_acquisition.py"
       ]
     },
     "asset.game:Data/Events/Sunroom": {
@@ -678,7 +678,7 @@
         "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\Events\\Sunroom.xnb"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "assets/game/Data_Events_Sunroom.json",
       "format": "json",
@@ -693,7 +693,7 @@
         "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Data\\mail.xnb"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "assets/game/Data_mail.json",
       "format": "json",
@@ -710,7 +710,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/mods/SnS_DruidicsSkill.cs",
       "format": "csharp-source",
@@ -725,7 +725,7 @@
         "capturedFrom": "outputs\\woody-IslandNorth.cs"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/game/IslandNorth.cs",
       "format": "csharp-source",
@@ -742,7 +742,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/mods/SVE_ActionProperties.cs",
       "format": "csharp-source",
@@ -759,7 +759,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/mods/ES_FruitTreePatches.cs",
       "format": "csharp-source",
@@ -776,7 +776,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "locations/BF_GunnarShop.tmx",
       "format": "tmx",
@@ -793,7 +793,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "locations/ES_Orchard.tmx",
       "format": "tmx",
@@ -810,7 +810,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "locations/ES_GoldenApple.tmx",
       "format": "tmx",
@@ -825,7 +825,7 @@
         "capturedFrom": "work\\decompiled\\GameLocation.cs"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/game/SunroomDoor.cs",
       "format": "csharp-source",
@@ -842,7 +842,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "locations/RSV_Gathering.tmx",
       "format": "tmx",
@@ -857,7 +857,7 @@
         "capturedFrom": "outputs\\woody-GameFruitTree.cs"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/game/FruitTree.cs",
       "format": "csharp-source",
@@ -872,7 +872,7 @@
         "capturedFrom": "outputs\\woody-GameAxe.cs"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/game/Axe.cs",
       "format": "csharp-source",
@@ -889,7 +889,7 @@
         "moduleVersion": null
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/mods/TMXTile.cs",
       "format": "csharp-source",
@@ -904,7 +904,7 @@
         "capturedFrom": "work\\decompiled\\GameLocation.cs"
       },
       "consumers": [
-        "pipeline/src/stardew_guide/data/woody_acquisition.py"
+        "pipeline/data/woody_acquisition.py"
       ],
       "path": "semantics/game/TilePropertyLookup.cs",
       "format": "csharp-source",
@@ -952,7 +952,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "combat_rules.player_information_fields native access routes; extracted full Warp/Doors and placed Action/TouchAction only"
+        "world_access.location_entry_fields native access routes; extracted full Warp/Doors and placed Action/TouchAction only"
       ],
       "purpose": "Native source evidence for combat.player.maps"
     },
@@ -967,7 +967,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "combat_rules.player_information_fields authored exact event/door/portal changes"
+        "world_access.location_entry_fields authored exact event/door/portal changes"
       ],
       "purpose": "Native source evidence for combat.player.patches"
     },
@@ -982,7 +982,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+        "pipeline.data.combat_rules.trinket_reforge_appearance"
       ],
       "purpose": "Native source evidence for combat.trinket-appearance.frog-draw"
     },
@@ -997,7 +997,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+        "pipeline.data.combat_rules.trinket_reforge_appearance"
       ],
       "purpose": "Native source evidence for combat.trinket-appearance.prismatic"
     },
@@ -1012,7 +1012,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "stardew_guide.data.combat_rules.trinket_reforge_appearance"
+        "pipeline.data.combat_rules.trinket_reforge_appearance"
       ],
       "purpose": "Native source evidence for combat.trinket-appearance.texture"
     },
@@ -1028,7 +1028,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/fishing_access.py"
+        "pipeline/data/fishing_access.py"
       ],
       "purpose": "Native source evidence for detail.content.map-connections"
     },
@@ -1044,7 +1044,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/fishing_access.py"
+        "pipeline/data/fishing_access.py"
       ],
       "purpose": "Native source evidence for detail.content.native-location-access"
     },
@@ -1060,7 +1060,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/fishing_access.py"
+        "pipeline/data/fishing_access.py"
       ],
       "purpose": "Native source evidence for detail.content.sns-pocket-dimension"
     },
@@ -1076,7 +1076,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "Native source evidence for detail.content.vanilla-item-exchange-dialogue"
     },
@@ -1092,14 +1092,14 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "Native source evidence for detail.content.vanilla-event-item-context"
     },
     "pig-planning.vanilla.weather-assets": {
       "format": "json-native-field-projection",
       "consumers": [
-        "pipeline/src/stardew_guide/data/pig_planning.py",
+        "pipeline/data/pig_planning.py",
         "tests/model/test_pig_planning.py"
       ],
       "purpose": "Default weather rules and native festival calendar used by the reference model",
@@ -1113,7 +1113,7 @@
     },
     "trinket.localization": {
       "consumers": [
-        "pipeline/src/stardew_guide/data/mobile_equipment.py"
+        "pipeline/data/mobile_equipment.py"
       ],
       "path": "localization/trinkets.en.json",
       "format": "json",
@@ -1135,7 +1135,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
     },
@@ -1149,7 +1149,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
     },
@@ -1163,7 +1163,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
     },
@@ -1177,7 +1177,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
     },
@@ -1191,7 +1191,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Independent cooking identity, recovery, timing, ordering, regeneration and flavor rule evidence"
     },
@@ -1205,7 +1205,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/cooking_sources.py"
+        "pipeline/data/cooking_sources.py"
       ],
       "purpose": "Current normal/gold cooking rows: one Qi seasoning per cooking action and native output quality provenance"
     },
@@ -1221,7 +1221,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_context.py"
       ],
       "purpose": "Native source evidence for detail.content.vanilla-quests"
     },
@@ -1237,7 +1237,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_context.py"
       ],
       "purpose": "Native source evidence for detail.content.vanilla-quests.zh-CN"
     },
@@ -1253,7 +1253,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/item_details.py"
+        "pipeline/data/item_details.py"
       ],
       "purpose": "Native source evidence for detail.content.vanilla-special-order-strings"
     },
@@ -1269,7 +1269,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/combat_rules.py"
+        "pipeline/data/combat_rules.py"
       ],
       "purpose": "Position confirmation, cancellation and experience multiplier for native positioned spells",
       "captures": [
@@ -1297,7 +1297,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/combat_rules.py"
+        "pipeline/data/combat_rules.py"
       ],
       "purpose": "Native custom-skill book experience and Book Of Stars visibility requirement",
       "captures": [
@@ -1324,7 +1324,7 @@
       },
       "usage": "runtime-verification",
       "consumers": [
-        "pipeline/src/stardew_guide/data/fishing_access.py"
+        "pipeline/data/fishing_access.py"
       ],
       "purpose": "姜岛东南部水域和海盗湾由原生度假村施工开启的进入条件",
       "captures": [

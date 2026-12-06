@@ -14,7 +14,7 @@
     {
       "id": "combat.equipment.framework:Pathoschild.ContentPatcher",
       "path": "facts/equipment/raw/frameworks/Pathoschild.ContentPatcher.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.9.1",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\ContentPatcher\\manifest.json",
@@ -23,7 +23,7 @@
     {
       "id": "combat.equipment.framework:spacechase0.SpaceCore",
       "path": "facts/equipment/raw/frameworks/spacechase0.SpaceCore.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.28.4",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\SpaceCore\\manifest.json",
@@ -32,7 +32,7 @@
     {
       "id": "combat.equipment.framework:mistyspring.ItemExtensions",
       "path": "facts/equipment/raw/frameworks/mistyspring.ItemExtensions.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.16.0",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\ItemExtensions\\manifest.json",
@@ -41,7 +41,7 @@
     {
       "id": "combat.equipment.framework:PeacefulEnd.CustomCompanions",
       "path": "facts/equipment/raw/frameworks/PeacefulEnd.CustomCompanions.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "5.1.0",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\CustomCompanions\\manifest.json",
@@ -50,7 +50,7 @@
     {
       "id": "combat.equipment.framework:KCC.SnS",
       "path": "facts/equipment/raw/frameworks/KCC.SnS.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[SMAPI] Sword & Sorcery\\manifest.json",
@@ -59,7 +59,7 @@
     {
       "id": "combat.equipment.framework:Rafseazz.RidgesideVillage",
       "path": "facts/equipment/raw/frameworks/Rafseazz.RidgesideVillage.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\RidgesideVillage\\manifest.json",
@@ -68,7 +68,7 @@
     {
       "id": "combat.equipment.framework:Rafseazz.RSVCC",
       "path": "facts/equipment/raw/frameworks/Rafseazz.RSVCC.manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual installed manifest; assembly identity version recorded separately.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CC] Ridgeside Village\\manifest.json",
@@ -76,7 +76,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Weapons",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Weapons.json",
@@ -88,7 +88,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Boots",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Boots.json",
@@ -100,7 +100,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Trinkets",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Trinkets.json",
@@ -112,7 +112,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Objects",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Objects.json",
@@ -124,7 +124,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Buffs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Buffs.json",
@@ -136,7 +136,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Shops",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Shops.json",
@@ -148,7 +148,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/CraftingRecipes",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_CraftingRecipes.json",
@@ -160,7 +160,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Hats",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Hats.json",
@@ -172,7 +172,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Shirts",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Shirts.json",
@@ -184,7 +184,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Pants",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Pants.json",
@@ -196,7 +196,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Tools",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Tools.json",
@@ -208,7 +208,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/BigCraftables",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_BigCraftables.json",
@@ -220,7 +220,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Mannequins",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Data_Mannequins.json",
@@ -232,7 +232,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/Weapons.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_Weapons.zh-CN.json",
@@ -244,7 +244,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/Objects.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_Objects.zh-CN.json",
@@ -256,7 +256,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/1_6_Strings.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_1_6_Strings.zh-CN.json",
@@ -268,7 +268,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/StringsFromCSFiles.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_StringsFromCSFiles.zh-CN.json",
@@ -280,7 +280,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/UI.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_UI.zh-CN.json",
@@ -292,7 +292,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/EnchantmentNames.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Strings_EnchantmentNames.zh-CN.json",
@@ -304,7 +304,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/Shirts.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Strings_Shirts.zh-CN.json",
@@ -316,7 +316,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/Pants.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Strings_Pants.zh-CN.json",
@@ -328,7 +328,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/Tools.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Strings_Tools.zh-CN.json",
@@ -340,7 +340,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Strings/BigCraftables.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Strings_BigCraftables.zh-CN.json",
@@ -352,7 +352,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Boots.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla\\Data_Boots.zh-CN.json",
@@ -364,7 +364,7 @@
     },
     {
       "id": "combat.equipment.vanilla:Data/Hats.zh-CN",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified game content, zh-CN explicitly requested where localized.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\vanilla-extra\\Data_Hats.zh-CN.json",
@@ -376,7 +376,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Weapons",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Weapons.json",
@@ -388,7 +388,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Boots",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Boots.json",
@@ -400,7 +400,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Trinkets",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Trinkets.json",
@@ -412,7 +412,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Objects",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Objects.json",
@@ -424,7 +424,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Buffs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Buffs.json",
@@ -436,7 +436,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/Shops",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_Shops.json",
@@ -448,7 +448,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/CraftingRecipes",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_CraftingRecipes.json",
@@ -460,7 +460,7 @@
     },
     {
       "id": "combat.equipment.runtime:Data/BigCraftables",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Data_BigCraftables.json",
@@ -472,7 +472,7 @@
     },
     {
       "id": "combat.equipment.runtime:spacechase0.SpaceCore/WearableData",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\spacechase0.SpaceCore_WearableData.json",
@@ -484,7 +484,7 @@
     },
     {
       "id": "combat.equipment.runtime:spacechase0.SpaceCore/ObjectExtensionData",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "User CP runtime export; this record validates one loaded context, not all reader progress.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\spacechase0.SpaceCore_ObjectExtensionData.json",
@@ -496,7 +496,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/Weapons",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_Weapons.json",
@@ -508,7 +508,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/Objects",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_Objects.json",
@@ -520,7 +520,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/1_6_Strings",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_1_6_Strings.json",
@@ -532,7 +532,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/StringsFromCSFiles",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_StringsFromCSFiles.json",
@@ -544,7 +544,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/UI",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_UI.json",
@@ -556,7 +556,7 @@
     },
     {
       "id": "combat.equipment.runtime:Strings/EnchantmentNames",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current exported Chinese display strings.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\patch export\\Strings_EnchantmentNames.json",
@@ -569,7 +569,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Items/BigCraftables.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Items/BigCraftables.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Items\\BigCraftables.json",
@@ -578,7 +578,7 @@
     {
       "id": "combat.equipment.author:SVE:code/items/Boots.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Items/Boots.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Items\\Boots.json",
@@ -587,7 +587,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Items/Machines.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Items/Machines.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Items\\Machines.json",
@@ -596,7 +596,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Items/Objects.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Items/Objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Items\\Objects.json",
@@ -605,7 +605,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Items/Weapons.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Items/Weapons.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Items\\Weapons.json",
@@ -614,7 +614,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/apples.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Apples.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Apples.json",
@@ -623,7 +623,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/Lance.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Lance.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Lance.json",
@@ -632,7 +632,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/magnus.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Magnus.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Magnus.json",
@@ -641,7 +641,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/marnie.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Marnie.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Marnie.json",
@@ -650,7 +650,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/morgan.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Morgan.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Morgan.json",
@@ -659,7 +659,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/Morris.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Morris.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Morris.json",
@@ -668,7 +668,7 @@
     {
       "id": "combat.equipment.author:SVE:code/npcs/sophia.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/NPCs/Sophia.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\NPCs\\Sophia.json",
@@ -677,7 +677,7 @@
     {
       "id": "combat.equipment.author:SVE:code/OtherEvents/EnchantedGrove.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/OtherEvents/EnchantedGrove.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\OtherEvents\\EnchantedGrove.json",
@@ -686,7 +686,7 @@
     {
       "id": "combat.equipment.author:SVE:code/OtherEvents/SpecialOrder.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/OtherEvents/SpecialOrder.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\OtherEvents\\SpecialOrder.json",
@@ -695,7 +695,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/AdventurerLedger.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/AdventurerLedger.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\AdventurerLedger.json",
@@ -704,7 +704,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/AlesiaVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/AlesiaVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\AlesiaVendor.json",
@@ -713,7 +713,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/AuroraLedger.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/AuroraLedger.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\AuroraLedger.json",
@@ -722,7 +722,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/AxelVendor1.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/AxelVendor1.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\AxelVendor1.json",
@@ -731,7 +731,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/AxelVendor2.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/AxelVendor2.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\AxelVendor2.json",
@@ -740,7 +740,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/BearVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/BearVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\BearVendor.json",
@@ -749,7 +749,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/BlueJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/BlueJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\BlueJunimoVendor.json",
@@ -758,7 +758,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/BrooklynVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/BrooklynVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\BrooklynVendor.json",
@@ -767,7 +767,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/CamillaVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/CamillaVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\CamillaVendor.json",
@@ -776,7 +776,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/ChloeVendor1.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/ChloeVendor1.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\ChloeVendor1.json",
@@ -785,7 +785,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/ChloeVendor2.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/ChloeVendor2.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\ChloeVendor2.json",
@@ -794,7 +794,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/ChloeVendor3.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/ChloeVendor3.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\ChloeVendor3.json",
@@ -803,7 +803,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/ChloeVendor4.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/ChloeVendor4.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\ChloeVendor4.json",
@@ -812,7 +812,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/FurnitureCatalogue2.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/FurnitureCatalogue2.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\FurnitureCatalogue2.json",
@@ -821,7 +821,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/GreyJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/GreyJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\GreyJunimoVendor.json",
@@ -830,7 +830,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/HighlandsDwarfShop.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/HighlandsDwarfShop.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\HighlandsDwarfShop.json",
@@ -839,7 +839,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/IsaacVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/IsaacVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\IsaacVendor.json",
@@ -848,7 +848,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/JaceVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/JaceVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\JaceVendor.json",
@@ -857,7 +857,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/LewisLedger.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/LewisLedger.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\LewisLedger.json",
@@ -866,7 +866,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/MorrisLedger.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/MorrisLedger.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\MorrisLedger.json",
@@ -875,7 +875,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/OrangeJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/OrangeJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\OrangeJunimoVendor.json",
@@ -884,7 +884,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/PurpleJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/PurpleJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\PurpleJunimoVendor.json",
@@ -893,7 +893,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/RedJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/RedJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\RedJunimoVendor.json",
@@ -902,7 +902,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/SophiaLedger.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/SophiaLedger.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\SophiaLedger.json",
@@ -911,7 +911,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/YellowJunimoVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/YellowJunimoVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\YellowJunimoVendor.json",
@@ -920,7 +920,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/SVE/ZoeyVendor.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/SVE/ZoeyVendor.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\SVE\\ZoeyVendor.json",
@@ -929,7 +929,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Alex.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Alex.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Alex.json",
@@ -938,7 +938,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/casino.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Casino.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Casino.json",
@@ -947,7 +947,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Clint.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Clint.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Clint.json",
@@ -956,7 +956,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/DesertTrader.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/DesertTrader.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\DesertTrader.json",
@@ -965,7 +965,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Fair.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Fair.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Fair.json",
@@ -974,7 +974,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/FlowerFestival.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/FlowerFestival.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\FlowerFestival.json",
@@ -983,7 +983,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Gus.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Gus.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Gus.json",
@@ -992,7 +992,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/hospital.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Hospital.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Hospital.json",
@@ -1001,7 +1001,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Joja.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Joja.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Joja.json",
@@ -1010,7 +1010,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Krobus.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Krobus.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Krobus.json",
@@ -1019,7 +1019,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Luau.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Luau.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Luau.json",
@@ -1028,7 +1028,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Marlon.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Marlon.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Marlon.json",
@@ -1037,7 +1037,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Pierre.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Pierre.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Pierre.json",
@@ -1046,7 +1046,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Robin.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Robin.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Robin.json",
@@ -1055,7 +1055,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Sandy.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Sandy.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Sandy.json",
@@ -1064,7 +1064,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Suki.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Suki.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Suki.json",
@@ -1073,7 +1073,7 @@
     {
       "id": "combat.equipment.author:SVE:code/Shops/vanilla/Willy.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/code/Shops/vanilla/Willy.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\code\\Shops\\vanilla\\Willy.json",
@@ -1082,7 +1082,7 @@
     {
       "id": "combat.equipment.author:SVE:content.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\content.json",
@@ -1091,7 +1091,7 @@
     {
       "id": "combat.equipment.author:SVE:manifest.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\manifest.json",
@@ -1100,7 +1100,7 @@
     {
       "id": "combat.equipment.author:RSV:content.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\content.json",
@@ -1109,7 +1109,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Extras/VanillaEdits.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Extras/VanillaEdits.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Extras\\VanillaEdits.json",
@@ -1118,7 +1118,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/Boots.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/Boots.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\Boots.json",
@@ -1127,7 +1127,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/FruitTrees.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/FruitTrees.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\FruitTrees.json",
@@ -1136,7 +1136,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/Hats.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/Hats.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\Hats.json",
@@ -1145,7 +1145,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/ObjectContent.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/ObjectContent.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\ObjectContent.json",
@@ -1154,7 +1154,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/Objects.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/Objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\Objects.json",
@@ -1163,7 +1163,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/Shirts.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/Shirts.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\Shirts.json",
@@ -1172,7 +1172,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Objects/Weapons.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Objects/Weapons.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Objects\\Weapons.json",
@@ -1181,7 +1181,7 @@
     {
       "id": "combat.equipment.author:RSV:Data/Shops.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/Data/Shops.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\Data\\Shops.json",
@@ -1190,7 +1190,7 @@
     {
       "id": "combat.equipment.author:RSV:manifest.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\manifest.json",
@@ -1199,7 +1199,7 @@
     {
       "id": "combat.equipment.author:ES:assets/Data/ESObjects.json",
       "path": "assets/mods/East Scarp REMASTERED/East Scarp Core/assets/Data/ESObjects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "3.0.9",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Data\\ESObjects.json",
@@ -1208,7 +1208,7 @@
     {
       "id": "combat.equipment.author:ES:assets/Data/Shops.json",
       "path": "assets/mods/East Scarp REMASTERED/East Scarp Core/assets/Data/Shops.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "3.0.9",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\assets\\Data\\Shops.json",
@@ -1217,7 +1217,7 @@
     {
       "id": "combat.equipment.author:ES:content.json",
       "path": "assets/mods/East Scarp REMASTERED/East Scarp Core/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "3.0.9",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\content.json",
@@ -1226,7 +1226,7 @@
     {
       "id": "combat.equipment.author:ES:manifest.json",
       "path": "assets/mods/East Scarp REMASTERED/East Scarp Core/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "3.0.9",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\manifest.json",
@@ -1235,7 +1235,7 @@
     {
       "id": "combat.equipment.author:SNS:content.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\content.json",
@@ -1244,7 +1244,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Dungeon.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Dungeon.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Dungeon.json",
@@ -1253,7 +1253,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/PlayersHandbook.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/PlayersHandbook.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\PlayersHandbook.json",
@@ -1262,7 +1262,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/Arsenal.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/Arsenal.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Arsenal.json",
@@ -1271,7 +1271,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/Books.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/Books.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Books.json",
@@ -1280,7 +1280,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/CustomFood.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/CustomFood.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\CustomFood.json",
@@ -1289,7 +1289,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/CustomForage.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/CustomForage.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\CustomForage.json",
@@ -1298,7 +1298,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/DruidicCrops.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/DruidicCrops.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\DruidicCrops.json",
@@ -1307,7 +1307,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/Fish.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/Fish.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Fish.json",
@@ -1316,7 +1316,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/Furniture.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/Furniture.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Furniture.json",
@@ -1325,7 +1325,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/GingerFermenter.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/GingerFermenter.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\GingerFermenter.json",
@@ -1334,7 +1334,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/LegendaryWeapons.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/LegendaryWeapons.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\LegendaryWeapons.json",
@@ -1343,7 +1343,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/MagicItems.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/MagicItems.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\MagicItems.json",
@@ -1352,7 +1352,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/VioletMoon_FoodOnly.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/VioletMoon_FoodOnly.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\VioletMoon_FoodOnly.json",
@@ -1361,7 +1361,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Quests & Items/Witchcraft.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Quests & Items/Witchcraft.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Quests & Items\\Witchcraft.json",
@@ -1370,7 +1370,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Shirts.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Shirts.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Shirts.json",
@@ -1379,7 +1379,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/ShopData.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/ShopData.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\ShopData.json",
@@ -1388,7 +1388,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Trinket Tinker/Book.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Trinket Tinker/Book.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Trinket Tinker\\Book.json",
@@ -1397,7 +1397,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Trinket Tinker/Emeritus.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Trinket Tinker/Emeritus.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Trinket Tinker\\Emeritus.json",
@@ -1406,7 +1406,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Trinket Tinker/HectorWolf.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Trinket Tinker/HectorWolf.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Trinket Tinker\\HectorWolf.json",
@@ -1415,7 +1415,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Trinket Tinker/OwlBoy.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Trinket Tinker/OwlBoy.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Trinket Tinker\\OwlBoy.json",
@@ -1424,7 +1424,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Trinket Tinker/TrinketLoads.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Trinket Tinker/TrinketLoads.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Trinket Tinker\\TrinketLoads.json",
@@ -1433,7 +1433,7 @@
     {
       "id": "combat.equipment.author:SNS:manifest.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\manifest.json",
@@ -1442,7 +1442,7 @@
     {
       "id": "combat.equipment.author:BF:content.json",
       "path": "assets/mods/Bear Family Custom NPCs/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\content.json",
@@ -1451,7 +1451,7 @@
     {
       "id": "combat.equipment.author:BF:Data/BigCrafty.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/BigCrafty.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\BigCrafty.json",
@@ -1460,7 +1460,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Crops.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Crops.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Crops.json",
@@ -1469,7 +1469,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Fish.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Fish.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Fish.json",
@@ -1478,7 +1478,7 @@
     {
       "id": "combat.equipment.author:BF:Data/FruitTrees.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/FruitTrees.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\FruitTrees.json",
@@ -1487,7 +1487,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Hats.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Hats.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Hats.json",
@@ -1496,7 +1496,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Objects.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Objects.json",
@@ -1505,7 +1505,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Shirts.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Shirts.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Shirts.json",
@@ -1514,7 +1514,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Shops.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Shops.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Shops.json",
@@ -1523,7 +1523,7 @@
     {
       "id": "combat.equipment.author:BF:Data/TerenIncludes.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/TerenIncludes.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\TerenIncludes.json",
@@ -1532,7 +1532,7 @@
     {
       "id": "combat.equipment.author:BF:Data/Weapons.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/Weapons.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\Weapons.json",
@@ -1541,7 +1541,7 @@
     {
       "id": "combat.equipment.author:BF:Data/WearableBuffs.json",
       "path": "assets/mods/Bear Family Custom NPCs/Data/WearableBuffs.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\WearableBuffs.json",
@@ -1550,7 +1550,7 @@
     {
       "id": "combat.equipment.author:BF:manifest.json",
       "path": "assets/mods/Bear Family Custom NPCs/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\manifest.json",
@@ -1559,7 +1559,7 @@
     {
       "id": "combat.equipment.author:MC:content.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\content.json",
@@ -1568,7 +1568,7 @@
     {
       "id": "combat.equipment.author:MC:data/compat.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/compat.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\compat.json",
@@ -1577,7 +1577,7 @@
     {
       "id": "combat.equipment.author:MC:data/objectcontexttags.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/objectcontexttags.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\objectcontexttags.json",
@@ -1586,7 +1586,7 @@
     {
       "id": "combat.equipment.author:MC:data/objectreplacements.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/objectreplacements.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\objectreplacements.json",
@@ -1595,7 +1595,7 @@
     {
       "id": "combat.equipment.author:MC:data/objects.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\objects.json",
@@ -1604,7 +1604,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_dwarf.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_dwarf.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_dwarf.json",
@@ -1613,7 +1613,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_festivals.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_festivals.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_festivals.json",
@@ -1622,7 +1622,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_islandtrader.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_islandtrader.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_islandtrader.json",
@@ -1631,7 +1631,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_joja.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_joja.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_joja.json",
@@ -1640,7 +1640,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_marnie.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_marnie.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_marnie.json",
@@ -1649,7 +1649,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_oasis.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_oasis.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_oasis.json",
@@ -1658,7 +1658,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_pierre.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_pierre.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_pierre.json",
@@ -1667,7 +1667,7 @@
     {
       "id": "combat.equipment.author:MC:data/shop_travelingcart.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/data/shop_travelingcart.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\data\\shop_travelingcart.json",
@@ -1676,7 +1676,7 @@
     {
       "id": "combat.equipment.author:MC:manifest.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\manifest.json",
@@ -1685,7 +1685,7 @@
     {
       "id": "combat.equipment.author:MF:content.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\content.json",
@@ -1694,7 +1694,7 @@
     {
       "id": "combat.equipment.author:MF:data/compat.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/compat.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\compat.json",
@@ -1703,7 +1703,7 @@
     {
       "id": "combat.equipment.author:MF:data/objectcontexttags.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/objectcontexttags.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\objectcontexttags.json",
@@ -1712,7 +1712,7 @@
     {
       "id": "combat.equipment.author:MF:data/objects.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\objects.json",
@@ -1721,7 +1721,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_carpenter.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_carpenter.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_carpenter.json",
@@ -1730,7 +1730,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_festivals.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_festivals.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_festivals.json",
@@ -1739,7 +1739,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_islandtrader.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_islandtrader.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_islandtrader.json",
@@ -1748,7 +1748,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_joja.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_joja.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_joja.json",
@@ -1757,7 +1757,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_marnie.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_marnie.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_marnie.json",
@@ -1766,7 +1766,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_oasis.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_oasis.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_oasis.json",
@@ -1775,7 +1775,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_pierre.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_pierre.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_pierre.json",
@@ -1784,7 +1784,7 @@
     {
       "id": "combat.equipment.author:MF:data/shop_travelingcart.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/data/shop_travelingcart.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\data\\shop_travelingcart.json",
@@ -1793,7 +1793,7 @@
     {
       "id": "combat.equipment.author:MF:manifest.json",
       "path": "assets/mods/[CP] Cornucopia More Flowers/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.5.7",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Flowers\\manifest.json",
@@ -1802,7 +1802,7 @@
     {
       "id": "combat.equipment.author:AM:content.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\content.json",
@@ -1811,7 +1811,7 @@
     {
       "id": "combat.equipment.author:AM:data/bigcraftables.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/data/bigcraftables.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\data\\bigcraftables.json",
@@ -1820,7 +1820,7 @@
     {
       "id": "combat.equipment.author:AM:data/compat.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/data/compat.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\data\\compat.json",
@@ -1829,7 +1829,7 @@
     {
       "id": "combat.equipment.author:AM:data/forage.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/data/forage.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\data\\forage.json",
@@ -1838,7 +1838,7 @@
     {
       "id": "combat.equipment.author:AM:data/objectcontexttags.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/data/objectcontexttags.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\data\\objectcontexttags.json",
@@ -1847,7 +1847,7 @@
     {
       "id": "combat.equipment.author:AM:data/objects.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/data/objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\data\\objects.json",
@@ -1856,7 +1856,7 @@
     {
       "id": "combat.equipment.author:AM:manifest.json",
       "path": "assets/mods/[CP] Cornucopia Artisan Machines/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.16",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Artisan Machines\\manifest.json",
@@ -1865,7 +1865,7 @@
     {
       "id": "combat.equipment.author:CR:content.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/content.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\content.json",
@@ -1874,7 +1874,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_bonster.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_bonster.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_bonster.json",
@@ -1883,7 +1883,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_es.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_es.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_es.json",
@@ -1892,7 +1892,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_mnf.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_mnf.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_mnf.json",
@@ -1901,7 +1901,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_rata.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_rata.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_rata.json",
@@ -1910,7 +1910,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_rsv.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_rsv.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_rsv.json",
@@ -1919,7 +1919,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_sbv.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_sbv.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_sbv.json",
@@ -1928,7 +1928,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_sve.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_sve.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_sve.json",
@@ -1937,7 +1937,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_vanilla.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_vanilla.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_vanilla.json",
@@ -1946,7 +1946,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_vmv.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_vmv.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_vmv.json",
@@ -1955,7 +1955,7 @@
     {
       "id": "combat.equipment.author:CR:contexttags_compat/contexttags_wag.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/contexttags_compat/contexttags_wag.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\contexttags_compat\\contexttags_wag.json",
@@ -1964,7 +1964,7 @@
     {
       "id": "combat.equipment.author:CR:data/basicingredients.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/basicingredients.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\basicingredients.json",
@@ -1973,7 +1973,7 @@
     {
       "id": "combat.equipment.author:CR:data/chef.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/chef.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\chef.json",
@@ -1982,7 +1982,7 @@
     {
       "id": "combat.equipment.author:CR:data/compat.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/compat.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\compat.json",
@@ -1991,7 +1991,7 @@
     {
       "id": "combat.equipment.author:CR:data/flavoredrecipes.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/flavoredrecipes.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\flavoredrecipes.json",
@@ -2000,7 +2000,7 @@
     {
       "id": "combat.equipment.author:CR:data/forage.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/forage.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\forage.json",
@@ -2009,7 +2009,7 @@
     {
       "id": "combat.equipment.author:CR:data/lostpages.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/lostpages.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\lostpages.json",
@@ -2018,7 +2018,7 @@
     {
       "id": "combat.equipment.author:CR:data/objects.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/objects.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\objects.json",
@@ -2027,7 +2027,7 @@
     {
       "id": "combat.equipment.author:CR:data/radio.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/radio.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\radio.json",
@@ -2036,7 +2036,7 @@
     {
       "id": "combat.equipment.author:CR:data/recipebooks.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/recipebooks.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\recipebooks.json",
@@ -2045,7 +2045,7 @@
     {
       "id": "combat.equipment.author:CR:data/recipebottles.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/recipebottles.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\recipebottles.json",
@@ -2054,7 +2054,7 @@
     {
       "id": "combat.equipment.author:CR:data/shops_dishes.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/shops_dishes.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\shops_dishes.json",
@@ -2063,7 +2063,7 @@
     {
       "id": "combat.equipment.author:CR:data/shops_recipes.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/shops_recipes.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\shops_recipes.json",
@@ -2072,7 +2072,7 @@
     {
       "id": "combat.equipment.author:CR:data/thisfilepreventsacrash.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/data/thisfilepreventsacrash.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\data\\thisfilepreventsacrash.json",
@@ -2081,7 +2081,7 @@
     {
       "id": "combat.equipment.author:CR:manifest.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/manifest.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual active Include source; original conditions and tokens retained.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\manifest.json",
@@ -2090,7 +2090,7 @@
     {
       "id": "combat.equipment.author:SNS:Data/Mail.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/Data/Mail.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Keychain mail TriggerActions explicitly require the Trinket Tinker HasMod token.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\Data\\Mail.json",
@@ -2099,7 +2099,7 @@
     {
       "id": "combat.equipment.author:SVE:i18n/zh.json",
       "path": "assets/mods/Stardew Valley Expanded/[CP] Stardew Valley Expanded/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.15.11",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Stardew Valley Expanded\\[CP] Stardew Valley Expanded\\i18n\\zh.json",
@@ -2108,7 +2108,7 @@
     {
       "id": "combat.equipment.author:RSV:i18n/zh.json",
       "path": "assets/mods/Ridgeside Village/[CP] Ridgeside Village/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CP] Ridgeside Village\\i18n\\zh.json",
@@ -2117,7 +2117,7 @@
     {
       "id": "combat.equipment.author:ES:i18n/zh.json",
       "path": "assets/mods/East Scarp REMASTERED/East Scarp Core/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "3.0.9",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\East Scarp REMASTERED\\East Scarp Core\\i18n\\zh.json",
@@ -2126,7 +2126,7 @@
     {
       "id": "combat.equipment.author:SNS:i18n/zh/zh.json",
       "path": "assets/mods/Sword & Sorcery/[CP] Sword & Sorcery/i18n/zh/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Sword & Sorcery\\[CP] Sword & Sorcery\\i18n\\zh\\zh.json",
@@ -2135,7 +2135,7 @@
     {
       "id": "combat.equipment.author:BF:i18n/zh.json",
       "path": "assets/mods/Bear Family Custom NPCs/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.1.1",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\i18n\\zh.json",
@@ -2144,7 +2144,7 @@
     {
       "id": "combat.equipment.author:MC:i18n/zh.json",
       "path": "assets/mods/[CP] Cornucopia More Crops/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.3",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia More Crops\\i18n\\zh.json",
@@ -2153,7 +2153,7 @@
     {
       "id": "combat.equipment.author:CR:i18n/zh.json",
       "path": "assets/mods/[CP] Cornucopia Cooking Recipes/i18n/zh.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.0.8",
       "captureContext": "Actual translated values consumed by the retained native author entries.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\[CP] Cornucopia Cooking Recipes\\i18n\\zh.json",
@@ -2162,7 +2162,7 @@
     {
       "id": "combat.equipment.companion:Rafseazz.RSVCC.RingSpirit",
       "path": "facts/equipment/raw/companions/RingSpirit.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual native ring CustomFields companion registry ID and installed companion definition.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CC] Ridgeside Village\\Companions\\RingSpirit\\companion.json",
@@ -2171,7 +2171,7 @@
     {
       "id": "combat.equipment.companion:Rafseazz.RSVCC.SpiritFoxRing",
       "path": "facts/equipment/raw/companions/SpiritFoxRing.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual native ring CustomFields companion registry ID and installed companion definition.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CC] Ridgeside Village\\Companions\\SpiritFoxRing\\companion.json",
@@ -2180,7 +2180,7 @@
     {
       "id": "combat.equipment.companion:Rafseazz.RSVCC.MistFoxRing",
       "path": "facts/equipment/raw/companions/MistFoxRing.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual native ring CustomFields companion registry ID and installed companion definition.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Ridgeside Village\\[CC] Ridgeside Village\\Companions\\MistFoxRing\\companion.json",
@@ -2189,7 +2189,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Ring",
       "path": "semantics/StardewValley.Objects.Ring.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-ring\\StardewValley.Objects.Ring.decompiled.cs",
@@ -2198,7 +2198,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Tools.MeleeWeapon",
       "path": "semantics/game-weapon-data-projectile.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-weapon\\StardewValley.Tools.MeleeWeapon.decompiled.cs",
@@ -2222,7 +2222,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Buff",
       "path": "semantics/StardewValley.Buff.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-buff\\StardewValley.Buff.decompiled.cs",
@@ -2231,7 +2231,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Tools.Slingshot",
       "path": "semantics/StardewValley.Tools.Slingshot.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-slingshot\\StardewValley.Tools.Slingshot.decompiled.cs",
@@ -2240,7 +2240,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.Trinket",
       "path": "semantics/StardewValley.Objects.Trinkets.Trinket.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-trinket\\StardewValley.Objects.Trinkets.Trinket.decompiled.cs",
@@ -2249,7 +2249,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.TrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.TrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-trinket-effect\\StardewValley.Objects.Trinkets.TrinketEffect.decompiled.cs",
@@ -2258,7 +2258,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.MagicQuiverTrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.MagicQuiverTrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-quiver\\StardewValley.Objects.Trinkets.MagicQuiverTrinketEffect.decompiled.cs",
@@ -2267,7 +2267,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.IceOrbTrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.IceOrbTrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-ice\\StardewValley.Objects.Trinkets.IceOrbTrinketEffect.decompiled.cs",
@@ -2276,7 +2276,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.FairyBoxTrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.FairyBoxTrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-fairy\\StardewValley.Objects.Trinkets.FairyBoxTrinketEffect.decompiled.cs",
@@ -2285,7 +2285,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.CompanionTrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.CompanionTrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-companion\\StardewValley.Objects.Trinkets.CompanionTrinketEffect.decompiled.cs",
@@ -2294,7 +2294,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Objects.Trinkets.RainbowHairTrinketEffect",
       "path": "semantics/StardewValley.Objects.Trinkets.RainbowHairTrinketEffect.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-rainbow\\StardewValley.Objects.Trinkets.RainbowHairTrinketEffect.decompiled.cs",
@@ -2303,7 +2303,7 @@
     {
       "id": "combat.equipment.game:StardewValley.Farmer",
       "path": "semantics/game-farmer-ring-damage.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-farmer-ring-damage.cs",
@@ -2315,7 +2315,7 @@
     {
       "id": "combat.equipment.spacecore:SpaceCore.VanillaAssetExpansion.VanillaAssetExpansion",
       "path": "semantics/spacecore-wearable-application.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.28.4",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\spacecore-wearable-application.cs",
@@ -2327,7 +2327,7 @@
     {
       "id": "combat.equipment.spacecore:SpaceCore.VanillaAssetExpansion.BuffOnAddedCustomPatch",
       "path": "semantics/SpaceCore.VanillaAssetExpansion.BuffOnAddedCustomPatch.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.28.4",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\spacecore-buff\\SpaceCore.VanillaAssetExpansion.BuffOnAddedCustomPatch.decompiled.cs",
@@ -2336,7 +2336,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.Extensions",
       "path": "semantics/SwordAndSorcerySMAPI.Extensions.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-extensions\\SwordAndSorcerySMAPI.Extensions.decompiled.cs",
@@ -2345,7 +2345,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.FarmerArmorBlocksDamagePatch",
       "path": "semantics/SwordAndSorcerySMAPI.FarmerArmorBlocksDamagePatch.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-armor\\SwordAndSorcerySMAPI.FarmerArmorBlocksDamagePatch.decompiled.cs",
@@ -2354,7 +2354,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.SlingshowBowAmmoDamagePatch",
       "path": "semantics/SwordAndSorcerySMAPI.SlingshowBowAmmoDamagePatch.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-bow\\SwordAndSorcerySMAPI.SlingshowBowAmmoDamagePatch.decompiled.cs",
@@ -2363,7 +2363,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.SlingshowBowAmmoAttachPatch1",
       "path": "semantics/SwordAndSorcerySMAPI.SlingshowBowAmmoAttachPatch1.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-bow-attach\\SwordAndSorcerySMAPI.SlingshowBowAmmoAttachPatch1.decompiled.cs",
@@ -2372,7 +2372,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.FarmerRingEffectsMultiplierPatch",
       "path": "semantics/SwordAndSorcerySMAPI.FarmerRingEffectsMultiplierPatch.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-rings\\SwordAndSorcerySMAPI.FarmerRingEffectsMultiplierPatch.decompiled.cs",
@@ -2381,7 +2381,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.Framework.DualWieldingAndWeapons.KeychainsAndTrinkets",
       "path": "semantics/SwordAndSorcerySMAPI.Framework.DualWieldingAndWeapons.KeychainsAndTrinkets.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-keychains\\SwordAndSorcerySMAPI.Framework.DualWieldingAndWeapons.KeychainsAndTrinkets.decompiled.cs",
@@ -2390,7 +2390,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.ModCoT",
       "path": "semantics/ModCoT-GameLoop_UpdateTicking.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\ModCoT-GameLoop_UpdateTicking.cs",
@@ -2402,7 +2402,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.ModUP",
       "path": "semantics/ModUP-GetSongLimit.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-bardshield\\SwordAndSorcerySMAPI.ModUP.decompiled.cs",
@@ -2414,7 +2414,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.Framework.Shield.ThrownShield",
       "path": "semantics/SwordAndSorcerySMAPI.Framework.Shield.ThrownShield.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-sorcerershield\\SwordAndSorcerySMAPI.Framework.Shield.ThrownShield.decompiled.cs",
@@ -2423,7 +2423,7 @@
     {
       "id": "combat.equipment.sns:SwordAndSorcerySMAPI.ModSnS",
       "path": "semantics/sns-equipment-slots.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.3.10",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\sns-equipment-slots.cs",
@@ -2432,7 +2432,7 @@
     {
       "id": "combat.equipment.rsv:RidgesideVillage.Rings",
       "path": "semantics/RidgesideVillage.Rings.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "2.5.17",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\rsv-rings\\RidgesideVillage.Rings.decompiled.cs",
@@ -2441,7 +2441,7 @@
     {
       "id": "combat.equipment.cc:CustomCompanions.Framework.Managers.RingManager",
       "path": "semantics/CustomCompanions.Framework.Managers.RingManager.decompiled.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "5.1.0",
       "captureContext": "Actual scoped game or Mod class implementing equipment behavior; no save state.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\cc-ringmanager\\CustomCompanions.Framework.Managers.RingManager.decompiled.cs",
@@ -2450,14 +2450,14 @@
     {
       "id": "combat.equipment.catalogue",
       "path": "facts/equipment.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "schema1",
       "captureContext": "Normalized explicit native facts for both current profiles."
     },
     {
       "id": "combat.equipment.acquisition:Data/TailoringRecipes",
       "path": "assets/game/Data_TailoringRecipes.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified same-version native asset; Tailoring recipes and registry-priority furniture IDs.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\acquisition-assets\\Data_TailoringRecipes.json"
@@ -2465,7 +2465,7 @@
     {
       "id": "combat.equipment.acquisition:Data/Furniture",
       "path": "assets/game/Data_Furniture.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Unmodified same-version native asset; Tailoring recipes and registry-priority furniture IDs.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\acquisition-assets\\Data_Furniture.json"
@@ -2473,7 +2473,7 @@
     {
       "id": "combat.equipment.acquisition:ItemRegistry",
       "path": "semantics/ItemRegistry.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Finite actual methods consumed by current equipment acquisition adaptation.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-registry\\StardewValley.ItemRegistry.decompiled.cs",
@@ -2485,7 +2485,7 @@
     {
       "id": "combat.equipment.acquisition:ItemContextTagManager",
       "path": "semantics/ItemContextTagManager.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Finite actual methods consumed by current equipment acquisition adaptation.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-tags\\StardewValley.ItemContextTagManager.decompiled.cs",
@@ -2497,7 +2497,7 @@
     {
       "id": "combat.equipment.acquisition:TailoringMenu",
       "path": "semantics/TailoringMenu.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Finite actual methods consumed by current equipment acquisition adaptation.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\equipment\\semantic\\game-tailoring\\StardewValley.Menus.TailoringMenu.decompiled.cs",
@@ -2512,7 +2512,7 @@
     {
       "id": "combat.equipment.acquisition:GameLocation.HiddenAcquisition",
       "path": "semantics/GameLocation.HiddenAcquisition.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual hidden exchanges, current input costs and access alternatives; no current save is read.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\GameLocation.cs",
@@ -2523,7 +2523,7 @@
     {
       "id": "combat.equipment.acquisition:MineShaft.LayoutSelection",
       "path": "semantics/MineShaft.LayoutSelection.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual level100 native layout20 selection; not a guessed Mines/100 file.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\MineShaft.cs"
@@ -2531,7 +2531,7 @@
     {
       "id": "combat.equipment.acquisition:Event.MeowmereReward",
       "path": "semantics/Event.MeowmereReward.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Actual awardFestivalPrize meowmere command grants native weapon65.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\acquisition-decompiled\\StardewValley.Event.decompiled.cs"
@@ -2539,7 +2539,7 @@
     {
       "id": "combat.equipment.acquisition:MapActions",
       "path": "facts/equipment/acquisition/raw/MapActions.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Native XNB map properties and Action/TouchAction tiles, read with the installed content runtime; no save data.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\.build\\combat-module\\acquisition-map-evidence.json"
@@ -2547,7 +2547,7 @@
     {
       "id": "combat.equipment.acquisition:BF:GunShopLocation",
       "path": "facts/equipment/acquisition/raw/BF.GunShopLocation.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "MadDog.HashtagBearFam 1.1.1",
       "captureContext": "Exact authored map-change objects governing the Gunnar shop location and content condition.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\Data\\LocationsData.json"
@@ -2555,7 +2555,7 @@
     {
       "id": "combat.equipment.acquisition:BF:GunShopPatch",
       "path": "facts/equipment/acquisition/raw/BF.GunShopPatch.tmx",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "MadDog.HashtagBearFam 1.1.1",
       "captureContext": "Actual shop action and opening hours, not inferred from display names.",
       "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Mods\\Bear Family Custom NPCs\\assets\\Maps\\Custom_BearFamGunShopPatch.tmx"
@@ -2563,7 +2563,7 @@
     {
       "id": "combat.equipment.acquisition.catalogue",
       "path": "facts/equipment-acquisitions.json",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Current supplementary native acquisition facts; ordinary builds only read these explicit facts.",
       "capturedFrom": "Declared raw assets and finite semantic methods above"
@@ -2571,7 +2571,7 @@
     {
       "id": "combat.equipment.acquisition:FishingRod.TreasureAcquisition",
       "path": "semantics/FishingRod.TreasureAcquisition.cs",
-      "consumer": "stardew_guide.data.combat_equipment.build",
+      "consumer": "pipeline.data.combat_equipment.build",
       "sourceVersion": "1.6.15.24356",
       "captureContext": "Native fishing treasure weapon conditions, independent conditional rolls, and instance innate enchantment calls.",
       "capturedFrom": "C:\\Users\\rli18\\Documents\\Stardew Valley\\work\\data_sources\\semantic-evidence\\game\\FishingRod.cs",

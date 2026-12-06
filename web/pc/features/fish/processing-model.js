@@ -8,6 +8,9 @@
       ? require("../../../core/domains/fish/smoking.mjs")
       : root.FishSmokingModel,
     node ? require("../../../core/domains/fish/pond.mjs") : root.FishPondModel,
+    node
+      ? require("../../../core/domains/items/sale-price.mjs")
+      : root.GuideItemSalePrice,
     node ? require("../../ui/semantic-columns.js") : root.GuideSemanticColumns,
     node
       ? require("../../contracts/effective-input.js")
@@ -18,7 +21,7 @@
   } else {
     root.FishProcessingModel = api;
   }
-})(globalThis, (Smoking, Pond, Columns, Input) => {
+})(globalThis, (Smoking, Pond, ObjectPrice, Columns, Input) => {
   "use strict";
   const names = { 0: "普通", 1: "银星", 2: "金星", 4: "铱星" };
   const qualityIndex = { 0: 0, 1: 1, 2: 2, 4: 3 };
@@ -378,7 +381,7 @@
     const event = data.priceEvents?.susan?.prices?.[item];
     const price =
       conditions.susan && event && base === event.base ? event.active : base;
-    return Pond.salePrice(
+    return ObjectPrice.itemSalePrice(
       {
         ...value,
         id: item,

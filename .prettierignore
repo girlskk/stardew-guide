@@ -10,7 +10,7 @@
 **/package-lock.json
 
 # 模板替换及具有语义的空白需单独检查。
-/pipeline/src/stardew_guide/render/templates/
+/pipeline/render/templates/
 /web/mobile/src/index.html
 
 # 文档遵循单独的维护规范。

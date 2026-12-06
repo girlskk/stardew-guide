@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def _objects():
@@ -101,7 +101,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import processing_routes as engine
+    from pipeline.domain.crops import processing_routes as engine
 
     assert engine.truncate(3.999999999) == 4
     assert engine.sale_price(objects, "raw", 20, tiller=True) == 22
@@ -112,10 +112,10 @@ with (
     assert (route["gross"], route["net"], route["workload"]) == (140.0, 140.0, 0.5)
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.build.stages.compute",
-        "stardew_guide.data.machine_data",
-        "stardew_guide.data.vanilla_support",
+        "pipeline.data.guide_context",
+        "pipeline.build.stages.compute",
+        "pipeline.data.machine_data",
+        "pipeline.data.vanilla_support",
     }
     & sys.modules.keys()
 )
@@ -130,7 +130,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
             ],
             capture_output=True,
             text=True,
@@ -139,7 +138,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_sale_quality_professions_oil_exclusion_and_epsilon(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         self.assertEqual(
@@ -158,7 +157,7 @@ assert (
         self.assertEqual(engine.truncate(-0.1), -1)
 
     def test_tags_conditions_quality_preserve_and_unknown_rejection(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         rule = _rule()
@@ -231,7 +230,7 @@ assert (
         )
 
     def test_derived_edible_mushroom_tag(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         objects["raw"].update(ContextTags=["mushroom_item"], Edibility=1, Category=-81)
@@ -254,7 +253,7 @@ assert (
         )
 
     def test_first_machine_rule_disabled_branch_and_explicit_machine_directory(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rules = [
             _rule("unmodeled"),
@@ -275,7 +274,7 @@ assert (
         )
 
     def test_output_requirement_filter_and_missing_first_output(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rule = _rule()
         rule["OutputItem"] = [
@@ -303,7 +302,7 @@ assert (
             )
 
     def test_flavored_modifiers_copy_quality_and_preserve_inheritance(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rule = _rule(required=3)
         rule["OutputItem"] = [
@@ -362,7 +361,7 @@ assert (
         )
 
     def test_machine_and_custom_fuels_and_explicit_smoker_inheritance(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rule = _rule(machine="Cornucopia_DeluxeSmoker")
         step = engine.step_options(
@@ -384,7 +383,7 @@ assert (
         )
 
     def test_two_step_quantity_fuel_and_workload(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rules = [
             _rule(required=2, produced=3),
@@ -429,7 +428,7 @@ assert (
         self.assertEqual(second["extraCost"], [("382", 5 / 3), ("382", 2)])
 
     def test_mill_all_outputs_coproducts_bulk_and_chained_scaling(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         mill = [
             {
@@ -475,7 +474,7 @@ assert (
         self.assertEqual([route["rawCount"] for route in result], [4.0, 4.0, 4.0])
 
     def test_product_identity_cycle_four_step_limit_and_disabled_propagation(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         for item in ("a", "b", "c", "d", "e"):
@@ -499,7 +498,7 @@ assert (
         self.assertTrue(all(route["disabled"] for route in result))
 
     def test_reference_prices_and_retired_player_state_have_one_current_contract(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         objects["fuel-fruit"] = {"Name": "Fuel fruit", "Price": 10, "Category": -79}
@@ -526,7 +525,7 @@ assert (
                 engine.routes(objects, [rule], [], "raw", machine_ids=invalid)
 
     def test_source_labels_and_translations_never_control_numeric_facts(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects, rules, status = _objects(), [_rule()], _machines("first")
         before = engine.routes(objects, rules, [], "raw", machine_ids=status)["routes"]
@@ -539,7 +538,7 @@ assert (
         self.assertNotIn("source", after[0]["steps"][0])
 
     def test_current_input_contracts_and_input_result_isolation(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects, rules, status = _objects(), [_rule()], _machines("first")
         rules[0]["_machineExtras"] = {
@@ -563,7 +562,7 @@ assert (
 
 class ConditionalRouteContracts(unittest.TestCase):
     def test_mail_and_later_rule_are_disjoint_and_never_unconditional(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         first, later = _rule("conditional"), _rule("later", output="final")
         first["Triggers"][0]["Condition"] = "PLAYER_HAS_MAIL Current native.flag Any"
@@ -590,7 +589,7 @@ class ConditionalRouteContracts(unittest.TestCase):
             routes[0]["requirements"][0]["id"], routes[1]["requirements"][0]["id"]
         )
         # 设备没有无条件合法的选项时，两个最高价格均不能自动成为保证结果。
-        from stardew_guide.domain.crops.processing_work import select_routes
+        from pipeline.domain.crops.processing_work import select_routes
 
         self.assertIsNone(
             select_routes({"raw": 1}, {"raw": routes}, {"raw": 20}, mode="best")[0][
@@ -601,7 +600,7 @@ class ConditionalRouteContracts(unittest.TestCase):
     def test_unsupported_first_rule_blocks_guaranteed_fallback_and_exposes_evidence(
         self,
     ):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         first, later = _rule("unknown"), _rule("later", output="final")
         first["Triggers"][0]["Condition"] = "UNSUPPORTED_NATIVE Input explicit"
@@ -644,7 +643,7 @@ class ConditionalRouteContracts(unittest.TestCase):
         self.assertEqual(result["conditionCoverage"]["status"], "complete")
 
     def test_output_priority_and_trigger_batch_counts_keep_native_scope(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         rule = _rule()
         rule["Triggers"] = [
@@ -684,7 +683,7 @@ class ConditionalRouteContracts(unittest.TestCase):
         )
 
     def test_flavor_kind_and_native_identity_are_separate(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         objects = _objects()
         for native, kind in [
@@ -711,7 +710,7 @@ class ConditionalRouteContracts(unittest.TestCase):
         )
 
     def test_compound_precedence_covers_each_legal_mail_case_once(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         first, later = _rule("both"), _rule("otherwise", output="final")
         first["Triggers"][0]["Condition"] = (
@@ -738,7 +737,7 @@ class ConditionalRouteContracts(unittest.TestCase):
             )
 
     def test_nonplacement_and_native_seed_workflow_have_explicit_other_owners(self):
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         day = _rule()
         day["Triggers"][0]["Trigger"] = "DayUpdate"
@@ -767,7 +766,7 @@ class ConditionalRouteContracts(unittest.TestCase):
     ):
         import json
 
-        from stardew_guide.domain.crops import processing_routes as engine
+        from pipeline.domain.crops import processing_routes as engine
 
         source = WORK / "data_sources/assets/content"
         machines = json.loads((source / "Data_Machines.json").read_text("utf-8-sig"))

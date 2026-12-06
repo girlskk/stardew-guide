@@ -100,6 +100,7 @@ function currentSourceEnvironment() {
     "web/pc/features/catalogue/view.js",
     "web/pc/features/catalogue/runtime.js",
     "web/pc/features/items/view.js",
+    "web/pc/features/items/query.js",
   ];
   const observe = `
     (() => {
@@ -129,9 +130,7 @@ function currentSourceEnvironment() {
     base_style: "",
     global_style: "",
     layout_style: "",
-    global_controls: read(
-      "pipeline/src/stardew_guide/render/templates/global-controls.html",
-    ),
+    global_controls: read("pipeline/render/templates/global-controls.html"),
     module_navigation: moduleEntries
       .map(
         ([id, label]) =>
@@ -168,12 +167,13 @@ function currentSourceEnvironment() {
       "\n",
     ),
   };
-  const html = read(
-    "pipeline/src/stardew_guide/render/templates/unified-shell.html",
-  ).replace(/\$\{([^}]+)\}/g, (_, name) => {
-    assert(Object.hasOwn(values, name), "Declared template slot " + name);
-    return values[name];
-  });
+  const html = read("pipeline/render/templates/unified-shell.html").replace(
+    /\$\{([^}]+)\}/g,
+    (_, name) => {
+      assert(Object.hasOwn(values, name), "Declared template slot " + name);
+      return values[name];
+    },
+  );
   return createEnvironment({
     initialHash: "#/crops/planting/spring",
   })(html);

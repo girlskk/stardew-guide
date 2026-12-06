@@ -1,0 +1,11 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 84px;
+  column-gap: 24px;
+}
+
+.end {
+  flex: 0 0 auto;
+  margin-left: auto;
+}

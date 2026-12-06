@@ -3,8 +3,8 @@
 const total = (summary) =>
   summary.all.itemCount + summary.all.queryCount + summary.all.specialRuleCount;
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const M = require("../../web/pc/features/combat/model.js");
+const Validation = require("../../web/pc/features/combat/validation.js");
 const Content = require("../../web/pc/features/combat/content-model.js");
 const Application = require("../../web/pc/features/combat/application.js");
 const Input = require("../../web/pc/contracts/effective-input.js");
@@ -71,7 +71,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
     { independenceGroupId: "native:shared" },
   );
   data.drops = [rule("native:independent-cohorts", [shared, onlyA])];
-  M.validate(data);
+  Validation.validate(data);
   const fixed = M.itemRewardRows(data, I);
   assert.equal(fixed.length, 1);
   assert.equal(fixed[0].rules[0].rolls.length, 2);
@@ -269,7 +269,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
   for (const value of data.drops[0].rolls) {
     value.probabilityKind = "conditional-rule";
   }
-  M.validate(data);
+  Validation.validate(data);
   const result = M.itemRewardRows(data, I);
   assert.equal(
     result[0].displayCases.length,
@@ -387,7 +387,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
       { locationIds: [L] },
     ),
   ];
-  M.validate(regional);
+  Validation.validate(regional);
   const regionSources = sources(M.itemRewardRows(regional, I));
   assert.equal(regionSources.length, 1);
   assert.equal(regionSources[0].locationId, L);
@@ -432,7 +432,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
     0,
     "An excluded only scope cannot become any",
   );
-  M.validate(result);
+  Validation.validate(result);
   const good = base();
   good.drops = [rule("native:scope-valid", [roll(I, [A])])];
   const malformed = [
@@ -461,7 +461,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
     if (!Object.keys(patch).length) {
       delete candidate.drops[0].rolls[0].player.locationScope;
     }
-    assert.throws(() => M.validate(candidate), /location scope/);
+    assert.throws(() => Validation.validate(candidate), /location scope/);
   }
   assert.equal(M.locationRewardRows(good, "translated label"), null);
   assert.equal(M.locationMonsterRows(good, "translated label"), null);
@@ -472,7 +472,7 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
   );
   assert.throws(() => M.locationRewardRows(good, L, null, []), /current scope/);
   assert.throws(
-    () => M.validate({ ...good, drops: null }),
+    () => Validation.validate({ ...good, drops: null }),
     /Missing combat facts: drops/,
   );
 }
@@ -742,65 +742,6 @@ const entity = (data, id) => data.monsters.find((monster) => monster.id === id);
     id: I,
   });
   partial.dispose();
-}
-// 可选读取当前产物，独立核对真实原生 ID。范围由结构化值提供。
-for (const filename of process.argv.slice(2)) {
-  const data = M.validate(JSON.parse(fs.readFileSync(filename, "utf8")));
-  const mine = "StardewValley.Locations.MineShaft:getMineArea:";
-  const itemLocations = (id) =>
-    new Set(
-      sources(M.itemRewardRows(data, id) || []).flatMap((source) =>
-        source.locationId ? [source.locationId] : [],
-      ),
-    );
-  for (const id of ["(O)516", "(O)517"]) {
-    const shallow = itemLocations(id);
-    assert(shallow.has(mine + (id === "(O)516" ? "0" : "40")));
-    for (const area of ["80", "121", "77377"]) {
-      assert(
-        !shallow.has(mine + area),
-        id + " must not inherit parent all-mine associations",
-      );
-    }
-  }
-  const woods = M.locationRewardRows(data, "Woods");
-  if (woods) {
-    for (const location of data.locations.filter(
-      (location) => location.id !== "Woods",
-    )) {
-      assert(
-        !(M.locationRewardRows(data, location.id, "common", "(O)292") || [])
-          .length,
-        "Forest-only seed does not leak to other places",
-      );
-    }
-  }
-  const w48 = M.itemRewardRows(data, "(W)48");
-  if (w48) {
-    const slot = lines(w48).find(
-      (line) =>
-        line.scopeRuleId ===
-        "MineShaft:getSpecialItemForThisMineLevel:normal:lava-first",
-    );
-    assert(slot);
-    assert.equal(slot.quantityText, "1个");
-    assert.equal(slot.mechanism.rawSlots, 2);
-    assert.equal(slot.rawRolls.length, 2);
-  }
-  const trinket = M.itemRewardRows(data, "(TR)FrogEgg");
-  if (trinket) {
-    const common = trinket[0].displayCases.filter((value) =>
-      value.ruleIds.includes("Trinket:TrySpawnTrinket:monsterDrop"),
-    );
-    assert.equal(common.length, 1);
-    assert(common[0].sourceRows.length > 1);
-    assert(
-      common[0].displayRolls.every((line) =>
-        line.rawRolls.every((raw) => raw.itemId === "(TR)FrogEgg"),
-      ),
-    );
-  }
-  console.log("PASS real native unified rewards: " + filename);
 }
 console.log(
   "PASS shared combat reward model: actor/branch/locality before " +

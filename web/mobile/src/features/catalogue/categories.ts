@@ -27,7 +27,7 @@ interface CatalogueGroup {
 }
 
 /** 手机端独立组织导航，数据领域和实体归属各自维护。 */
-export const catalogueGroups: readonly CatalogueGroup[] = [
+const catalogueDefinitions = [
   {
     id: "production",
     label: "生产",
@@ -148,4 +148,20 @@ export const catalogueGroups: readonly CatalogueGroup[] = [
       },
     ],
   },
-];
+] as const satisfies readonly CatalogueGroup[];
+
+type CatalogueEntry =
+  (typeof catalogueDefinitions)[number]["categories"][number];
+type OpenCatalogueEntry = Extract<CatalogueEntry, { readonly route: string }>;
+
+const catalogueEntries = catalogueDefinitions.flatMap(
+  (group): readonly CatalogueEntry[] => group.categories,
+);
+
+export const catalogueGroups: readonly CatalogueGroup[] = catalogueDefinitions;
+export const catalogueIconIds = catalogueEntries.map(({ id }) => id);
+export const countableCatalogueIds = catalogueEntries
+  .filter(
+    (entry): entry is OpenCatalogueEntry => "route" in entry && !!entry.route,
+  )
+  .map(({ id }) => id);

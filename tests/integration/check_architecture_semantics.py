@@ -11,29 +11,29 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from handbook_content import decode_handbook
-from stardew_guide.build.handbook_payload import (
+
+from pipeline.build.handbook_payload import (
     PAGE_KINDS,
     pack_profiles,
     render_template_groups,
 )
-from stardew_guide.build.inputs import (
+from pipeline.build.inputs import (
     EXECUTION_INPUTS,
     REPORT_FILES,
     SHELL_SCRIPT_FILES,
     SHELL_STYLE_FILES,
 )
-from stardew_guide.build.json_payload import encode_json_payload
-from stardew_guide.build.unified import build_catalogue
-from stardew_guide.data.navigation_icons import read_icons
-from stardew_guide.render.combat_page import render_page as render_combat
-from stardew_guide.render.global_controls import assets as global_assets
-from stardew_guide.render.global_controls import controls, script_source
-from stardew_guide.render.page_assembly import PageAssembly
-from stardew_guide.render.shell_page import render_shell
+from pipeline.build.json_payload import encode_json_payload
+from pipeline.build.unified import build_catalogue
+from pipeline.data.navigation_icons import read_icons
+from pipeline.render.combat_page import render_page as render_combat
+from pipeline.render.global_controls import assets as global_assets
+from pipeline.render.global_controls import controls, script_source
+from pipeline.render.page_assembly import PageAssembly
+from pipeline.render.shell_page import render_shell
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -76,7 +76,7 @@ def current_shell(bundles, source_root, build_root):
     )
     return render_shell(
         module_icons=read_icons(source_root / "data_sources/icons/manifest.json"),
-        template=read("pipeline/src/stardew_guide/render/templates/unified-shell.html"),
+        template=read("pipeline/render/templates/unified-shell.html"),
         manifest=pack_profiles(bundles),
         catalogue=build_catalogue(build_root, source_root),
         initial_page_templates=initial,

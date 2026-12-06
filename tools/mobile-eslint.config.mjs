@@ -14,7 +14,7 @@ export default defineConfig(
       "**/node_modules/**",
       "data_sources/**",
       "outputs/**",
-      "pipeline/src/stardew_guide/render/templates/**",
+      "pipeline/render/templates/**",
     ],
   },
   {

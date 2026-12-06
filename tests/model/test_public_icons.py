@@ -8,9 +8,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/sources"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from public_icon_collection import merge_groups, merge_image, new_catalogue
-from stardew_guide.data.public_icons import (
+
+from pipeline.data.public_icons import (
     collection,
     cooking_icons,
     image,

@@ -151,7 +151,7 @@ def capture(game_root, output, assets_root):
                 id=document["id"],
                 path="semantic-rules.json",
                 format="native-method-il-json",
-                consumer="pipeline/src/stardew_guide/data/device_acquisition.py",
+                consumer="pipeline/data/device_acquisition.py",
                 methods=sorted(expected),
                 purpose="Native device rewards, recipe learning, mastery and "
                 "house/field-office completion, shop price fallback and "
@@ -174,7 +174,7 @@ def capture(game_root, output, assets_root):
                 id=asset,
                 path=filename,
                 format="native-asset-json",
-                consumer="pipeline/src/stardew_guide/data/device_acquisition.py",
+                consumer="pipeline/data/device_acquisition.py",
                 purpose="Current-version native reward and lost-item asset",
                 capturedBy="tools/sources/unpack_assets.py",
                 capturedFrom=asset + ".xnb",

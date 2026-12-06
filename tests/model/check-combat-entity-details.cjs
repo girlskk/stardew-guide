@@ -9,6 +9,7 @@ const Input = require("../../web/pc/contracts/effective-input.js");
 const Content = require("../../web/pc/features/combat/content-model.js");
 const Application = require("../../web/pc/features/combat/application.js");
 const Model = require("../../web/pc/features/combat/model.js");
+const Validation = require("../../web/pc/features/combat/validation.js");
 const State = require("../../web/pc/features/combat/state.js");
 const data = catalogue();
 const gear = data.equipment[1];
@@ -234,7 +235,7 @@ for (const mutate of [
 ]) {
   const invalid = structuredClone(data);
   mutate(invalid);
-  assert.throws(() => Model.validate(invalid), /skill experience/);
+  assert.throws(() => Validation.validate(invalid), /skill experience/);
 }
 for (const mutate of [
   (value) => delete value.monsters[0].behaviorRules,
@@ -254,7 +255,7 @@ for (const mutate of [
 ]) {
   const invalid = structuredClone(data);
   mutate(invalid);
-  assert.throws(() => Model.validate(invalid));
+  assert.throws(() => Validation.validate(invalid));
 }
 console.log(
   "PASS combat entity details: explicit clothing false/null traits, " +

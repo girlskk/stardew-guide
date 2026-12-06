@@ -5,15 +5,14 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stardew_guide.build.handbook_payload import (
+from pipeline.build.handbook_payload import (
     pack_profiles,
     render_template_groups,
     render_templates,
     unpack_profiles,
 )
-from stardew_guide.render.page_assembly import PageAssembly
+from pipeline.render.page_assembly import PageAssembly
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -167,7 +166,7 @@ class HandbookPool(unittest.TestCase):
         broken["modded"]["assemblies"]["fish"]["definition"]["parts"][0]["literal"] += (
             "extra public behavior"
         )
-        from stardew_guide.render.page_assembly import expand_assembly
+        from pipeline.render.page_assembly import expand_assembly
 
         broken["modded"]["pages"]["fish"] = expand_assembly(
             broken["modded"]["assemblies"]["fish"]

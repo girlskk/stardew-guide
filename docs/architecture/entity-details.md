@@ -13,7 +13,7 @@
 - 作物应用的植物详情消费reference、全局conditions及局部preview，基础生长、产物和完整获取独立于作物偏好；只呈现所选肥料／农业学家组合的当前maturity，不铺互斥组合大表，不把当前设备最优结果作为植物事实。种苗与收获角色命中同一稳定planting ID时，保留原crop-seed-plant章节一次，取两角色事实并集：全部产物、数量／普通价、参考成本、成熟／复收、条件控件及去重备注。当前物品的种苗和收获名称为普通文本，其它产物仍用明确原生引用；已有获取摘要不再重复生成crop-seed-acquisition。不同种苗、normal／early规则和同名不同ID保持独立，不用显示名或数值去重。花源、陈酿规则的稳定复合身份继续保留。
 - 动物应用提供animalDetail(animalId,{conditions})，读取完整有效动物及全部普通/豪华产物条件，不消费养殖结果行或表格列。物品详情按当前口味汇集全部合法品质，原料名称只进入公共物品视图，不恢复已退出的inputDetail专属接口或跨路线设备大表。具体路线和压蛋结果仍是明确场景。
 - 作物、动物、料理、战斗与鱼类通过纯application公开物品facet；运行时GuideItemFacet.query(reference,conditions,preview)传递同一明确合同，适用领域显式消费局部preview。作物按产物ID关联全部有效种苗，蜂蜜保留真实花源变体；动物保留原料来源及同口味各品质价格；鱼类复用fishDetail／pondDetail的捕获、四品质及自身鱼塘事实，并由processingFacts保留鱼卵／成品真实风味身份。公共物品详情不生成已退出的跨路线生产／加工关系大表，完整加工查询仍归主模块。运行时的GuideItemFacet.query不激活页面、不提交偏好、不绘制隐藏视图。事实与计算仍归原领域，跨域物品组合不复制规则。
-- 新增web/pc/features/items/model.js、view.js与client.js属于物品领域的资料组合/呈现与调用适配，接受显式facet及宿主注入的异步查询和关闭回调，不读取其他领域DOM或执行其他领域业务。本域client.js负责当前引用、消息、取消、返回与独立报告宿主适配，因消费本域模型/视图而不归shared；shared不反向依赖领域。shell准备当前环境已登记的planting/processing/animals/cooking/combat/fish六个provider并调用其公开接口，设备的权威目标与原生物品身份遵循[实体描述合同](entity-descriptor.md)。
+- 物品领域的 `model.js` 组合显式 facet，`query.js` 选择登记的 provider，按原生引用解析权威设备目标和物品变体，再调用公开查询并组合结果。`view.js` 消费注入的查询和关闭回调，`client.js` 负责独立报告宿主消息、取消与返回。外壳提供当前条件、场景有效性和 provider 获取接口，负责 iframe 装载、消息校验、活动弹窗和焦点恢复。设备的权威目标与原生物品身份遵循[实体描述合同](entity-descriptor.md)。
 
 ## 当前物品引用与facet
 

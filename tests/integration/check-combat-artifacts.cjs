@@ -36,8 +36,10 @@ const modules = {
   GuideSearchText: "web/pc/ui/search-text.js",
   CombatDefinitions: "web/pc/features/combat/definitions.js",
   CombatState: "web/pc/features/combat/state.js",
-  CombatContent: "web/pc/features/combat/content-model.js",
   CombatProbability: "web/pc/features/combat/probability.js",
+  CombatValidation: "web/pc/features/combat/validation.js",
+  CombatRewardPresentation: "web/pc/features/combat/reward-presentation.js",
+  CombatContent: "web/pc/features/combat/content-model.js",
   GuideEquipmentComparison: "web/core/domains/equipment/comparison.js",
   CombatModel: "web/pc/features/combat/model.js",
   GuideItemDetailModel: "web/pc/features/items/model.js",
@@ -93,6 +95,7 @@ async function main() {
     }
     const {
       CombatModel: Model,
+      CombatValidation: Validation,
       CombatContent: Content,
       CombatApplication: Application,
       CombatState: State,
@@ -122,7 +125,7 @@ async function main() {
       ),
       "Same batch structured input",
     );
-    Model.validate(data);
+    Validation.validate(data);
     assert(
       data.equipment.length &&
         data.monsters.length &&

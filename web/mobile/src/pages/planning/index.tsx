@@ -1,6 +1,6 @@
 import { Button, Image, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
-import { assetUrl } from "../../platform/data";
+import { assetUrl } from "../../platform/asset-url";
 import { Heading, Page, SectionTitle } from "../../ui/components";
 import styles from "../../ui/mobile.module.scss";
 import planning from "./planning.module.scss";

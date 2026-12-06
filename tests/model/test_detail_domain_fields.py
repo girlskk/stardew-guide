@@ -7,10 +7,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.fishing_access import build as access_facts
-from stardew_guide.domain.crops.fertilizer import growth_calendar
-from stardew_guide.domain.fish.habitats import catch_profile
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.fishing_access import build as access_facts
+from pipeline.domain.crops.fertilizer import growth_calendar
+from pipeline.domain.fish.habitats import catch_profile
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -162,11 +162,10 @@ class DetailDomainFields(unittest.TestCase):
 
     def test_all_current_devices_have_native_operation_and_mill_conversions(self):
         script = r"""
-import json, sys
+import json
 
-sys.path[:0] = ["pipeline/src"]
-from stardew_guide.data.guide_context import PROFILE, asset
-from stardew_guide.data.processing_equipment import build, catalogue_domains
+from pipeline.data.guide_context import PROFILE, asset
+from pipeline.data.processing_equipment import build, catalogue_domains
 
 objects = asset("Data/Objects")
 craftables = asset("Data/BigCraftables")

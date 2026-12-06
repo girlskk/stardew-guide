@@ -6,7 +6,6 @@ import {
   artisanInputQualities,
   artisanMatrix,
   artisanProductionGroups,
-  artisanWhenMatches,
   defaultArtisanInput,
 } from "../../../../../core/domains/artisan/catalogue";
 import type {
@@ -19,8 +18,12 @@ import {
   isHoneyIdentity,
   type HoneyEntry,
 } from "../../../../../core/domains/artisan/honey";
+import {
+  effectiveProductionEvents,
+  matchesProductionEvents,
+} from "../../../../../core/domains/processing/events";
 import { useArtisanDetailProfile } from "../../data";
-import { useMobile } from "../../../platform/state";
+import { useMobile, useMobilePreferences } from "../../../platform/state";
 import {
   ArtisanEffects,
   ArtisanProductionView,
@@ -108,8 +111,9 @@ function HoneyDetail({
       artisanProductionGroups(entry.branches, selectedInput, selectedQuality),
     [entry, selectedInput, selectedQuality],
   );
+  const activeEvents = effectiveProductionEvents(conditions);
   const available = entry.branches.some((branch) =>
-    branch.cases.some((row) => artisanWhenMatches(row.when, conditions)),
+    branch.cases.some((row) => matchesProductionEvents(row.when, activeEvents)),
   );
   const knownOutputQualities = useMemo(
     () =>
@@ -309,13 +313,13 @@ function HoneyDetail({
   );
 }
 
-export default function HoneyPage() {
+export default function HoneyDetailPage() {
   const router = useRouter();
   const id = decodeEntityParam(router.params.id);
   const itemId = isHoneyIdentity(id)
     ? (JSON.parse(id) as readonly ["honey", string, string | null])[1]
     : "";
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const { profile, loading, error, retry } = useArtisanDetailProfile(
     itemId,
     preferences.selectedMods,

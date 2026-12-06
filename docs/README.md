@@ -19,8 +19,10 @@
 | 修改数据来源或规则 | [数据生产](architecture/data-pipeline.md) | [来源工具](architecture/source-tools.md)、对应领域合同 |
 | 修改实体详情 | [实体详情](architecture/entity-details.md) | [轻量描述](architecture/entity-descriptor.md)、[局部条件](architecture/conditional-detail-controls.md) |
 | 修改状态或异步行为 | [全局条件](architecture/global-conditions.md) | [页面启动](architecture/page-startup.md)、对应端／领域状态 |
-| 选择需要执行的检查 | [检查指南](development/testing.md) | 变更所属合同和真实产物范围 |
+| 新增、移动或退出测试 | [测试组织与维护规范](standards/test-organization.md) | 变更所属合同、实际执行入口与产物范围 |
+| 选择需要执行的检查 | [检查指南](development/testing.md) | [测试分层和交付要求](standards/test-organization.md) |
 | 构建交付或发布 | [交付与发布](development/release.md) | [当前状态](status.md)、实际目标验收记录 |
+| 决定构建输出、检查回执和临时夹具放在哪里 | [构建产物的归属与生命周期](architecture/repository-layout.md#构建产物的归属与生命周期) | [维护清单](architecture/maintenance-inventory.md) |
 | 清理失效文件或空来源目录 | [唯一清理流程](architecture/cleanup-execution.md#单一维护入口) | [文档退出规则](standards/documentation.md#内容退出与文件清理) |
 | 写入或整理文档 | [文档维护规范](standards/documentation.md) | [执行约束](../AGENTS.md) |
 

@@ -3,6 +3,7 @@
   "use strict";
   const node = typeof module === "object" && module.exports;
   const api = factory(
+    node ? require("./validation.js") : root.CombatValidation,
     node ? require("./model.js") : root.CombatModel,
     node ? require("./state.js") : root.CombatState,
     node ? require("./definitions.js") : root.CombatDefinitions,
@@ -10,6 +11,9 @@
       ? require("../../contracts/effective-input.js")
       : root.GuideEffectiveInput,
     node ? require("../items/descriptor.js") : root.GuideEntityDescriptor,
+    node
+      ? require("../../../core/domains/equipment/comparison.js")
+      : root.GuideEquipmentComparison,
   );
   if (node) {
     module.exports = api;
@@ -18,7 +22,7 @@
   }
 })(
   typeof window === "undefined" ? globalThis : window,
-  (Model, State, D, Input, Descriptor) => {
+  (Validation, Model, State, D, Input, Descriptor, EquipmentComparison) => {
     "use strict";
     const publicKinds = Object.freeze({
       "combat-item": "item",
@@ -49,8 +53,8 @@
     function create({ input }) {
       Input.validate(input);
       const { data, visibleData } = input.facts;
-      Model.validate(data);
-      Model.validate(visibleData);
+      Validation.validate(data);
+      Validation.validate(visibleData);
       const cache = new Map();
       const comparisons = new Map();
       let disposed = false;
@@ -99,11 +103,11 @@
         });
         const differingColumnIds =
           value.active && value.highlightDifferences
-            ? Model.comparisonDifferences(
-                baseRows("equipment", category).filter((row) =>
-                  value.selectedIds.includes(row.entityId),
-                ),
-                D.columns("equipment:" + category),
+            ? EquipmentComparison.comparisonDifferences(
+                baseRows("equipment", category)
+                  .filter((row) => value.selectedIds.includes(row.entityId))
+                  .map((row) => row.record),
+                D.columns("equipment:" + category).map((column) => column.id),
               )
             : [];
         return Object.freeze({

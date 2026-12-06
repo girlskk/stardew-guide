@@ -1,5 +1,5 @@
-import type { Profiles } from "../../../core/domains/fish/water-planning";
 import type { ProcessingProfile } from "../../../core/domains/processing/planning";
+import type { Profiles } from "../../../core/shared/planning-profiles";
 import { createDeliveredLoader } from "../platform/delivered-data";
 
 export const loadProcessingPayload = createDeliveredLoader<

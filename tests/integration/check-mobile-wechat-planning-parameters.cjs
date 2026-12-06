@@ -171,7 +171,7 @@ const none = { level5: null, level10: null };
 const { waterConditions, parseWaters, projectWaterSites, visiblePond } = core(
   "fish/water-planning.ts",
 );
-const neutral = waterConditions({
+const preferences = {
   selectedMods: [],
   professions: { fishing: none, farming: none, foraging: none, mining: none },
   rivera: false,
@@ -181,16 +181,24 @@ const neutral = waterConditions({
   artisanEvents: { susan: false },
   assumptions: { coalPrice: 250, dailyLuck: 0 },
   fishingEvents: {},
-});
+};
+const neutral = waterConditions(preferences);
 
 check("全部加工路线、职业事件组合、煤价与室内时间", () => {
   const { parseProcessing, evaluateRoute } = core("processing/planning.ts");
+  const { processingConditions } = core("processing/conditions.ts");
   const { profiles } = parseProcessing(payload("processing-planning"));
+  const processingInput = processingConditions(preferences);
   const modes = [
-    neutral,
-    { ...neutral, rancher: true, bearKnowledge: true },
-    { ...neutral, tiller: true, artisan: true, susan: true },
-    { ...neutral, tiller: true, artifactGuide: true, fishingProfession: 2 },
+    processingInput,
+    { ...processingInput, rancher: true, bearKnowledge: true },
+    { ...processingInput, tiller: true, artisan: true, susan: true },
+    {
+      ...processingInput,
+      tiller: true,
+      artifactGuide: true,
+      fishingProfession: 2,
+    },
   ];
   let cases = 0;
   let coalWitnesses = 0;

@@ -10,15 +10,14 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
-from stardew_guide.domain.crops.prices import MODES, sale_price, sell  # noqa: E402
-from stardew_guide.domain.processing import records as processing_records  # noqa: E402
-from stardew_guide.render.farming_professions import enrich_professions  # noqa: E402
+from pipeline.data.farming_professions import enrich_professions  # noqa: E402
+from pipeline.domain.crops.prices import sell  # noqa: E402
+from pipeline.domain.processing import records as processing_records  # noqa: E402
+from pipeline.domain.shared.object_prices import MODES, sale_price  # noqa: E402
 
 W = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(W / "pipeline/src"))
-from stardew_guide.domain.shared.object_prices import rancher_applies  # noqa: E402
+from pipeline.domain.shared.object_prices import rancher_applies  # noqa: E402
 
 
 def main():

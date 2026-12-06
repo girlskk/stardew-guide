@@ -14,10 +14,10 @@ from pathlib import Path
 
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.combat_equipment import BUFF_FIELDS, STAT_FIELDS, build  # noqa: E402
-from stardew_guide.data.public_assets import read_asset, source_path  # noqa: E402
-from stardew_guide.data.public_definitions import project_definitions  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.combat_equipment import BUFF_FIELDS, STAT_FIELDS, build  # noqa: E402
+from pipeline.data.public_assets import read_asset, source_path  # noqa: E402
+from pipeline.data.public_definitions import project_definitions  # noqa: E402
 
 
 def check(package):

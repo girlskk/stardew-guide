@@ -26,7 +26,11 @@
 
 `machine_data`负责当前规则资产和来源适配；`domain/crops/processing_routes`负责显式输入的纯规则结果、顺序与覆盖；`compute`和`domain/processing/records`负责完整结果及页面记录投影；收益选择、种植方法、职业和陈酿消费同一原生输出及显式条件状态。页面模型及前端消费结构化结果，不重复条件解释。
 
+[路线成本](../../web/core/domains/processing/route-costs.mjs) 根据每份投入的煤炭用量和参考煤价，统一求当前辅料成本或净收益。PC 加工图鉴、PC 作物陈酿和手机加工／种植规划使用同一成本函数。作物的逐产物候选选择、收获工作量及种苗成本仍由作物模型处理。
+
 `routes()`只返回当前`{routes,conditionCoverage}`结构，退出旧list出口。页面registry每条必填conditionStatus、requirements及conditionLabel；无条件和直卖记录的label为空，条件文案由适配调用现役条件翻译提供，未知仅给未解析说明，不把原始GSQ露给用户。加工目录必填 `conditionCoverage`。[当前作物模型、catalogue与views](crop-state.md#页面模型与最小事实)传递nativeSeedId与harvestRuleId。后者为normal／early-harvest两个域规则ID，当前early仅绑定原生Cornucopia_MungBeans且由扩展事实校验；旧模型不读，偏好结构未变化则保持各自当前版本。
+
+PC 构建阶段把同场景种植、设备获取、条件语言资料及按原生配方身份索引的路线归属传给 `render/priority_report.py`。模板通过构建阶段提供的资源读取器装配。独立及嵌入报告使用同批输入，保留各自的行范围与页面结构。
 
 同批覆盖计算、目录、陈酿、完整模型、加工方式对照、自动选择、排序／身份和独立回归。当前游戏原生资产适配按真实消费者保留；旧产品字段、虚拟对象和旧格式读取退出。
 

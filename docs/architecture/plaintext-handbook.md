@@ -28,7 +28,7 @@ manifest 顶层字段为 `{pieces, definitions, profiles}`。definitions 按六�
 
 noscript 在开启脚本的浏览器中保存原始字面文本，标签、实体和脚本不提前执行。真实 noscript 关闭 token、marker 冲突、缺失、重复、kind／bytes 不符、未知或未使用的引用明确失败。序列引用允许同一片段重复出现在一页，保留原始次序；产品不读取已替代格式。
 
-`pipeline/src/stardew_guide/build/handbook_payload.py` 接收显式 full pages／assemblies，输出 manifest 与 carrier，不读取领域文件、环境或存储。`pack_profiles` 返回当前 manifest，`render_templates` 返回全部明文 carrier，`render_template_groups` 返回 initial／remaining 两组；初始组恰含 vanilla/planting 的全部依赖，在唯一 app-script 前输出，其余后置。`unpack_profiles` 严格读取所有 carrier、字节和引用，返回完整 pages 与元数据（内部 assemblies 不属于交付 manifest）。
+`pipeline/build/handbook_payload.py` 接收显式 full pages／assemblies，输出 manifest 与 carrier，不读取领域文件、环境或存储。`pack_profiles` 返回当前 manifest，`render_templates` 返回全部明文 carrier，`render_template_groups` 返回 initial／remaining 两组；初始组恰含 vanilla/planting 的全部依赖，在唯一 app-script 前输出，其余后置。`unpack_profiles` 严格读取所有 carrier、字节和引用，返回完整 pages 与元数据（内部 assemblies 不属于交付 manifest）。
 
 浏览器在单文件会话中读取一次 manifest，外壳与页面读取器共用同一份快照。当前交付的全量清单、引用、marker 唯一性和 UTF-8 字节一致性由构建期验收。`window.readGuidePage(kind,inputRecord)` 核对本页输入槽、引用与片段类型，在片段首次使用时核对唯一载体和首尾 marker，再复用该片段。拼接页以片段声明总数核对输入字节声明；浏览器不重新编码片段或整页。外壳等待当前目标页全部依赖，解析完成仍缺失则明确失败。不同环境的应用 owner 执行自己的代码并拥有业务状态、DOM、订阅和生命周期。
 

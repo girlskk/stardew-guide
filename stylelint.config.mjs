@@ -7,7 +7,7 @@ export default {
     "**/node_modules/**",
     "data_sources/**",
     "outputs/**",
-    "pipeline/src/stardew_guide/render/templates/**",
+    "pipeline/render/templates/**",
   ],
   extends: ["stylelint-config-recommended"],
   overrides: [

@@ -6,8 +6,8 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data import cooking_inputs
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data import cooking_inputs
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -141,7 +141,7 @@ class CookingInputTests(unittest.TestCase):
             states["(O)24"][0]["sourceRefs"],
             [
                 "public-data:game:Data/Objects#24",
-                "crop-page-model.json#visiblePlants/472/yields/24",
+                "planting-facts.json#visiblePlants/472/yields/24",
             ],
         )
         self.assertEqual(

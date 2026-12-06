@@ -7,7 +7,7 @@
   "capturedFrom": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Stardew Valley\\Content\\Strings\\1_6_Strings.xnb",
   "captureMethod": "Native ContentManager asset load; only the eight declared native display-name tokens retained",
   "consumers": [
-    "pipeline/src/stardew_guide/data/mobile_equipment.py"
+    "pipeline/data/mobile_equipment.py"
   ],
   "items": {
     "(TR)MagicHairDye": {

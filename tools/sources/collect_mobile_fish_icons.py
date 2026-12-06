@@ -14,17 +14,18 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_cooking_icons import (
+from native_textures import (
     XnbTextures,
-    collect_profile,
+    collect_object_sprites,
     exported_texture,
-    specifications,
+    object_sprite_specs,
 )
 from public_icon_collection import merge_capture
-from stardew_guide.data.guide_context import read_json
-from stardew_guide.data.public_assets import asset_reference, read_asset
+
+from pipeline.data.guide_context import read_json
+from pipeline.data.public_assets import asset_reference, read_asset
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -59,7 +60,7 @@ def main():
     profiles = {}
     for profile in ("vanilla", "modded"):
         objects = read_asset(source, "Data/Objects", content=profile != "vanilla")
-        specs = specifications(
+        specs = object_sprite_specs(
             {
                 "items": [
                     {"id": "(O)" + key}
@@ -82,7 +83,7 @@ def main():
             with Image.open(path) as image:
                 return image.convert("RGBA"), path
 
-        profiles[profile] = collect_profile(
+        profiles[profile] = collect_object_sprites(
             profile, specs, native.read if profile == "vanilla" else load_runtime
         )
         for item_id, icon in profiles[profile]["items"].items():

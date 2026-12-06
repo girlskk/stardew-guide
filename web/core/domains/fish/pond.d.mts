@@ -36,14 +36,3 @@ export function materials(
   extra: boolean;
   statusCode: string;
 }[];
-export function salePrice(
-  value: {
-    id: string;
-    salePrice: number;
-    category: number | null;
-    type: string | null;
-    rancherEligible: boolean;
-    isBar: boolean;
-  },
-  conditions: WaterConditions,
-): number;

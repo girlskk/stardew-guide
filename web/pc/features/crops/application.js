@@ -9,6 +9,9 @@
     node
       ? require("../../../core/domains/crops/processing-costs.mjs")
       : root.CropProcessingCosts,
+    node
+      ? require("../../../core/domains/processing/route-costs.mjs")
+      : root.ProcessingRouteCosts,
     node ? require("./planting-state.js") : root.CropPlantingState,
     node ? require("./columns.js") : root.CropColumns,
     node
@@ -31,6 +34,7 @@
   (
     Model,
     Costs,
+    RouteCosts,
     State,
     Columns,
     Conditions,
@@ -583,7 +587,11 @@
                 input: agingFact.rawCount,
                 days: agingFact.days,
                 sale: agingValue.gross,
-                net: Costs.net(agingFact, agingValue.perRaw, current.coalPrice),
+                net: RouteCosts.netAfterCoal(
+                  agingFact,
+                  agingValue.perRaw,
+                  current.coalPrice,
+                ),
                 efficiency: agingValue.extraPerCaskDay,
               }
             : null,
@@ -1320,7 +1328,11 @@
               input: fact.rawCount,
               days: fact.days,
               sale: value.gross,
-              net: Costs.net(fact, value.perRaw, context.coalPrice),
+              net: RouteCosts.netAfterCoal(
+                fact,
+                value.perRaw,
+                context.coalPrice,
+              ),
               efficiency: value.extraPerCaskDay,
               seasonIds: plants.get(fact.plantingId).seasons,
               display: {},

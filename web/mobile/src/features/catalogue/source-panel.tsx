@@ -1,4 +1,4 @@
-import { hasSourceFilter, SourceFilterGroup } from "../planning/filter-group";
+import { hasSourceFilter, SourceFilterGroup } from "../../ui/filter-group";
 import { CatalogueFilterPanel } from "./list-controls";
 
 type Packs = readonly { readonly id: string; readonly label: string }[];

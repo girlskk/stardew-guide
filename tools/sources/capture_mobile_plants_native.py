@@ -15,10 +15,10 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.data.content_ownership import CREATOR_PACKS
-from stardew_guide.data.source_json import read_source_json
+from pipeline.data.content_ownership import CREATOR_PACKS
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -223,7 +223,7 @@ def capture(game, output):
         capturedAt=datetime.now(timezone.utc).isoformat(),
         capturedFrom=str(game),
         consumers=[
-            "pipeline/src/stardew_guide/data/mobile_plants.py",
+            "pipeline/data/mobile_plants.py",
             "tools/sources/collect_mobile_plants_icons.py",
         ],
         scope="Native Data/WildTrees plus five separately declared complete "

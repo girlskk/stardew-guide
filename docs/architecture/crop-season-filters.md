@@ -6,7 +6,7 @@
 
 季节与全年分区直接消费上述结构化适用性，不保留无生产者的status文字条件；购买分类直接接`seedPurchaseAvailable`真布尔值，不把说明、报价或个人progress当作购买证据。作物、果树与灌木均覆盖，显式disabled协议保持。
 
-纯`domain/crops/cultivation.evaluate(seed,crop,early=...,extension=...)`接收基础种苗ID、同场景作物、显式早收布尔和绿豆扩展记录，返回五类稳定地点策略及`outdoorSeasonal/yearRoundLocations/raised/needsWatering/earlyHarvest`结构化事实。`processing_planting_conditions`只负责真实资产读取、中文说明与来源引用，不保留第二套地点或早收规则。游戏当前XNB整数枚举与SMAPI符号枚举属于显式来源适配，不是旧用户数据兼容。
+纯`domain/crops/cultivation.evaluate(seed,crop,early=...,extension=...)`接收基础种苗ID、同场景作物、显式早收布尔和绿豆扩展记录，返回五类稳定地点策略及`outdoorSeasonal/yearRoundLocations/raised/needsWatering/earlyHarvest`结构化事实。`data/planting_conditions.py`负责读取真实资产、核对语义证据、准备来源引用和栽培事实。`data/cultivation_notes.py`根据显式策略生成种植说明，来源适配与全年榜排除说明共用。季节报告消费同场景 `acquisitions[seed].cultivation`，无需重新读取游戏资料。游戏当前XNB整数枚举与SMAPI符号枚举属于显式来源适配，不是旧用户数据兼容。
 
 核对日期：2026-10-31。控件和换季表继续首次实际可见时挂载；现役统一偏好为v9。R0至R7已在B45完成，本文只说明现役查询及呈现合同；构建、功能、性能和交付身份由[架构入口](README.md)指向，不因文档核对声称重测。
 

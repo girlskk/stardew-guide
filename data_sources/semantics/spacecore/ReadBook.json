@@ -18,7 +18,7 @@
     "System.Boolean SpaceCore.Patches.ReadBookPatcher/<>c::<Before_ReadBook>b__1_0(System.String)"
   ],
   "consumers": [
-    "pipeline/src/stardew_guide/data/combat_rules.py"
+    "pipeline/data/combat_rules.py"
   ],
   "purpose": "Native custom-skill book experience and Book Of Stars visibility requirement"
 }

@@ -1,7 +1,7 @@
 import { Button, Image, Picker, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import type { PropsWithChildren, ReactNode } from "react";
-import { assetUrl } from "../platform/data";
+import { assetUrl } from "../platform/asset-url";
 import styles from "./mobile.module.scss";
 import toolbarStyles from "./list-toolbar.module.scss";
 

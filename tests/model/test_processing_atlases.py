@@ -5,16 +5,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stardew_guide.data import fish_processing
-from stardew_guide.data.fish_processing import (
+from pipeline.data import fish_processing
+from pipeline.data.fish_processing import (
     _recipe_key,
     flavored_output,
     machine_time_conditions,
 )
-from stardew_guide.domain.shared.flavored_prices import base_price
-from stardew_guide.domain.shared.machine_routes import evaluate_inputs
+from pipeline.domain.shared.flavored_prices import base_price
+from pipeline.domain.shared.machine_routes import evaluate_inputs
 
 WORK = Path(__file__).resolve().parents[2]
 

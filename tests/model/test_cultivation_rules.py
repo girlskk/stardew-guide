@@ -7,9 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stardew_guide.domain.crops import cultivation
+from pipeline.domain.crops import cultivation
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -294,7 +293,7 @@ class CultivationRulesContracts(unittest.TestCase):
         self.assertEqual((crop, extension), before)
 
     def test_real_adapter_preserves_current_text_reference_order_and_payload(self):
-        import stardew_guide.data.processing_planting_conditions as adapter
+        import pipeline.data.planting_conditions as adapter
 
         self.assertFalse(hasattr(adapter, "_location_policy"))
         self.assertFalse(hasattr(adapter, "_mung_notes"))
@@ -443,7 +442,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import cultivation
+    from pipeline.domain.crops import cultivation
 
     result = cultivation.evaluate(
         "seed:ordinary", {"PlantableLocationRules": []}, early=False, extension=None
@@ -459,9 +458,9 @@ with (
     }
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.processing_planting_conditions",
-        "stardew_guide.data.plant_acquisition",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_conditions",
+        "pipeline.data.plant_acquisition",
     }
     & sys.modules.keys()
 )
@@ -475,7 +474,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

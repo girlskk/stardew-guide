@@ -8,8 +8,8 @@ from unittest.mock import patch
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.source_json import read_source_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 

@@ -1,4 +1,4 @@
-import { catalogueGroups } from "./categories";
+import { countableCatalogueIds } from "./categories";
 import type { MobileFishProfile } from "../../../../core/domains/fish/contracts";
 
 export interface CatalogueCounts {
@@ -6,11 +6,6 @@ export interface CatalogueCounts {
   readonly categoryIds: readonly string[];
   readonly rows: readonly (readonly number[])[];
 }
-const activeIds = catalogueGroups.flatMap((group) =>
-  group.categories
-    .filter((category) => category.route)
-    .map((category) => category.id),
-);
 function invalid(): never {
   throw new Error("首页分类数量资料不合法");
 }
@@ -44,8 +39,10 @@ export function parseCatalogueCounts(value: unknown): CatalogueCounts {
   if (
     Object.keys(row).sort().join() !== "categoryIds,contentPacks,rows" ||
     !strings(row.categoryIds) ||
-    row.categoryIds.length !== activeIds.length ||
-    activeIds.some((id) => !(row.categoryIds as string[]).includes(id)) ||
+    row.categoryIds.length !== countableCatalogueIds.length ||
+    countableCatalogueIds.some(
+      (id) => !(row.categoryIds as string[]).includes(id),
+    ) ||
     !Array.isArray(row.rows) ||
     row.rows.length !== 2 ** (packs.length - 1)
   ) {
@@ -55,7 +52,7 @@ export function parseCatalogueCounts(value: unknown): CatalogueCounts {
     !row.rows.every(
       (values) =>
         Array.isArray(values) &&
-        values.length === activeIds.length &&
+        values.length === countableCatalogueIds.length &&
         values.every((value) => Number.isSafeInteger(value) && value >= 0),
     )
   ) {

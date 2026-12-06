@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def modifier(operation, amount, **extra):
@@ -41,7 +41,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import shop_prices
+    from pipeline.domain.crops import shop_prices
 
     assert shop_prices.constant_condition('ANY "false, YEAR 2" "YEAR 3"') is None
     assert (
@@ -71,11 +71,11 @@ with (
     ) == {"offerIndex": 1, "price": 0}
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.planting_acquisition",
-        "stardew_guide.data.purchase_availability",
-        "stardew_guide.data.woody_acquisition",
-        "stardew_guide.build.stages.compute",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_acquisition",
+        "pipeline.data.purchase_availability",
+        "pipeline.data.woody_acquisition",
+        "pipeline.build.stages.compute",
     }
     & sys.modules.keys()
 )
@@ -89,7 +89,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,
@@ -98,7 +98,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_constant_conditions_are_three_state_and_respect_quoted_commas(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         for query in (None, "", " ", "true", "!false", "TRUE, !FALSE"):
             with self.subTest(query=query):
@@ -121,7 +121,7 @@ assert (
                 self.assertIsNone(shop_prices.constant_condition(query))
 
     def test_modes_apply_modifiers_to_original_or_preceding_value(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         modifiers = [modifier("Multiply", 2.5), modifier("Multiply", 0.5)]
         for mode, expected in [
@@ -139,7 +139,7 @@ assert (
                 )
 
     def test_source_operation_names_and_integer_enums_have_fixed_results(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         for code, name, amount, expected in [
             (0, "Add", 3, 13),
@@ -156,7 +156,7 @@ assert (
                     )
 
     def test_one_layer_keeps_fractions_until_its_final_truncation(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         self.assertEqual(
             shop_prices.modified_price(
@@ -170,7 +170,7 @@ assert (
         self.assertEqual(shop_prices.modified_price(10, [modifier("Add", -2.5)]), 7)
 
     def test_item_then_shop_layers_truncate_separately_and_can_be_ignored(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         entry = {"PriceModifiers": [modifier("Multiply", 0.5)]}
         shop = {"PriceModifiers": [modifier("Multiply", 1.5)]}
@@ -191,7 +191,7 @@ assert (
         self.assertEqual(shop_prices.offer_price(None, entry, shop), None)
 
     def test_unknown_conditions_need_a_reference_anchor_or_explicit_inclusion(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         condition = "PLAYER_FRIENDSHIP_POINTS Current Kimpoi 2000"
         conditional = modifier("Multiply", 0.5, Condition=condition)
@@ -219,7 +219,7 @@ assert (
     def test_unknown_operations_modes_random_amounts_and_zero_division_stay_unknown(
         self,
     ):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         for operation in ("Unknown", 9, None):
             with self.subTest(operation=operation):
@@ -245,7 +245,7 @@ assert (
         )
 
     def test_reference_selection_prioritizes_repeatability_before_gold(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         offers = [offer(None), offer(2, limited=True), offer(25, trade=True)]
         self.assertEqual(
@@ -257,7 +257,7 @@ assert (
         )
 
     def test_reference_selection_prioritizes_gold_then_price_and_keeps_first_tie(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         offers = [offer(1, trade=True), offer(20), offer(10), offer(10)]
         self.assertEqual(
@@ -269,7 +269,7 @@ assert (
         )
 
     def test_limited_gold_is_known_but_limited_barter_reference_remains_null(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         self.assertEqual(
             shop_prices.reference_quote([offer(2500, limited=True)]),
@@ -285,7 +285,7 @@ assert (
         )
 
     def test_zero_unknown_and_fractional_reference_prices_are_distinct(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         self.assertIsNone(shop_prices.reference_quote([]))
         self.assertIsNone(shop_prices.reference_quote([offer(None)]))
@@ -300,7 +300,7 @@ assert (
         self.assertIsNone(shop_prices.modified_price(None, []))
 
     def test_invalid_numbers_flags_and_structures_are_rejected(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         for value in (True, "10", float("nan"), float("inf"), float("-inf")):
             with self.subTest(value=value), self.assertRaises((TypeError, ValueError)):
@@ -333,7 +333,7 @@ assert (
                 shop_prices.offer_price(10, {"IgnoreShopPriceModifiers": ignore}, {})
 
     def test_invalid_unselected_reference_candidates_fail_instead_of_disappearing(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         for price in (-1, True, "10", float("nan"), float("inf"), float("-inf")):
             with self.subTest(price=price), self.assertRaises((TypeError, ValueError)):
@@ -354,7 +354,7 @@ assert (
             shop_prices.reference_quote([{"price": 20}])
 
     def test_all_inputs_are_unmodified_and_reference_output_is_independent(self):
-        from stardew_guide.domain.crops import shop_prices
+        from pipeline.domain.crops import shop_prices
 
         entry = {"PriceModifiers": [modifier("Multiply", 0.5)]}
         shop = {"PriceModifiers": [modifier("Add", 2)]}

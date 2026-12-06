@@ -9,12 +9,12 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/helpers"))
 from scenario_inputs import scenario_inputs  # noqa: E402
-from stardew_guide.domain.crops import planting_methods as method_rules  # noqa: E402
-from stardew_guide.domain.crops import professions  # noqa: E402
+
+from pipeline.domain.crops import planting_methods as method_rules  # noqa: E402
+from pipeline.domain.crops import professions  # noqa: E402
 
 inputs = scenario_inputs(
     "Check public crop optimization in an explicit current scenario"

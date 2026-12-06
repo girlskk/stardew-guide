@@ -8,11 +8,11 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_inputs import object_tags
-from stardew_guide.data.mobile_devices import describe_machine_rule, method_descriptions
-from stardew_guide.data.processing_equipment import catalogue_domains, prepare
-from stardew_guide.data.public_assets import read_asset
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.cooking_inputs import object_tags
+from pipeline.data.mobile_devices import describe_machine_rule, method_descriptions
+from pipeline.data.processing_equipment import catalogue_domains, prepare
+from pipeline.data.public_assets import read_asset
 
 
 def fixture():
@@ -660,11 +660,10 @@ class EquipmentFacts(unittest.TestCase):
 class NativeEquipmentEvidence(unittest.TestCase):
     def test_acquisition_can_omit_materials_without_losing_learning_conditions(self):
         script = r"""
-import json, sys
+import json
 
-sys.path.insert(0, "pipeline/src")
-from stardew_guide.data.guide_context import asset, PROFILE
-from stardew_guide.data.device_acquisition import build
+from pipeline.data.guide_context import asset, PROFILE
+from pipeline.data.device_acquisition import build
 
 data = dict(
     profile=PROFILE,
@@ -710,11 +709,10 @@ print(json.dumps(dict(count=len(ids), profile=PROFILE)))
 
     def test_current_native_rewards_fixtures_and_currency_in_both_environments(self):
         script = r"""
-import json, sys
+import json
 
-sys.path.insert(0, "pipeline/src")
-from stardew_guide.data.guide_context import asset, PROFILE
-from stardew_guide.data.processing_equipment import build
+from pipeline.data.guide_context import asset, PROFILE
+from pipeline.data.processing_equipment import build
 
 objects = asset("Data/Objects")
 data = {
@@ -934,7 +932,7 @@ print(
                 }
                 self.assertEqual(changed, affected if profile == "modded" else set())
                 if profile == "modded":
-                    from stardew_guide.data.source_json import read_source_json
+                    from pipeline.data.source_json import read_source_json
 
                     native_fields = read_source_json(
                         root

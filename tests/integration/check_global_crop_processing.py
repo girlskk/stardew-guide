@@ -15,7 +15,7 @@ from pathlib import Path
 WORK = Path(__file__).resolve().parents[2]
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 sys.path.insert(0, str(WORK / "tests/helpers"))
 from processing_records import (  # noqa: E402
     defer_route_rows,
@@ -23,7 +23,8 @@ from processing_records import (  # noqa: E402
     read_records,
     verify_roundtrip,
 )
-from stardew_guide.build.handbook_payload import unpack_profiles  # noqa: E402
+
+from pipeline.build.handbook_payload import unpack_profiles  # noqa: E402
 
 SCENARIOS = ("vanilla", "modded")
 REPORTS = {

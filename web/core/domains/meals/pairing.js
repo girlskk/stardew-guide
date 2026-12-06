@@ -623,12 +623,7 @@
         expand(0);
       }
       return {
-        rows: sortRows(
-          data,
-          rows,
-          "pairingCandidates",
-          options.sort || ["weightedScore", -1],
-        ),
+        rows: sortRows(data, rows, options.sort || ["weightedScore", -1]),
       };
     }
 

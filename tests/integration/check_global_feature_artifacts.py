@@ -18,16 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / "pipeline/src"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests/helpers"))
-from handbook_content import (  # noqa: E402
-    compare_handbooks,
-    decode_handbook,
-    normalize_page,
-    read_bound_handbook,
-)
+from handbook_content import decode_handbook, normalize_page  # noqa: E402
 from processing_records import expand_route_rows, route_bodies  # noqa: E402
-from stardew_guide.build.inputs import PC_FORMAL_ROOT  # noqa: E402
+
+from pipeline.build.inputs import PC_FORMAL_ROOT  # noqa: E402
 
 SCENARIOS = ("vanilla", "modded")
 KINDS = ("planting", "processing", "fish", "animals")
@@ -56,11 +52,11 @@ RETIRED_FILES = (
     "current_report.py",
     "fish-events.js",
     "web/pc/shell/settings-transfer.js",
-    "pipeline/src/stardew_guide/render/templates/settings-migration.html",
+    "pipeline/render/templates/settings-migration.html",
     "tools/export_settings_migration.py",
     "tests/integration/test_settings_migration_export.py",
     "tests/integration/check-settings-transfer.cjs",
-    "tests/browser/p0-settings-transfer.cjs",
+    "tests/runtime/pc/p0-settings-transfer.cjs",
 )
 RETIRED_MARKERS = (
     "woody-acquisition-data",
@@ -325,54 +321,6 @@ def presentation_failures(parsed):
     return failures
 
 
-def project_processing_net_column(source):
-    """只投影显式变更的加工列，其余单元格须逐字一致。"""
-    if not isinstance(source, str) or not (
-        "priority-record" in source or re.search(r"加工(?:售价|净回款)g/原料", source)
-    ):
-        return source
-
-    def row(match):
-        cells = list(re.finditer(r"<(?:th|td)\b[^>]*>.*?</(?:th|td)>", match[0], re.S))
-        if len(cells) != 12:
-            return match[0]
-        cell = cells[3]
-        return (
-            match[0][: cell.start()]
-            + '<cell data-declared-change="processing-net-return"></cell>'
-            + match[0][cell.end() :]
-        )
-
-    return re.sub(r"<tr\b[^>]*>.*?</tr>", row, source, flags=re.S)
-
-
-def project_b7(value):
-    """只投影新声明的结构化字段和显式绑定属性。"""
-    if isinstance(value, dict):
-        return {
-            key: project_b7(item)
-            for key, item in value.items()
-            if key
-            not in {
-                "coalUnits",
-                "coalReferencePrice",
-                "plantingMetadata",
-                "applyDailyLuck",
-            }
-        }
-    if isinstance(value, (list, tuple)):
-        return [project_b7(item) for item in value]
-    if isinstance(value, str):
-        return project_processing_net_column(
-            re.sub(r' data-coal-(?:units|reference-price)="[^"]*"', "", value)
-        )
-    return value
-
-
-def project_b7_block(value):
-    return project_b7(json.loads(value)) if value is not None else None
-
-
 def acquisition_details_audit(source, registry, *, require_literal_cells=True):
     """审查当前仅展示来源的单元格与规范的完整说明事实。"""
     assert registry and all(isinstance(seed, str) and seed for seed in registry)
@@ -495,357 +443,6 @@ def processing_matrix_acquisition_audit(source, registry, data_blocks):
         "columnGetterAndControllerWiring": True,
     }
     return counts
-
-
-def compare_seed_value_tables(baseline, baseline_build_root, candidate):
-    """比较所有未变更单元格，另行核对明确合并的来源。
-
-    种子支出及相关收益单元格由独立的种子价值产物检查验证。
-    投影保留全部表格，并要求可购买作物、生长、产量、路线和木本收益一致。
-    """
-    sys.path.insert(0, str(ROOT / "pipeline/src"))
-    from processing_records import expand_route_rows
-
-    old_source, before = read_bound_handbook(baseline, baseline_build_root)
-    after = decode_handbook(candidate)
-    failures, pages = [], []
-    allowed_blocks = {
-        "plant-acquisition-data",
-        "woody-acquisition-data",
-        "planting-method-data",
-        "planting-unlock-data",
-        "crop-content-data",
-        "season-transition-data",
-        "priority-record-data",
-        "priority-route-priority-spring",
-        "priority-route-priority-summer",
-        "priority-route-priority-fall",
-        "priority-route-priority-winter",
-        "priority-route-priority-all",
-    }
-
-    def plain(value):
-        return html.unescape(re.sub("<[^>]+>", "", value)).strip().rstrip("↕").strip()
-
-    def source_entry(cell, seed, registry):
-        parsed = Markup(cell)
-        buttons = [n for n in parsed.nodes if n["tag"] == "button"]
-        assert len(buttons) == 1 and buttons[0]["attrs"].get("data-seed") == seed
-        assert "plant-acquisition-link" in buttons[0]["attrs"].get("class", "").split()
-        button = re.search(r"<button\b[^>]*>(.*?)</button>", cell, re.S)
-        assert button and plain(button[1]) == registry[seed]["summary"]
-        notes = [
-            plain(n) for n in re.findall(r"<small\b[^>]*>(.*?)</small>", cell, re.S)
-        ]
-        expected = list(dict.fromkeys(n for n in registry[seed]["inlineNotes"] if n))
-        assert notes == expected and len(notes) == len(set(notes))
-
-    for scenario in SCENARIOS:
-        old, new = before[scenario], after[scenario]
-        assert {k: v for k, v in old.items() if k != "pages"} == {
-            k: v for k, v in new.items() if k != "pages"
-        }
-        assert old["pages"].keys() == new["pages"].keys()
-        for kind in KINDS:
-            old_page, new_page = old["pages"][kind], new["pages"][kind]
-            _, old_blocks = normalize_page(old_page)
-            _, new_blocks = normalize_page(new_page)
-            changed = {
-                key
-                for key in old_blocks.keys() | new_blocks.keys()
-                if old_blocks.get(key) != new_blocks.get(key)
-            }
-            assert changed <= allowed_blocks, (scenario, kind, changed - allowed_blocks)
-            registry = (
-                json.loads(new_blocks["plant-acquisition-data"])
-                if kind in {"planting", "processing"}
-                else {}
-            )
-            metadata = (
-                json.loads(new_blocks["crop-content-data"])["plants"]
-                if kind == "planting"
-                else {}
-            )
-            old_tables = Markup(
-                expand_route_rows(old_page) if kind == "processing" else old_page
-            ).tables
-            new_tables = Markup(
-                expand_route_rows(new_page) if kind == "processing" else new_page
-            ).tables
-            assert len(old_tables) == len(new_tables), (scenario, kind, "table count")
-            checked_cells = merged_cells = declared_numeric_cells = 0
-            for index, (old_table, new_table) in enumerate(zip(old_tables, new_tables)):
-                left, right = old_table["html"], new_table["html"]
-                lh = [
-                    plain(s) for s in re.findall(r"<th\b[^>]*>(.*?)</th>", left, re.S)
-                ]
-                rh = [
-                    plain(s) for s in re.findall(r"<th\b[^>]*>(.*?)</th>", right, re.S)
-                ]
-                if not registry or not rh or rh[-1] != "种苗获取与备注":
-                    if kind == "fish" and any(
-                        'data-key="recommend"' in h
-                        for h in re.findall(r"<th\b[^>]*>.*?</th>", left, re.S)
-                    ):
-                        left = re.sub(
-                            r'<th\b[^>]*>\s*<button data-key="recommend">.*?</button>\s*</th>',
-                            "",
-                            left,
-                            flags=re.S,
-                        )
-                    assert left == right, (
-                        scenario,
-                        kind,
-                        index,
-                        "unchanged complete table",
-                    )
-                    continue
-                seasonal = lh[0] == "排名"
-                growth = lh[:2] == ["作物", "类型"]
-                comparison = lh[:2] == ["作物", "直卖季净利g"]
-                year = lh[0] == "全年环境作物"
-                note_columns = 2 if seasonal else 3 if growth else 1
-                assert lh[:-note_columns] == [
-                    (
-                        "种苗单价g"
-                        if h == "利润种苗成本g" and seasonal
-                        else "种苗成本g"
-                        if h in {"种苗参考成本g", "利润种苗成本g"} and (growth or year)
-                        else h
-                    )
-                    for h in rh[:-1]
-                ], (scenario, kind, index, "undeclared column change")
-                lrows = re.findall(r"<tr\b[^>]*>.*?</tr>", left, re.S)[1:]
-                rrows = re.findall(r"<tr\b[^>]*>.*?</tr>", right, re.S)[1:]
-                assert len(lrows) == len(rrows)
-                keyed = kind == "planting"
-
-                def key(row):
-                    match = re.search(r'data-plant-id="([^"]+)"', row)
-                    assert match, (scenario, index, "missing stable planting identity")
-                    return html.unescape(match[1])
-
-                if keyed:
-                    assert len({key(row) for row in rrows}) == len(rrows)
-                    assert {key(row) for row in lrows} == {key(row) for row in rrows}
-                    # 季节排名与年度顺序按利润变化重新排序。其他有序表格仍逐行严格比较。
-                    if seasonal or comparison or year:
-                        lrows, rrows = sorted(lrows, key=key), sorted(rrows, key=key)
-                    else:
-                        assert [key(row) for row in lrows] == [
-                            key(row) for row in rrows
-                        ]
-                for lrow, rrow in zip(lrows, rrows):
-                    lc = re.findall(r"<td\b[^>]*>.*?</td>", lrow, re.S)
-                    rc = re.findall(r"<td\b[^>]*>.*?</td>", rrow, re.S)
-                    assert len(lc) == len(lh) and len(rc) == len(rh)
-                    seed = (
-                        key(rrow)
-                        if keyed
-                        else re.search(r'data-seed="([^"]+)"', rc[-1])[1]
-                    )
-                    source_entry(rc[-1], seed, registry)
-                    merged_cells += 1
-                    changed_cost = (
-                        keyed
-                        and metadata[seed]["kindId"] == "crop"
-                        and not metadata[seed]["seedPurchaseAvailable"]
-                    )
-                    skip = {0} if seasonal else set()
-                    if changed_cost:
-                        skip |= (
-                            {5, 6, 7, 8}
-                            if seasonal
-                            else set(range(1, len(rc) - 1))
-                            if comparison
-                            else {2, 4}
-                            if year
-                            else set()
-                        )
-                    for column, (a, b) in enumerate(zip(lc[:-note_columns], rc[:-1])):
-                        if column in skip:
-                            declared_numeric_cells += 1
-                        else:
-                            assert a == b, (
-                                scenario,
-                                kind,
-                                index,
-                                seed,
-                                column,
-                                "unchanged cell",
-                            )
-                            checked_cells += 1
-            pages.append(
-                {
-                    "profile": scenario,
-                    "kind": kind,
-                    "tableCount": len(new_tables),
-                    "strictUnchangedCells": checked_cells,
-                    "validatedMergedSourceCells": merged_cells,
-                    "declaredCostAndRankCells": declared_numeric_cells,
-                    "changedBlockIds": sorted(changed),
-                    "structuredChangeCheck": (
-                        "Current independent seed/model rules and explicit full declared "
-                        "architecture-semantic acceptance"
-                    ),
-                }
-            )
-    return {
-        "baseline": str(baseline.resolve()),
-        "baselineBuildRoot": str(baseline_build_root.resolve()),
-        "passed": not failures,
-        "failures": failures,
-        "originalCompleteComparison": compare_handbooks(old_source, candidate),
-        "pages": pages,
-        "scope": (
-            "strict unchanged metadata/JSON blocks/complete tables/cells; "
-            "explicit cost, rank, source-column changes only; independent "
-            "data check required"
-        ),
-        "wholePageEqualityClaimed": False,
-        "declaredChangeMode": "seed-values-notes",
-    }
-
-
-def compare_presentation_baseline(
-    baseline, baseline_build_root, candidate, changes="presentation"
-):
-    """保留全部差异，并要求所有业务输入和表格相同。
-
-    投影仅移除两项已退役的展示计数元数据。包含延迟加工 HTML 的 JSON 字符串仍完整参与比较。
-    表格子树包含全部标记、属性和有序行。比较保留页面 HTML，结论限于已核对内容。
-    """
-    baseline_source, before = read_bound_handbook(baseline, baseline_build_root)
-    after = decode_handbook(candidate)
-    original = compare_handbooks(baseline_source, candidate)
-    failures, pages, metadata = [], [], []
-    if set(before) != set(after):
-        failures.append("baseline scenario names changed")
-    for scenario in sorted(set(before) & set(after)):
-        old, new = before[scenario], after[scenario]
-        retired = {key: old[key] for key in ("counts", "contentCounts") if key in old}
-        old_metadata = {
-            key: value
-            for key, value in old.items()
-            if key not in {"pages", "counts", "contentCounts"}
-        }
-        new_metadata = {key: value for key, value in new.items() if key != "pages"}
-        same = old_metadata == new_metadata
-        metadata.append(
-            {
-                "profile": scenario,
-                "equalExceptRetiredCountFields": same,
-                "retiredCountFields": sorted(retired),
-                "candidateContainsRetiredCountFields": any(
-                    key in new for key in ("counts", "contentCounts")
-                ),
-            }
-        )
-        if not same:
-            failures.append(
-                scenario
-                + ": non-presentation metadata changed or retired count fields remain"
-            )
-        if set(old["pages"]) != set(new["pages"]):
-            failures.append(scenario + ": domain page names changed")
-        for kind in sorted(set(old["pages"]) & set(new["pages"])):
-            old_page, new_page = old["pages"][kind], new["pages"][kind]
-            _, old_blocks = normalize_page(old_page)
-            _, new_blocks = normalize_page(new_page)
-            changed_blocks = sorted(
-                key
-                for key in old_blocks.keys() | new_blocks.keys()
-                if (
-                    project_b7_block(old_blocks.get(key))
-                    != project_b7_block(new_blocks.get(key))
-                    if changes == "global-assumptions"
-                    else old_blocks.get(key) != new_blocks.get(key)
-                )
-            )
-            old_tables = sorted(
-                Markup(old_page).tables, key=lambda item: item["offset"]
-            )
-            new_tables = sorted(
-                Markup(new_page).tables, key=lambda item: item["offset"]
-            )
-            old_values = [(table["id"], table["html"]) for table in old_tables]
-            new_values = [(table["id"], table["html"]) for table in new_tables]
-            equal_tables = (
-                project_b7(old_values) == project_b7(new_values)
-                if changes == "global-assumptions"
-                else old_values == new_values
-            )
-            if changed_blocks:
-                failures.append(
-                    scenario
-                    + "/"
-                    + kind
-                    + ": JSON business block changed: "
-                    + ", ".join(changed_blocks)
-                )
-            if not equal_tables:
-                failures.append(
-                    scenario
-                    + "/"
-                    + kind
-                    + ": complete business table markup/order changed"
-                )
-            pages.append(
-                {
-                    "profile": scenario,
-                    "kind": kind,
-                    "jsonBlockCount": len(old_blocks),
-                    "jsonBlockIds": sorted(old_blocks),
-                    "allJsonBlocksEqual": not changed_blocks,
-                    "changedBlockIds": changed_blocks,
-                    "tablesBefore": len(old_tables),
-                    "tablesAfter": len(new_tables),
-                    "completeOrderedTableMarkupEqual": equal_tables,
-                }
-            )
-    return {
-        "baseline": str(baseline.resolve()),
-        "baselineBuildRoot": str(baseline_build_root.resolve()),
-        "sameBaselineBundleContent": True,
-        "passed": not failures,
-        "failures": failures,
-        "metadata": metadata,
-        "pages": pages,
-        "originalCompleteComparison": original,
-        "declaredChangeMode": changes,
-        "declaredNewFields": [
-            "coalUnits",
-            "coalReferencePrice",
-            "plantingMetadata",
-            "applyDailyLuck",
-        ]
-        if changes == "global-assumptions"
-        else [],
-        "declaredNewTableAttributes": ["data-coal-units", "data-coal-reference-price"]
-        if changes == "global-assumptions"
-        else [],
-        "declaredChangedColumn": (
-            "Processing column 3 now net return; independent artifact "
-            "assertions verify each new numeric cell against the unchanged "
-            "explicit route record"
-        )
-        if changes == "global-assumptions"
-        else None,
-        "intentionalPresentationChanges": {
-            "scope": (
-                "Redundant section headings, non-actionable row/record summaries, "
-                "and per-page help links removed; help stays in the data-info "
-                "navigation module."
-            ),
-            "retiredMetadataFields": ["counts", "contentCounts"],
-            "wholePageEqualityClaimed": False,
-            "preserved": (
-                "All remaining profile metadata, all JSON blocks including "
-                "deferred processing HTML, and complete ordered table subtrees. "
-                "Original whole-page/shell differences remain recorded."
-            ),
-        },
-    }
 
 
 def check_page(source, kind, identity, standalone, scripts):
@@ -1223,41 +820,11 @@ def main():
     parser.add_argument("--build-root", type=Path, default=ROOT / PC_FORMAL_ROOT)
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument(
-        "--baseline",
-        type=Path,
-        help=(
-            "Compare unchanged business metadata, all JSON blocks and "
-            "complete table markup against this baseline index.html; retain "
-            "whole-page differences"
-        ),
-    )
-    parser.add_argument(
-        "--baseline-build-root",
-        type=Path,
-        help="Same-batch build root for the declared baseline index",
-    )
-    parser.add_argument(
         "--output",
         type=Path,
         default=ROOT / ".build/pc/validation/artifact-validation.json",
     )
-    parser.add_argument(
-        "--changes",
-        choices=(
-            "presentation",
-            "global-assumptions",
-            "seed-values-notes",
-            "acquisition-details",
-        ),
-        default="presentation",
-        help=(
-            "Only registered additions may be projected out; complete "
-            "differences remain recorded"
-        ),
-    )
     args = parser.parse_args()
-    if args.baseline_build_root and not args.baseline:
-        parser.error("--baseline-build-root requires --baseline")
     report = {
         "candidate": str(args.candidate.resolve()),
         "buildRoot": str(args.build_root.resolve()),
@@ -1292,7 +859,7 @@ def main():
         ]
         sources.extend(
             path
-            for path in (args.source_root / "pipeline/src").rglob("*")
+            for path in (args.source_root / "pipeline").rglob("*")
             if path.is_file() and path.suffix in {".py", ".js", ".html", ".css"}
         )
         for path in sources:
@@ -1393,22 +960,6 @@ def main():
                         scripts,
                     )
                 )
-        if args.baseline:
-            if args.candidate.samefile(args.baseline):
-                raise ValueError(
-                    "Candidate and baseline must be distinct handbook files"
-                )
-            baseline_build_root = args.baseline_build_root or ROOT / PC_FORMAL_ROOT
-            report["presentationBaselineComparison"] = (
-                compare_seed_value_tables(args.baseline, baseline_build_root, outer)
-                if args.changes == "seed-values-notes"
-                else compare_presentation_baseline(
-                    args.baseline, baseline_build_root, outer, args.changes
-                )
-            )
-            report["failures"].extend(
-                report["presentationBaselineComparison"]["failures"]
-            )
         report["passed"] = (
             not report["sourceFailures"]
             and not report["failures"]

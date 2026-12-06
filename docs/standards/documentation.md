@@ -75,12 +75,12 @@ AGENTS 只保留执行约束和按任务阅读入口，不复制整份文档规�
 当前支持的绑定形式为普通 Markdown 链接及 title，路径相对本文：
 
 ```markdown
-[schemaVersion:5](../../pipeline/src/stardew_guide/render/crop_inputs.py "docs-fact:python-key:schemaVersion")
+[schemaVersion:5](../../pipeline/render/crop_inputs.py "docs-fact:python-key:schemaVersion")
 [schemaVersion:10](../../web/pc/features/animals/state.js "docs-fact:js-const:schemaVersion")
 [planting, processing, fish, animals, cooking, combat](../../web/pc/shell/page-startup.js "docs-fact:js-array:kinds")
 ```
 
-校验只读取明确绑定的生产者：Python字典的整数常量、JavaScript常量或字符串数组，不执行生产模块，也不全仓比较所有schema数字。来源清单用 `<!-- docs-sources: ../../pipeline/src/stardew_guide/build/inputs.py -->` 就近指向显式生产声明，核对表内来源包；不扫描目录年龄或按名字猜用途。新增绑定同时说明对应事实，并提供正常与错误样例；不为文档校验重构全部生产代码。
+校验只读取明确绑定的生产者：Python字典的整数常量、JavaScript常量或字符串数组，不执行生产模块，也不全仓比较所有schema数字。来源清单用 `<!-- docs-sources: ../../pipeline/build/inputs.py -->` 就近指向显式生产声明，核对表内来源包；不扫描目录年龄或按名字猜用途。新增绑定同时说明对应事实，并提供正常与错误样例；不为文档校验重构全部生产代码。
 
 ## 当前命令示例
 

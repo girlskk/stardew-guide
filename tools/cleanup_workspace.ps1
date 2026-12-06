@@ -29,6 +29,13 @@ $taskMaintenance = Join-Path $taskBuild 'maintenance'
 $taskSourceRoot = Join-Path $taskRoot 'data_sources'
 $taskOutputRoot = Join-Path $taskRoot 'outputs'
 $taskManifestPath = [IO.Path]::GetFullPath($ManifestPath).TrimEnd([char[]]'\/')
+$taskConsolePath = Join-Path $taskRoot 'CON'
+$taskConsoleLiteralPath = if ($taskConsolePath.StartsWith('\\')) {
+    '\\?\UNC\' + $taskConsolePath.Substring(2)
+} else {
+    '\\?\' + $taskConsolePath
+}
+$taskCleaningConsoleFile = $false
 
 function Assert-OrdinaryPath([string]$Path) {
     $taskAncestor = $Path
@@ -44,6 +51,39 @@ function Assert-OrdinaryPath([string]$Path) {
         }
         $taskAncestor = Split-Path $taskAncestor -Parent
     }
+}
+
+function Get-ConsoleFileAttributes {
+    # 原生 PowerShell 的文件系统提供程序可能把同名普通文件当作设备名。
+    try {
+        return [IO.File]::GetAttributes($taskConsoleLiteralPath)
+    } catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] {
+        return $null
+    }
+}
+
+function Get-ConsoleNamedFile {
+    $taskAttributes = Get-ConsoleFileAttributes
+    if ($null -eq $taskAttributes) {
+        return $null
+    }
+    if ($taskAttributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw ('Reparse path: ' + $taskConsolePath)
+    }
+    if ($taskAttributes -band [IO.FileAttributes]::Directory) {
+        throw ('Expected an exact obsolete file: ' + $taskConsolePath)
+    }
+    return [IO.FileInfo]::new($taskConsoleLiteralPath)
+}
+
+function Test-CleanupPath([string]$Path) {
+    if (
+        $taskCleaningConsoleFile -and
+        $Path.Equals($taskConsolePath, [StringComparison]::OrdinalIgnoreCase)
+    ) {
+        return $null -ne (Get-ConsoleFileAttributes)
+    }
+    return Test-Path -LiteralPath $Path
 }
 
 function Resolve-ManifestPath($Relative, [bool]$CacheOnly) {
@@ -218,7 +258,21 @@ foreach ($taskCategory in $taskCategories) {
         }
 
         $taskKind = 'missing'
-        if (Test-Path -LiteralPath $taskTarget) {
+        if (
+            $taskCategory -eq 'obsoleteFiles' -and
+            $taskTarget.Equals($taskConsolePath, [StringComparison]::OrdinalIgnoreCase)
+        ) {
+            $taskCleaningConsoleFile = $true
+            $taskItem = Get-ConsoleNamedFile
+            if ($null -ne $taskItem) {
+                $taskKind = 'file'
+                $taskExistingTargets += $taskTarget
+                $taskFiles += [pscustomobject]@{
+                    path = $taskTarget
+                    bytes = [long]$taskItem.Length
+                }
+            }
+        } elseif (Test-Path -LiteralPath $taskTarget) {
             $taskExistingTargets += $taskTarget
             $taskItem = Get-Item -LiteralPath $taskTarget -Force
             $taskKind = if ($taskItem -is [IO.DirectoryInfo]) {
@@ -332,7 +386,7 @@ $taskErrors = @()
 foreach ($taskTargetEntry in $taskTargets) {
     $taskTarget = $taskTargetEntry.path
     $taskAppliedPath = $taskTarget
-    if (Test-Path -LiteralPath $taskTarget) {
+    if (Test-CleanupPath $taskTarget) {
         try {
             if ($taskTargetEntry.category -eq 'cacheTargets') {
                 Remove-Item -LiteralPath $taskTarget -Recurse -Force
@@ -346,6 +400,15 @@ foreach ($taskTargetEntry in $taskTargets) {
                     $taskAppliedPath = $taskDirectory
                     Assert-OrdinaryPath $taskDirectory
                     [IO.Directory]::Delete($taskDirectory, $false)
+                }
+            } elseif (
+                $taskCleaningConsoleFile -and
+                $taskTarget.Equals($taskConsolePath, [StringComparison]::OrdinalIgnoreCase)
+            ) {
+                Assert-OrdinaryPath $taskTarget
+                $taskItem = Get-ConsoleNamedFile
+                if ($null -ne $taskItem) {
+                    $taskItem.Delete()
                 }
             } else {
                 Remove-Item -LiteralPath $taskTarget -Force
@@ -365,14 +428,14 @@ foreach ($taskTargetEntry in $taskTargets) {
 $taskDeletedFiles = 0
 $taskDeletedBytes = [long]0
 foreach ($taskFile in $taskFiles) {
-    if (-not (Test-Path -LiteralPath $taskFile.path)) {
+    if (-not (Test-CleanupPath $taskFile.path)) {
         $taskDeletedFiles++
         $taskDeletedBytes += $taskFile.bytes
     }
 }
 
 $taskRemaining = @($taskTargets | Where-Object {
-        Test-Path -LiteralPath $_.path
+        Test-CleanupPath $_.path
     }).Count
 $taskMissing = @($taskKeep | Where-Object {
         -not (Test-Path -LiteralPath $_ -PathType Leaf)
@@ -399,7 +462,7 @@ $taskResult = [pscustomobject]@{
 }
 $taskManifest | Add-Member -NotePropertyName execution -NotePropertyValue $taskResult -Force
 $taskDeletedTargets = @($taskExistingTargets | Where-Object {
-        -not (Test-Path -LiteralPath $_)
+        -not (Test-CleanupPath $_)
     }).Count
 
 $taskManifest | Add-Member -NotePropertyName actualDeleted -NotePropertyValue ([pscustomobject]@{

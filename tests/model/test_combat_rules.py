@@ -12,9 +12,9 @@ from unittest.mock import patch
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
-from stardew_guide.data.combat_equipment import build as equipment_facts  # noqa: E402
-from stardew_guide.data.combat_player_notes import (  # noqa: E402
+sys.path.insert(0, str(WORK))
+from pipeline.data.combat_equipment import build as equipment_facts  # noqa: E402
+from pipeline.data.combat_player_notes import (  # noqa: E402
     COMMON_DROP_RULES,
     FTM_SELECTION_SOURCE,
     attach_spawn_display,
@@ -23,7 +23,7 @@ from stardew_guide.data.combat_player_notes import (  # noqa: E402
     spawn_timing_text,
     validate_player_facts,
 )
-from stardew_guide.data.combat_rules import (  # noqa: E402
+from pipeline.data.combat_rules import (  # noqa: E402
     MAGE,
     SHIELD_SIGIL_OPERATION,
     TRINKET_REFORGE_OPERATION,
@@ -34,17 +34,19 @@ from stardew_guide.data.combat_rules import (  # noqa: E402
     _skill_player_text,
     _skill_unlock_refs,
     build,
-    location_entry_fields,
     operation_facts,
-    player_information_evidence_files,
     player_information_fields,
     skill_experience_details,
     trinket_appearance_evidence_files,
     trinket_reforge_appearance,
     trinket_reforge_facts,
 )
-from stardew_guide.data.public_assets import read_asset  # noqa: E402
-from stardew_guide.domain.combat.catalogue import compose  # noqa: E402
+from pipeline.data.public_assets import read_asset  # noqa: E402
+from pipeline.data.world_access import (  # noqa: E402
+    location_entry_fields,
+    world_access_evidence_files,
+)
+from pipeline.domain.combat.catalogue import compose  # noqa: E402
 
 PACKAGE = WORK / "data_sources"
 
@@ -102,8 +104,8 @@ class CombatPercentageDisplayContracts(unittest.TestCase):
     def test_acquisition_and_spawn_gate_display_share_bounded_precision(self):
         from decimal import Decimal
 
-        from stardew_guide.data.combat_equipment import acquisition_condition_text
-        from stardew_guide.data.combat_player_notes import percentage_text
+        from pipeline.data.combat_equipment import acquisition_condition_text
+        from pipeline.data.combat_player_notes import percentage_text
 
         cases = [
             ("0", "0%"),
@@ -228,7 +230,7 @@ class CombatRules(unittest.TestCase):
     def test_sorcery_details_reject_missing_position_confirmation_or_book_award_evidence(
         self,
     ):
-        from stardew_guide.data.public_evidence import clear_evidence_cache
+        from pipeline.data.public_evidence import clear_evidence_cache
 
         native_path = PACKAGE.resolve() / "semantics/native-methods.json"
         original = Path.read_text
@@ -1787,7 +1789,8 @@ class CombatRules(unittest.TestCase):
         self,
     ):
         from PIL import Image
-        from stardew_guide.data.public_evidence import clear_evidence_cache
+
+        from pipeline.data.public_evidence import clear_evidence_cache
 
         root = PACKAGE
         manifest, files = trinket_appearance_evidence_files(root)
@@ -2236,10 +2239,10 @@ class CombatRules(unittest.TestCase):
     def test_player_information_sources_are_unique_explicit_and_reject_missing_rule_facts(
         self,
     ):
-        from stardew_guide.data.public_evidence import clear_evidence_cache
+        from pipeline.data.public_evidence import clear_evidence_cache
 
         root = PACKAGE
-        manifest, files = player_information_evidence_files(root)
+        manifest, files = world_access_evidence_files(root)
         self.assertEqual(len(files), 5)
         self.assertEqual(len(manifest["entries"]), 4)
         self.assertTrue(all(file.is_relative_to(root.resolve()) for file in files))
@@ -2259,7 +2262,7 @@ class CombatRules(unittest.TestCase):
             ),
         ):
             with self.assertRaisesRegex(ValueError, "duplicate"):
-                player_information_evidence_files(root)
+                world_access_evidence_files(root)
         clear_evidence_cache()
         xp_path = root.resolve() / "semantics/mods/SkillExperience.cs"
         with patch.object(

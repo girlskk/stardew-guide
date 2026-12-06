@@ -1,4 +1,5 @@
-import { harvest, net } from "./processing-costs.mjs";
+import { harvest } from "./processing-costs.mjs";
+import { netAfterCoal } from "../processing/route-costs.mjs";
 import { formatNumber } from "../../shared/format-number.mjs";
 import { growthCalendar, professionMethods } from "./planting-model.mjs";
 import type { PlantingSettings } from "./contracts";
@@ -172,7 +173,6 @@ export type PlantingScenario = {
 );
 interface PlantingFilters {
   harvestType?: HarvestType | "all";
-  search: string;
   packs: readonly string[] | null;
   types: readonly string[] | null;
   kinds?: readonly string[] | null;
@@ -186,29 +186,10 @@ export type PlantingSort =
   | "processed"
   | "days"
   | "cask-gain";
-type CalculatedRow = PlanningRow & { searchTerms: readonly string[] };
+export type CalculatedPlantingRow = PlanningRow & {
+  searchTerms: readonly string[];
+};
 
-export const calendarColumns = [
-  "产季",
-  "直卖售价",
-  "加工增值",
-  "可收获次数",
-] as const;
-function calendarFields(
-  productionSeasons: Season[],
-  count: number | null,
-  sale: number | null,
-  profit: number | null,
-): RowValue[] {
-  return [
-    { key: "seasons", label: calendarColumns[0], seasons: productionSeasons },
-    money("sale", calendarColumns[1], sale, " g／份"),
-    money("net", calendarColumns[2], profit, " g／格"),
-    amount("harvests", calendarColumns[3], count, " 次"),
-  ];
-}
-
-/** 只为此范围内一年生作物实际涉及的内容提供筛选项。 */
 function planningMembers(payload: Payload, mods: readonly string[]) {
   const active = payload.profiles[mods.length ? "modded" : "vanilla"];
   const alternateRules = mods.length
@@ -424,7 +405,7 @@ export function plantingRows(
   payload: Payload,
   c: Conditions,
   q: PlantingScenario,
-): CalculatedRow[] {
+): CalculatedPlantingRow[] {
   const mode = occupation(c);
   const p = payload.profiles[c.mods.length ? "modded" : "vanilla"];
   const context = createContext(p, c, mode);
@@ -436,7 +417,7 @@ export function plantingRows(
   const vanillaContext = alternate.length
     ? createContext(vanilla, c, mode)
     : null;
-  const rows: CalculatedRow[] = [];
+  const rows: CalculatedPlantingRow[] = [];
   const checkSeason = (plant: Plant) =>
     q.season === "all" ||
     (q.season !== undefined && plant.seasons.includes(q.season));
@@ -516,7 +497,7 @@ export function plantingRows(
           money(
             "return",
             "扣辅料净回款",
-            net(a, v.perRaw, c.coal),
+            netAfterCoal(a, v.perRaw, c.coal),
             " g／份主料",
           ),
         ],
@@ -652,7 +633,7 @@ export function plantingRows(
           plant,
           plant.id,
           title,
-          calendarFields(plant.seasons, null, sale, null),
+          [],
           [
             ...acquisition,
             fact("route", "采用方式", "—"),
@@ -789,7 +770,7 @@ export function plantingRows(
           plant,
           plant.id,
           title,
-          calendarFields(plant.seasons, counts, sale, gold),
+          [],
           [
             fact("route", "采用方式", counts && best ? route : "—"),
             money("daily", "日均收益", daily, "g"),
@@ -832,7 +813,7 @@ export function plantingRows(
 }
 
 export function sortPlantingRows(
-  rows: readonly CalculatedRow[],
+  rows: readonly CalculatedPlantingRow[],
   sort: PlantingSort,
 ) {
   const compare = (a: number | null, b: number | null, asc = false) =>
@@ -850,55 +831,18 @@ export function sortPlantingRows(
   });
 }
 
-const searchableRows = new WeakMap<CalculatedRow, string>();
 export function filterPlantingRows(
-  rows: CalculatedRow[],
-  { search, packs, types, kinds, harvestType = "all" }: PlantingFilters,
+  rows: CalculatedPlantingRow[],
+  { packs, types, kinds, harvestType = "all" }: PlantingFilters,
 ) {
-  if (!search && !packs && !types && !kinds && harvestType === "all") {
+  if (!packs && !types && !kinds && harvestType === "all") {
     return rows;
   }
-  const needle = search.toLocaleLowerCase();
-  return rows.filter((row) => {
-    const plant = row.plant;
-    if (harvestType !== "all" && row.harvestType !== harvestType) {
-      return false;
-    }
-    if (packs && !packs.includes(plant.pack)) {
-      return false;
-    }
-    if (kinds && !kinds.includes(plant.kind)) {
-      return false;
-    }
-    if (types && !plant.types.some((type) => types.includes(type))) {
-      return false;
-    }
-    if (!needle) {
-      return true;
-    }
-    let text = searchableRows.get(row);
-    if (text === undefined) {
-      const values = row.primary.map((field) => {
-        if ("text" in field) {
-          return field.text;
-        }
-        if ("seasons" in field) {
-          return field.seasons.map((season) => seasonNames[season]).join("、");
-        }
-        const value = formatNumber(field.amountG);
-        return field.amountG === null ? value : value + field.unit;
-      });
-      text = [
-        row.name,
-        row.plant.name,
-        row.plant.seedName,
-        ...row.searchTerms,
-        ...values,
-      ]
-        .join(" ")
-        .toLocaleLowerCase();
-      searchableRows.set(row, text);
-    }
-    return text.includes(needle);
-  });
+  return rows.filter(
+    ({ plant, harvestType: rowHarvestType }) =>
+      (harvestType === "all" || rowHarvestType === harvestType) &&
+      (!packs || packs.includes(plant.pack)) &&
+      (!kinds || kinds.includes(plant.kind)) &&
+      (!types || plant.types.some((type) => types.includes(type))),
+  );
 }

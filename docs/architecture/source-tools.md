@@ -6,6 +6,8 @@
 
 ## XNB 解包
 
+导航、料理、设备、动物等图标采集入口共用 `tools/sources/native_textures.py` 读取原生 XNB 与已导出纹理。各领域命令维护选取的原生 ID、矩形及输出清单，纹理读取模块只承担解码、路径和图像序列化。
+
 `tools/sources/unpack_vanilla.py`、`tools/sources/unpack_fishing.py`、`tools/sources/unpack_animals.py` 是三个明确的资产集合入口，共用 `unpack_assets.py` 的参数解析、路径检查及 XNB 读取。输入为显式传入的游戏安装目录，输出为显式传入的 `.build/` 下采集暂存目录；相对路径按执行命令的 cwd 解析。不直接更新 `data_sources/`，不自行接受来源升级。
 
 直接依赖为标准库、仍被实际消费者使用的本地Python包，以及指定游戏目录的MonoGame与StardewValley.GameData程序集。采集包版本以 `requirements-sources.txt` 为准，普通构建依赖以 `requirements-build.txt` 为准。`py -3.12 -B -X utf8 tools/checks/check_environment.py --sources` 只核对版本和模块，不加载CLR、不要求游戏、也不采集。参数、暂存路径、Content目录、程序集和所选XNB的检查在实际加载采集依赖前执行；`--help`、缺参和无效路径不要求运行游戏或加载CLR。目标资产已存在时停止；多个不重叠集合可用同一暂存目录。读取失败返回非零，未完成结果不能作为接受证据。
@@ -14,7 +16,7 @@
 
 `tools/sources/capture_equipment_semantics.py` 接收明确游戏根、由 `unpack_assets.collect_assets` 读取的同版本资产暂存目录和明确输出包。它使用既有Cecil读取声明方法的完整IL及引用初始数组，并连同声明资产写入明确暂存清单；不执行游戏，不升级原快照，不新增哈希或恢复机制。输出由 `data/device_acquisition.py` 消费，构建验证版本、身份、相对路径和实际文件；支持方法与获取覆盖见[设备合同](device-acquisition-contract.md)。
 
-实体详情补采只接收与现役游戏程序集相同版本、明确声明的地图连接、任务／订单、交换对话和事件物品上下文。`data/item_details.py` 与 `data/fishing_access.py` 从公共 `evidence.json` 的 `entity-context` 集合读取稳定来源，既有语义按稳定证据 ID 复用，例如星之果实直接消费现役 `rules/consumption`。用途未核实时保持未知。范围与依赖见[实体详情内容合同](entity-detail-completeness.md#数据与依赖)。
+实体详情补采只接收与现役游戏程序集相同版本、明确声明的地图连接、任务／订单、交换对话和事件物品上下文。世界通行事实在 `data/world_access.py` 核对，任务与物品上下文在 `data/item_context.py` 按稳定证据 ID 读取。现役 `data/item_details.py` 和 `data/fishing_access.py` 分别按需要组合事实，例如星之果实直接消费 `rules/consumption`。用途未核实时保持未知。范围与依赖见[实体详情内容合同](entity-detail-completeness.md#数据与依赖)。
 
 这些入口只用于声明范围内的证据，不作为未来游戏版本的通用采集器。输出包被下一明确验证的同用途证据替换时退出；临时XNB、完整反编译类及诊断在用途结束后按[清理合同](cleanup-execution.md#单一维护入口)精确退出。原设备补采与历史失效工具处置分别见[原修复计划](../plans/entity-coverage-repairs-2026-11-01.md)及[原架构记录](../plans/architecture-remediation-2026-10-12.md)，不在本合同复制执行流水。
 

@@ -336,7 +336,7 @@ console.log(
 
 // 独立交互入口可安全导入。使用 require() 加载其纯契约时，
 // 不会解析 CLI、创建目录、访问产物或启动 Chrome。
-const interaction = require("../browser/interaction-performance.cjs");
+const interaction = require("../runtime/pc/interaction-performance.cjs");
 const operationIds = [
   "planting-filter-restore",
   "processing-filter-restore",

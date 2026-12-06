@@ -11,24 +11,25 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_cooking_icons import (
+from native_textures import (
     XnbTextures,
-    collect_profile,
+    collect_object_sprites,
     exported_texture,
-    specifications,
+    object_sprite_specs,
 )
 from public_icon_collection import merge_capture
-from stardew_guide.data.cooking_sources import load
-from stardew_guide.data.mobile_forage_sources import (
+
+from pipeline.data.cooking_sources import load
+from pipeline.data.mobile_forage_sources import (
     load_ftm,
     load_location_labels,
     occurrences,
 )
-from stardew_guide.data.object_ownership_sources import load_object_owners
-from stardew_guide.data.public_assets import read_asset
-from stardew_guide.data.source_json import read_source_json
+from pipeline.data.object_ownership_sources import load_object_owners
+from pipeline.data.public_assets import read_asset
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -40,7 +41,7 @@ def main():
     args = parser.parse_args()
     game = args.game_root.resolve()
     native = XnbTextures(game)
-    from stardew_guide.data.public_icons import image, read_catalogue
+    from pipeline.data.public_icons import image, read_catalogue
 
     catalogue = read_catalogue(WORK / "data_sources/icons/manifest.json")
     from PIL import Image
@@ -124,7 +125,7 @@ def main():
             if "(O)" + key in available
         }
         missing = [key for key in facts if "(O)" + key not in reused]
-        specs = specifications(
+        specs = object_sprite_specs(
             {"items": [{"id": "(O)" + key} for key in missing]}, objects
         )
 
@@ -147,7 +148,7 @@ def main():
             with Image.open(path) as image:
                 return image.convert("RGBA"), path
 
-        captured = collect_profile(
+        captured = collect_object_sprites(
             profile, specs, native.read if profile == "vanilla" else load_runtime
         )
         profiles[profile] = dict(

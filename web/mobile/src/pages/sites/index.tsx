@@ -18,10 +18,7 @@ import {
   CatalogueResultToolbar,
   CatalogueFilterPanel,
 } from "../../features/catalogue/list-controls";
-import {
-  PlanningFilterGroup,
-  SourceFilterGroup,
-} from "../../features/planning/filter-group";
+import { FilterGroup, SourceFilterGroup } from "../../ui/filter-group";
 import { seasons } from "../../features/fish/labels";
 import { fishLegendaryOptions } from "../../features/fish/legendary-options";
 import {
@@ -31,7 +28,7 @@ import {
 import { PlanningConditionRow } from "../../features/planning/condition-panel";
 import toolbarStyles from "../../ui/list-toolbar.module.scss";
 
-export default function SitesPage() {
+export default function FishingSitesCataloguePage() {
   const { profile, error, loading, retry, preferences, storageError } =
     useFishCatalogue();
   const [query, setQuery] = useState(defaultsSiteQuery);
@@ -121,14 +118,14 @@ export default function SitesPage() {
                   selected={draft.contentPack}
                   onChange={(contentPack) => change({ contentPack })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="传说类别"
                   options={fishLegendaryOptions}
                   selected={draft.legend}
                   onChange={(legend) => change({ legend })}
                 />
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="捕获方式"
                   options={[

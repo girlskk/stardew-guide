@@ -5,14 +5,14 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_localization import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.native_localization import (
     Localizer,
     generic_factory_names,
     object_display_text,
 )
-from stardew_guide.data.semantic_evidence import read_semantic_text
-from stardew_guide.domain.cooking.rules import (
+from pipeline.data.semantic_evidence import read_semantic_text
+from pipeline.domain.cooking.rules import (
     cask_aging_days,
     evaluate_item,
     flavored_object,

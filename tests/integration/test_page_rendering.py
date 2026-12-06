@@ -7,36 +7,36 @@ import unittest
 from copy import deepcopy
 from html.parser import HTMLParser
 from pathlib import Path
-from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.render.acquisition_cells import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.presentation_values import format_device_days, format_number
+from pipeline.render.acquisition_cells import (
     cell as acquisition_cell,
 )
-from stardew_guide.render.acquisition_cells import (
+from pipeline.render.acquisition_cells import (
     text as acquisition_text,
 )
-from stardew_guide.render.combat_page import render_page as render_combat_page
-from stardew_guide.render.cooking_page import render_page as render_cooking_page
-from stardew_guide.render.crop_page import render_page as render_crop_page
-from stardew_guide.render.embedded_pages import render as render_embedded
-from stardew_guide.render.fish_page import render_page as render_fish_page
-from stardew_guide.render.global_controls import (
+from pipeline.render.combat_page import render_page as render_combat_page
+from pipeline.render.cooking_page import render_page as render_cooking_page
+from pipeline.render.crop_page import render_page as render_crop_page
+from pipeline.render.embedded_pages import render as render_embedded
+from pipeline.render.fish_page import render_page as render_fish_page
+from pipeline.render.global_controls import (
     SCRIPTS,
     context_script,
 )
-from stardew_guide.render.global_controls import assets as global_assets
-from stardew_guide.render.global_controls import (
+from pipeline.render.global_controls import assets as global_assets
+from pipeline.render.global_controls import (
     script_source as global_script_source,
 )
-from stardew_guide.render.guide_help import (
+from pipeline.render.guide_help import (
     crop_help,
     domain_help,
     processing_help,
     profile_help,
 )
-from stardew_guide.render.page_assembly import PageAssembly, expand_assembly
-from stardew_guide.render.page_assets import (
+from pipeline.render.page_assembly import PageAssembly, expand_assembly
+from pipeline.render.page_assets import (
     SEARCH_TEXT,
     STANDALONE_HEAD,
     TABLE_TOOLS,
@@ -45,8 +45,7 @@ from stardew_guide.render.page_assets import (
     json_script,
     tags,
 )
-from stardew_guide.render.processing_page import render_page
-from stardew_guide.render.tables import format_device_days, format_number
+from pipeline.render.processing_page import render_page
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -100,8 +99,9 @@ class NumberPresentation(unittest.TestCase):
 
 class ProcessingDeviceChoices(unittest.TestCase):
     def test_generated_device_choices_keep_no_route_evidence_out_of_the_picker(self):
-        from stardew_guide.render.priority_report import build
-        from stardew_guide.render.tables import table
+        from pipeline.domain.shared.recipe_identity import route_identity
+        from pipeline.render.priority_report import build
+        from pipeline.render.tables import table
 
         # 原生小麦、磨坊和面粉样例覆盖实际记录准备和两条渲染路径。
         # 此显式输入没有纤维的已启用路线。
@@ -160,28 +160,22 @@ class ProcessingDeviceChoices(unittest.TestCase):
             "machines": {"Mill": ["磨坊"]},
         }
         section_devices = {}
-        # 仅替换外部证据加载。领域记录、模板、语义表格渲染和延迟行序列化均走实际实现。
-        with (
-            patch("stardew_guide.data.cooking_sources.load", return_value={}),
-            patch(
-                "stardew_guide.render.priority_report.build_device_acquisition",
-                return_value={"Mill": {"summary": "建造磨坊"}},
-            ),
-            patch("stardew_guide.render.priority_report.route_packs", return_value=[]),
-        ):
-            standalone, embedded, standalone_registry, embedded_registry, counts = (
-                build(
-                    data,
-                    lambda value, *_: format_number(value),
-                    table,
-                    plant_sources={
-                        "885": {"summary": "纤维种子"},
-                        "483": {"summary": "小麦种子"},
-                    },
-                    source_catalogue=[{"id": "V", "label": "原版"}],
-                    section_devices=section_devices,
-                )
-            )
+        # 证据与模板入口显式注入，记录生成和两类页面均走实际实现。
+        standalone, embedded, standalone_registry, embedded_registry, counts = build(
+            data,
+            lambda value, *_: format_number(value),
+            table,
+            plant_sources={
+                "885": {"summary": "纤维种子"},
+                "483": {"summary": "小麦种子"},
+            },
+            device_acquisition={"Mill": {"summary": "建造磨坊"}},
+            condition_sources={},
+            route_content_packs={route_identity("262", route): ["V"]},
+            source=lambda relative: (WORK / relative).read_text("utf8"),
+            source_catalogue=[{"id": "V", "label": "原版"}],
+            section_devices=section_devices,
+        )
 
         expected = {
             "priority-" + season: (
@@ -227,6 +221,8 @@ class ProcessingDeviceChoices(unittest.TestCase):
                     )[1]
                 )
                 self.assertEqual(len(records), 2)
+                wheat = next(record for record in records if record["itemId"] == "262")
+                self.assertEqual(wheat["contentPacks"], ["V"])
                 no_route = next(
                     record for record in records if record["itemId"] == "771"
                 )
@@ -315,8 +311,8 @@ class GlobalContextCompositionTests(unittest.TestCase):
 
 class SeasonalComparisonHeaders(unittest.TestCase):
     def test_static_markdown_and_interactive_html_name_their_actual_best_scope(self):
-        from stardew_guide.render.seasonal_report import build
-        from stardew_guide.render.tables import table
+        from pipeline.render.seasonal_report import build
+        from pipeline.render.tables import table
 
         def source(relative):
             return (WORK / relative).read_text(encoding="utf-8")
@@ -706,7 +702,7 @@ class ProcessingRenderTests(unittest.TestCase):
             *SCRIPTS,
             "web/pc/ui/semantic-columns.js",
             "web/pc/platform/page-lifecycle.js",
-            ".build/pc/browser-runtime/processing-costs.js",
+            ".build/pc/browser-runtime/processing-route-costs.js",
             "web/pc/features/processing/model.js",
             "web/pc/features/processing/state.js",
             "web/pc/features/processing/storage.js",
@@ -756,7 +752,7 @@ class ProcessingRenderTests(unittest.TestCase):
             "web/pc/shell/conditions-panel.js",
             "web/pc/ui/semantic-columns.js",
             "web/pc/platform/page-lifecycle.js",
-            ".build/pc/browser-runtime/processing-costs.js",
+            ".build/pc/browser-runtime/processing-route-costs.js",
             "web/pc/features/processing/model.js",
             "web/pc/features/processing/state.js",
             "web/pc/features/processing/storage.js",
@@ -827,9 +823,7 @@ class ProcessingRenderTests(unittest.TestCase):
                 ("fish", "guide-help-fish-smoking.html"),
             ):
                 fragment = profile_help(
-                    self.source(
-                        "pipeline/src/stardew_guide/render/templates/" + filename
-                    ),
+                    self.source("pipeline/render/templates/" + filename),
                     profile,
                 )
                 self.assertEqual(processing.count(fragment), 1)
@@ -1021,7 +1015,7 @@ class CropRenderTests(unittest.TestCase):
                 ]
                 self.assertEqual(positions, sorted(positions))
                 dialog = self.source(
-                    "pipeline/src/stardew_guide/render/templates/crop-detail-dialog.html"
+                    "pipeline/render/templates/crop-detail-dialog.html"
                 )
                 self.assertEqual(
                     page.count(dialog),
@@ -1136,7 +1130,7 @@ class EmbeddedViewTests(unittest.TestCase):
         rendered = render_embedded(
             crop,
             fish,
-            reader("pipeline/src/stardew_guide/render/templates/animals.html"),
+            reader("pipeline/render/templates/animals.html"),
             animals,
             "modded",
             assembly.source,
@@ -1401,7 +1395,7 @@ class CommonPageDefinitions(unittest.TestCase):
                 "page": result["fish"]["html"],
                 "assembly": result["fish"]["assembly"],
             },
-            self.source("pipeline/src/stardew_guide/render/templates/animals.html"),
+            self.source("pipeline/render/templates/animals.html"),
             {"provenance": meta, "sources": [profile], "animals": [{"id": native}]},
             profile,
             animal_assembly.source,

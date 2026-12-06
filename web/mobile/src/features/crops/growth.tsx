@@ -1,7 +1,7 @@
 import { Text, View } from "@tarojs/components";
 import type { CropFertilizer } from "../../../../core/domains/crops/contracts";
 import type { GrowthSummary } from "../../../../core/domains/crops/catalogue";
-import { useMobile } from "../../platform/state";
+import { useMobile, useMobilePreferences } from "../../platform/state";
 import { Choice } from "../../ui/components";
 import styles from "../../ui/mobile.module.scss";
 import cropStyles from "../../ui/crops.module.scss";
@@ -85,7 +85,7 @@ export function PlantingSettingsSummary({
 }: {
   fertilizers: readonly CropFertilizer[];
 }) {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const selected = preferences.plantingSettings;
   const fertilizer = fertilizers.find(
     (row) => row.id === selected.fertilizerId,

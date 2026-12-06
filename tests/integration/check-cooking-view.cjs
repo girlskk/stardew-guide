@@ -13,7 +13,7 @@ const source = (name) =>
   "</script>";
 const template = fs
   .readFileSync(
-    path.join(WORK, "pipeline/src/stardew_guide/render/templates/cooking.html"),
+    path.join(WORK, "pipeline/render/templates/cooking.html"),
     "utf8",
   )
   .replace(/\$\{[^}]+\}/g, "");

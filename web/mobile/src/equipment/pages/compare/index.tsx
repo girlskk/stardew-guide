@@ -29,17 +29,17 @@ import {
   PlanningConditionTrigger,
   PlanningConditionPanel,
 } from "../../../features/planning/condition-panel";
+import { ResultToolbar } from "../../../ui/result-toolbar";
 import {
   PlanningResults,
-  PlanningResultToolbar,
   PlanningViewToggle,
 } from "../../../features/planning/results";
 import { decimal } from "../../../ui/planning-controls";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-} from "../../../features/planning/filter-group";
+} from "../../../ui/filter-group";
 import {
   rowAttributes,
   rowMetric,
@@ -272,17 +272,14 @@ function Matrix({
     : keys.slice(0, cat === "melee" ? 6 : cat === "shields" ? 5 : 3);
   const diff = new Set(
     comparisonDifferences(
-      rows.map((r) => ({
-        kind: "item",
-        record: {
-          ...r.record,
-          ammoRules: r.record.ammoRules.map(({ itemId, baseDamage }) => ({
-            itemId,
-            baseDamage,
-          })),
-        },
+      rows.map((row) => ({
+        ...row.record,
+        ammoRules: row.record.ammoRules.map(({ itemId, baseDamage }) => ({
+          itemId,
+          baseDamage,
+        })),
       })),
-      keys.map((k) => ({ id: Object.hasOwn(stats, k) ? "stat:" + k : k })),
+      keys.map((key) => (Object.hasOwn(stats, key) ? "stat:" + key : key)),
     ),
   );
   const cells = (title: string, values: string[], mark: boolean) => (
@@ -654,7 +651,7 @@ function Comparison({ all }: { all: Row[] }) {
                 }
               />
               {types.length > 0 && (
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="细分类型"
                   selected={draft.sub}
@@ -663,7 +660,7 @@ function Comparison({ all }: { all: Row[] }) {
                 />
               )}
               {effectOptions.length > 0 && (
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   label="效果"
                   selected={draft.effect}
@@ -676,7 +673,7 @@ function Comparison({ all }: { all: Row[] }) {
               )}
             </PlanningConditionPanel>
           )}
-          <PlanningResultToolbar
+          <ResultToolbar
             count={matches.length}
             sortControl={
               <SortCycle

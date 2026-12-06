@@ -11,19 +11,20 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / ".build/dependencies/pylibs")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from collect_cooking_icons import XnbTextures, data_url, exported_texture
-from collect_mobile_equipment_icons import declared_textures
+from capture_content_packs import declared_textures
+from native_textures import XnbTextures, data_url, exported_texture
 from public_icon_collection import merge_capture
-from stardew_guide.data.animal_data import obtainable_animals
-from stardew_guide.data.public_assets import asset_reference, read_asset
-from stardew_guide.data.source_json import read_source_json
+
+from pipeline.data.animal_data import obtainable_animals
+from pipeline.data.public_assets import asset_reference, read_asset
+from pipeline.data.source_json import read_source_json
 
 WORK = Path(__file__).resolve().parents[2]
 
 
-def specifications(profile):
+def object_sprite_specs(profile):
     source = WORK / "data_sources/assets"
 
     def asset(name):
@@ -76,7 +77,7 @@ def main():
     from PIL import Image
 
     game = args.game_root.resolve()
-    specs = {profile: specifications(profile) for profile in ("vanilla", "modded")}
+    specs = {profile: object_sprite_specs(profile) for profile in ("vanilla", "modded")}
     wanted = {row["sourceTexture"] for row in specs["modded"].values()}
     loads, edits = declared_textures(game, wanted)
     # 三个原生东斯卡普山羊资产使用明确采集的 GoatSkin 配置标记

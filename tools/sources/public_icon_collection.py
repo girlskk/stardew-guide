@@ -10,9 +10,9 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.data.public_icons import (
+from pipeline.data.public_icons import (
     GAME_VERSION,
     SOURCE_ID,
     read_catalogue,

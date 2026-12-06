@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(WORK), str(WORK / "pipeline/src")]
+sys.path.insert(0, str(WORK))
 
 
 def _step(machine, *, count_in=1, count_out=1, minutes=800, days=None, bulk=False):
@@ -151,7 +151,7 @@ def _fixture():
 
 
 def _evaluate(data, *, profession="none", bear=False):
-    from stardew_guide.domain.crops import planting_methods
+    from pipeline.domain.crops import planting_methods
 
     return planting_methods.evaluate(
         data["plants"],
@@ -215,7 +215,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops import planting_methods
+    from pipeline.domain.crops import planting_methods
 
     value = planting_methods.evaluate(
         plants, objects, routes, profession="none", bear=False
@@ -242,10 +242,10 @@ with (
     )
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.render.planting_methods",
-        "stardew_guide.render.planting_selected",
-        "stardew_guide.data.content_packs_crops",
+        "pipeline.data.guide_context",
+        "pipeline.data.planting_methods",
+        "pipeline.data.planting_selected",
+        "pipeline.data.content_packs_crops",
     }
     & sys.modules.keys()
 )
@@ -260,7 +260,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
             ],
             capture_output=True,
             text=True,
@@ -357,7 +356,7 @@ assert (
         self.assertEqual(
             value["plants"][PEPPER_SEED]["best"]["selections"][1]["routeIndex"], None
         )
-        from stardew_guide.render.planting_methods import build
+        from pipeline.data.planting_methods import build
 
         methods, _ = build(
             data, profession="none", bear=False, times=lambda route: "时间"
@@ -367,7 +366,7 @@ assert (
         )
 
     def test_seasonal_net_unknown_zero_harvest_and_regrowth(self):
-        from stardew_guide.domain.crops import planting_methods
+        from pipeline.domain.crops import planting_methods
 
         selections = [{"amount": 0.5, "unitNet": 40}, {"amount": 0.25, "unitNet": 15}]
         self.assertEqual(
@@ -448,7 +447,7 @@ assert (
         )
 
     def test_distinct_compensated_and_sequential_seasonal_accumulation(self):
-        from stardew_guide.domain.crops import planting_methods
+        from pipeline.domain.crops import planting_methods
 
         plant = {"kindId": "crop", "harvests": 1, "regrow": -1, "seedCost": 0}
         selections = [
@@ -479,7 +478,7 @@ assert (
             planting_methods.seasonal_net(plant, selections, sequential=1)
 
     def test_profession_bear_and_four_output_raw_prices_are_explicit(self):
-        from stardew_guide.domain.crops import planting_methods
+        from pipeline.domain.crops import planting_methods
 
         expected = {"none": 20, "nonartisan": 22, "artisan": 22, "rancher": 20}
         for profession, price in expected.items():
@@ -548,7 +547,7 @@ assert (
         )
 
     def test_display_text_does_not_control_facts_or_adapter_time(self):
-        from stardew_guide.render.planting_methods import build
+        from pipeline.data.planting_methods import build
 
         data = _fixture()
         before = _evaluate(data)
@@ -584,8 +583,8 @@ assert (
     def test_selected_way_catalogue_includes_raw_and_complete_ordered_routes(self):
         from unittest.mock import patch
 
-        from stardew_guide.render.planting_methods import build
-        from stardew_guide.render.planting_selected import enrich_selected
+        from pipeline.data.planting_methods import build
+        from pipeline.data.planting_selected import enrich_selected
 
         data = _fixture()
         data["routes"]["independent"] = [_route(10, ["other-only"])]
@@ -596,9 +595,7 @@ assert (
         methods["machineNames"] = {
             mid: values[0] for mid, values in data["machines"].items()
         }
-        with patch(
-            "stardew_guide.render.planting_selected.route_packs", return_value=[]
-        ):
+        with patch("pipeline.data.planting_selected.route_packs", return_value=[]):
             enrich_selected(methods, data, facts)
         self.assertEqual(
             methods["selectionDevices"],
@@ -655,7 +652,7 @@ assert (
         self.assertEqual(again["selectionPlans"]["crop"][0]["raw"], 20)
 
     def test_same_display_paths_keep_four_distinct_item_and_rule_identities(self):
-        from stardew_guide.render.planting_methods import build
+        from pipeline.data.planting_methods import build
 
         data = _fixture()
         data["routes"][PEPPERS[0]][1]["path"] = "相同名称"
@@ -692,7 +689,7 @@ assert (
         self.assertEqual(changed["plants"][PEPPER_SEED]["best"]["time"], "同一时长")
 
     def test_kind_id_is_required_even_for_woody_or_empty_choice_records(self):
-        from stardew_guide.domain.crops import planting_methods
+        from pipeline.domain.crops import planting_methods
 
         for invalid in (None, True, 1, "", "作物", "tree", "crop ", [], {}):
             for index in (0, 2):
@@ -716,7 +713,7 @@ assert (
             planting_methods.seasonal_raw_sales(plant, {})
 
     def test_current_contracts_have_no_implicit_profession_or_crop_fallback(self):
-        from stardew_guide.domain.crops import planting_methods
+        from pipeline.domain.crops import planting_methods
 
         data = _fixture()
         with self.assertRaises(ValueError):

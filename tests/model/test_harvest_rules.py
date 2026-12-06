@@ -6,8 +6,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.domain.crops.harvest import bush_dates, evaluate
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.domain.crops.harvest import bush_dates, evaluate
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -112,7 +112,7 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.crops.harvest import evaluate, bush_dates
+    from pipeline.domain.crops.harvest import evaluate, bush_dates
 
     c = {
         "HarvestItemId": "produce",
@@ -139,11 +139,11 @@ with (
     assert bush_dates("DAY_OF_MONTH 3 12 28") == [3, 12, 28]
 assert (
     not {
-        "stardew_guide.build.stages.compute",
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.vanilla_support",
-        "stardew_guide.data.planting_acquisition",
-        "stardew_guide.render.farming_professions",
+        "pipeline.build.stages.compute",
+        "pipeline.data.guide_context",
+        "pipeline.data.vanilla_support",
+        "pipeline.data.planting_acquisition",
+        "pipeline.data.farming_professions",
     }
     & sys.modules.keys()
 )
@@ -157,7 +157,7 @@ assert (
                 "utf8",
                 "-c",
                 script,
-                str(WORK / "pipeline/src"),
+                str(WORK),
             ],
             capture_output=True,
             text=True,

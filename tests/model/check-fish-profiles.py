@@ -7,7 +7,7 @@ from pathlib import Path
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 sys.path.insert(0, str(WORK / "tests/helpers"))
 from scenario_inputs import scenario_inputs  # noqa: E402
 
@@ -22,7 +22,7 @@ for row in catalogue:
 assert read("all-fish-audit.json")["counts"] == owner_counts
 # 直接读取共用原生物品资产，独立于两个价格适配器。
 # 应用从同一公开索引选择明确的投影。
-from stardew_guide.data.public_assets import read_asset, read_manifest  # noqa: E402
+from pipeline.data.public_assets import read_asset, read_manifest  # noqa: E402
 
 source_root = WORK / "data_sources/assets"
 source_manifest = read_manifest(source_root)

@@ -60,7 +60,6 @@ export function create(adapters: {
   sortRows: (
     data: Meals,
     rows: MealRow[],
-    table: string,
     sort: MealQuery["sort"],
   ) => MealRow[];
 }): {

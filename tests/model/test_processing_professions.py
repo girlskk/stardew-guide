@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 WORK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(WORK / "pipeline/src"))
+sys.path.insert(0, str(WORK))
 
 
 def _fixture():
@@ -193,9 +193,9 @@ def _event_fixture():
 
 class ProcessingProfessionContracts(unittest.TestCase):
     def test_explicit_native_event_prices_professions_bear_and_aging(self):
-        from stardew_guide.domain.crops import professions
-        from stardew_guide.domain.processing import records
-        from stardew_guide.domain.shared.price_events import object_prices
+        from pipeline.domain.crops import professions
+        from pipeline.domain.processing import records
+        from pipeline.domain.shared.price_events import object_prices
 
         data = _event_fixture()
         before = copy.deepcopy(data)
@@ -253,8 +253,8 @@ class ProcessingProfessionContracts(unittest.TestCase):
             object_prices(data["objects"], incompatible, {"susan": True}, field="price")
 
     def test_event_record_and_chain_facts_are_sparse_and_preserve_native_ids(self):
-        from stardew_guide.domain.processing import records
-        from stardew_guide.domain.shared.recipe_identity import route_identity
+        from pipeline.domain.processing import records
+        from pipeline.domain.shared.recipe_identity import route_identity
 
         data = _event_fixture()
         route = _single_route()
@@ -317,14 +317,17 @@ import sys
 from pathlib import Path
 
 work = Path(sys.argv[1])
-sys.path.insert(0, str(work / "pipeline/src"))
-assert str(work) not in sys.path
-import stardew_guide.render.priority_report as priority_report
+sys.path.insert(0, str(work))
+import pipeline.render.priority_report as priority_report
+
+assert Path(priority_report.__file__).resolve() == (
+    work / "pipeline/render/priority_report.py"
+).resolve()
 
 assert callable(priority_report.build)
 assert (
     priority_report.processing_records.__name__
-    == "stardew_guide.domain.processing.records"
+    == "pipeline.domain.processing.records"
 )
 assert "priority_modes" not in sys.modules
 """
@@ -359,8 +362,8 @@ with (
     patch("os.getenv", reject),
     patch.object(os._Environ, "__getitem__", reject),
 ):
-    from stardew_guide.domain.processing import records
-    from stardew_guide.domain.crops import professions
+    from pipeline.domain.processing import records
+    from pipeline.domain.crops import professions
 
     data = _fixture()
     assert (
@@ -377,10 +380,10 @@ with (
     )
 assert (
     not {
-        "stardew_guide.data.guide_context",
-        "stardew_guide.data.content_packs_crops",
+        "pipeline.data.guide_context",
+        "pipeline.data.content_packs_crops",
         "priority_modes",
-        "stardew_guide.render.farming_professions",
+        "pipeline.data.farming_professions",
     }
     & sys.modules.keys()
 )
@@ -395,7 +398,6 @@ assert (
                 "-c",
                 script,
                 str(WORK),
-                str(WORK / "pipeline/src"),
                 str(Path(__file__).parent),
             ],
             capture_output=True,
@@ -405,7 +407,7 @@ assert (
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_multistep_coproducts_auxiliary_costs_and_batch_waits(self):
-        from stardew_guide.domain.processing import records
+        from pipeline.domain.processing import records
 
         data = _fixture()
         original = copy.deepcopy(data)
@@ -518,7 +520,7 @@ assert (
         self.assertEqual(data, original)
 
     def test_flavored_rule_types_project_native_products_and_explicit_preserve(self):
-        from stardew_guide.domain.processing import records
+        from pipeline.domain.processing import records
 
         for flavor, native in (
             ("Wine", "348"),
@@ -555,7 +557,7 @@ assert (
             self.assertEqual(value["timings"][0]["outputItemId"], native)
 
     def test_current_processing_record_values_ownership_and_identity(self):
-        from stardew_guide.domain.processing import records
+        from pipeline.domain.processing import records
 
         data, route, row = _fixture(), _single_route(), _record()
         owners = ["AM"]
@@ -603,7 +605,7 @@ assert (
                     )
 
     def test_no_route_uses_explicit_null_processing_values(self):
-        from stardew_guide.domain.processing import records
+        from pipeline.domain.processing import records
 
         row = {
             **_record(),
@@ -639,7 +641,7 @@ assert (
         self.assertNotIn("public", value)
 
     def test_kind_display_changes_do_not_change_profession_economics(self):
-        from stardew_guide.domain.crops import professions
+        from pipeline.domain.crops import professions
 
         data = _fixture()
         baseline = professions.scenarios(data)
@@ -666,7 +668,7 @@ assert (
                 professions.scenarios(invalid_data)
 
     def test_scenarios_preserve_mixed_yields_nulls_regrowth_wood_and_aging(self):
-        from stardew_guide.domain.crops import professions
+        from pipeline.domain.crops import professions
 
         data = _fixture()
         before = copy.deepcopy(data)
@@ -744,7 +746,7 @@ assert (
     def test_large_conditional_price_remains_queryable_but_cannot_raise_profession_best(
         self,
     ):
-        from stardew_guide.domain.crops import professions
+        from pipeline.domain.crops import professions
 
         data = _fixture()
         conditional = copy.deepcopy(data["routes"]["410"][0])

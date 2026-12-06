@@ -1,45 +1,10 @@
 /*
  * 鱼类领域模型根据明确的奖励数据及派生的全局条件计算售价和生产倍率。
  * 模型独立于 DOM、存储和外壳状态。
- * 证据来自 Object.getPriceAfterMultipliers、IsBar 及 FishPond 生产规则。
+ * 产量证据来自 FishPond；奖励单价使用通用物品售价规则。
  */
-function salePrice(reward, conditions) {
-  let multiplier = Math.fround(1);
-  if (conditions.rancher && reward.rancherEligible) {
-    multiplier = Math.fround(multiplier * Math.fround(1.2));
-  }
-  if (conditions.artisan && reward.category === -26) {
-    multiplier = Math.fround(multiplier * Math.fround(1.4));
-  }
-  if (reward.category === -4) {
-    const bonus =
-      conditions.fishingProfession === 2
-        ? 1.5
-        : conditions.fishingProfession === 1
-          ? 1.25
-          : 1;
-    multiplier = Math.fround(multiplier * Math.fround(bonus));
-  }
-  if (conditions.tiller && [-75, -80, -79].includes(reward.category)) {
-    multiplier = Math.fround(multiplier * Math.fround(1.1));
-  }
-  if (conditions.tapper && reward.category === -27) {
-    multiplier = Math.fround(multiplier * Math.fround(1.25));
-  }
-  if (conditions.blacksmith && reward.isBar) {
-    multiplier = Math.fround(multiplier * Math.fround(1.5));
-  }
-  if (conditions.gemologist && [-2, -12].includes(reward.category)) {
-    multiplier = Math.fround(multiplier * Math.fround(1.3));
-  }
-  if (conditions.bearKnowledge && ["296", "410"].includes(reward.id)) {
-    multiplier = Math.fround(multiplier * 3);
-  }
-  if (conditions.artifactGuide && reward.type === "Arch") {
-    multiplier = Math.fround(multiplier * 3);
-  }
-  return Math.floor(Math.fround(Math.max(0, reward.salePrice) * multiplier));
-}
+import { itemSalePrice } from "../items/sale-price.mjs";
+
 function productionMultiplier(conditions) {
   return conditions.goldenCracker ? 2 : 1;
 }
@@ -64,7 +29,7 @@ function materialIncome(fish, population, conditions) {
           : state.probabilities[index] *
             ((reward.min + reward.max) / 2 + (reward.extraRoe ? 0.25 : 0)) *
             quantityMultiplier *
-            salePrice(reward, conditions),
+            itemSalePrice(reward, conditions),
     }))
     .filter((reward) => reward.value > 0);
 }
@@ -172,7 +137,7 @@ function detail(fish, currentPopulation, conditions) {
     reward,
     min: reward.min * multiplier,
     max: reward.max * multiplier,
-    salePrice: reward.roe ? fish.roePrice : salePrice(reward, conditions),
+    salePrice: reward.roe ? fish.roePrice : itemSalePrice(reward, conditions),
     chance: current.probabilities[index],
     fullChance: full.probabilities[index],
     statusCode: !reward.reachable
@@ -195,7 +160,6 @@ function compareQuantity(a, b, direction) {
   );
 }
 export {
-  salePrice,
   productionMultiplier,
   materialIncome,
   population,

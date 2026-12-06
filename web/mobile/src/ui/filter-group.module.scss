@@ -1,0 +1,45 @@
+.filterOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.filterChip {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  padding: 10px 8px;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #c5d1c4;
+  border-radius: 14px;
+  color: #314c3d;
+  background: #fff;
+  font-size: 25px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.filterChipSelected {
+  border-color: #86a48b;
+  background: #edf5ec;
+  color: #274d35;
+}
+.filterPanel.filterPanel {
+  height: 64%;
+  max-height: 860px;
+}
+.filterCheck {
+  flex: 0 0 22px;
+  text-align: center;
+}
+
+.groupLabel {
+  display: block;
+  padding: 14px 0 8px;
+  font-size: 25px;
+  font-weight: 650;
+}

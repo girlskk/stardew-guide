@@ -11,9 +11,7 @@ const source = (file) => "<script>" + read("web/pc/" + file) + "</script>";
 {
   const html =
     "<html><body><main>" +
-    read(
-      "pipeline/src/stardew_guide/render/templates/processing-equipment.html",
-    ) +
+    read("pipeline/render/templates/processing-equipment.html") +
     "</main>" +
     [
       "ui/dialog-chrome.js",
@@ -27,7 +25,7 @@ const source = (file) => "<script>" + read("web/pc/" + file) + "</script>";
       "ui/device-picker.js",
       "ui/presentation.js",
       "ui/column-order.js",
-      "../../.build/pc/browser-runtime/processing-costs.js",
+      "../../.build/pc/browser-runtime/processing-route-costs.js",
       "features/processing/model.js",
       "features/processing/state.js",
       "features/items/model.js",
@@ -235,7 +233,7 @@ console.log(
       "ui/device-picker.js",
       "ui/presentation.js",
       "ui/column-order.js",
-      "../../.build/pc/browser-runtime/processing-costs.js",
+      "../../.build/pc/browser-runtime/processing-route-costs.js",
       "features/processing/model.js",
       "features/processing/state.js",
       "features/items/model.js",
@@ -246,9 +244,7 @@ console.log(
     ];
     const e = environment(
       "<html><body><main>" +
-        read(
-          "pipeline/src/stardew_guide/render/templates/processing-equipment.html",
-        ) +
+        read("pipeline/render/templates/processing-equipment.html") +
         "</main>" +
         files.map(source).join("") +
         "</body></html>",

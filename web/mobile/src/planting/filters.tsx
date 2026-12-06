@@ -5,18 +5,20 @@ import {
   PlanningConditionTrigger,
 } from "../features/planning/condition-panel";
 import {
-  hasSourceFilter,
-  PlanningFilterGroup,
+  cultivationTypeLabels,
   planningProduceOptions,
-  plantingTypeLabels,
-  type PlanningSelection,
-} from "../features/planning/filter-group";
-import layout from "../features/planning/filter-group.module.scss";
+} from "../features/planning/crop-classification";
+import {
+  hasSourceFilter,
+  FilterGroup,
+  type FilterSelection,
+} from "../ui/filter-group";
+import layout from "../ui/filter-group.module.scss";
 
 export interface PlantingFilters {
-  packs: PlanningSelection;
-  kinds: PlanningSelection;
-  types: PlanningSelection;
+  packs: FilterSelection;
+  kinds: FilterSelection;
+  types: FilterSelection;
 }
 
 export const allPlantingFilters: PlantingFilters = {
@@ -28,7 +30,7 @@ export const allPlantingFilters: PlantingFilters = {
 export const filterOptions = (ids: readonly string[]) =>
   ids.map((value) => ({
     value,
-    label: value === "V" ? "原版" : (plantingTypeLabels[value] ?? value),
+    label: value === "V" ? "原版" : (cultivationTypeLabels[value] ?? value),
   }));
 
 interface FilterProps {
@@ -90,7 +92,7 @@ function FilterPanel({
   const calendar = task === "calendar";
   const [draft, setDraft] = useState(value);
 
-  function change(group: keyof PlantingFilters, selection: PlanningSelection) {
+  function change(group: keyof PlantingFilters, selection: FilterSelection) {
     setDraft((current) => ({ ...current, [group]: selection }));
   }
 
@@ -112,7 +114,7 @@ function FilterPanel({
       )
         .filter(([group, , ids]) => group !== "packs" || hasSourceFilter(ids))
         .map(([group, label, ids]) => (
-          <PlanningFilterGroup
+          <FilterGroup
             key={group}
             id={task + "-filter-" + group}
             label={label}

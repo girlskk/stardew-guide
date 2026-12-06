@@ -14,10 +14,10 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from stardew_guide.domain.cooking.rules import spawn_stack_bounds
-from stardew_guide.domain.crops import processing_routes
+from pipeline.domain.cooking.rules import spawn_stack_bounds
+from pipeline.domain.crops import processing_routes
 
 WORK = Path(__file__).resolve().parents[2]
 ROOT = WORK

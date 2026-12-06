@@ -6,13 +6,13 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-import stardew_guide.data.plant_acquisition as registry
-import stardew_guide.data.planting_acquisition as purchases
-import stardew_guide.data.processing_cornucopia_acquisition as cornucopia
-import stardew_guide.data.processing_mod_acquisition as mod
-import stardew_guide.data.transition_special_acquisition as special
-import stardew_guide.data.woody_acquisition as woody
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import pipeline.data.plant_acquisition as registry
+import pipeline.data.planting_acquisition as purchases
+import pipeline.data.processing_cornucopia_acquisition as cornucopia
+import pipeline.data.processing_mod_acquisition as mod
+import pipeline.data.transition_special_acquisition as special
+import pipeline.data.woody_acquisition as woody
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -70,7 +70,7 @@ def project(
         patch.object(
             registry, "crops", return_value={"seed": {}, "Cornucopia_MungBeans": {}}
         ),
-        patch.object(registry, "cost_assets", return_value=({}, {})),
+        patch.object(registry, "purchase_assets", return_value=({}, {})),
         patch.object(registry, "offers", return_value=list(shop_rows)),
         patch.object(registry, "vanilla_special", return_value=deepcopy(value)),
         patch.object(registry, "crop_notes", return_value=[]),
@@ -280,7 +280,7 @@ class TypedPlantAcquisition(unittest.TestCase):
             ),
             patch.object(
                 woody,
-                "_mod_source",
+                "read_mod_source",
                 return_value=({"EastScarp_GoldenApplePeak": {}}, "native:locations"),
             ),
         ):

@@ -11,9 +11,9 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.cooking_acquisition import condition_label
-from stardew_guide.render.cooking_ingredient_sources import build
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.cooking_acquisition import condition_label
+from pipeline.data.cooking_ingredient_sources import build
 
 WORK = Path(__file__).resolve().parents[2]
 

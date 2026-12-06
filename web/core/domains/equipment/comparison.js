@@ -7,16 +7,15 @@
     root.GuideEquipmentComparison = api;
   }
 })(globalThis, function () {
-  function comparisonDifferences(rows, columns) {
-    if (!Array.isArray(rows) || !Array.isArray(columns)) {
+  function comparisonDifferences(records, fieldIds) {
+    if (!Array.isArray(records) || !Array.isArray(fieldIds)) {
       throw new TypeError(
-        "Structured equipment rows and semantic columns required",
+        "Equipment records and comparison field IDs required",
       );
     }
-    if (rows.length < 2) {
+    if (records.length < 2) {
       return [];
     }
-    const excluded = new Set(["comparison", "name", "source", "acquisition"]);
     const canonical = (value) =>
       Array.isArray(value)
         ? value.map(canonical)
@@ -29,10 +28,9 @@
           : value;
     const encode = (value) => JSON.stringify(canonical(value));
     const ordered = (values) => values.map(encode).sort();
-    const signature = (row, id) => {
-      const record = row.record;
-      if (!record || row.kind !== "item") {
-        throw new TypeError("Equipment projection required for comparison");
+    const signature = (record, id) => {
+      if (!record || typeof record !== "object" || Array.isArray(record)) {
+        throw new TypeError("Equipment record required for comparison");
       }
       if (id.startsWith("stat:")) {
         const key = id.slice(5);
@@ -81,14 +79,11 @@
       }
       return null;
     };
-    return columns
-      .filter(
-        (column) =>
-          !excluded.has(column.id) &&
-          new Set(rows.map((row) => encode(signature(row, column.id)))).size >
-            1,
-      )
-      .map((column) => column.id);
+    return fieldIds.filter(
+      (id) =>
+        new Set(records.map((record) => encode(signature(record, id)))).size >
+        1,
+    );
   }
   return { comparisonDifferences };
 });

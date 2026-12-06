@@ -9,6 +9,9 @@
       ? require("../../../core/domains/fish/smoking.mjs")
       : root.FishSmokingModel,
     node ? require("../../../core/domains/fish/pond.mjs") : root.FishPondModel,
+    node
+      ? require("../../../core/domains/items/sale-price.mjs")
+      : root.GuideItemSalePrice,
     node ? require("./season-query.js") : root.FishSeasonQuery,
     node
       ? require("../../../core/domains/fish/sites.mjs")
@@ -42,6 +45,7 @@
     Content,
     Smoking,
     Pond,
+    ObjectPrice,
     Season,
     Sites,
     Presenter,
@@ -1768,7 +1772,9 @@
             const pondPrices = new Set(
               selectedSources
                 .filter((value) => !value.reward.roe)
-                .map((value) => Pond.salePrice(value.reward, current.pond)),
+                .map((value) =>
+                  ObjectPrice.itemSalePrice(value.reward, current.pond),
+                ),
             );
             if (pondPrices.size > 1) {
               throw new Error(

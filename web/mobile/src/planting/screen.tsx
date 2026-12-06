@@ -10,7 +10,6 @@ import {
   type HarvestType,
 } from "../../../core/domains/crops/planning-contracts";
 import {
-  calendarColumns,
   calendarFilterChoices,
   filterPlantingRows,
   plantingChoices,
@@ -36,7 +35,7 @@ import {
   PlanningConditionRow,
   PlanningConditionTrigger,
 } from "../features/planning/condition-panel";
-import { useMobile } from "../platform/state";
+import { useMobilePreferences } from "../platform/state";
 import { Choice, EmptyState, Heading, Page } from "../ui/components";
 import { SortCycle } from "../ui/list-toolbar";
 import { SeasonTags } from "../ui/season-tags";
@@ -44,17 +43,22 @@ import { SourceBadge } from "../ui/source-badge";
 import styles from "../ui/mobile.module.scss";
 import { selectedPlantingDevices, usePlantingPlanning } from "./data";
 import {
+  calendarColumns,
+  calendarResultFields,
+  searchPlantingRows,
+} from "./results";
+import {
   allPlantingFilters,
   PlantingFilterPanel,
   filterOptions,
   type PlantingFilters,
 } from "./filters";
+import { cultivationTypeLabels } from "../features/planning/crop-classification";
 import {
   hasSourceFilter,
-  PlanningFilterGroup,
+  FilterGroup,
   SourceFilterGroup,
-  plantingTypeLabels,
-} from "../features/planning/filter-group";
+} from "../ui/filter-group";
 import layout from "./planting.module.scss";
 
 type Task = "calendar" | Scene;
@@ -177,7 +181,7 @@ export function PlantingPage({ task }: { task: Task }) {
   );
 }
 function Planner({ task, payload }: { task: Task; payload: Payload }) {
-  const { preferences } = useMobile();
+  const preferences = useMobilePreferences();
   const profile =
     payload.profiles[preferences.selectedMods.length ? "modded" : "vanilla"];
   const {
@@ -297,15 +301,32 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
   );
   const rows = useMemo(
     () =>
-      filterPlantingRows(ordered, {
+      searchPlantingRows(
+        filterPlantingRows(ordered, {
+          harvestType,
+          packs,
+          types,
+          kinds:
+            task === "woody"
+              ? woodyKind === "all"
+                ? null
+                : [woodyKind]
+              : kinds,
+        }),
         search,
-        harvestType,
-        packs,
-        types,
-        kinds:
-          task === "woody" ? (woodyKind === "all" ? null : [woodyKind]) : kinds,
-      }),
-    [ordered, search, packs, types, task, woodyKind, kinds, harvestType],
+        calendar,
+      ),
+    [
+      ordered,
+      search,
+      calendar,
+      packs,
+      types,
+      task,
+      woodyKind,
+      kinds,
+      harvestType,
+    ],
   );
   const includeUnavailable = Boolean(search.trim());
   const shown = useMemo(() => {
@@ -326,7 +347,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
             ? (profile.aging[r.id] ?? payload.profiles.vanilla.aging[r.id])
                 ?.path
             : task === "woody"
-              ? plantingTypeLabels[plant.kind]
+              ? cultivationTypeLabels[plant.kind]
               : task === "honey"
                 ? profile.honey[plant.id]?.honeyName
                 : calendar && r.status !== "ready"
@@ -335,6 +356,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
                     : "暂无法按日期推算"
                   : undefined;
         const details = r.details.map((f) => fieldValue(f));
+        const fields = calendar ? calendarResultFields(r) : r.primary;
         return {
           id: r.id,
           title: r.name,
@@ -345,11 +367,11 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
             ) : undefined,
           fields:
             task === "aging"
-              ? r.primary.map((field) => ({
+              ? fields.map((field) => ({
                   ...fieldValue(field),
                   singleLine: true,
                 }))
-              : r.primary.map(fieldValue),
+              : fields.map(fieldValue),
           details,
         };
       }),
@@ -528,7 +550,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
             >
               {task === "woody" && (
                 <>
-                  <PlanningFilterGroup
+                  <FilterGroup
                     single
                     id="woody-filter-kind"
                     label="植株类型"
@@ -539,7 +561,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
                     selected={draft.woodyKind}
                     onChange={(woodyKind) => setDraft({ ...draft, woodyKind })}
                   />
-                  <PlanningFilterGroup
+                  <FilterGroup
                     single
                     id="woody-filter-season"
                     label="产季"
@@ -555,7 +577,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
                 </>
               )}
               {task === "transition" && (
-                <PlanningFilterGroup
+                <FilterGroup
                   single
                   id="transition-filter-harvest"
                   label="收获类型"

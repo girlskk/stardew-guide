@@ -9,8 +9,8 @@ from pathlib import Path
 
 # 独立检查在导入本地模块前禁用字节码写入。
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.data.combat_equipment import (  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.data.combat_equipment import (  # noqa: E402
     QUALIFIERS,
     acquisition_condition_text,
     acquisition_facts,
@@ -28,11 +28,11 @@ from stardew_guide.data.combat_equipment import (  # noqa: E402
     validate,
     validate_capture,
 )
-from stardew_guide.data.combat_equipment import (  # noqa: E402
+from pipeline.data.combat_equipment import (  # noqa: E402
     build as equipment_facts,
 )
-from stardew_guide.data.public_definitions import project_definitions  # noqa: E402
-from stardew_guide.data.shop_contexts import resolve_shop_context, shop_context_request  # noqa: E402
+from pipeline.data.public_definitions import project_definitions  # noqa: E402
+from pipeline.data.shop_contexts import resolve_shop_context, shop_context_request  # noqa: E402
 
 
 def fixture():
@@ -149,7 +149,7 @@ def fixture():
 
 class EquipmentTests(unittest.TestCase):
     def test_native_owner_projection_preserves_source_author_and_rules(self):
-        from stardew_guide.data.combat_equipment import project_content_ownership
+        from pipeline.data.combat_equipment import project_content_ownership
 
         ids = [
             "Cornucopia_" + suffix
@@ -1320,7 +1320,7 @@ class EquipmentTests(unittest.TestCase):
         self.assertEqual((data, skills), before)
 
     def test_current_armor_recipes_show_all_evidenced_skill_unlock_levels(self):
-        from stardew_guide.data.combat_rules import build as rule_facts
+        from pipeline.data.combat_rules import build as rule_facts
 
         package = Path(__file__).resolve().parents[2] / "data_sources"
         data = equipment_facts(package, "modded")

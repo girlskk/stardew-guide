@@ -9,14 +9,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
-from stardew_guide.build.handbook_payload import pack_profiles, render_template_groups
-from stardew_guide.build.validation import validate
-from stardew_guide.render.crop_layout import controls as crop_controls
-from stardew_guide.render.crop_layout import production_days
-from stardew_guide.render.page_assembly import PageAssembly
-from stardew_guide.render.shell_page import render_shell
-from stardew_guide.render.tables import table
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from pipeline.build.handbook_payload import pack_profiles, render_template_groups
+from pipeline.build.validation import validate
+from pipeline.render.crop_layout import controls as crop_controls
+from pipeline.render.crop_layout import production_days
+from pipeline.render.page_assembly import PageAssembly
+from pipeline.render.shell_page import render_shell
+from pipeline.render.tables import table
 
 WORK = Path(__file__).resolve().parents[2]
 
@@ -139,9 +139,9 @@ class ShellTests(unittest.TestCase):
 
     def test_real_template_keeps_declared_host_and_controller_order(self):
         values = self.values()
-        template = (
-            WORK / "pipeline/src/stardew_guide/render/templates/unified-shell.html"
-        ).read_text("utf8")
+        template = (WORK / "pipeline/render/templates/unified-shell.html").read_text(
+            "utf8"
+        )
         result = render_shell(template=template, **values)
         self.assertLess(
             result.index(values["base_style"]), result.index(values["global_style"])
@@ -174,9 +174,9 @@ class ShellTests(unittest.TestCase):
 
     def test_seven_entries_keep_six_native_pages_and_accessible_names(self):
         values = self.values()
-        template = (
-            WORK / "pipeline/src/stardew_guide/render/templates/unified-shell.html"
-        ).read_text("utf8")
+        template = (WORK / "pipeline/render/templates/unified-shell.html").read_text(
+            "utf8"
+        )
         result = render_shell(template=template, **values)
 
         class ModuleNodes(HTMLParser):
@@ -302,9 +302,9 @@ class ShellTests(unittest.TestCase):
         initial, remaining = render_template_groups(profiles)
         source = render_shell(
             module_icons=self.values()["module_icons"],
-            template=(
-                WORK / "pipeline/src/stardew_guide/render/templates/unified-shell.html"
-            ).read_text("utf8"),
+            template=(WORK / "pipeline/render/templates/unified-shell.html").read_text(
+                "utf8"
+            ),
             manifest=pack_profiles(profiles),
             catalogue=self.values()["catalogue"],
             initial_page_templates=initial,
@@ -323,11 +323,11 @@ class ShellTests(unittest.TestCase):
         ) as temporary:
             with (
                 patch(
-                    "stardew_guide.build.validation.shutil.which",
+                    "pipeline.build.validation.shutil.which",
                     return_value="node-fixture",
                 ),
                 patch(
-                    "stardew_guide.build.validation.subprocess.run",
+                    "pipeline.build.validation.subprocess.run",
                     return_value=SimpleNamespace(returncode=0, stderr=""),
                 ) as node,
             ):

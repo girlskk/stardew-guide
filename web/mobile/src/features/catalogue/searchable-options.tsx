@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text } from "@tarojs/components";
-import { PlanningFilterGroup } from "../planning/filter-group";
+import { FilterGroup } from "../../ui/filter-group";
 import { SearchField } from "../planning/parameter-fields";
 import styles from "../../ui/mobile.module.scss";
 
@@ -35,7 +35,7 @@ export function SearchableOptions({
       {needle && matches.length === 0 && (
         <Text className={styles.muted}>没有匹配项</Text>
       )}
-      <PlanningFilterGroup
+      <FilterGroup
         single
         label={label}
         options={[{ value: "all", label: allLabel }, ...retained, ...matches]}
