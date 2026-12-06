@@ -857,7 +857,7 @@ export function ArtisanDetailView({
   return (
     <View role="region" aria-label="工匠物品详情" data-artisan-id={item.id}>
       <View className={styles.detailHero}>
-        <ItemIcon path={item.icon} large />
+        <ItemIcon path={item.icon} large artisanPackage="artisandetail" />
         <View className={styles.heroInfo}>
           <Text className={styles.title + " " + styles.heroTitle}>
             {item.name}

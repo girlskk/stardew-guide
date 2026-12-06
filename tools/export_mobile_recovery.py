@@ -8,6 +8,7 @@ from pathlib import Path
 
 from export_mobile import OUTPUT, WORK, read, resolve_structured_inputs, write_dataset
 from stardew_guide.data.cooking_sources import load
+from stardew_guide.data.mobile_artisan_codec import read_artisan_data
 from stardew_guide.data.mobile_recovery import project
 
 
@@ -19,12 +20,12 @@ def export_recovery(build_root):
             "cooking",
             "catalogue",
             "animals",
-            "artisan",
             "crops",
             "plants",
             "forage",
         )
     }
+    mobile["artisan"] = read_artisan_data(OUTPUT / "data/artisan.json")["profiles"]
     profiles = {}
     for profile in ("vanilla", "modded"):
         domains = {name: data[profile] for name, data in mobile.items()}

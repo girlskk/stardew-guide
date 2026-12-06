@@ -24,10 +24,16 @@ import {
   defaultsArtisanQuery,
   effectiveArtisanEvents,
   normalizeArtisanQuery,
-  queryArtisan,
   selectArtisanPrice,
 } from "../../web/core/domains/artisan/catalogue";
 import { selectArtisanProfile } from "../../web/core/domains/artisan/content";
+import { unpackArtisanDetail } from "../../web/core/domains/artisan/detail-data";
+import {
+  createArtisanListData,
+  parseArtisanListData,
+  queryArtisanList,
+  selectArtisanListProfile,
+} from "../../web/core/domains/artisan/list-data";
 import { parseMobileArtisanData } from "../../web/core/domains/artisan/validation";
 
 const identity = (...parts: unknown[]) => JSON.stringify(parts);
@@ -249,7 +255,6 @@ test("artisan event normalization keeps valid selections and applies only active
     normalizeArtisanQuery({
       search: null,
       sort: "damage",
-      deviceId: "",
       contentPack: [],
     }),
     defaultsArtisanQuery,
@@ -325,7 +330,14 @@ test("artisan catalogue prefers real production ranges over templates and filter
     ...data.profiles.modded,
     items: [...data.profiles.modded.items, unknown],
   };
-  const result = queryArtisan(source, defaultsArtisanQuery, conditions(), [
+  const index = createArtisanListData(
+    { profiles: { ...data.profiles, modded: source } },
+    "artisan",
+  );
+  const mods = ["SVE"];
+  const list = selectArtisanListProfile(index, mods);
+  const current = conditions({ selectedMods: mods });
+  const result = queryArtisanList(list, defaultsArtisanQuery, current, [
     "(O)306",
     unknown.id,
   ]);
@@ -335,46 +347,62 @@ test("artisan catalogue prefers real production ranges over templates and filter
   );
   assert.deepEqual(result.pinned[0]?.priceRange, [100, 100]);
   assert.deepEqual(
-    result.pinned[0]?.branches.map((row) => row.id),
-    [production],
+    result.pinned[0]?.methods.map((row) => row.machineId),
+    ["(BC)12"],
   );
   assert.equal(
-    queryArtisan(
-      source,
+    queryArtisanList(
+      list,
       { ...defaultsArtisanQuery, search: "null" },
-      conditions(),
+      current,
       [],
     ).total,
     0,
   );
   assert.equal(
-    queryArtisan(
-      source,
+    queryArtisanList(
+      list,
       { ...defaultsArtisanQuery, contentPack: "SVE" },
-      conditions(),
+      current,
       ["(O)306"],
     ).pinned.length,
     0,
   );
-  assert.deepEqual(
-    queryArtisan(
-      source,
-      { ...defaultsArtisanQuery, deviceId: "(BC)12" },
-      conditions(),
-      [],
-    ).others.map((row) => row.branches.map((branch) => branch.machineId)),
-    [["(BC)12"]],
-  );
-  assert.equal(
-    queryArtisan(
-      source,
-      { ...defaultsArtisanQuery, deviceId: "(BC)missing" },
-      conditions(),
-      [],
-    ).total,
-    0,
-  );
   assert.equal(JSON.stringify(data), before);
+});
+
+test("artisan list data round trips without detail facts and rejects an invalid price link", () => {
+  const projected = createArtisanListData(fixture(), "artisan");
+  const wire = JSON.stringify(projected);
+  assert.doesNotMatch(wire, /"(?:cases|variants|sourceCaseIds|description)"/);
+  assert.deepEqual(
+    parseArtisanListData(JSON.parse(wire), "artisan"),
+    projected,
+  );
+  assert.throws(() => parseArtisanListData(projected, "honey"), /\.kind/);
+
+  const stale = structuredClone(projected);
+  const vanilla = stale.profiles.vanilla;
+  assert.throws(
+    () =>
+      parseArtisanListData(
+        {
+          ...stale,
+          profiles: {
+            ...stale.profiles,
+            vanilla: {
+              ...vanilla,
+              values: vanilla.values.map((row) => ({
+                ...row,
+                price: vanilla.prices.length,
+              })),
+            },
+          },
+        },
+        "artisan",
+      ),
+    /\.price/,
+  );
 });
 
 test(
@@ -662,14 +690,16 @@ test(
   },
 );
 
-test("actual artisan canonical data is strictly parsed without embedding large source JSON in the test bundle", () => {
+test("actual compact artisan data decodes to the current domain contract", () => {
   const data = parseMobileArtisanData(
-    JSON.parse(
-      readFileSync(
-        path.resolve(".build/mobile/inputs/current/data/artisan.json"),
-        "utf8",
-      ),
-    ) as unknown,
+    unpackArtisanDetail(
+      JSON.parse(
+        readFileSync(
+          path.resolve(".build/mobile/inputs/current/data/artisan.json"),
+          "utf8",
+        ),
+      ) as unknown,
+    ),
   );
   for (const source of Object.values(data.profiles)) {
     assert(source.items.length > 0);

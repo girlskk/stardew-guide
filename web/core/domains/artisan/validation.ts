@@ -10,6 +10,11 @@ import type {
   MobileArtisanData,
   MobileArtisanProfile,
 } from "./contracts";
+import type {
+  ArtisanListData,
+  ArtisanListKind,
+  ListSourceProfile,
+} from "./list-data";
 type Doc = Record<string, unknown>;
 const seasons = ["spring", "summer", "fall", "winter"] as const;
 function fail(path: string): never {
@@ -216,12 +221,252 @@ function fishing(
       ]
     : fail(p);
 }
-function variant(v: unknown, p: string): ArtisanVariant {
-  const x = obj(v, p);
-  const prices = obj(x.prices, p + ".prices");
+function priceFacts(v: unknown, p: string): ArtisanVariant["prices"] {
+  const prices = obj(v, p);
   const farm = obj(prices.farming, p + ".farming");
   const fish =
     prices.fishing === null ? null : obj(prices.fishing, p + ".fishing");
+  return {
+    farming: {
+      none: nullable(farm.none, p, true, true),
+      nonartisan: nullable(farm.nonartisan, p, true, true),
+      artisan: nullable(farm.artisan, p, true, true),
+      rancher: nullable(farm.rancher, p, true, true),
+    },
+    fishing:
+      fish === null
+        ? null
+        : {
+            ordinary: fishing(fish.ordinary, p),
+            rivera: fishing(fish.rivera, p),
+          },
+  };
+}
+
+function shape(v: unknown, p: string, keys: readonly string[]): Doc {
+  const row = obj(v, p);
+  if (
+    Object.keys(row).length !== keys.length ||
+    keys.some((key) => !Object.hasOwn(row, key))
+  ) {
+    fail(p);
+  }
+  return row;
+}
+
+function listSourceProfile(
+  v: unknown,
+  profile: MobileArtisanProfile["profile"],
+  kind: ArtisanListKind,
+): ListSourceProfile {
+  const path = kind + "." + profile;
+  const x = shape(v, path, [
+    "profile",
+    "provenance",
+    "contentPacks",
+    "items",
+    "references",
+    "production",
+    "values",
+    "prices",
+  ]);
+  if (x.profile !== profile) {
+    fail(path + ".profile");
+  }
+  const provenance = shape(x.provenance, path + ".provenance", [
+    "sourceId",
+    "gameVersion",
+  ]);
+  const contentPacks = list(
+    x.contentPacks,
+    path + ".contentPacks",
+    (raw, at) => {
+      const row = shape(raw, at, ["id", "label"]);
+      return { id: id(row.id, at), label: id(row.label, at) };
+    },
+  );
+  unique(
+    contentPacks.map((row) => row.id),
+    path + ".contentPacks",
+  );
+  const items = list(x.items, path + ".items", (raw, at) => {
+    const row = shape(raw, at, [
+      "id",
+      "name",
+      "en",
+      "icon",
+      "contentPack",
+      "requires",
+      "honey",
+    ]);
+    return {
+      id: native(row.id, at),
+      name: id(row.name, at),
+      en: row.en === null ? null : text(row.en, at),
+      icon: icon(row.icon, at),
+      contentPack: id(row.contentPack, at),
+      requires: ids(row.requires, at),
+      honey: bool(row.honey, at),
+    };
+  });
+  unique(
+    items.map((row) => row.id),
+    path + ".items",
+  );
+  const references = list(x.references, path + ".references", (raw, at) => {
+    const row = shape(raw, at, ["id", "name", "contentPack"]);
+    return {
+      id: native(row.id, at),
+      name: id(row.name, at),
+      contentPack: id(row.contentPack, at),
+    };
+  });
+  unique(
+    references.map((row) => row.id),
+    path + ".references",
+  );
+  const itemIds = new Set(
+    items
+      .filter((item) => kind === "artisan" || item.honey)
+      .map((item) => item.id),
+  );
+  const production = list(x.production, path + ".production", (raw, at) => {
+    const row = shape(raw, at, [
+      "itemId",
+      "machineId",
+      "machineName",
+      "inputRole",
+      "packs",
+      "inputId",
+      "inputPreserve",
+      "preserve",
+      "quality",
+      "when",
+      "seasons",
+      "status",
+      "aging",
+      "extras",
+      "byproducts",
+    ]);
+    const itemId = native(row.itemId, at);
+    if (!itemIds.has(itemId)) {
+      fail(at + ".itemId");
+    }
+    return {
+      itemId,
+      machineId: id(row.machineId, at),
+      machineName: id(row.machineName, at),
+      inputRole: choose(row.inputRole, at, [
+        "drop-in",
+        "nearby-flower",
+        "none",
+        "unknown",
+      ] as const),
+      packs: ids(row.packs, at),
+      inputId: nativeNull(row.inputId, at),
+      inputPreserve: nativeNull(row.inputPreserve, at),
+      preserve: nativeNull(row.preserve, at),
+      quality: qnull(row.quality, at),
+      when: when(row.when, at),
+      seasons:
+        row.seasons === null
+          ? null
+          : list(row.seasons, at, (season, key) =>
+              choose(season, key, seasons),
+            ),
+      status: choose(row.status, at, [
+        "exact",
+        "conditional",
+        "unresolved",
+      ] as const),
+      aging: bool(row.aging, at),
+      extras: list(row.extras, at, (slot, key) => ids(slot, key)),
+      byproducts: list(row.byproducts, at, (output, key) => {
+        const item = shape(output, key, ["itemId", "requires"]);
+        return {
+          itemId: native(item.itemId, key),
+          requires: ids(item.requires, key),
+        };
+      }),
+    };
+  });
+  const prices = list(x.prices, path + ".prices", priceFacts);
+  const values = list(x.values, path + ".values", (raw, at) => {
+    const row = shape(raw, at, [
+      "itemId",
+      "preserve",
+      "quality",
+      "packs",
+      "when",
+      "production",
+      "price",
+      "name",
+    ]);
+    const itemId = native(row.itemId, at);
+    if (!itemIds.has(itemId)) {
+      fail(at + ".itemId");
+    }
+    const price = num(row.price, at, true, true);
+    if (!prices[price]) {
+      fail(at + ".price");
+    }
+    return {
+      itemId,
+      preserve: nativeNull(row.preserve, at),
+      quality: quality(row.quality, at),
+      packs: ids(row.packs, at),
+      when: when(row.when, at),
+      production: list(row.production, at, (reference, key) => {
+        const index = num(reference, key, true, true);
+        return production[index]?.itemId === itemId ? index : fail(key);
+      }),
+      price,
+      name:
+        kind === "honey"
+          ? id(row.name, at)
+          : row.name === null
+            ? null
+            : fail(at),
+    };
+  });
+  return {
+    profile,
+    provenance: {
+      sourceId: id(provenance.sourceId, path + ".sourceId"),
+      gameVersion: id(provenance.gameVersion, path + ".gameVersion"),
+    },
+    contentPacks,
+    items,
+    references,
+    production,
+    values,
+    prices,
+  };
+}
+
+export function parseArtisanListData<K extends ArtisanListKind>(
+  value: unknown,
+  kind: K,
+): ArtisanListData<K> {
+  const root = shape(value, kind, ["kind", "profiles"]);
+  if (root.kind !== kind) {
+    fail(kind + ".kind");
+  }
+  const profiles = shape(root.profiles, kind + ".profiles", [
+    "vanilla",
+    "modded",
+  ]);
+  return {
+    kind,
+    profiles: {
+      vanilla: listSourceProfile(profiles.vanilla, "vanilla", kind),
+      modded: listSourceProfile(profiles.modded, "modded", kind),
+    },
+  };
+}
+
+function variant(v: unknown, p: string): ArtisanVariant {
+  const x = obj(v, p);
   const restoration =
     x.restoration === null ? null : obj(x.restoration, p + ".restoration");
   const edibility = choose(x.edibility, p, ["edible", "inedible", "unknown"]);
@@ -262,21 +507,7 @@ function variant(v: unknown, p: string): ArtisanVariant {
     priceOrigin,
     edibility,
     base: nullable(x.base, p, true),
-    prices: {
-      farming: {
-        none: nullable(farm.none, p, true, true),
-        nonartisan: nullable(farm.nonartisan, p, true, true),
-        artisan: nullable(farm.artisan, p, true, true),
-        rancher: nullable(farm.rancher, p, true, true),
-      },
-      fishing:
-        fish === null
-          ? null
-          : {
-              ordinary: fishing(fish.ordinary, p),
-              rivera: fishing(fish.rivera, p),
-            },
-    },
+    prices: priceFacts(x.prices, p + ".prices"),
     restoration:
       restoration === null
         ? null

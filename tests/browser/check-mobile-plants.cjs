@@ -1894,7 +1894,7 @@ async function main() {
           ["/pages/fish/index", "145", "渔夫", "垂钓者", 37],
           ["/crop/pages/crop/index", "400", "农耕人", null, 132],
           ["/forage/pages/item/index", "16", "农耕人", "熊的知识"],
-          ["/artisan/pages/item/index", "(O)340", "工匠", "牧场主", 140],
+          ["/artisandetail/pages/item/index", "(O)340", "工匠", "牧场主", 140],
           ["/plants/pages/item/index", "(O)638", "农耕人", "熊的知识"],
         ];
         const readings = [];

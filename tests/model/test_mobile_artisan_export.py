@@ -14,10 +14,93 @@ sys.path.insert(
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 from stardew_guide.data.cooking_sources import load
 from stardew_guide.data.mobile_artisan import _asset, identity, project
+from stardew_guide.data.mobile_artisan_codec import (
+    pack_artisan_data,
+    unpack_artisan_data,
+)
 from stardew_guide.data.public_icons import collection, image, read_catalogue
 from stardew_guide.domain.fish.prices import raw_prices
 
 WORK = Path(__file__).resolve().parents[2]
+
+
+class ArtisanCodecTests(unittest.TestCase):
+    def test_one_identity_table_preserves_wire_order_and_native_ids(self):
+        vanilla = {
+            "items": [dict(id="(O)348", branchIds=["branch"], variantIds=["variant"])],
+            "variants": [
+                dict(
+                    id="variant",
+                    groupId="group",
+                    sourceCaseIds=["case"],
+                    preserve="(O)268",
+                )
+            ],
+            "branches": [
+                dict(
+                    id="branch",
+                    machineId="(BC)12",
+                    cases=[dict(id="case", groupId="group", variantIds=["variant"])],
+                )
+            ],
+        }
+        modded = dict(
+            vanilla,
+            variants=[
+                *vanilla["variants"],
+                dict(id="added", groupId="group", sourceCaseIds=["case"]),
+            ],
+        )
+        original = {"profiles": {"modded": modded, "vanilla": vanilla}}
+
+        packed = pack_artisan_data(original)
+
+        self.assertEqual(
+            packed["identities"], ["branch", "variant", "group", "case", "added"]
+        )
+        self.assertEqual(list(packed["profiles"]), ["vanilla", "modded"])
+        self.assertEqual(
+            packed["profiles"]["vanilla"],
+            {
+                "items": [dict(id="(O)348", branchIds=[0], variantIds=[1])],
+                "variants": [
+                    dict(id=1, groupId=2, sourceCaseIds=[3], preserve="(O)268")
+                ],
+                "branches": [
+                    dict(
+                        id=0,
+                        machineId="(BC)12",
+                        cases=[dict(id=3, groupId=2, variantIds=[1])],
+                    )
+                ],
+            },
+        )
+        self.assertEqual(packed["profiles"]["modded"]["variants"][1]["id"], 4)
+        self.assertEqual(unpack_artisan_data(json.loads(json.dumps(packed))), original)
+
+    def test_rejects_ambiguous_tables_and_invalid_references(self):
+        empty = dict(items=[], variants=[], branches=[])
+        with self.assertRaisesRegex(ValueError, "identity table"):
+            unpack_artisan_data({"profiles": {"vanilla": empty, "modded": empty}})
+
+        for index in (-1, 1, False, "0"):
+            with self.subTest(index=index):
+                vanilla = dict(empty, branches=[dict(id=index, cases=[])])
+                with self.assertRaisesRegex(ValueError, "identity index"):
+                    unpack_artisan_data(
+                        dict(
+                            identities=["branch"],
+                            profiles=dict(vanilla=vanilla, modded=empty),
+                        )
+                    )
+
+        with self.assertRaisesRegex(ValueError, "distinct artisan identities"):
+            unpack_artisan_data(
+                dict(
+                    identities=["branch", "branch"],
+                    profiles=dict(vanilla=empty, modded=empty),
+                )
+            )
 
 
 class ArtisanExportTests(unittest.TestCase):

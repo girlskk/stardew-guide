@@ -1,27 +1,21 @@
 import { useMemo } from "react";
-import { useDidShow, useRouter } from "@tarojs/taro";
+import { useRouter } from "@tarojs/taro";
 import { getArtisanDetail } from "../../../../../core/domains/artisan/catalogue";
-import { loadArtisanData } from "../../data";
+import { useArtisanDetailProfile } from "../../data";
 import { useMobile } from "../../../platform/state";
 import { decodeEntityParam, EmptyState, Page } from "../../../ui/components";
 import { ArtisanDetailView } from "../../../features/artisan/detail";
 export default function ArtisanItemPage() {
   const router = useRouter();
   const id = decodeEntityParam(router.params.id);
-  const {
-    artisanProfile,
-    artisanLoading,
-    artisanError,
-    ensureArtisan,
-    retryArtisan,
-    preferences,
-    togglePin,
-    storageError,
-  } = useMobile();
-  useDidShow(() => ensureArtisan(loadArtisanData));
+  const { preferences, togglePin, storageError } = useMobile();
+  const { profile, loading, error, retry } = useArtisanDetailProfile(
+    id,
+    preferences.selectedMods,
+  );
   const detail = useMemo(
-    () => (artisanProfile ? getArtisanDetail(artisanProfile, id) : undefined),
-    [artisanProfile, id],
+    () => (profile ? getArtisanDetail(profile, id) : undefined),
+    [profile, id],
   );
   const conditions = useMemo(
     () => ({
@@ -37,30 +31,28 @@ export default function ArtisanItemPage() {
       preferences.selectedMods,
     ],
   );
-  if (artisanError) {
+  if (error) {
     return (
       <Page detail>
         <EmptyState
           title="工匠物品加载失败"
-          description={artisanError}
-          retry={retryArtisan}
+          description={error}
+          retry={retry}
         />
       </Page>
     );
   }
-  if (!artisanProfile) {
+  if (loading) {
     return (
       <Page detail>
         <EmptyState
           title="正在准备工匠物品资料"
-          description={
-            artisanLoading ? "正在读取当前物品的资料…" : "正在准备读取资料…"
-          }
+          description="正在读取当前物品的资料…"
         />
       </Page>
     );
   }
-  if (!detail) {
+  if (!profile || !detail) {
     return (
       <Page detail>
         <EmptyState
@@ -74,7 +66,7 @@ export default function ArtisanItemPage() {
     <Page detail>
       <ArtisanDetailView
         key={detail.item.id}
-        profile={artisanProfile}
+        profile={profile}
         item={detail.item}
         branches={detail.branches}
         byproducts={detail.byproducts}

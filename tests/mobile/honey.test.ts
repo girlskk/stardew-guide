@@ -8,7 +8,6 @@ import {
   honeyEntries,
   isHoneyIdentity,
   normalizeHoneyQuery,
-  queryHoney,
 } from "../../web/core/domains/artisan/honey";
 import type {
   ArtisanBranch,
@@ -20,6 +19,13 @@ import type {
 } from "../../web/core/domains/artisan/contracts";
 import { normalizeArtisanEvents } from "../../web/core/domains/artisan/conditions";
 import { selectArtisanProfile } from "../../web/core/domains/artisan/content";
+import { unpackArtisanDetail } from "../../web/core/domains/artisan/detail-data";
+import {
+  createArtisanListData,
+  honeyListEntries,
+  queryHoneyList,
+  selectArtisanListProfile,
+} from "../../web/core/domains/artisan/list-data";
 import { parseMobileArtisanData } from "../../web/core/domains/artisan/validation";
 import { normalizeProfessions } from "../../web/core/domains/professions/catalogue";
 
@@ -279,6 +285,17 @@ function fixture(): MobileArtisanProfile {
   };
 }
 
+/** Fixture content stays visible while tests vary its event and price conditions. */
+function fixtureList(source = fixture()) {
+  const data = createArtisanListData(
+    {
+      profiles: { vanilla: { ...source, profile: "vanilla" }, modded: source },
+    },
+    "honey",
+  );
+  return selectArtisanListProfile(data, []);
+}
+
 test("honey identities keep flavors separate and reject noncanonical or nonnative pins", () => {
   const wild = honeyEntityId("(O)340", null);
   const flower = honeyEntityId("(O)340", "(O)595");
@@ -329,16 +346,17 @@ test("honey membership and native preserves scope branches without name inferenc
     flower,
     entries.find((entry) => entry.id === flower.id),
   );
-  const searched = queryHoney(
-    source,
+  const searched = queryHoneyList(
+    fixtureList(source),
     { ...defaultsHoneyQuery, search: flower.preserve ?? "" },
     conditions(),
     [],
   );
-  assert.equal(
-    searched.others.find((entry) => entry.id === flower.id)?.branches,
-    flower.branches,
-  );
+  const listed = searched.others.find((entry) => entry.id === flower.id);
+  assert(listed);
+  assert.equal(listed.name, flower.name);
+  assert.deepEqual(listed.machineNames, ["蜂房"]);
+  assert.equal(listed.nearby, true);
   assert.equal(wild.name, "野蜂蜜");
   assert.equal(wild.en, "Honey");
   assert.equal(flower.en, null);
@@ -367,8 +385,8 @@ test("honey membership and native preserves scope branches without name inferenc
 });
 
 test("honey values select active native production before reference while inactive recipes remain queryable", () => {
-  const source = fixture();
-  const base = queryHoney(source, defaultsHoneyQuery, conditions(), []);
+  const source = fixtureList();
+  const base = queryHoneyList(source, defaultsHoneyQuery, conditions(), []);
   const wild = base.others.find(
     (entry) => entry.preserve === null && entry.item.id === "(O)340",
   );
@@ -380,16 +398,12 @@ test("honey values select active native production before reference while inacti
   assert.equal(wild.available, true);
   assert.deepEqual(special.priceRange, [300, 300]);
   assert.equal(special.available, false);
-  assert(
-    special.branches.some((row) =>
-      row.cases.some((value) => value.when.sigMansplainsHoney === true),
-    ),
-  );
+  assert.deepEqual(special.inputIds, ["(O)native-fruit"]);
   const withEvent = conditions({
     selectedMods: ["BF"],
     artisanEvents: normalizeArtisanEvents({ sigMansplainsHoney: true }),
   });
-  const active = queryHoney(
+  const active = queryHoneyList(
     source,
     defaultsHoneyQuery,
     withEvent,
@@ -398,7 +412,7 @@ test("honey values select active native production before reference while inacti
   assert(active);
   assert.equal(active.available, true);
   assert.deepEqual(active.priceRange, [350, 350]);
-  const artisan = queryHoney(
+  const artisan = queryHoneyList(
     source,
     defaultsHoneyQuery,
     {
@@ -410,7 +424,7 @@ test("honey values select active native production before reference while inacti
     [],
   ).others.find((entry) => entry.item.id === "(O)special-food");
   assert.deepEqual(artisan?.priceRange, [490, 490]);
-  const disabled = queryHoney(
+  const disabled = queryHoneyList(
     source,
     defaultsHoneyQuery,
     {
@@ -426,17 +440,17 @@ test("honey values select active native production before reference while inacti
 });
 
 test("honey search source price ordering and pins respect distinct native flavor records", () => {
-  const source = fixture();
+  const source = fixtureList();
   const wild = honeyEntityId("(O)340", null);
   const flower = honeyEntityId("(O)340", "(O)native-flower");
   const pins = [wild, flower, "(O)340", honeyEntityId("(O)missing", null)];
-  const all = queryHoney(source, defaultsHoneyQuery, conditions(), pins);
+  const all = queryHoneyList(source, defaultsHoneyQuery, conditions(), pins);
   assert.equal(all.total, 5);
   assert.deepEqual(
     all.pinned.map((entry) => entry.id).sort(),
     [wild, flower].sort(),
   );
-  const sourceOnly = queryHoney(
+  const sourceOnly = queryHoneyList(
     source,
     {
       ...defaultsHoneyQuery,
@@ -450,7 +464,7 @@ test("honey search source price ordering and pins respect distinct native flavor
     [flower],
   );
   assert.equal(sourceOnly.others.length, 0);
-  const sameName = queryHoney(
+  const sameName = queryHoneyList(
     source,
     {
       ...defaultsHoneyQuery,
@@ -460,7 +474,7 @@ test("honey search source price ordering and pins respect distinct native flavor
     [],
   );
   assert.equal(sameName.total, 2);
-  const native = queryHoney(
+  const native = queryHoneyList(
     source,
     {
       ...defaultsHoneyQuery,
@@ -476,7 +490,7 @@ test("honey search source price ordering and pins respect distinct native flavor
     ["fall", ["(O)other-flower"]],
     ["winter", []],
   ] as const) {
-    const result = queryHoney(
+    const result = queryHoneyList(
       source,
       { ...defaultsHoneyQuery, season },
       conditions(),
@@ -487,7 +501,7 @@ test("honey search source price ordering and pins respect distinct native flavor
       preserves,
     );
   }
-  const ordered = queryHoney(
+  const ordered = queryHoneyList(
     source,
     defaultsHoneyQuery,
     conditions(),
@@ -505,21 +519,30 @@ test("honey search source price ordering and pins respect distinct native flavor
 
 test("current honey payload preserves all native flower flavors and the separate BF production exception", () => {
   const data = parseMobileArtisanData(
-    JSON.parse(
-      readFileSync(".build/mobile/inputs/current/data/artisan.json", "utf8"),
-    ) as unknown,
+    unpackArtisanDetail(
+      JSON.parse(
+        readFileSync(".build/mobile/inputs/current/data/artisan.json", "utf8"),
+      ) as unknown,
+    ),
   );
   const vanilla = honeyEntries(data.profiles.vanilla);
   const full = honeyEntries(data.profiles.modded);
+  const list = createArtisanListData(data, "honey");
+  const base = selectArtisanListProfile(list, []);
+  const bearFamily = selectArtisanListProfile(list, ["BF"]);
   assert.equal(vanilla.length, 7);
   assert.equal(full.length, 54);
+  assert.deepEqual(
+    honeyListEntries(base).map(({ id }) => id),
+    vanilla.map(({ id }) => id),
+  );
   assert.deepEqual(
     new Set(vanilla.map((entry) => entry.preserve)),
     new Set([null, "(O)376", "(O)421", "(O)591", "(O)593", "(O)595", "(O)597"]),
   );
   assert(!full.some((entry) => entry.item.id === "(O)Cornucopia_HoneyButter"));
-  const rose = queryHoney(
-    data.profiles.vanilla,
+  const rose = queryHoneyList(
+    base,
     {
       ...defaultsHoneyQuery,
       search: "(O)595",
@@ -528,8 +551,8 @@ test("current honey payload preserves all native flower flavors and the separate
     [],
   ).others[0];
   assert(rose);
-  const fall = queryHoney(
-    data.profiles.vanilla,
+  const fall = queryHoneyList(
+    base,
     { ...defaultsHoneyQuery, season: "fall" },
     conditions(),
     [],
@@ -540,8 +563,8 @@ test("current honey payload preserves all native flower flavors and the separate
   );
   assert.deepEqual(rose.priceRange, [680, 680]);
   assert.equal(rose.en, null);
-  const roseArtisan = queryHoney(
-    data.profiles.vanilla,
+  const roseArtisan = queryHoneyList(
+    base,
     {
       ...defaultsHoneyQuery,
       search: "(O)595",
@@ -554,15 +577,19 @@ test("current honey payload preserves all native flower flavors and the separate
     [],
   ).others[0];
   assert.deepEqual(roseArtisan?.priceRange, [952, 952]);
-  assert(rose.variants.every((variant) => variant.quality === 0));
+  assert(
+    getHoneyDetail(data.profiles.vanilla, rose.id)?.variants.every(
+      (variant) => variant.quality === 0,
+    ),
+  );
   const special = getHoneyDetail(
     data.profiles.modded,
     honeyEntityId("(O)MadDog.HashtagBearFam_FerskenPeach_Honey", null),
   );
   assert(special);
   assert.equal(special.en, null);
-  const inactiveSpecial = queryHoney(
-    data.profiles.modded,
+  const inactiveSpecial = queryHoneyList(
+    bearFamily,
     {
       ...defaultsHoneyQuery,
       search: special.item.id,
@@ -573,8 +600,8 @@ test("current honey payload preserves all native flower flavors and the separate
   assert(inactiveSpecial);
   assert.equal(inactiveSpecial.available, false);
   assert.deepEqual(inactiveSpecial.priceRange, [350, 350]);
-  const activeSpecial = queryHoney(
-    data.profiles.modded,
+  const activeSpecial = queryHoneyList(
+    bearFamily,
     {
       ...defaultsHoneyQuery,
       search: special.item.id,
@@ -613,7 +640,13 @@ test("current honey payload preserves all native flower flavors and the separate
     (pack) => pack.id !== "V",
   )) {
     const projected = selectArtisanProfile(data, [pack.id]);
-    for (const entry of honeyEntries(projected)) {
+    const detailed = honeyEntries(projected);
+    const listed = honeyListEntries(selectArtisanListProfile(list, [pack.id]));
+    assert.deepEqual(
+      listed.map(({ id, name, contentPack }) => [id, name, contentPack]),
+      detailed.map(({ id, name, contentPack }) => [id, name, contentPack]),
+    );
+    for (const entry of detailed) {
       assert(["V", pack.id].includes(entry.contentPack));
       assert(
         entry.branches.every((branch) =>
@@ -624,9 +657,7 @@ test("current honey payload preserves all native flower flavors and the separate
       );
     }
     assert.equal(
-      honeyEntries(projected).some(
-        (entry) => entry.item.id === special.item.id,
-      ),
+      detailed.some((entry) => entry.item.id === special.item.id),
       pack.id === "BF",
     );
   }

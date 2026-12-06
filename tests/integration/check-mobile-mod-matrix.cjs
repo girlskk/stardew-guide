@@ -9,6 +9,9 @@ const zlib = require("node:zlib");
 const { randomUUID } = require("node:crypto");
 const { h5DataDirectory } = require("../helpers/mobile-h5-data.cjs");
 const esbuild = require("esbuild");
+const {
+  unpackArtisanDetail,
+} = require("../../web/core/domains/artisan/detail-data.ts");
 
 const {
   currentWeappDirectory,
@@ -35,7 +38,8 @@ const plain = {
 };
 const packed = {
   catalogue: "fish-catalogue.js",
-  artisan: "artisan/data.js",
+  "artisan-index": "artisan/data.js",
+  "honey-index": "honey/data.js",
   equipment: "equipment/data.js",
   cooking: "cooking/data.js",
   monsters: "monsters/data.js",
@@ -206,7 +210,7 @@ function readInputs(matrix) {
     weappArtifactModifiedAt: fs.statSync(weapp("app.json")).mtime.toISOString(),
     h5ArtifactModifiedAt: fs.statSync(h5("index.html")).mtime.toISOString(),
   };
-  return facts;
+  return { ...facts, artisan: unpackArtisanDetail(canonical("artisan")) };
 }
 
 const ids = (rows) => rows.map(({ id }) => id).sort();
@@ -372,6 +376,7 @@ function loadCore() {
     devices: "devices/content",
     animals: "animals/content",
     artisan: "artisan/content",
+    artisanList: "artisan/list-data",
     honey: "artisan/honey",
     cooking: "meals/catalogue",
     monsters: "monsters/catalogue",
@@ -493,6 +498,25 @@ function checkCatalogue(core, facts, mods, expected, label, professions) {
   for (const [category, values] of Object.entries(rows)) {
     sameIds(values, expected[category], `${label} ${category}`);
   }
+
+  const artisanList = core.artisanList.selectArtisanListProfile(
+    facts["artisan-index"],
+    mods,
+  );
+  const honeyList = core.artisanList.selectArtisanListProfile(
+    facts["honey-index"],
+    mods,
+  );
+  sameIds(
+    artisanList.items,
+    expected["artisan-goods"],
+    `${label} shipped artisan index`,
+  );
+  sameIds(
+    core.artisanList.honeyListEntries(honeyList),
+    expected.honey,
+    `${label} shipped honey index`,
+  );
 
   const rawEquipment = new Map(
     profile(facts.equipment, mods).items.map((item) => [item.id, item]),

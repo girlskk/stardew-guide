@@ -28,6 +28,7 @@ const datasets = JSON.parse(
 );
 const datasetFile = (name, format) =>
   `${name}${format === "packed" ? ".packed" : ""}.json`;
+const weappArtisanPackages = "artisan-weapp-detail-packages.json";
 
 function run(binary, args, cwd = root, env = {}) {
   const result = spawnSync(binary, args, {
@@ -77,11 +78,16 @@ function wechatProjectConfiguration() {
 }
 
 function requireBuildData() {
-  const files = Object.entries(datasets).flatMap(([name, definition]) => [
-    datasetFile(name, "json"),
-    datasetFile(name, definition.h5),
-    datasetFile(name, definition.weapp),
-  ]);
+  const files = ["artisan.json"];
+  for (const [name, definition] of Object.entries(datasets)) {
+    if (name !== "artisan-index" && name !== "honey-index") {
+      files.push(
+        datasetFile(name, "json"),
+        datasetFile(name, definition.h5),
+        datasetFile(name, definition.weapp),
+      );
+    }
+  }
   if (!files.every((file) => existsSync(path.join(inputs, "data", file)))) {
     throw new Error("Generate current facts first: npm run mobile:data");
   }
@@ -100,6 +106,52 @@ function checkTypes(args = []) {
 async function prepareMobile() {
   await writeCatalogueCounts(root);
   checkTypes();
+}
+
+async function installWeappArtisanPackages(directory) {
+  const data = path.join(inputs, "data");
+  const dedicatedRoots = new Map(
+    Object.entries(
+      JSON.parse(readFileSync(path.join(data, weappArtisanPackages), "utf8")),
+    ),
+  );
+  const detailPaths = JSON.parse(
+    readFileSync(path.join(data, "artisan-detail-index.json"), "utf8"),
+  );
+  const appPath = path.join(directory, "app.json");
+  const config = JSON.parse(readFileSync(appPath, "utf8"));
+  const registered = new Set();
+  for (const name of Object.values(detailPaths)) {
+    const key = /^(?:artisan|honey)-detail\/([A-Za-z0-9_-]+)$/.exec(name)?.[1];
+    const dedicated = dedicatedRoots.has(name);
+    const root = dedicated
+      ? dedicatedRoots.get(name)
+      : "artisan-product-shared";
+    if (!key || (dedicated && root !== `artisan-product-${key}`)) {
+      throw new Error(`Invalid WeChat artisan detail package: ${name}`);
+    }
+    dedicatedRoots.delete(name);
+    const moduleDirectory = path.join(directory, root);
+    if (!registered.has(root)) {
+      await mkdir(moduleDirectory);
+      config.subPackages.push({ root, pages: [] });
+      registered.add(root);
+    }
+    const carrier = readFileSync(
+      path.join(data, `${name}.packed.json`),
+      "utf8",
+    );
+    // Native require.async loads a CommonJS module from an ordinary subpackage.
+    await writeFile(
+      path.join(moduleDirectory, dedicated ? "detail.js" : `${key}.js`),
+      `module.exports = ${carrier};\n`,
+      { flag: "wx" },
+    );
+  }
+  if (dedicatedRoots.size) {
+    throw new Error("WeChat artisan detail package has no current product");
+  }
+  await writeFile(appPath, JSON.stringify(config, null, 2) + "\n");
 }
 
 async function buildTarget(target, project, temporary = false) {
@@ -126,10 +178,21 @@ async function buildTarget(target, project, temporary = false) {
         path.join(dataDirectory, file),
       );
     }
+    const detailIndex = JSON.parse(
+      readFileSync(path.join(inputs, "data/artisan-detail-index.json"), "utf8"),
+    );
+    for (const name of Object.values(detailIndex)) {
+      const file = `${name}.packed.json`;
+      const destination = path.join(dataDirectory, file);
+      await mkdir(path.dirname(destination), { recursive: true });
+      await copyFile(path.join(inputs, "data", file), destination);
+    }
     await writeFile(
       path.join(directory, "data-release.json"),
       JSON.stringify({ id }),
     );
+  } else {
+    await installWeappArtisanPackages(directory);
   }
   // 只复制本次构建的数据生产者声明的原生图像路径。
   const facts = JSON.parse(
@@ -144,7 +207,8 @@ async function buildTarget(target, project, temporary = false) {
   const equipment = JSON.parse(
     readFileSync(path.join(inputs, "data/equipment.json"), "utf8"),
   );
-  const artisan = JSON.parse(
+  // 图像路径和花蜜标记直接保存在已通过预检的索引资料中。
+  const { profiles: artisanProfiles } = JSON.parse(
     readFileSync(path.join(inputs, "data/artisan.json"), "utf8"),
   );
   const plants = JSON.parse(
@@ -195,7 +259,7 @@ async function buildTarget(target, project, temporary = false) {
       }
     }
   }
-  for (const profile of Object.values(artisan.profiles)) {
+  for (const profile of Object.values(artisanProfiles)) {
     for (const item of profile.items) {
       if (item.icon) {
         icons.add(item.icon);
@@ -205,6 +269,20 @@ async function buildTarget(target, project, temporary = false) {
       if (item.icon) {
         icons.add(item.icon);
       }
+    }
+  }
+  const artisanIconRoots = new Map();
+  for (const profile of Object.values(artisanProfiles)) {
+    for (const item of profile.items) {
+      if (!item.icon) {
+        continue;
+      }
+      const roots = artisanIconRoots.get(item.icon) ?? new Set();
+      roots.add("artisan");
+      if (item.honey) {
+        roots.add("honey");
+      }
+      artisanIconRoots.set(item.icon, roots);
     }
   }
   for (const profile of Object.values(plants.profiles)) {
@@ -274,10 +352,19 @@ async function buildTarget(target, project, temporary = false) {
                     : icon.startsWith("monsters/")
                       ? "monsters/"
                       : "";
-    const assetRoot = `${target === "weapp" ? domainRoot : ""}static/assets`;
-    const destination = path.join(directory, assetRoot, icon);
-    await mkdir(path.dirname(destination), { recursive: true });
-    await copyFile(path.join(inputs, "assets", icon), destination);
+    const assetRoots =
+      target === "h5"
+        ? ["static/assets"]
+        : icon.startsWith("artisan/")
+          ? ["artisandetail", ...(artisanIconRoots.get(icon) ?? [])].map(
+              (name) => `${name}/static/assets`,
+            )
+          : [`${domainRoot}static/assets`];
+    for (const assetRoot of assetRoots) {
+      const destination = path.join(directory, assetRoot, icon);
+      await mkdir(path.dirname(destination), { recursive: true });
+      await copyFile(path.join(inputs, "assets", icon), destination);
+    }
   }
   const codecLicense = path.join(directory, "static/licenses", "fflate.txt");
   await mkdir(path.dirname(codecLicense), { recursive: true });
@@ -373,6 +460,7 @@ async function checkMobile() {
     "tools/public-icons.mjs",
     "tools/mobile-catalogue-counts.mjs",
     "tools/mobile-catalogue-counts.ts",
+    "tools/mobile-artisan-data.ts",
     "tools/mobile-eslint.config.mjs",
   ]);
   const { build } = await import("esbuild");
@@ -405,7 +493,10 @@ async function checkMobile() {
           ".build/mobile/inputs/current/data/equipment.json",
           ".build/mobile/inputs/current/data/equipment.packed.json",
           ".build/mobile/inputs/current/data/artisan.json",
-          ".build/mobile/inputs/current/data/artisan.packed.json",
+          ".build/mobile/inputs/current/data/artisan-index.packed.json",
+          ".build/mobile/inputs/current/data/honey-index.packed.json",
+          ".build/mobile/inputs/current/data/artisan-detail-index.json",
+          `.build/mobile/inputs/current/data/${weappArtisanPackages}`,
           ".build/mobile/inputs/current/data/plants.json",
           ".build/mobile/inputs/current/data/devices.json",
           ".build/mobile/inputs/current/data/animals.json",

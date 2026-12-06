@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline/src"))
 
 from functools import lru_cache
 
+from stardew_guide.data.mobile_artisan_codec import pack_artisan_data, read_artisan_data
 from stardew_guide.data.public_icons import collection, image, read_catalogue, ui_images
 
 WORK = Path(__file__).resolve().parents[1]
@@ -307,7 +308,7 @@ def device_worker(directory):
     artisan = (
         read(artisan_path)
         if artisan_path.is_file()
-        else read(OUTPUT / "data/artisan.json")["profiles"][PROFILE]
+        else read_artisan_data(OUTPUT / "data/artisan.json")["profiles"][PROFILE]
     )
     current_provenance = {key: provenance()[key] for key in ("sourceId", "gameVersion")}
     if artisan["provenance"] != current_provenance or artisan["profile"] != PROFILE:
@@ -341,7 +342,7 @@ def animals_worker(directory):
     artisan = (
         read(artisan_path)
         if artisan_path.is_file()
-        else read(OUTPUT / "data/artisan.json")["profiles"][PROFILE]
+        else read_artisan_data(OUTPUT / "data/artisan.json")["profiles"][PROFILE]
     )
     current_provenance = {key: provenance()[key] for key in ("sourceId", "gameVersion")}
     if artisan["profile"] != PROFILE or artisan["provenance"] != current_provenance:
@@ -868,8 +869,8 @@ def retire_execution(execution):
 
 
 def write_artisan(profiles):
-    """根据同批配置适配结果生成规范、确定的数据载体。"""
-    write_dataset("artisan", {"profiles": profiles})
+    """写入手机构建投影所需的标准工匠事实。"""
+    write(OUTPUT / "data/artisan.json", pack_artisan_data({"profiles": profiles}))
 
 
 def write_carrier(name, raw):
@@ -955,11 +956,11 @@ def export_cooking(build_root):
             "crops",
             "animals",
             "forage",
-            "artisan",
             "plants",
             "devices",
         )
     }
+    current["artisan"] = read_artisan_data(OUTPUT / "data/artisan.json")["profiles"]
     vanilla = read(build_root / "vanilla/work/cooking-data.json")
     profiles = {}
     for profile in PROFILES:
@@ -1070,13 +1071,13 @@ def export_monsters(build_root):
             "crops",
             "animals",
             "forage",
-            "artisan",
             "plants",
             "devices",
             "equipment",
             "cooking",
         )
     }
+    current["artisan"] = read_artisan_data(OUTPUT / "data/artisan.json")["profiles"]
     regional_inputs = ftm_spawn_area_inputs(WORK / "data_sources")
     captured_images = icon_catalogue()["entities"]
     appearances = ui_images(icon_catalogue(), "monster-catalogue")

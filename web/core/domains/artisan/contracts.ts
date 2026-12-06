@@ -16,7 +16,6 @@ export interface ArtisanConditions {
 export interface ArtisanQuery {
   readonly search: string;
   readonly contentPack: string;
-  readonly deviceId: string;
 }
 export type ArtisanQuality = 0 | 1 | 2 | 4;
 export interface ArtisanItem {

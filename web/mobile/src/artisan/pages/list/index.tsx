@@ -4,21 +4,20 @@ import {
   CatalogueSourcePanel,
 } from "../../../features/catalogue/source-panel";
 import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { hasSourceFilter } from "../../../features/planning/filter-group";
 import { useListSession } from "../../../platform/list-session";
 import { defaultsArtisanQuery } from "../../../../../core/domains/artisan/catalogue";
 import { Button, Input, Text, View } from "@tarojs/components";
 import { useCallback, useMemo, useState } from "react";
 
 import {
-  artisanDevices,
-  queryArtisan,
-  type ArtisanListEntry,
-} from "../../../../../core/domains/artisan/catalogue";
-import { loadArtisanData } from "../../data";
+  queryArtisanList,
+  type ArtisanIndexEntry,
+} from "../../../../../core/domains/artisan/list-data";
+import { loadArtisanIndex } from "../../index-data";
 import { artisanProductionSummary } from "../../../features/artisan/list-summary";
 import { useMobile } from "../../../platform/state";
 import {
-  Choice,
   EmptyState,
   Heading,
   Notice,
@@ -38,7 +37,7 @@ function ArtisanRow({
   pinned,
   togglePin,
 }: {
-  entry: ArtisanListEntry;
+  entry: ArtisanIndexEntry;
   names: ReadonlyMap<string, string>;
   pinned: boolean;
   togglePin: (id: string) => void;
@@ -64,8 +63,8 @@ function ArtisanRow({
       }
       footer={
         <Text data-artisan-summary="true">
-          {entry.branches.length || !entry.byproductMachines.length
-            ? artisanProductionSummary(entry.branches, names)
+          {entry.methods.length || !entry.byproductMachines.length
+            ? artisanProductionSummary(entry.methods, names)
             : entry.byproductMachines.join("、") + "加工时可作为副产物获得。"}
         </Text>
       }
@@ -74,11 +73,11 @@ function ArtisanRow({
 }
 export default function ArtisanListPage() {
   const {
-    artisanProfile,
-    artisanLoading,
-    artisanError,
-    ensureArtisan,
-    retryArtisan,
+    artisanListProfile,
+    artisanListLoading,
+    artisanListError,
+    ensureArtisanList,
+    retryArtisanList,
     preferences,
     queries,
     updateArtisanQuery,
@@ -92,7 +91,7 @@ export default function ArtisanListPage() {
     setLimit(pageSize);
   }
   useListSession(() => {
-    ensureArtisan(loadArtisanData);
+    ensureArtisanList(loadArtisanIndex);
     updateQuery({ ...defaultsArtisanQuery });
   });
   const conditions = useMemo(
@@ -111,29 +110,40 @@ export default function ArtisanListPage() {
   );
   const results = useMemo(
     () =>
-      artisanProfile
-        ? queryArtisan(
-            artisanProfile,
+      artisanListProfile
+        ? queryArtisanList(
+            artisanListProfile,
             queries.artisanQuery,
             conditions,
             preferences.pinnedIds,
           )
         : null,
-    [artisanProfile, queries.artisanQuery, conditions, preferences.pinnedIds],
+    [
+      artisanListProfile,
+      queries.artisanQuery,
+      conditions,
+      preferences.pinnedIds,
+    ],
   );
-  const devices = useMemo(
-    () => (artisanProfile ? artisanDevices(artisanProfile) : []),
-    [artisanProfile],
+  const sources = useMemo(
+    () =>
+      artisanListProfile
+        ? catalogueSourcePacks(
+            artisanListProfile.contentPacks,
+            artisanListProfile.items,
+          )
+        : [],
+    [artisanListProfile],
   );
   const names = useMemo(
     () =>
       new Map(
         [
-          ...(artisanProfile?.references ?? []),
-          ...(artisanProfile?.items ?? []),
+          ...(artisanListProfile?.references ?? []),
+          ...(artisanListProfile?.items ?? []),
         ].map(({ id, name }) => [id, name]),
       ),
-    [artisanProfile],
+    [artisanListProfile],
   );
   return (
     <Page detail>
@@ -158,49 +168,31 @@ export default function ArtisanListPage() {
           </Button>
         )}
       </View>
-      <PlanningConditionRow>
-        <Choice
-          compact
-          label="工匠物品设备筛选"
-          value={queries.artisanQuery.deviceId}
-          options={[
-            { value: "all", label: "全部设备" },
-            ...devices.map((device) => ({
-              value: device.id,
-              label: device.name,
-            })),
-          ]}
-          onChange={(deviceId) => updateQuery({ deviceId })}
-        />
-        {artisanProfile && (
+      {hasSourceFilter(sources.map(({ id }) => id)) && (
+        <PlanningConditionRow>
           <CatalogueSourcePanel
             id="catalogue-condition-artisan-goods"
-            packs={catalogueSourcePacks(
-              artisanProfile.contentPacks,
-              artisanProfile.items,
-            )}
+            packs={sources}
             value={queries.artisanQuery.contentPack}
             onApply={(contentPack) => updateQuery({ contentPack })}
           />
-        )}
-      </PlanningConditionRow>
+        </PlanningConditionRow>
+      )}
       <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
-      {!artisanProfile && !artisanError && (
+      {!artisanListProfile && !artisanListError && (
         <EmptyState
           title="正在准备工匠物品"
           description={
-            artisanLoading
-              ? "正在读取物品、原料与生产分支…"
-              : "正在准备读取资料…"
+            artisanListLoading ? "正在读取工匠物品摘要…" : "正在准备读取资料…"
           }
         />
       )}
-      {artisanError && (
+      {artisanListError && (
         <EmptyState
           title="工匠物品加载失败"
-          description={artisanError}
-          retry={retryArtisan}
+          description={artisanListError}
+          retry={retryArtisanList}
         />
       )}
       {results && (
@@ -245,18 +237,12 @@ export default function ArtisanListPage() {
             <>
               <EmptyState
                 title="没有符合条件的工匠物品"
-                description="试试更短的关键词，或调整来源与设备。"
+                description="试试更短的关键词，或调整来源。"
               />
               <Button
                 className={styles.linkButton}
                 aria-label="清空工匠物品搜索与筛选"
-                onClick={() =>
-                  updateQuery({
-                    search: "",
-                    contentPack: "all",
-                    deviceId: "all",
-                  })
-                }
+                onClick={() => updateQuery(defaultsArtisanQuery)}
               >
                 清空搜索与筛选 →
               </Button>

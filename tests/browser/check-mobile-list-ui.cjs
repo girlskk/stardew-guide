@@ -73,7 +73,7 @@ const lists = [
   ["装备", "/equipment/pages/list/index", "equipment"],
   ["饰品", "/equipment/pages/trinkets/index", "trinket"],
   ["工匠物品", "/artisan/pages/list/index", "artisan"],
-  ["花蜜", "/artisan/pages/honey-list/index", "honey"],
+  ["花蜜", "/honey/pages/list/index", "honey"],
   ["设备", "/devices/pages/list/index", "device"],
   ["动物", "/animals/pages/list/index", "animal"],
   ["畜产品", "/animals/pages/products/index", "animal-product"],

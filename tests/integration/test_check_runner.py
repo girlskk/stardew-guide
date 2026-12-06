@@ -562,6 +562,8 @@ class RunnerChecks(unittest.TestCase):
             monster_base = {"provenance": {}, "contentPacks": [], "items": []}
             canonical = {
                 "crops": {**profiled, "cropAlternatives": []},
+                "artisan-index": {**profiled, "kind": "artisan"},
+                "honey-index": {**profiled, "kind": "honey"},
                 "planting-planning": {**profiled, "annualAlternatives": []},
                 "monsters": {**monster_base, "commonDropIndex": []},
                 "monster-rewards": {**monster_base, "groups": [], "locations": []},
@@ -580,7 +582,7 @@ class RunnerChecks(unittest.TestCase):
                             ).decode("ascii"),
                         }
                     ).encode("utf8")
-            self.assertEqual(len(expected), 33)
+            self.assertEqual(len(expected), 35)
             self.assertIn("recovery-planning.json", expected)
             self.assertIn("planting-planning.json", expected)
             self.assertIn("monster-rewards.json", expected)
@@ -606,6 +608,7 @@ class RunnerChecks(unittest.TestCase):
                 carrier = json.loads(expected["catalogue.packed.json"])
                 malformed = {
                     "crops.json": profiled,
+                    "honey-index.json": {**profiled, "kind": "artisan"},
                     "devices.json": {"profiles": {"vanilla": {}}},
                     "catalogue.packed.json": {
                         **carrier,

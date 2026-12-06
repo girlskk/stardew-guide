@@ -18,6 +18,10 @@ const {
   weappTemporaryDirectory,
 } = require("../../tools/mobile-output.mjs");
 const datasets = require("../../web/mobile/datasets.json");
+const {
+  packArtisanDetail,
+  unpackArtisanDetail,
+} = require("../../web/core/domains/artisan/detail-data.ts");
 const root = path.resolve(__dirname, "../..");
 const base = path.join(root, ".build/mobile/inputs/current");
 const {
@@ -409,7 +413,7 @@ function checkWechatCatalogueFilterStyles(directory) {
     "animals/pages/list/index",
     "animals/pages/products/index",
     "artisan/pages/list/index",
-    "artisan/pages/honey-list/index",
+    "honey/pages/list/index",
     "devices/pages/list/index",
     "equipment/pages/list/index",
     "equipment/pages/trinkets/index",
@@ -514,16 +518,43 @@ const forage = JSON.parse(
 const equipment = JSON.parse(
   fs.readFileSync(path.join(base, "data/equipment.json"), "utf8"),
 );
-const artisan = JSON.parse(
+const compactArtisan = JSON.parse(
   fs.readFileSync(path.join(base, "data/artisan.json"), "utf8"),
+);
+const artisan = unpackArtisanDetail(compactArtisan);
+assert.deepEqual(
+  packArtisanDetail(artisan),
+  compactArtisan,
+  "The canonical Python export and the shared TypeScript codec agree on the complete artisan ID table",
 );
 for (const profile of Object.values(artisan.profiles)) {
   for (const item of profile.items) {
     assert.equal(typeof item.honey, "boolean");
   }
 }
-const artisanCarrier = JSON.parse(
-  fs.readFileSync(path.join(base, "data/artisan.packed.json"), "utf8"),
+const artisanLists = ["artisan", "honey"].map((name) => [
+  name,
+  JSON.parse(
+    fs.readFileSync(path.join(base, `data/${name}-index.packed.json`), "utf8"),
+  ),
+  JSON.parse(
+    fs.readFileSync(path.join(base, `data/${name}-index.json`), "utf8"),
+  ),
+]);
+const artisanDetailIndex = JSON.parse(
+  fs.readFileSync(path.join(base, "data/artisan-detail-index.json"), "utf8"),
+);
+const artisanItemScopes = new Map(
+  Object.values(artisan.profiles).flatMap(({ items }) =>
+    items.map(({ id, honey }) => [
+      id,
+      honey ? "honey-detail" : "artisan-detail",
+    ]),
+  ),
+);
+assert.deepEqual(
+  new Set(Object.keys(artisanDetailIndex)),
+  new Set(artisanItemScopes.keys()),
 );
 const equipmentCarrier = JSON.parse(
   fs.readFileSync(path.join(base, "data/equipment.packed.json"), "utf8"),
@@ -575,7 +606,68 @@ function readPackedJson(carrier) {
   assert.equal(decoded.length, carrier.jsonBytes);
   return JSON.parse(decoded.toString("utf8"));
 }
-assert.deepEqual(readPackedJson(artisanCarrier), artisan);
+for (const [kind, carrier, canonical] of artisanLists) {
+  assert.equal(canonical.kind, kind);
+  assert.deepEqual(readPackedJson(carrier), canonical);
+}
+const artisanDetails = Object.entries(artisanDetailIndex).map(([id, name]) => {
+  const key = Buffer.from(id, "utf8").toString("base64url");
+  assert.equal(name, `${artisanItemScopes.get(id)}/${key}`);
+  const file = `${name}.packed.json`;
+  const bytes = fs.readFileSync(path.join(base, "data", file));
+  const carrier = JSON.parse(bytes.toString("utf8"));
+  const facts = unpackArtisanDetail(readPackedJson(carrier));
+  for (const profile of Object.values(artisan.profiles)) {
+    const projected = facts.profiles[profile.profile];
+    const target = profile.items.find((row) => row.id === id);
+    assert.deepEqual(
+      projected.items.find((row) => row.id === id),
+      target,
+    );
+    assert.deepEqual(
+      projected.variants.filter((row) => row.itemId === id),
+      profile.variants.filter((row) => row.itemId === id),
+    );
+    assert.deepEqual(
+      projected.branches.filter((row) => row.itemId === id),
+      profile.branches.filter((row) => row.itemId === id),
+    );
+    if (target) {
+      const reverseSources = (branches) =>
+        branches
+          .filter((branch) => branch.itemId !== id)
+          .flatMap((branch) =>
+            branch.cases
+              .filter(
+                (row) =>
+                  row.status !== "unresolved" &&
+                  row.byproducts.some((output) => output.itemId === id),
+              )
+              .map((row) => ({ branchId: branch.id, row })),
+          );
+      assert.deepEqual(
+        reverseSources(projected.branches),
+        reverseSources(profile.branches),
+      );
+    }
+  }
+  return { id, name, key, file, bytes, carrier };
+});
+const artisanVariantCounts = new Map();
+for (const { variants } of Object.values(artisan.profiles)) {
+  for (const { itemId } of variants) {
+    artisanVariantCounts.set(
+      itemId,
+      (artisanVariantCounts.get(itemId) ?? 0) + 1,
+    );
+  }
+}
+const dedicatedArtisanPackages = Object.fromEntries(
+  artisanDetails
+    .filter(({ id }) => (artisanVariantCounts.get(id) ?? 0) >= 1000)
+    .map(({ name, key }) => [name, `artisan-product-${key}`]),
+);
+const sharedArtisanPackage = "artisan-product-shared";
 assert.deepEqual(readPackedJson(equipmentCarrier), equipment);
 assert.deepEqual(readPackedJson(cookingCarrier), cooking);
 assert.deepEqual(readPackedJson(monsterCarrier), monsters);
@@ -612,6 +704,146 @@ function walk(directory) {
     return entry.isDirectory() ? walk(file) : [file];
   });
 }
+
+function checkWechatArtisanDetails(directory, files) {
+  const readerPath = "artisandetail/readers.js";
+  const readerFile = path.join(directory, readerPath);
+  const detailModules = new Map();
+  const specifiers = new Map();
+  const readerPaths = new Map();
+  const dedicated = [];
+  const sharedFiles = [];
+  let sharedBytes = 0;
+  for (const { id, name, key, carrier } of artisanDetails) {
+    const root = dedicatedArtisanPackages[name];
+    const modulePath = root
+      ? `${root}/detail.js`
+      : `${sharedArtisanPackage}/${key}.js`;
+    const specifier = `../${modulePath}`;
+    const file = path.join(directory, modulePath);
+    const source = fs.readFileSync(file, "utf8");
+    const payload = source.match(
+      /^\s*module\.exports\s*=\s*(\{.*\})\s*;?\s*$/s,
+    )?.[1];
+    assert(payload, `Data-only CommonJS module: ${modulePath}`);
+    const exported = JSON.parse(payload);
+    assert.deepEqual(exported, carrier, id);
+    detailModules.set(file, carrier.data);
+    specifiers.set(specifier, exported);
+    readerPaths.set(name, specifier);
+    const bytes = fs.statSync(file).size;
+    if (root) {
+      assert.deepEqual(fs.readdirSync(path.join(directory, root)), [
+        "detail.js",
+      ]);
+      dedicated.push({
+        id,
+        root,
+        module: modulePath,
+        variants: artisanVariantCounts.get(id),
+        bytes,
+      });
+    } else {
+      sharedFiles.push(`${key}.js`);
+      sharedBytes += bytes;
+    }
+  }
+  assert.deepEqual(
+    fs.readdirSync(path.join(directory, sharedArtisanPackage)).sort(),
+    sharedFiles.sort(),
+  );
+
+  const detailFrames = new Set(detailModules.values());
+  const edges = new Map();
+  for (const file of files.filter((file) => file.endsWith(".js"))) {
+    const source = fs.readFileSync(file, "utf8");
+    const frames = source.match(/[A-Za-z0-9+/]{100,}={0,2}/g) ?? [];
+    const expected = detailModules.has(file) ? [detailModules.get(file)] : [];
+    assert.deepEqual(
+      frames.filter((frame) => detailFrames.has(frame)),
+      expected,
+      file,
+    );
+    for (const [, async, specifier] of source.matchAll(
+      /\brequire(\.async)?\s*\(\s*["']([^"']+)["']/g,
+    )) {
+      const dependency = path.resolve(path.dirname(file), specifier);
+      if (
+        !detailModules.has(dependency) &&
+        !dependency.startsWith(path.join(directory, "artisan-product-"))
+      ) {
+        continue;
+      }
+      assert.equal(file, readerFile, `Artisan detail dependency in ${file}`);
+      assert.equal(
+        async,
+        ".async",
+        `Native asynchronous detail import: ${specifier}`,
+      );
+      edges.set(specifier, (edges.get(specifier) ?? 0) + 1);
+    }
+  }
+  assert.deepEqual(
+    edges,
+    new Map([...specifiers.keys()].map((specifier) => [specifier, 1])),
+    "Each artisan detail has one literal loader dependency",
+  );
+
+  // Exercise the emitted mapping, recording each native asynchronous call.
+  const reads = [];
+  const context = vm.createContext(
+    {
+      exports: {},
+      load(specifier) {
+        reads.push(specifier);
+        const entry = specifiers.get(specifier);
+        assert(entry, specifier);
+        return entry;
+      },
+    },
+    { microtaskMode: "afterEvaluate" },
+  );
+  vm.runInContext(
+    `globalThis.require = (specifier) => { throw new Error(specifier); };
+     require.async = (specifier) => Promise.resolve(load(specifier));`,
+    context,
+  );
+  new vm.Script(fs.readFileSync(readerFile, "utf8"), {
+    filename: readerFile,
+  }).runInContext(context, { timeout: 10000 });
+  assert.deepEqual(reads, [], "Registering detail readers must not load data");
+  assert.deepEqual(
+    Object.keys(context.exports.artisanDetailReaders).sort(),
+    artisanDetails.map(({ name }) => name).sort(),
+  );
+  const select = new vm.Script(`
+    globalThis.value = undefined;
+    globalThis.failure = undefined;
+    exports.artisanDetailReaders[selected]().then(
+      (carrier) => { globalThis.value = carrier; },
+      (error) => { globalThis.failure = String(error); },
+    );
+  `);
+  for (const { name, carrier } of artisanDetails) {
+    context.selected = name;
+    select.runInContext(context, { timeout: 10000 });
+    assert.equal(context.failure, undefined, name);
+    assert.deepEqual(reads.splice(0), [readerPaths.get(name)], name);
+    assert.deepEqual(JSON.parse(JSON.stringify(context.value)), carrier, name);
+  }
+  dedicated.sort((left, right) => left.id.localeCompare(right.id));
+  return {
+    files: detailModules.size,
+    bytes: sharedBytes + dedicated.reduce((sum, { bytes }) => sum + bytes, 0),
+    shared: {
+      root: sharedArtisanPackage,
+      files: sharedFiles.length,
+      bytes: sharedBytes,
+    },
+    dedicated,
+  };
+}
+
 const retiredPlantingRoute = "planting/pages/profit/index";
 const plantingTaskPages = [
   "pages/calendar/index",
@@ -643,7 +875,7 @@ for (const target of targets) {
       (file) =>
         file.endsWith(".js") &&
         (target !== "weapp" ||
-          !/^(crop|forage|equipment|artisan|plants|devices|animals|cooking|monsters)\//.test(
+          !/^(crop|forage|equipment|artisan|honey|artisandetail|plants|devices|animals|cooking|monsters)\//.test(
             path.relative(directory, file).replace(/\\/g, "/"),
           )),
     )
@@ -861,7 +1093,7 @@ for (const target of targets) {
     const bytes = fs.readFileSync(
       path.join(
         directory,
-        target === "weapp" ? "artisan/static/assets" : "static/assets",
+        target === "weapp" ? "artisandetail/static/assets" : "static/assets",
         icon,
       ),
     );
@@ -876,6 +1108,24 @@ for (const target of targets) {
       nativeId,
     );
     assert.deepEqual(bytes, fs.readFileSync(path.join(base, "assets", icon)));
+  }
+  if (target === "weapp") {
+    for (const profile of Object.values(artisan.profiles)) {
+      for (const item of profile.items) {
+        if (!item.icon) {
+          continue;
+        }
+        for (const packageRoot of item.honey
+          ? ["artisan", "honey"]
+          : ["artisan"]) {
+          const relative = `static/assets/${item.icon}`;
+          assert.deepEqual(
+            fs.readFileSync(path.join(directory, packageRoot, relative)),
+            fs.readFileSync(path.join(directory, "artisandetail", relative)),
+          );
+        }
+      }
+    }
   }
   for (const profile of Object.values(devices.profiles)) {
     for (const device of profile.devices) {
@@ -977,6 +1227,34 @@ for (const target of targets) {
     const config = JSON.parse(
       fs.readFileSync(path.join(directory, "app.json"), "utf8"),
     );
+    const packageReceipt = JSON.parse(
+      fs.readFileSync(
+        path.join(base, "data/artisan-weapp-detail-packages.json"),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(packageReceipt, dedicatedArtisanPackages);
+    const detailRoots = new Set([
+      sharedArtisanPackage,
+      ...Object.values(dedicatedArtisanPackages),
+    ]);
+    const detailPackages = config.subPackages.filter(({ root }) =>
+      detailRoots.has(root),
+    );
+    assert.deepEqual(
+      detailPackages.sort((left, right) => left.root.localeCompare(right.root)),
+      [...detailRoots]
+        .sort((left, right) => left.localeCompare(right))
+        .map((root) => ({ root, pages: [] })),
+    );
+    for (const rule of Object.values(config.preloadRule ?? {})) {
+      assert(
+        rule.packages.every(
+          (root) => root !== "artisandetail" && !detailRoots.has(root),
+        ),
+        "Artisan detail packages must load on demand",
+      );
+    }
     assert.deepEqual([...config.pages].sort(), [
       "pages/catalogue/index",
       "pages/events/index",
@@ -996,85 +1274,91 @@ for (const target of targets) {
         { pagePath: "pages/settings/index", text: "我的" },
       ],
     );
-    assert.deepEqual(config.subPackages, [
-      {
-        root: "crop",
-        pages: [
-          "pages/crops/index",
-          "pages/seeds/index",
-          "pages/crop/index",
-          "pages/seed/index",
-        ],
-      },
-      {
-        root: "forage",
-        pages: ["pages/list/index", "pages/item/index"],
-      },
-      {
-        root: "equipment",
-        pages: [
-          "pages/list/index",
-          "pages/item/index",
-          "pages/trinkets/index",
-          "pages/compare/index",
-        ],
-      },
-      {
-        root: "artisan",
-        pages: [
-          "pages/list/index",
-          "pages/item/index",
-          "pages/honey-list/index",
-          "pages/honey/index",
-        ],
-      },
-      {
-        root: "plants",
-        pages: ["pages/list/index", "pages/plant/index", "pages/item/index"],
-      },
-      { root: "devices", pages: ["pages/list/index", "pages/item/index"] },
-      {
-        root: "animals",
-        pages: [
-          "pages/list/index",
-          "pages/animal/index",
-          "pages/products/index",
-          "pages/product/index",
-        ],
-      },
-      {
-        root: "planting",
-        pages: plantingPages,
-      },
-      {
-        root: "waters",
-        pages: [
-          "pages/sites/index",
-          "pages/smoking/index",
-          "pages/pond/index",
-          "pages/pond-materials/index",
-        ],
-      },
-      {
-        root: "processingplan",
-        pages: ["pages/routes/index", "pages/animal/index"],
-      },
-      { root: "livestock", pages: ["pages/farm/index"] },
-      { root: "meals", pages: ["pages/pairing/index", "pages/recovery/index"] },
-      {
-        root: "monsters",
-        pages: ["pages/list/index", "pages/item/index"],
-      },
-      { root: "monsterrewards", pages: ["pages/item/index"] },
-      {
-        root: "cooking",
-        pages: [
-          "pages/list/index",
-          "pages/item/index",
-          "pages/ingredients/index",
-        ],
-      },
-    ]);
+    assert.deepEqual(
+      config.subPackages.filter(({ root }) => !detailRoots.has(root)),
+      [
+        {
+          root: "crop",
+          pages: [
+            "pages/crops/index",
+            "pages/seeds/index",
+            "pages/crop/index",
+            "pages/seed/index",
+          ],
+        },
+        {
+          root: "forage",
+          pages: ["pages/list/index", "pages/item/index"],
+        },
+        {
+          root: "equipment",
+          pages: [
+            "pages/list/index",
+            "pages/item/index",
+            "pages/trinkets/index",
+            "pages/compare/index",
+          ],
+        },
+        {
+          root: "artisan",
+          pages: ["pages/list/index"],
+        },
+        { root: "honey", pages: ["pages/list/index"] },
+        {
+          root: "artisandetail",
+          pages: ["pages/item/index", "pages/honey/index"],
+        },
+        {
+          root: "plants",
+          pages: ["pages/list/index", "pages/plant/index", "pages/item/index"],
+        },
+        { root: "devices", pages: ["pages/list/index", "pages/item/index"] },
+        {
+          root: "animals",
+          pages: [
+            "pages/list/index",
+            "pages/animal/index",
+            "pages/products/index",
+            "pages/product/index",
+          ],
+        },
+        {
+          root: "planting",
+          pages: plantingPages,
+        },
+        {
+          root: "waters",
+          pages: [
+            "pages/sites/index",
+            "pages/smoking/index",
+            "pages/pond/index",
+            "pages/pond-materials/index",
+          ],
+        },
+        {
+          root: "processingplan",
+          pages: ["pages/routes/index", "pages/animal/index"],
+        },
+        { root: "livestock", pages: ["pages/farm/index"] },
+        {
+          root: "meals",
+          pages: ["pages/pairing/index", "pages/recovery/index"],
+        },
+        {
+          root: "monsters",
+          pages: ["pages/list/index", "pages/item/index"],
+        },
+        { root: "monsterrewards", pages: ["pages/item/index"] },
+        {
+          root: "cooking",
+          pages: [
+            "pages/list/index",
+            "pages/item/index",
+            "pages/ingredients/index",
+          ],
+        },
+      ],
+    );
     const pages = [
       ...config.pages,
       ...config.subPackages.flatMap((pack) =>
@@ -1300,7 +1584,7 @@ for (const target of targets) {
     );
     // 对照标准事实校验各交付分包中的子页。
     for (const [name, carrier, canonical] of [
-      ["artisan", artisanCarrier, artisan],
+      ...artisanLists,
       ["equipment", equipmentCarrier, equipment],
       ["cooking", cookingCarrier, cooking],
       ["monsters", monsterCarrier, monsters],
@@ -1319,6 +1603,7 @@ for (const target of targets) {
       );
       assert.deepEqual(readPackedJson({ ...carrier, data: frame }), canonical);
     }
+    result.wechatArtisanDetails = checkWechatArtisanDetails(directory, files);
     for (const { name, packageRoot, carrier, canonical } of planning) {
       const source = fs.readFileSync(
         path.join(directory, packageRoot, name + ".js"),
@@ -1369,9 +1654,14 @@ for (const target of targets) {
         name + (contract.h5 === "packed" ? ".packed.json" : ".json"),
     );
     assert.deepEqual(
-      fs.readdirSync(dataDirectory).sort(),
-      deliveredFiles.sort(),
+      walk(dataDirectory)
+        .map((file) => path.relative(dataDirectory, file).replace(/\\/g, "/"))
+        .sort(),
+      [...deliveredFiles, ...artisanDetails.map(({ file }) => file)].sort(),
     );
+    for (const { file, bytes } of artisanDetails) {
+      assert.deepEqual(fs.readFileSync(path.join(dataDirectory, file)), bytes);
+    }
     for (const [name, contract] of Object.entries(datasets)) {
       const standard = JSON.parse(
         fs.readFileSync(path.join(base, "data", name + ".json"), "utf8"),
@@ -1408,7 +1698,11 @@ for (const target of targets) {
       javascript.every((source) => !source.includes(fishCarrier.data)),
       "H5 fetches fish facts on demand",
     );
-    result.h5Delivery = { releaseId, datasets: deliveredFiles.length };
+    result.h5Delivery = {
+      releaseId,
+      datasets: deliveredFiles.length,
+      artisanDetails: artisanDetails.length,
+    };
     const html = fs.readFileSync(path.join(directory, "index.html"), "utf8");
     const entry = html.match(/<script\b[^>]*\bsrc="\.\/([^"]+\.js)"/);
     assert(entry, "The H5 index loads its JavaScript entry");

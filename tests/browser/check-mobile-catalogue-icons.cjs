@@ -69,7 +69,8 @@ const domainFiles = [
   "crops.json",
   "forage.json",
   "equipment.json",
-  "artisan.packed.json",
+  "artisan-index.packed.json",
+  "honey-index.packed.json",
   "plants.json",
 ];
 const report = {

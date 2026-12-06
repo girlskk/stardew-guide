@@ -14,7 +14,7 @@ const categories = [
   ["seeds", "种子", "/crop/pages/seeds/index"],
   ["crops", "作物", "/crop/pages/crops/index"],
   ["flowers", "花", "/plants/pages/list/index", "flower"],
-  ["honey", "花蜜", "/artisan/pages/honey-list/index"],
+  ["honey", "花蜜", "/honey/pages/list/index"],
   ["trees", "树", "/plants/pages/list/index", "tree"],
   ["shrubs", "灌木", "/plants/pages/list/index", "bush"],
   ["fish", "鱼类", "/pages/fish-list/index"],

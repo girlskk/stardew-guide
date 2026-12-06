@@ -21,12 +21,12 @@ import { selectAnimalProfile } from "../../../core/domains/animals/content";
 import { selectPlantsProfile } from "../../../core/domains/plants/content";
 import type { PlantingSettings } from "../../../core/domains/crops/contracts";
 import { normalizePlantingSettings } from "../../../core/domains/crops/catalogue";
-import type {
-  ArtisanQuery,
-  MobileArtisanData,
-  MobileArtisanProfile,
-} from "../../../core/domains/artisan/contracts";
-import { selectArtisanProfile } from "../../../core/domains/artisan/content";
+import type { ArtisanQuery } from "../../../core/domains/artisan/contracts";
+import {
+  selectArtisanListProfile,
+  type ArtisanListData,
+  type ArtisanListProfile,
+} from "../../../core/domains/artisan/list-data";
 import {
   createContext,
   useCallback,
@@ -99,9 +99,12 @@ interface State {
   readonly equipmentData: MobileEquipmentData | null;
   readonly equipmentLoading: boolean;
   readonly equipmentError: string | null;
-  readonly artisanData: MobileArtisanData | null;
-  readonly artisanLoading: boolean;
-  readonly artisanError: string | null;
+  readonly artisanListData: ArtisanListData<"artisan"> | null;
+  readonly artisanListLoading: boolean;
+  readonly artisanListError: string | null;
+  readonly honeyListData: ArtisanListData<"honey"> | null;
+  readonly honeyListLoading: boolean;
+  readonly honeyListError: string | null;
   readonly plantsData: MobilePlantsData | null;
   readonly plantsLoading: boolean;
   readonly plantsError: string | null;
@@ -136,9 +139,12 @@ type Action =
   | { type: "equipmentError"; error: string }
   | { type: "artisanQuery"; changes: Partial<ArtisanQuery> }
   | { type: "honeyQuery"; changes: Partial<HoneyQuery> }
-  | { type: "artisanLoaded"; data: MobileArtisanData }
-  | { type: "artisanLoad" }
-  | { type: "artisanError"; error: string }
+  | { type: "artisanListLoaded"; data: ArtisanListData<"artisan"> }
+  | { type: "artisanListLoad" }
+  | { type: "artisanListError"; error: string }
+  | { type: "honeyListLoaded"; data: ArtisanListData<"honey"> }
+  | { type: "honeyListLoad" }
+  | { type: "honeyListError"; error: string }
   | { type: "plantsLoaded"; data: MobilePlantsData }
   | { type: "plantsLoad" }
   | { type: "plantsError"; error: string }
@@ -259,16 +265,35 @@ function transition(state: State, action: Action): State {
         equipmentLoading: false,
         equipmentError: null,
       };
-    case "artisanLoad":
-      return { ...state, artisanLoading: true, artisanError: null };
-    case "artisanError":
-      return { ...state, artisanLoading: false, artisanError: action.error };
-    case "artisanLoaded":
+    case "artisanListLoad":
+      return { ...state, artisanListLoading: true, artisanListError: null };
+    case "artisanListError":
       return {
         ...state,
-        artisanData: action.data,
-        artisanLoading: false,
-        artisanError: null,
+        artisanListLoading: false,
+        artisanListError: action.error,
+      };
+    case "artisanListLoaded":
+      return {
+        ...state,
+        artisanListData: action.data,
+        artisanListLoading: false,
+        artisanListError: null,
+      };
+    case "honeyListLoad":
+      return { ...state, honeyListLoading: true, honeyListError: null };
+    case "honeyListError":
+      return {
+        ...state,
+        honeyListLoading: false,
+        honeyListError: action.error,
+      };
+    case "honeyListLoaded":
+      return {
+        ...state,
+        honeyListData: action.data,
+        honeyListLoading: false,
+        honeyListError: null,
       };
     case "plantsLoad":
       return { ...state, plantsLoading: true, plantsError: null };
@@ -434,7 +459,8 @@ const loadedActions = new Set<Action["type"]>([
   "cropLoaded",
   "forageLoaded",
   "equipmentLoaded",
-  "artisanLoaded",
+  "artisanListLoaded",
+  "honeyListLoaded",
   "plantsLoaded",
   "devicesLoaded",
   "animalsLoaded",
@@ -472,12 +498,13 @@ function reducer(state: State, action: Action): State {
       next.cropData,
       next.forageData,
       next.equipmentData,
-      next.artisanData,
+      next.artisanListData,
       next.plantsData,
       next.devicesData,
       next.animalsData,
       next.cookingPinIds,
       next.monsterPinIds,
+      next.honeyListData,
     );
     if (preferences !== next.preferences) {
       next = { ...next, preferences };
@@ -498,10 +525,11 @@ function reducer(state: State, action: Action): State {
       next.cropData,
       next.forageData,
       next.equipmentData,
-      next.artisanData,
+      next.artisanListData,
       next.plantsData,
       next.devicesData,
       next.animalsData,
+      next.honeyListData,
     ),
   };
 }
@@ -511,7 +539,8 @@ interface MobileContext extends State {
   readonly cropProfile: MobileCropProfile | null;
   readonly forageProfile: MobileForageProfile | null;
   readonly equipmentProfile: MobileEquipmentProfile | null;
-  readonly artisanProfile: MobileArtisanProfile | null;
+  readonly artisanListProfile: ArtisanListProfile<"artisan"> | null;
+  readonly honeyListProfile: ArtisanListProfile<"honey"> | null;
   readonly plantsProfile: MobilePlantsProfile | null;
   readonly devicesProfile: MobileDeviceProfile | null;
   readonly animalsProfile: MobileAnimalProfile | null;
@@ -524,8 +553,10 @@ interface MobileContext extends State {
   retryForage(): void;
   ensureEquipment(loader: () => Promise<MobileEquipmentData>): void;
   retryEquipment(): void;
-  ensureArtisan(loader: () => Promise<MobileArtisanData>): void;
-  retryArtisan(): void;
+  ensureArtisanList(loader: () => Promise<ArtisanListData<"artisan">>): void;
+  retryArtisanList(): void;
+  ensureHoneyList(loader: () => Promise<ArtisanListData<"honey">>): void;
+  retryHoneyList(): void;
   ensurePlants(loader: () => Promise<MobilePlantsData>): void;
   retryPlants(): void;
   ensureDevices(loader: () => Promise<MobileDeviceData>): void;
@@ -572,8 +603,14 @@ export function MobileProvider({ children }: PropsWithChildren) {
   const equipmentLoader = useRef<(() => Promise<MobileEquipmentData>) | null>(
     null,
   );
-  const [artisanAttempt, setArtisanAttempt] = useState(0);
-  const artisanLoader = useRef<(() => Promise<MobileArtisanData>) | null>(null);
+  const [artisanListAttempt, setArtisanListAttempt] = useState(0);
+  const artisanListLoader = useRef<
+    (() => Promise<ArtisanListData<"artisan">>) | null
+  >(null);
+  const [honeyListAttempt, setHoneyListAttempt] = useState(0);
+  const honeyListLoader = useRef<
+    (() => Promise<ArtisanListData<"honey">>) | null
+  >(null);
   const [plantsAttempt, setPlantsAttempt] = useState(0);
   const plantsLoader = useRef<(() => Promise<MobilePlantsData>) | null>(null);
   const [devicesAttempt, setDevicesAttempt] = useState(0);
@@ -595,9 +632,12 @@ export function MobileProvider({ children }: PropsWithChildren) {
     equipmentData: null,
     equipmentLoading: false,
     equipmentError: null,
-    artisanData: null,
-    artisanLoading: false,
-    artisanError: null,
+    artisanListData: null,
+    artisanListLoading: false,
+    artisanListError: null,
+    honeyListData: null,
+    honeyListLoading: false,
+    honeyListError: null,
     plantsData: null,
     plantsLoading: false,
     plantsError: null,
@@ -732,21 +772,21 @@ export function MobileProvider({ children }: PropsWithChildren) {
   }, [equipmentAttempt]);
 
   useEffect(() => {
-    if (!artisanAttempt || !artisanLoader.current) {
+    if (!artisanListAttempt || !artisanListLoader.current) {
       return;
     }
     let active = true;
-    dispatch({ type: "artisanLoad" });
-    void artisanLoader.current().then(
+    dispatch({ type: "artisanListLoad" });
+    void artisanListLoader.current().then(
       (data) => {
         if (active) {
-          dispatch({ type: "artisanLoaded", data });
+          dispatch({ type: "artisanListLoaded", data });
         }
       },
       () => {
         if (active) {
           dispatch({
-            type: "artisanError",
+            type: "artisanListError",
             error:
               "工匠物品资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
           });
@@ -756,7 +796,33 @@ export function MobileProvider({ children }: PropsWithChildren) {
     return () => {
       active = false;
     };
-  }, [artisanAttempt]);
+  }, [artisanListAttempt]);
+
+  useEffect(() => {
+    if (!honeyListAttempt || !honeyListLoader.current) {
+      return;
+    }
+    let active = true;
+    dispatch({ type: "honeyListLoad" });
+    void honeyListLoader.current().then(
+      (data) => {
+        if (active) {
+          dispatch({ type: "honeyListLoaded", data });
+        }
+      },
+      () => {
+        if (active) {
+          dispatch({
+            type: "honeyListError",
+            error: "花蜜资料加载失败，请重试；若仍失败，请刷新或更新当前版本。",
+          });
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [honeyListAttempt]);
 
   useEffect(() => {
     if (!plantsAttempt || !plantsLoader.current) {
@@ -883,15 +949,26 @@ export function MobileProvider({ children }: PropsWithChildren) {
     () => setEquipmentAttempt((value) => value + 1),
     [],
   );
-  const ensureArtisan = useCallback(
-    (loader: () => Promise<MobileArtisanData>) => {
-      artisanLoader.current = loader;
-      setArtisanAttempt((value) => value || 1);
+  const ensureArtisanList = useCallback(
+    (loader: () => Promise<ArtisanListData<"artisan">>) => {
+      artisanListLoader.current = loader;
+      setArtisanListAttempt((value) => value || 1);
     },
     [],
   );
-  const retryArtisan = useCallback(
-    () => setArtisanAttempt((value) => value + 1),
+  const retryArtisanList = useCallback(
+    () => setArtisanListAttempt((value) => value + 1),
+    [],
+  );
+  const ensureHoneyList = useCallback(
+    (loader: () => Promise<ArtisanListData<"honey">>) => {
+      honeyListLoader.current = loader;
+      setHoneyListAttempt((value) => value || 1);
+    },
+    [],
+  );
+  const retryHoneyList = useCallback(
+    () => setHoneyListAttempt((value) => value + 1),
     [],
   );
   const updateHoneyQuery = useCallback(
@@ -1054,15 +1131,25 @@ export function MobileProvider({ children }: PropsWithChildren) {
         : null,
     [state.equipmentData, state.preferences.selectedMods],
   );
-  const artisanProfile = useMemo(
+  const artisanListProfile = useMemo(
     () =>
-      state.artisanData
-        ? selectArtisanProfile(
-            state.artisanData,
+      state.artisanListData
+        ? selectArtisanListProfile(
+            state.artisanListData,
             state.preferences.selectedMods,
           )
         : null,
-    [state.artisanData, state.preferences.selectedMods],
+    [state.artisanListData, state.preferences.selectedMods],
+  );
+  const honeyListProfile = useMemo(
+    () =>
+      state.honeyListData
+        ? selectArtisanListProfile(
+            state.honeyListData,
+            state.preferences.selectedMods,
+          )
+        : null,
+    [state.honeyListData, state.preferences.selectedMods],
   );
   const plantsProfile = useMemo(
     () =>
@@ -1092,7 +1179,8 @@ export function MobileProvider({ children }: PropsWithChildren) {
       cropProfile,
       forageProfile,
       equipmentProfile,
-      artisanProfile,
+      artisanListProfile,
+      honeyListProfile,
       plantsProfile,
       devicesProfile,
       animalsProfile,
@@ -1105,8 +1193,10 @@ export function MobileProvider({ children }: PropsWithChildren) {
       retryForage,
       ensureEquipment,
       retryEquipment,
-      ensureArtisan,
-      retryArtisan,
+      ensureArtisanList,
+      retryArtisanList,
+      ensureHoneyList,
+      retryHoneyList,
       ensurePlants,
       retryPlants,
       ensureDevices,
@@ -1138,7 +1228,8 @@ export function MobileProvider({ children }: PropsWithChildren) {
       cropProfile,
       forageProfile,
       equipmentProfile,
-      artisanProfile,
+      artisanListProfile,
+      honeyListProfile,
       plantsProfile,
       devicesProfile,
       animalsProfile,
@@ -1151,8 +1242,10 @@ export function MobileProvider({ children }: PropsWithChildren) {
       retryForage,
       ensureEquipment,
       retryEquipment,
-      ensureArtisan,
-      retryArtisan,
+      ensureArtisanList,
+      retryArtisanList,
+      ensureHoneyList,
+      retryHoneyList,
       ensurePlants,
       retryPlants,
       ensureDevices,

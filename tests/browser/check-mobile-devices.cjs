@@ -427,7 +427,9 @@ async function main() {
     });
     await check("artisan-to-device-and-back", async () => {
       await page.goto(
-        base + "#/artisan/pages/item/index?id=" + encodeURIComponent("(O)340"),
+        base +
+          "#/artisandetail/pages/item/index?id=" +
+          encodeURIComponent("(O)340"),
       );
       await visible(page.getByLabel("查看蜂房设备详情", { exact: true }))
         .first()

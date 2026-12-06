@@ -100,11 +100,27 @@ function domainSubpackages(): Plugin {
           }
           if (
             file.endsWith(
-              "/.build/mobile/inputs/current/data/artisan.packed.json",
-            ) ||
-            file.endsWith("/web/mobile/src/artisan/data.ts")
+              "/.build/mobile/inputs/current/data/artisan-index.packed.json",
+            )
           ) {
             return "artisan/data";
+          }
+          if (
+            file.endsWith(
+              "/.build/mobile/inputs/current/data/honey-index.packed.json",
+            )
+          ) {
+            return "honey/data";
+          }
+          if (
+            file.endsWith(
+              "/.build/mobile/inputs/current/data/artisan-detail-loaders.mjs",
+            )
+          ) {
+            return "artisandetail/readers";
+          }
+          if (file.endsWith("/web/mobile/src/artisandetail/data.ts")) {
+            return "artisandetail/loader";
           }
           if (
             file.endsWith(

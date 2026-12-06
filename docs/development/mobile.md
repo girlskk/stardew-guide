@@ -40,7 +40,7 @@ H5 与微信使用同一手机页面与规则。在“我的”点 Mod 或事件
 
 ## 查看花蜜资料
 
-从图鉴“花蜜”进入独立风味列表。页面位于现有`artisan`普通分包的`artisan/pages/honey-list/index`与`artisan/pages/honey/index`，共用工匠载荷、图像、加载与失败重试，没有独立花蜜JSON或重复资产。列表与详情保留设备、蜜源／原料及工匠物品的原生关联；风味置顶与工匠商品置顶分别使用各自身份，花蜜查询不覆盖工匠查询。置顶和列表会话分别遵守[状态合同](../architecture/mobile-development.md#列表查询与持久化边界)。
+从图鉴「花蜜」进入 `honey/pages/list/index`，读取独立的风味摘要。工匠列表位于 `artisan/pages/list/index`，读取商品摘要并按当前售价排序。通用详情页位于 `artisandetail`。微信构建分别计入原版及完整 Mod 场景的变体记录，合计达到 1,000 条的商品放进各自的普通资料分包，其余商品共用 `artisan-product-shared`。详情页用原生商品 ID 读取对应资料。配方关联和置顶继续使用原生商品或风味身份。 [工匠资料合同](../architecture/mobile-development.md#工匠物品的数据与生产条件)
 
 只更新工匠与花蜜数据适配时执行：
 
@@ -48,7 +48,7 @@ H5 与微信使用同一手机页面与规则。在“我的”点 Mod 或事件
 py -3.12 -B -X utf8 tools/export_mobile.py --artisan-only
 ```
 
-该入口要求当前鱼类、作物、采集品标准资料的 `profile/sourceId/gameVersion` 与声明的原生来源一致。它从原生资产重新求值工匠生产规则，使用同源资料建立原料详情关联，输出 `artisan.json` 和编码外壳 `artisan.packed.json`。两端交付 gzip-base64 编码载荷，解码后的标准数据按[工匠数据合同](../architecture/mobile-development.md#工匠物品的数据与生产条件)严格解析。随后重建需要使用的端。
+该入口要求当前鱼类、作物、采集品标准资料的 `profile/sourceId/gameVersion` 与原生来源一致。它从原生资产重新求值工匠生产规则，建立原料详情关联并输出单份 `artisan.json`。文件用共用身份表和整数索引表示复合身份。构建读取时还原后生成工匠与花蜜摘要及单件详情，按工匠数据合同校验交付。 [工匠数据合同](../architecture/mobile-development.md#工匠物品的数据与生产条件)
 
 蜂蜜成员由原生`Category=-26`与`ContextTags`中的`honey_item`共同决定，不能按名称或ID前缀匹配。实际来源检查由`tests/model/test_mobile_artisan_export.py`覆盖；花蜜与工匠均消费同一已计算售价、恢复和生产条件。当前构建和实际浏览器结果见项目状态。
 
@@ -62,7 +62,7 @@ py -3.12 -B -X utf8 tools/export_mobile.py --artisan-only
 
 从图鉴分别进入动物和畜产品，两者使用同一`animals.json`，使用独立临时查询，新进入模块时重置并回到顶部，详情返回保留当前浏览内容。动物的产物链接和工匠原料引用进入同一畜产品详情，畜产品的生产动物链接返回对应动物资料。动物购买参考与畜产品四品质售价范围使用不同口径；职业、摩根等加工事件、熊的知识及古物鉴定指南只在“我的”选择。
 
-只更新动物适配时执行`py -3.12 -B -X utf8 tools/export_mobile.py --animals-only`，该入口要求已存在同一`profile/sourceId/gameVersion`的当前工匠标准资料。它生成动物资料及图标，并更新工匠原料的畜产品详情类型元数据和压缩承载；保留现有工匠计算值及工匠所属图片路径或null，不将动物分包图标写入工匠引用。随后按需要重新构建H5与微信。
+只更新动物适配时执行 `py -3.12 -B -X utf8 tools/export_mobile.py --animals-only`。该入口要求已有同一 `profile/sourceId/gameVersion` 的工匠标准资料。它生成动物资料及图标，并更新工匠原料的畜产品详情类型。工匠的单件交付资料在后续 H5 和微信构建时重新投影。
 
 页面归普通`animals`分包：`animals/pages/list/index`、`animals/pages/animal/index`、`animals/pages/products/index`、`animals/pages/product/index`。H5 按[数据装载规则](#数据装载与校验)读取本次发布的动物资料，失败可独立重试；微信载荷与实体图像留在该分包。当前资料范围、字段单位与空值见[动物与畜产品合同](../architecture/mobile-development.md#动物与畜产品图鉴)，构建与浏览器实际验证结果以项目状态为准。
 
@@ -109,6 +109,8 @@ $wechatCli = '<填写本机微信开发者工具的 cli.bat 完整路径>'
 双端构建后，使用 `node tests/browser/check-mobile-catalogue-icons-wechat.cjs ws://127.0.0.1:<端口>` 连接由上文 `$wechatProject` 启动的自动化会话。回执读取正式产物，连接前核对自动化会话与正式项目路径及当前构建匹配。专项核对装备、动物、畜产品和设备的原版及 SVE 样本，在列表和详情分别核对原生尺寸，并将模拟器实际绘制的像素与产物 PNG 比对。结果写入 `mobile-catalogue-icons-wechat.json`。最新执行与范围见[项目状态](../status.md#手机当前验收入口)。
 
 复验微信页面操作时，用 `node tests/browser/check-mobile-operations-wechat.cjs ws://127.0.0.1:<端口> shell` 读取同批模拟器产物。末尾的检查组可选 `shell`、`catalogue-growing`、`catalogue-equipment`、`catalogue-cooking-monsters`、`catalogue-filters` 或 `planning-inputs`。`catalogue-filters` 覆盖 17 类图鉴的首屏条件、结果栏及底部面板，回执为 `mobile-wechat-catalogue-filters-audit.json`。可选的第三个参数是匹配检查名称的正则表达式，定点复验另存回执。规划入口单独用 `node tests/browser/check-mobile-planning-wechat.cjs ws://127.0.0.1:<端口> --audit` 运行，记录各入口的操作结果，单个用例失败后继续检查其余入口。检查会变更模拟器的搜索、筛选和本地偏好，使用验收会话或在复验结束后恢复原偏好。
+
+工匠混合分包的模拟器专项选 `catalogue-equipment '^artisan: wine and juice'`。连接临时项目时追加 `--weapp-temp-build <构建ID>`，回执识别该临时项目。专项验证分别打开果酒和果汁，以及从共用资料分包打开果酱。实际分包目录、引用边界及全部详情的单件读取由产物检查核对。
 
 首页错版可用 `shell '^wechat-home-layout$'` 定点复验图鉴首行四列、种植规划图标大小与文案横排。规划专题用 `node tests/browser/check-mobile-planning-wechat.cjs ws://127.0.0.1:<端口> --planting` 检查实际导航、结果和设置往返，结果写入 `mobile-wechat-planting-topics.json`。
 
@@ -204,9 +206,9 @@ py -3.12 -B -X utf8 tools/checks/run_checks.py --mode mobile --only mobile-plann
 
 仅验收本批阅读调整时，`check-mobile-trinkets.cjs`与`check-mobile-plants.cjs`可各用`--focus readability`。前者检查精简的获取说明、重铸结果、使用机制及Mod钥饰，后者检查临水选项、来源标签和五种共用品质详情的窄屏布局。回执记录跳过的组。
 
-工匠实际产物验收注册为`mobile-artisan`，定点命令为`node tests/browser/check-mobile-artisan.cjs`，结果写入`mobile-artisan-browser.json`。浏览器加载`artisan.packed.json`。专项核对解码无损、原料与品质、每批数量／辅料／时间、事件与职业、独立Mod依赖、原料详情往返、工匠临时查询及全局偏好、未知输入、失败重试及窄屏。当前物品置顶按包括畜产品与料理在内的八个物品域校验。动物本体和设备身份各自独立校验，植物偏好由相应专项验证。对应来源模型为`tests/model/test_mobile_artisan_export.py`。
+工匠实际产物验收注册为 `mobile-artisan`，定点命令为 `node tests/browser/check-mobile-artisan.cjs`，结果写入 `mobile-artisan-browser.json`。专项从正式 H5 核对摘要请求、果酒与果干各自的首个详情请求、原料与品质、每批数量／辅料／时间、事件与职业、独立 Mod 依赖、详情往返、偏好、未知输入、失败重试及窄屏。对应来源模型为 `tests/model/test_mobile_artisan_export.py`。
 
-工匠列表首批、完整名单、来源、设备及价格排序可通过 `node tests/browser/check-mobile-artisan.cjs --focus continuation --output .build/mobile/h5/validation/mobile-artisan-continuation-browser.json` 定点复验。
+工匠列表首批、完整名单、来源及价格排序可通过 `node tests/browser/check-mobile-artisan.cjs --focus continuation --output .build/mobile/h5/validation/mobile-artisan-continuation-browser.json` 定点复验。
 
 花蜜图鉴体量、筛选和详情回退用 `node tests/browser/check-mobile-honey.cjs` 核对重建后的 H5。逐季检查花蜜是否匹配对应蜜源花的生长季节。全 Mod 检查先读取完整总数，再滚动显示后续卡片，核对置顶共享首批额度、详情返回恢复批次和位置、搜索及清除回到首批。结果写入 `mobile-honey-browser.json`。
 
@@ -224,7 +226,7 @@ H5 通过[共用加载器](../../web/mobile/src/platform/delivered-data.ts)按�
 
 产物检查分别核对主包和分包大小与依赖方向，不以压缩体积代替包体读回。只修改检查脚本后按影响定点复验，不重复已通过且未受影响的数据和产物检查；质量复验结果写入 `mobile-quality.json`。
 
-共享解码器或资料读取变更后，可用 `node tests/browser/check-mobile-packed-loaders-h5.cjs` 核对正式 H5 的发布路径、延迟请求、实际渲染和失败恢复。回执写入 `mobile-trusted-payloads-h5.json`，覆盖鱼类、花蜜、工匠、料理、怪物、怪物奖励和八类规划资料，花蜜、工匠共用载荷。[实际 H5 检查](../../tests/browser/check-mobile-packed-loaders-h5.cjs)
+共享解码器或资料读取变更后，可用 `node tests/browser/check-mobile-packed-loaders-h5.cjs` 核对正式 H5 的发布路径、延迟请求、实际渲染和失败恢复。回执写入 `mobile-trusted-payloads-h5.json`，覆盖鱼类、独立的花蜜与工匠摘要、料理、怪物、怪物奖励和八类规划资料。 [实际 H5 检查](../../tests/browser/check-mobile-packed-loaders-h5.cjs)
 
 `node tests/integration/check-mobile-artifacts.cjs` 在本机安装了微信开发者工具样式编译器时，使用其 `wcsc.exe` 编译产物中的应用、页面样式和导入文件。安装位置不同时用 `STARDEW_WXSS_COMPILER` 指定编译器路径。机器结果的 `wechatStyles` 单列编译状态，缺少编译器时记为 `not-checked`。`wechatProcessingStyles` 核对两张加工表的布局样式，`wechatPlantingStyles` 从应用和页面 WXSS 入口逐页核对日期、筛选与专题控件的布局规则。页面渲染和交互由微信模拟器另外验收。
 
@@ -243,8 +245,9 @@ H5 通过[共用加载器](../../web/mobile/src/platform/delivered-data.ts)按�
 | `.build/mobile/inputs/current/data/forage.json` | 独立采集品事实、出现来源、品质、增益与用途 |
 | `.build/mobile/inputs/current/data/equipment.json` | H5 与核验使用的装备标准资料，包含基础属性、获取、效果及原生数值参考 |
 | `.build/mobile/inputs/current/data/equipment.packed.json` | 微信装备分包使用的 gzip-base64 载荷，解码后与同批标准资料逐内容比较 |
-| `.build/mobile/inputs/current/data/artisan.json` | 供检查使用的工匠标准数据，包含商品、原料、生产分支和已计算变体。花蜜成员及风味复用这些事实 |
-| `.build/mobile/inputs/current/data/artisan.packed.json` | 两端交付的工匠资料，遵守[手机压缩资料合同](../architecture/mobile-development.md#手机压缩资料合同) |
+| `.build/mobile/inputs/current/data/artisan.json` | 供构建和检查使用的单份工匠标准资料，包含两种场景及共用复合身份表。读取后还原分支、生产情况和变体所用的复合身份 |
+| `.build/mobile/inputs/current/data/artisan-index.packed.json`、`honey-index.packed.json` | 当前工匠商品与花蜜风味各自的列表摘要 |
+| `.build/mobile/inputs/current/data/artisan-detail/`、`honey-detail/` | 按原生商品 ID 生成的单件详情，文件名使用原生 ID 的 Base64URL 编码 |
 | `.build/mobile/inputs/current/data/devices.json` | 生产设备、制作／获取与建造、运行及工匠关联事实 |
 | `.build/mobile/inputs/current/data/animals.json` | 动物与畜产品同源事实、产出条件、事件变体、预计算品质售价与食用值 |
 | `.build/mobile/inputs/current/data/cooking.json`、`cooking.packed.json` | 料理及原料反查的核验资料与两端发布载荷 |

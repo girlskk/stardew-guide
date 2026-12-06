@@ -38,12 +38,12 @@ export default defineAppConfig({
     },
     {
       root: "artisan",
-      pages: [
-        "pages/list/index",
-        "pages/item/index",
-        "pages/honey-list/index",
-        "pages/honey/index",
-      ],
+      pages: ["pages/list/index"],
+    },
+    { root: "honey", pages: ["pages/list/index"] },
+    {
+      root: "artisandetail",
+      pages: ["pages/item/index", "pages/honey/index"],
     },
     {
       root: "plants",

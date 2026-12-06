@@ -965,7 +965,7 @@ async function main() {
           "按真实原料和生产分支查单件售价与食用效果。",
         ],
         [
-          "/artisan/pages/honey-list/index",
+          "/honey/pages/list/index",
           "花蜜图鉴",
           "按蜜源查看蜂蜜售价、生产条件与相关资料。",
         ],

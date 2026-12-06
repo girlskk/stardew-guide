@@ -31,6 +31,7 @@ interface CatalogueCardProps {
   english?: string | null;
   nativeId?: string;
   icon?: string | null;
+  artisanPackage?: "honey";
   iconFit?: "aspectFit";
   packId: string;
   detailLabel: string;
@@ -47,6 +48,7 @@ export function CatalogueCard({
   english,
   nativeId,
   icon,
+  artisanPackage,
   iconFit,
   packId,
   detailLabel,
@@ -74,7 +76,11 @@ export function CatalogueCard({
           }}
         >
           {icon !== undefined && (
-            <ItemIcon path={icon} fit={iconFit ?? "scaleToFill"} />
+            <ItemIcon
+              path={icon}
+              fit={iconFit ?? "scaleToFill"}
+              artisanPackage={artisanPackage}
+            />
           )}
           <View className={styles.info}>
             <View className={styles.nameLine}>

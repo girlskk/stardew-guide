@@ -20,6 +20,7 @@ sys.path.insert(
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline/src"))
 from stardew_guide.data.cooking_sources import load
 from stardew_guide.data.mobile_animals import project
+from stardew_guide.data.mobile_artisan_codec import read_artisan_data
 from stardew_guide.data.public_assets import read_asset
 
 WORK = Path(__file__).resolve().parents[2]
@@ -37,9 +38,9 @@ class MobileAnimalExportContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manifest = read(WORK / "data_sources/assets/manifest.json")
-        cls.artisan = read(WORK / ".build/mobile/inputs/current/data/artisan.json")[
-            "profiles"
-        ]
+        cls.artisan = read_artisan_data(
+            WORK / ".build/mobile/inputs/current/data/artisan.json"
+        )["profiles"]
         cls.native, cls.facts, cls.sources, cls.results, cls.icons = {}, {}, {}, {}, {}
         script = r"""
 import sys

@@ -1,5 +1,5 @@
 import { Button, Text, View } from "@tarojs/components";
-import { useDidShow, useRouter } from "@tarojs/taro";
+import { useRouter } from "@tarojs/taro";
 import { useMemo, useState } from "react";
 import {
   artisanInputOptions,
@@ -16,9 +16,10 @@ import type {
 } from "../../../../../core/domains/artisan/contracts";
 import {
   getHoneyDetail,
+  isHoneyIdentity,
   type HoneyEntry,
 } from "../../../../../core/domains/artisan/honey";
-import { loadArtisanData } from "../../data";
+import { useArtisanDetailProfile } from "../../data";
 import { useMobile } from "../../../platform/state";
 import {
   ArtisanEffects,
@@ -174,7 +175,11 @@ function HoneyDetail({
         data-honey-detail-id={entry.id}
       >
         <View className={common.detailHero}>
-          <ItemIcon path={entry.item.icon} large />
+          <ItemIcon
+            path={entry.item.icon}
+            large
+            artisanPackage="artisandetail"
+          />
           <View className={common.heroInfo}>
             <Text className={common.title + " " + common.heroTitle}>
               {entry.name}
@@ -307,18 +312,17 @@ function HoneyDetail({
 export default function HoneyPage() {
   const router = useRouter();
   const id = decodeEntityParam(router.params.id);
-  const {
-    artisanProfile,
-    artisanLoading,
-    artisanError,
-    ensureArtisan,
-    retryArtisan,
-    preferences,
-  } = useMobile();
-  useDidShow(() => ensureArtisan(loadArtisanData));
+  const itemId = isHoneyIdentity(id)
+    ? (JSON.parse(id) as readonly ["honey", string, string | null])[1]
+    : "";
+  const { preferences } = useMobile();
+  const { profile, loading, error, retry } = useArtisanDetailProfile(
+    itemId,
+    preferences.selectedMods,
+  );
   const detail = useMemo(
-    () => (artisanProfile ? getHoneyDetail(artisanProfile, id) : undefined),
-    [artisanProfile, id],
+    () => (profile ? getHoneyDetail(profile, id) : undefined),
+    [profile, id],
   );
   const conditions = useMemo(
     () => ({
@@ -334,30 +338,28 @@ export default function HoneyPage() {
       preferences.selectedMods,
     ],
   );
-  if (artisanError) {
+  if (error) {
     return (
       <Page detail>
         <EmptyState
           title="花蜜资料加载失败"
-          description={artisanError}
-          retry={retryArtisan}
+          description={error}
+          retry={retry}
         />
       </Page>
     );
   }
-  if (!artisanProfile) {
+  if (loading) {
     return (
       <Page detail>
         <EmptyState
           title="正在准备花蜜资料"
-          description={
-            artisanLoading ? "读取当前花蜜的资料…" : "准备读取花蜜资料…"
-          }
+          description="正在读取当前花蜜的资料…"
         />
       </Page>
     );
   }
-  if (!detail) {
+  if (!profile || !detail) {
     return (
       <Page detail>
         <EmptyState
@@ -372,7 +374,7 @@ export default function HoneyPage() {
       <HoneyDetail
         key={detail.id}
         entry={detail}
-        profile={artisanProfile}
+        profile={profile}
         conditions={conditions}
       />
     </Page>

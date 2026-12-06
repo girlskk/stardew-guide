@@ -19,7 +19,12 @@
     "weapp": "packed",
     "profiles": true
   },
-  "artisan": {
+  "artisan-index": {
+    "h5": "packed",
+    "weapp": "packed",
+    "profiles": true
+  },
+  "honey-index": {
     "h5": "packed",
     "weapp": "packed",
     "profiles": true

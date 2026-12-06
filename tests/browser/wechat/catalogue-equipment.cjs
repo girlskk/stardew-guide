@@ -1,15 +1,18 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const {
+  unpackArtisanDetail,
+} = require("../../../web/core/domains/artisan/detail-data.ts");
 
 const routes = {
   equipment: "/equipment/pages/list/index",
   trinkets: "/equipment/pages/trinkets/index",
   equipmentDetail: "/equipment/pages/item/index",
   artisan: "/artisan/pages/list/index",
-  artisanDetail: "/artisan/pages/item/index",
-  honey: "/artisan/pages/honey-list/index",
-  honeyDetail: "/artisan/pages/honey/index",
+  artisanDetail: "/artisandetail/pages/item/index",
+  honey: "/honey/pages/list/index",
+  honeyDetail: "/artisandetail/pages/honey/index",
   devices: "/devices/pages/list/index",
   deviceDetail: "/devices/pages/item/index",
   animals: "/animals/pages/list/index",
@@ -47,7 +50,7 @@ module.exports = async function catalogueEquipment({
   selectMods,
 }) {
   const equipment = data("equipment").profiles;
-  const artisan = data("artisan").profiles;
+  const artisan = unpackArtisanDetail(data("artisan")).profiles;
   const devices = data("devices").profiles;
   const animals = data("animals").profiles;
 
@@ -306,9 +309,11 @@ module.exports = async function catalogueEquipment({
           equipment.vanilla.items.filter((item) => item.kind === "sword")
             .length,
         );
-        await showFilters(list);
-        await choose(list, /装备内容来源/, "原版");
-        await count(list, swordCount);
+        assert.equal(
+          await list.$(filterControl),
+          null,
+          "A vanilla-only equipment catalogue has a single source",
+        );
         await search(list, "no-equipment-audit-match");
         await hasText(list, "没有符合条件的装备");
         await tap(list, /清空搜索与筛选/);
@@ -402,24 +407,13 @@ module.exports = async function catalogueEquipment({
     );
 
     await check(
-      "artisan: equipment/source filters, wine input and linked machine",
+      "artisan: catalogue summary, wine input and linked machine",
       async () => {
         const list = await open(routes.artisan, /共\s+\d+\s*条结果/);
         const total = await count(list, artisan.vanilla.items.length);
         const descendingPrices = await fixedPriceOrder(list);
         assert.equal(await list.$("#catalogue-condition-artisan-goods"), null);
-        await choose(list, /工匠物品设备筛选/, "小桶");
-        const kegCount = await settle(
-          "keg filter narrows results",
-          async () => {
-            const matched = (await text(list)).match(/共\s+(\d+)\s*条结果/);
-            return (
-              Number(matched?.[1]) > 0 &&
-              Number(matched[1]) < total &&
-              Number(matched[1])
-            );
-          },
-        );
+        assert.doesNotMatch(await text(list), /设备筛选|全部设备/);
         await selectedCard(list, wine, "果酒");
         await changePin(list, wine);
         const item = await openCard(list, "果酒", routes.artisanDetail, wine);
@@ -440,13 +434,49 @@ module.exports = async function catalogueEquipment({
           routes: [routes.artisan, routes.artisanDetail, routes.deviceDetail],
           id: wine,
           total,
-          kegCount,
           descendingPrices,
           selectedInput: "杨桃",
           switchedMachine: "木桶",
           linkedMachine: "(BC)12",
           back: true,
         };
+      },
+    );
+
+    await check(
+      "artisan: wine and juice have distinct packages and jam opens from shared details",
+      async () => {
+        const paths = data("artisan-detail-index");
+        const packages = data("artisan-weapp-detail-packages");
+        const juice = "(O)350";
+        const jam = "(O)344";
+        assert(packages[paths[wine]]);
+        assert(packages[paths[juice]]);
+        assert.notEqual(packages[paths[wine]], packages[paths[juice]]);
+        assert.equal(packages[paths[jam]], undefined);
+        const samples = [
+          { id: wine, name: "果酒", machine: "小桶" },
+          { id: juice, name: "果汁", machine: "小桶" },
+          { id: jam, name: "果酱", machine: "罐头瓶" },
+        ];
+        const details = [];
+        for (const sample of samples) {
+          const list = await open(routes.artisan, /共\s+\d+\s*条结果/);
+          await selectedCard(list, sample.id, sample.name);
+          const item = await openCard(
+            list,
+            sample.name,
+            routes.artisanDetail,
+            sample.id,
+          );
+          await hasText(item, "每批投入", sample.machine);
+          await detailEvidence(item, sample.id);
+          details.push({
+            id: sample.id,
+            package: packages[paths[sample.id]] ?? "artisan-product-shared",
+          });
+        }
+        return { details };
       },
     );
 

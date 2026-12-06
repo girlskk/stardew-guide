@@ -6,15 +6,30 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { setTimeout: pause } = require("node:timers/promises");
+const { parseArgs } = require("node:util");
 
 const {
   currentWeappDirectory,
   readWeappBuildId,
+  weappTemporaryDirectory,
 } = require("../../tools/mobile-output.mjs");
 
 const root = path.resolve(__dirname, "../..");
 const base = path.join(root, ".build/mobile");
-const directory = currentWeappDirectory(root);
+const {
+  values: { "weapp-temp-build": temporaryId },
+  positionals: [endpoint, suite, only],
+} = parseArgs({
+  options: { "weapp-temp-build": { type: "string" } },
+  allowPositionals: true,
+});
+const directory = temporaryId
+  ? weappTemporaryDirectory(root, temporaryId)
+  : currentWeappDirectory(root);
+const artifactBuildId = readWeappBuildId(directory);
+if (temporaryId) {
+  assert.equal(artifactBuildId, temporaryId);
+}
 const artifact = path.join(directory, "app.json");
 const key = "stardew-mobile-preferences-v19";
 const sdk = require(
@@ -23,7 +38,6 @@ const sdk = require(
     ".build/dependencies/wechat-qa/node_modules/miniprogram-automator",
   ),
 );
-const [endpoint, suite, only] = process.argv.slice(2);
 assert.match(endpoint ?? "", /^ws:\/\/127\.0\.0\.1:\d+$/);
 assert(
   [
@@ -40,7 +54,7 @@ const report = {
   runId: randomUUID(),
   startedAt: new Date().toISOString(),
   artifact: path.relative(root, artifact).split(path.sep).join("/"),
-  artifactBuildId: readWeappBuildId(directory),
+  artifactBuildId,
   artifactModifiedAt: fs.statSync(artifact).mtime.toISOString(),
   suite,
   ...(only && { selection: only }),
@@ -270,6 +284,10 @@ async function run() {
     }
   }
   try {
+    await settle("initial simulator page", async () => {
+      const page = await app.currentPage();
+      return page?.path && (await text(page)).trim();
+    });
     await check("Prepare vanilla Mod scope", () => selectMods([]));
     const helpers = {
       app,
@@ -313,7 +331,9 @@ run()
       path.join(
         root,
         ".build/mobile/weapp/validation",
-        `mobile-wechat-${suite}${only ? "-followup" : ""}-audit.json`,
+        temporaryId
+          ? `mobile-wechat-${suite}-candidate-audit.json`
+          : `mobile-wechat-${suite}${only ? "-followup" : ""}-audit.json`,
       ),
       JSON.stringify(report, null, 2) + "\n",
     );

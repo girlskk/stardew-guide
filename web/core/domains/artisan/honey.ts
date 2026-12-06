@@ -1,8 +1,6 @@
 import type { CropSeason } from "../crops/contracts";
-import { artisanWhenMatches, selectArtisanPrice } from "./catalogue";
 import type {
   ArtisanBranch,
-  ArtisanConditions,
   ArtisanItem,
   ArtisanVariant,
   MobileArtisanProfile,
@@ -25,16 +23,9 @@ export interface HoneyEntry {
   readonly variants: readonly ArtisanVariant[];
 }
 
-export interface HoneyListEntry extends HoneyEntry {
-  readonly priceRange: readonly [number, number] | null;
-  /** 至少有一条已记录的生产情形符合所选全局事件。 */
-  readonly available: boolean;
-}
-
 interface HoneyIndex {
   readonly entries: readonly HoneyEntry[];
   readonly byId: ReadonlyMap<string, HoneyEntry>;
-  readonly searchTerms: ReadonlyMap<string, readonly string[]>;
 }
 
 const honeyIndexes = new WeakMap<MobileArtisanProfile, HoneyIndex>();
@@ -180,22 +171,6 @@ function honeyIndex(profile: MobileArtisanProfile): HoneyIndex {
   const index: HoneyIndex = {
     entries,
     byId: new Map(entries.map((entry) => [entry.id, entry])),
-    searchTerms: new Map(
-      entries.map((entry) => [
-        entry.id,
-        [
-          entry.id,
-          entry.item.id,
-          entry.item.name,
-          entry.name,
-          entry.en,
-          entry.preserve,
-          entry.preserve === null ? null : references.get(entry.preserve)?.name,
-        ].flatMap((value) =>
-          value == null ? [] : [value.toLocaleLowerCase("zh-CN")],
-        ),
-      ]),
-    ),
   };
   honeyIndexes.set(profile, index);
   return index;
@@ -212,93 +187,4 @@ export function getHoneyDetail(
   id: string,
 ): HoneyEntry | undefined {
   return isHoneyIdentity(id) ? honeyIndex(profile).byId.get(id) : undefined;
-}
-
-export function queryHoney(
-  profile: MobileArtisanProfile,
-  query: HoneyQuery,
-  conditions: ArtisanConditions,
-  pinnedIds: readonly string[],
-): {
-  readonly pinned: readonly HoneyListEntry[];
-  readonly others: readonly HoneyListEntry[];
-  readonly total: number;
-} {
-  const index = honeyIndex(profile);
-  const { season } = query;
-  const search = query.search.trim().toLocaleLowerCase("zh-CN");
-  const rows = index.entries
-    .filter(
-      (entry) =>
-        (season === "all" ||
-          entry.branches.some((branch) =>
-            branch.cases.some((row) =>
-              row.nectarFlowerSeasons?.includes(season),
-            ),
-          )) &&
-        (query.contentPack === "all" ||
-          entry.contentPack === query.contentPack) &&
-        (!search ||
-          index.searchTerms
-            .get(entry.id)
-            ?.some((value) => value.includes(search))),
-    )
-    .map((entry): HoneyListEntry => {
-      const activeCases = new Set(
-        entry.branches.flatMap((branch) =>
-          branch.cases
-            .filter((row) => artisanWhenMatches(row.when, conditions))
-            .map((row) => row.id),
-        ),
-      );
-      const production = entry.variants.filter(
-        (variant) =>
-          variant.sourceKind === "production" &&
-          variant.sourceCaseIds.some((id) => activeCases.has(id)) &&
-          artisanWhenMatches(variant.when, conditions),
-      );
-      const producedQualities = new Set(
-        entry.branches.flatMap((branch) =>
-          branch.cases.flatMap((row) =>
-            row.output.quality === null ? [] : [row.output.quality],
-          ),
-        ),
-      );
-      const selected = production.length
-        ? production
-        : entry.variants.filter(
-            (variant) =>
-              variant.sourceKind === "reference" &&
-              (!producedQualities.size ||
-                producedQualities.has(variant.quality)) &&
-              artisanWhenMatches(variant.when, conditions),
-          );
-      const prices = selected.flatMap((variant) => {
-        const price = selectArtisanPrice(variant, conditions);
-        return price === null ? [] : [price];
-      });
-      return {
-        ...entry,
-        priceRange: prices.length
-          ? [Math.min(...prices), Math.max(...prices)]
-          : null,
-        available: activeCases.size > 0,
-      };
-    });
-  rows.sort((left, right) => {
-    const leftPrice = left.priceRange?.[1] ?? null;
-    const rightPrice = right.priceRange?.[1] ?? null;
-    return (
-      Number(leftPrice === null) - Number(rightPrice === null) ||
-      (rightPrice ?? 0) - (leftPrice ?? 0) ||
-      left.name.localeCompare(right.name, "zh-CN") ||
-      left.id.localeCompare(right.id)
-    );
-  });
-  const pins = new Set(pinnedIds);
-  return {
-    pinned: rows.filter((entry) => pins.has(entry.id)),
-    others: rows.filter((entry) => !pins.has(entry.id)),
-    total: rows.length,
-  };
 }

@@ -1,7 +1,6 @@
 import {
   defaultsHoneyQuery,
   normalizeHoneyQuery,
-  honeyEntries,
   isHoneyIdentity,
   type HoneyQuery,
 } from "../../../core/domains/artisan/honey";
@@ -44,15 +43,16 @@ import { normalizePlantingSettings } from "../../../core/domains/crops/catalogue
 import type {
   ArtisanEvents,
   ArtisanQuery,
-  MobileArtisanData,
 } from "../../../core/domains/artisan/contracts";
 import {
-  artisanDevices,
   defaultsArtisanQuery,
   normalizeArtisanQuery,
 } from "../../../core/domains/artisan/catalogue";
+import {
+  artisanListIds,
+  type ArtisanListData,
+} from "../../../core/domains/artisan/list-data";
 import { normalizeArtisanEvents } from "../../../core/domains/artisan/conditions";
-import { selectArtisanProfile } from "../../../core/domains/artisan/content";
 import { selectAnimalProfile } from "../../../core/domains/animals/content";
 import { selectDeviceProfile } from "../../../core/domains/devices/content";
 import { selectEquipmentProfile } from "../../../core/domains/equipment/content";
@@ -188,19 +188,20 @@ export function availablePreferences(
   cropData: MobileCropData | null = null,
   forageData: MobileForageData | null = null,
   equipmentData: MobileEquipmentData | null = null,
-  artisanData: MobileArtisanData | null = null,
+  artisanListData: ArtisanListData<"artisan"> | null = null,
   plantsData: MobilePlantsData | null = null,
   devicesData: MobileDeviceData | null = null,
   animalsData: MobileAnimalData | null = null,
   cookingPinIds: ReadonlySet<string> | null = null,
   monsterPinIds: ReadonlySet<string> | null = null,
+  honeyListData: ArtisanListData<"honey"> | null = null,
 ): Preferences {
   const otherDomainsReady =
     data &&
     cropData &&
     forageData &&
     equipmentData &&
-    artisanData &&
+    artisanListData &&
     plantsData &&
     animalsData &&
     cookingPinIds;
@@ -236,10 +237,8 @@ export function availablePreferences(
         validIds.add(item.id);
       }
     }
-    for (const profile of Object.values(artisanData.profiles)) {
-      for (const item of profile.items) {
-        validIds.add(item.id);
-      }
+    for (const id of artisanListIds(artisanListData)) {
+      validIds.add(id);
     }
     for (const profile of Object.values(plantsData.profiles)) {
       for (const item of profile.items) {
@@ -273,16 +272,14 @@ export function availablePreferences(
       : [],
   );
   const validHoneyIds = new Set(
-    artisanData && preferences.pinnedIds.some(isHoneyIdentity)
-      ? Object.values(artisanData.profiles).flatMap((profile) =>
-          honeyEntries(profile).map((entry) => entry.id),
-        )
+    honeyListData && preferences.pinnedIds.some(isHoneyIdentity)
+      ? artisanListIds(honeyListData)
       : [],
   );
   // 领域尚未加载时，不能据此判定原生实体标识失效。
   const pinnedIds = preferences.pinnedIds.filter((id) =>
     isHoneyIdentity(id)
-      ? !artisanData || validHoneyIds.has(id)
+      ? !honeyListData || validHoneyIds.has(id)
       : isAnimalIdentity(id)
         ? !animalsData || validAnimalIds.has(id)
         : isDeviceIdentity(id)
@@ -304,10 +301,11 @@ export function availableListQueries(
   cropData: MobileCropData | null = null,
   forageData: MobileForageData | null = null,
   equipmentData: MobileEquipmentData | null = null,
-  artisanData: MobileArtisanData | null = null,
+  artisanListData: ArtisanListData<"artisan"> | null = null,
   plantsData: MobilePlantsData | null = null,
   devicesData: MobileDeviceData | null = null,
   animalsData: MobileAnimalData | null = null,
+  honeyListData: ArtisanListData<"honey"> | null = null,
 ): ListQueries {
   type Packs = { readonly contentPacks: readonly { readonly id: string }[] };
   const source = (
@@ -342,10 +340,6 @@ export function availableListQueries(
   const equipmentQuery = normalizeEquipmentQuery(queries.equipmentQuery);
   const trinketQuery = normalizeTrinketQuery(queries.trinketQuery);
   const artisanQuery = normalizeArtisanQuery(queries.artisanQuery);
-  const artisan =
-    artisanQuery.deviceId !== "all" && artisanData
-      ? selectArtisanProfile(artisanData, selectedMods)
-      : null;
   const honeyQuery = normalizeHoneyQuery(queries.honeyQuery);
   const deviceQuery = normalizeDeviceQuery(queries.deviceQuery);
   const animalQuery = normalizeAnimalQuery(queries.animalQuery);
@@ -412,18 +406,11 @@ export function availableListQueries(
     },
     artisanQuery: {
       ...artisanQuery,
-      contentPack: source(artisanQuery.contentPack, artisanData),
-      deviceId:
-        artisan &&
-        !artisanDevices(artisan).some(
-          (device) => device.id === artisanQuery.deviceId,
-        )
-          ? "all"
-          : artisanQuery.deviceId,
+      contentPack: source(artisanQuery.contentPack, artisanListData),
     },
     honeyQuery: {
       ...honeyQuery,
-      contentPack: source(honeyQuery.contentPack, artisanData),
+      contentPack: source(honeyQuery.contentPack, honeyListData),
     },
     deviceQuery: {
       ...deviceQuery,

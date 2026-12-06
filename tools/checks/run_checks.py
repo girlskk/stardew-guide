@@ -3242,6 +3242,8 @@ def verify_mobile_inputs():
     catalogue_fields = {"provenance": dict, "contentPacks": list, "items": list}
     special_fields = {
         "crops": {**profile_fields, "cropAlternatives": list},
+        "artisan-index": {**profile_fields, "kind": str},
+        "honey-index": {**profile_fields, "kind": str},
         "planting-planning": {**profile_fields, "annualAlternatives": list},
         "monsters": {**catalogue_fields, "commonDropIndex": list},
         "monster-rewards": {**catalogue_fields, "groups": list, "locations": list},
@@ -3262,6 +3264,10 @@ def verify_mobile_inputs():
                 not isinstance(profile, dict) for profile in profiles.values()
             ):
                 raise ValueError(f"{error}: expected vanilla and modded profiles")
+        if name in ("artisan-index", "honey-index") and document[
+            "kind"
+        ] != name.removesuffix("-index"):
+            raise ValueError(f"{error}: expected the registered list kind")
 
     for name, file in packed_files.items():
         document = json.loads(file.read_text("utf8"))

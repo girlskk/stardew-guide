@@ -1,6 +1,6 @@
-import type { ArtisanBranch } from "../../../../core/domains/artisan/contracts";
+import type { ArtisanListMethod } from "../../../../core/domains/artisan/list-data";
 
-interface Method {
+interface SummaryGroup {
   readonly machine: string;
   readonly role: "aging" | "drop-in" | "nearby-flower" | "none";
   readonly inputs: Map<string, Set<string | null>>;
@@ -18,52 +18,47 @@ function alternatives(labels: readonly string[], more = "等"): string {
 
 /** 每套经核实的原料都与可使用它的具体设备对应。 */
 export function artisanProductionSummary(
-  branches: readonly ArtisanBranch[],
+  methods: readonly ArtisanListMethod[],
   names: ReadonlyMap<string, string>,
 ): string {
-  const methods = new Map<string, Method>();
+  const groups = new Map<string, SummaryGroup>();
   const machines = new Map<string, string>();
   const nameOf = (id: string) => names.get(id) ?? "名称未收录的原料";
-  for (const branch of branches) {
-    machines.set(branch.machineId, branch.machineName);
-    if (branch.inputRole === "unknown") {
+  for (const method of methods) {
+    const { machineId, machineName, inputRole, inputId, inputPreserve } =
+      method;
+    machines.set(machineId, machineName);
+    if (
+      inputRole === "unknown" ||
+      method.status === "unresolved" ||
+      (inputRole === "drop-in" && inputId === null)
+    ) {
       continue;
     }
-    for (const row of branch.cases) {
-      if (row.status === "unresolved") {
-        continue;
-      }
-      const { itemId, preserve } = row.input;
-      if (branch.inputRole === "drop-in" && itemId === null) {
-        continue;
-      }
-      const role = row.time.agingDays === null ? branch.inputRole : "aging";
-      const extras = row.extraInputs.map((slot) =>
-        [...new Set(slot.itemIds)].sort(),
-      );
-      const key = JSON.stringify([branch.machineId, role, extras]);
-      const method = methods.get(key) ?? {
-        machine: branch.machineName,
-        role,
-        inputs: new Map<string, Set<string | null>>(),
-        extras,
-      };
-      if (itemId !== null) {
-        const flavors = method.inputs.get(itemId) ?? new Set<string | null>();
-        flavors.add(preserve);
-        method.inputs.set(itemId, flavors);
-      }
-      methods.set(key, method);
+    const role = method.aging ? "aging" : inputRole;
+    const extras = method.extras.map((slot) => [...new Set(slot)].sort());
+    const key = JSON.stringify([machineId, role, extras]);
+    const group = groups.get(key) ?? {
+      machine: machineName,
+      role,
+      inputs: new Map<string, Set<string | null>>(),
+      extras,
+    };
+    if (inputId !== null) {
+      const flavors = group.inputs.get(inputId) ?? new Set<string | null>();
+      flavors.add(inputPreserve);
+      group.inputs.set(inputId, flavors);
     }
+    groups.set(key, group);
   }
 
-  if (!methods.size) {
+  if (!groups.size) {
     return machines.size
       ? `已收录${[...machines.values()].join("、")}，具体原料尚待核实。`
       : "尚未收录加工原料和获取方式。";
   }
 
-  const descriptions = [...methods.values()].map((method) => {
+  const descriptions = [...groups.values()].map((method) => {
     const inputs = Array.from(method.inputs, ([id, flavors]) => {
       const namedFlavors = [...flavors].filter((preserve) => preserve !== null);
       return flavors.has(null)

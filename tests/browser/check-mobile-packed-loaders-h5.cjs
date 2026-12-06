@@ -24,8 +24,13 @@ const plans = "data-planning-row";
 const rewardId = "(Monster)Mummy";
 const routes = [
   ["catalogue", "/pages/fish-list/index", "鱼类图鉴", "data-fish-id"],
-  ["artisan", "/artisan/pages/honey-list/index", "花蜜图鉴", "data-honey-id"],
-  ["artisan", "/artisan/pages/list/index", "工匠物品图鉴", "data-artisan-id"],
+  ["honey-index", "/honey/pages/list/index", "花蜜图鉴", "data-honey-id"],
+  [
+    "artisan-index",
+    "/artisan/pages/list/index",
+    "工匠物品图鉴",
+    "data-artisan-id",
+  ],
   ["cooking", "/cooking/pages/list/index", "料理图鉴", "data-cooking-id"],
   ["monsters", "/monsters/pages/list/index", "怪物图鉴", "data-monster-id"],
   [

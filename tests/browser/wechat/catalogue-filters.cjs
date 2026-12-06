@@ -9,7 +9,7 @@ const entries = [
   ["种子", "/crop/pages/seeds/index", "seeds"],
   ["作物", "/crop/pages/crops/index", "crops"],
   ["花", "/plants/pages/list/index?kind=flower", "flower"],
-  ["花蜜", "/artisan/pages/honey-list/index", "honey"],
+  ["花蜜", "/honey/pages/list/index", "honey"],
   ["树", "/plants/pages/list/index?kind=tree", "tree"],
   ["灌木", "/plants/pages/list/index?kind=bush", "bush"],
   ["鱼类", "/pages/fish-list/index", "fish"],

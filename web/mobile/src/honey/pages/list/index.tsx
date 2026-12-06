@@ -4,20 +4,22 @@ import {
   catalogueSourcePacks,
 } from "../../../features/catalogue/source-panel";
 import { PlanningConditionRow } from "../../../features/planning/condition-panel";
+import { hasSourceFilter } from "../../../features/planning/filter-group";
 import { useListSession } from "../../../platform/list-session";
-import { defaultsHoneyQuery } from "../../../../../core/domains/artisan/honey";
+import {
+  defaultsHoneyQuery,
+  type HoneyQuery,
+} from "../../../../../core/domains/artisan/honey";
 import { Button, Input, Text, View } from "@tarojs/components";
 
 import { useCallback, useMemo, useState } from "react";
 import {
-  honeyEntries,
-  queryHoney,
-  type HoneyListEntry,
-  type HoneyQuery,
-} from "../../../../../core/domains/artisan/honey";
-import { loadArtisanData } from "../../data";
+  honeyListEntries,
+  queryHoneyList,
+  type HoneyIndexResult,
+} from "../../../../../core/domains/artisan/list-data";
+import { loadHoneyIndex } from "../../index-data";
 import { useMobile } from "../../../platform/state";
-import { referenceName } from "../../../features/artisan/presentation";
 import { CatalogueCard, CataloguePrice } from "../../../ui/catalogue-card";
 import {
   Choice,
@@ -44,11 +46,11 @@ const seasons: readonly { value: HoneyQuery["season"]; label: string }[] = [
 
 export default function HoneyListPage() {
   const {
-    artisanProfile,
-    artisanLoading,
-    artisanError,
-    ensureArtisan,
-    retryArtisan,
+    honeyListProfile,
+    honeyListLoading,
+    honeyListError,
+    ensureHoneyList,
+    retryHoneyList,
     preferences,
     queries,
     updateHoneyQuery,
@@ -62,7 +64,7 @@ export default function HoneyListPage() {
     setLimit(pageSize);
   }
   useListSession(() => {
-    ensureArtisan(loadArtisanData);
+    ensureHoneyList(loadHoneyIndex);
     updateQuery({ ...defaultsHoneyQuery });
   });
   const conditions = useMemo(
@@ -81,61 +83,47 @@ export default function HoneyListPage() {
   );
   const results = useMemo(
     () =>
-      artisanProfile
-        ? queryHoney(
-            artisanProfile,
+      honeyListProfile
+        ? queryHoneyList(
+            honeyListProfile,
             queries.honeyQuery,
             conditions,
             preferences.pinnedIds,
           )
         : null,
-    [artisanProfile, queries.honeyQuery, conditions, preferences.pinnedIds],
+    [honeyListProfile, queries.honeyQuery, conditions, preferences.pinnedIds],
   );
   const honeySources = useMemo(
     () =>
-      artisanProfile
+      honeyListProfile
         ? catalogueSourcePacks(
-            artisanProfile.contentPacks,
-            honeyEntries(artisanProfile),
+            honeyListProfile.contentPacks,
+            honeyListEntries(honeyListProfile),
           )
         : [],
-    [artisanProfile],
+    [honeyListProfile],
   );
-  const references = useMemo(
-    () => new Map(artisanProfile?.references.map((row) => [row.id, row]) ?? []),
-    [artisanProfile],
-  );
-  const items = useMemo(
-    () => new Map(artisanProfile?.items.map((row) => [row.id, row]) ?? []),
-    [artisanProfile],
-  );
-  const card = (entry: HoneyListEntry, pinned: boolean) => {
-    const machines = [
-      ...new Set(entry.branches.map((branch) => branch.machineName)),
-    ];
-    const nearby = entry.branches.some(
-      (branch) => branch.inputRole === "nearby-flower",
-    );
-    const inputs = [
-      ...new Set(
-        entry.branches.flatMap((branch) =>
-          branch.cases.flatMap((row) =>
-            row.input.itemId === null ? [] : [row.input.itemId],
-          ),
-        ),
+  const names = useMemo(
+    () =>
+      new Map(
+        [
+          ...(honeyListProfile?.items ?? []),
+          ...(honeyListProfile?.references ?? []),
+        ].map(({ id, name }) => [id, name]),
       ),
-    ];
+    [honeyListProfile],
+  );
+  const nameOf = (id: string) => names.get(id) ?? "名称未收录";
+  const card = (entry: HoneyIndexResult, pinned: boolean) => {
+    const { machineNames, nearby, inputIds } = entry;
     const source = nearby
       ? entry.preserve === null
         ? "无附近蜜源"
-        : "蜜源：" + referenceName(entry.preserve, references, items)
-      : inputs.length
+        : "蜜源：" + nameOf(entry.preserve)
+      : inputIds.length
         ? "原料：" +
-          inputs
-            .slice(0, 2)
-            .map((id) => referenceName(id, references, items))
-            .join("、") +
-          (inputs.length > 2 ? "等" : "")
+          inputIds.slice(0, 2).map(nameOf).join("、") +
+          (inputIds.length > 2 ? "等" : "")
         : "生产来源尚未核实";
     return (
       <CatalogueCard
@@ -146,6 +134,7 @@ export default function HoneyListPage() {
         english={entry.en}
         nativeId={entry.item.id}
         icon={entry.item.icon}
+        artisanPackage="honey"
         packId={entry.contentPack}
         detailLabel={`查看${entry.name}花蜜详情`}
         onOpen={() => openDetail("honey", entry.id)}
@@ -159,7 +148,7 @@ export default function HoneyListPage() {
         }
         footer={
           <Text className={cardStyles.oneLine}>
-            {machines.join("、") || "设备尚未核实"} · {source}
+            {machineNames.join("、") || "设备尚未核实"} · {source}
             {entry.available ? "" : " · 需满足生产条件"}
           </Text>
         }
@@ -197,7 +186,7 @@ export default function HoneyListPage() {
           options={seasons}
           onChange={(season) => updateQuery({ season })}
         />
-        {artisanProfile && (
+        {hasSourceFilter(honeySources.map(({ id }) => id)) && (
           <CatalogueSourcePanel
             id="catalogue-condition-honey"
             packs={honeySources}
@@ -208,19 +197,19 @@ export default function HoneyListPage() {
       </PlanningConditionRow>
       <CatalogueResultToolbar count={results?.total ?? 0} />
       {storageError && <Notice>{storageError}</Notice>}
-      {!artisanProfile && !artisanError && (
+      {!honeyListProfile && !honeyListError && (
         <EmptyState
           title="正在准备花蜜图鉴"
           description={
-            artisanLoading ? "读取蜂蜜、蜜源与生产资料…" : "准备读取花蜜资料…"
+            honeyListLoading ? "正在读取花蜜摘要…" : "正在准备读取资料…"
           }
         />
       )}
-      {artisanError && (
+      {honeyListError && (
         <EmptyState
           title="花蜜资料加载失败"
-          description={artisanError}
-          retry={retryArtisan}
+          description={honeyListError}
+          retry={retryHoneyList}
         />
       )}
       {results && (

@@ -1,4 +1,7 @@
-export function assetUrl(path: string | null): string | null {
+export function assetUrl(
+  path: string | null,
+  artisanPackage?: "artisandetail" | "honey",
+): string | null {
   if (!path) {
     return null;
   }
@@ -9,7 +12,7 @@ export function assetUrl(path: string | null): string | null {
       : path.startsWith("equipment/")
         ? "/equipment"
         : path.startsWith("artisan/")
-          ? "/artisan"
+          ? `/${artisanPackage ?? "artisan"}`
           : path.startsWith("plants/")
             ? "/plants"
             : path.startsWith("devices/")

@@ -861,7 +861,7 @@ async function main() {
       assert.equal(await fishEntries(page).count(), 0);
       const homeUrl = page.url();
       await page.getByLabel("打开花蜜图鉴", { exact: true }).click();
-      await page.waitForURL("**/#/artisan/pages/honey-list/index");
+      await page.waitForURL("**/#/honey/pages/list/index");
       await page.getByLabel("搜索花蜜", { exact: true }).waitFor();
       await back(page);
       assert.equal(page.url(), homeUrl);

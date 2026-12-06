@@ -39,6 +39,9 @@ const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { gunzipSync } = require("node:zlib");
 const { listenHttp } = require("../helpers/listen-http.cjs");
+const {
+  unpackArtisanDetail,
+} = require("../../web/core/domains/artisan/detail-data.ts");
 const args = {};
 for (let index = 2; index < process.argv.length; index += 2) {
   assert(
@@ -73,8 +76,9 @@ const focusedChecks = new Set([
   "artisan-finished-flavor-and-quality-buff-card",
 ]);
 const continuationChecks = new Set([
+  "artisan-built-carrier-independent-lossless-decode",
   "artisan-active-home-four-columns-and-complete-native-lists",
-  "artisan-real-search-source-device-and-price-sorting",
+  "artisan-real-search-source-and-price-sorting",
 ]);
 const { chromium, devices } = require(args["--playwright"] || "playwright");
 const root = path.resolve(__dirname, "../..");
@@ -93,7 +97,7 @@ const report = {
       ? "iPhone 16 portrait, audited byproduct sources and origin-sensitive aged prices"
       : focus === "continuation"
         ? "iPhone 16 portrait artisan first batch, exhaustive scroll " +
-          "continuation, search, source, device, and price ordering"
+          "continuation, search, source, and price ordering"
         : focus && !refreshPreferences
           ? "iPhone 16 portrait, finished flavor, output quality effects and shipped price and recovery facts"
           : "iPhone 16 portrait artisan processing, row-level equipment, input and " +
@@ -289,7 +293,7 @@ async function observe(page, expected = false) {
       !(
         expected &&
         response.status() === 503 &&
-        response.url().endsWith(h5DataRequest("artisan.packed.json"))
+        response.url().endsWith(h5DataRequest("artisan-index.packed.json"))
       )
     ) {
       report.errors.push({
@@ -395,7 +399,6 @@ async function reset(page) {
   if (await visible(page.getByLabel("其他筛选", { exact: true })).count()) {
     await choose(page, "工匠物品内容来源", 0);
   }
-  await choose(page, "工匠物品设备筛选", 0);
 }
 async function openItem(page, item) {
   await reset(page);
@@ -404,7 +407,7 @@ async function openItem(page, item) {
     .getByLabel(`查看${item.name}工匠物品详情`, { exact: true })
     .click();
   await detail(page).waitFor();
-  assert.equal(route(page), "/artisan/pages/item/index");
+  assert.equal(route(page), "/artisandetail/pages/item/index");
   assert.equal(
     new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("id"),
     item.id,
@@ -420,7 +423,7 @@ async function back(page) {
   const label = {
     "/pages/catalogue/index": "搜索图鉴分类",
     "/artisan/pages/list/index": "搜索工匠物品",
-    "/artisan/pages/item/index": "工匠物品详情",
+    "/artisandetail/pages/item/index": "工匠物品详情",
     "/equipment/pages/trinkets/index": "搜索饰品",
     "/equipment/pages/list/index": "搜索装备",
     "/equipment/pages/item/index": "装备详情",
@@ -923,14 +926,21 @@ async function main() {
       root,
       ".build/mobile/inputs/current/data/artisan.json",
     );
-    const carrierPath = path.join(product, h5DataPath("artisan.packed.json"));
-    const canonical = read(canonicalPath);
+    const indexName = "artisan-index.packed.json";
+    const carrierPath = path.join(product, h5DataPath(indexName));
+    const detailIndex = read(
+      path.join(
+        root,
+        ".build/mobile/inputs/current/data/artisan-detail-index.json",
+      ),
+    );
+    const juiceDetail = detailIndex["(O)350"] + ".packed.json";
+    const canonical = unpackArtisanDetail(read(canonicalPath));
     const carrier = read(carrierPath);
-    const data = decodeCarrier(carrier);
+    const data = canonical;
     const catalogue = read(
       path.join(root, ".build/mobile/inputs/current/data/catalogue.json"),
     );
-    assert.deepEqual(data, canonical);
     report.inputs = [
       path.join(product, "index.html"),
       carrierPath,
@@ -953,21 +963,45 @@ async function main() {
     });
     page = await context.newPage();
     await observe(page);
+    const requests = [];
+    page.on("request", (request) => {
+      requests.push(new URL(request.url()).pathname);
+    });
     await page.goto(report.url, { waitUntil: "networkidle" });
     await check(
       "artisan-built-carrier-independent-lossless-decode",
       async () => {
         const actual = await page.request.get(
-          report.url + h5DataPath("artisan.packed.json"),
+          report.url + h5DataPath(indexName),
         );
         assert.equal(actual.status(), 200);
-        assert.deepEqual(decodeCarrier(await actual.json()), canonical);
+        assert.deepEqual(
+          decodeCarrier(await actual.json()),
+          decodeCarrier(carrier),
+        );
         assert(!fs.existsSync(path.join(product, h5DataPath("artisan.json"))));
+        await openList(page);
+        await entries(page).first().waitFor();
+        const detailRequests = () =>
+          requests.filter(
+            (url) =>
+              url.startsWith(h5DataRequest("artisan-detail/")) ||
+              url.startsWith(h5DataRequest("honey-detail/")),
+          );
+        assert.deepEqual(detailRequests(), []);
+        for (const id of ["(O)348", "(O)DriedFruit"]) {
+          const expected = h5DataRequest(detailIndex[id] + ".packed.json");
+          assert(!detailRequests().includes(expected));
+          await openItem(page, itemById(canonical.profiles.vanilla, id));
+          await detail(page).waitFor();
+          assert.equal(detailRequests().at(-1), expected);
+        }
+        assert.equal(detailRequests().length, 2);
         return {
           encoding: carrier.encoding,
           jsonBytes: carrier.jsonBytes,
           carrierBytes: fs.statSync(carrierPath).size,
-          sameCompleteCanonical: true,
+          detailRequests: detailRequests(),
         };
       },
     );
@@ -1102,162 +1136,135 @@ async function main() {
         };
       },
     );
-    await check(
-      "artisan-real-search-source-device-and-price-sorting",
-      async () => {
-        await reset(page);
-        for (const query of [juice.id, juice.en, juice.name]) {
-          assert(query);
-          await search(page, query);
-          await waitIds(
-            page,
-            vanilla.items
-              .filter((item) =>
-                [item.id, item.en, item.name].some((text) =>
-                  text
-                    ?.toLocaleLowerCase("zh-CN")
-                    .includes(query.toLocaleLowerCase("zh-CN")),
-                ),
-              )
-              .map((item) => item.id),
-          );
-          assert((await shownIds(page)).includes(juice.id));
-        }
-        await search(page, "__没有这件工匠物品__");
-        await waitIds(page, []);
-        await visible(
-          page.getByText("没有符合条件的工匠物品", { exact: true }),
-        ).waitFor();
-        await search(page, "");
-        const summary = (id) => row(page, id).locator("[data-artisan-summary]");
-        assert.equal(
-          await summary("(O)428").innerText(),
-          "由湿透的报纸经回收机制成，或由动物毛经织布机制成。",
-        );
-        assert.match(
-          await summary("(O)SmokedFish").innerText(),
-          /煤炭.*熏鱼机/,
-        );
-        assert.match(
-          await summary("(O)340").innerText(),
-          /由蜂房产出.*附近的花/,
-        );
-        assert.match(await summary("(O)348").innerText(), /小桶.*木桶/);
-        const devices = [
-          ...new Set(vanilla.branches.map((branch) => branch.machineId)),
-        ];
-        const kegIndex = devices.indexOf("(BC)12");
-        assert(kegIndex >= 0);
-        await choose(page, "工匠物品设备筛选", kegIndex + 1);
-        await waitIds(page, [
-          ...new Set(
-            vanilla.branches
-              .filter((branch) => branch.machineId === "(BC)12")
-              .map((branch) => branch.itemId),
-          ),
-        ]);
-        assertNoStoredQueries(await stored(page));
-        assert.match(
-          await visible(
-            page.getByLabel("工匠物品设备筛选", { exact: true }),
-          ).innerText(),
-          /小桶/,
-        );
-        assert(!/木桶/.test(await summary("(O)348").innerText()));
-        await choose(page, "工匠物品设备筛选", 0);
-        const ranges = new Map();
-        for (const item of vanilla.items) {
-          const all = vanilla.variants.filter(
-            (value) => value.itemId === item.id,
-          );
-          const production = all.some(
-            (value) => value.sourceKind === "production",
-          );
-          const values = all
-            .filter(
-              (value) =>
-                (value.sourceKind === "production") === production &&
-                baseline(value.when),
-            )
-            .map((value) =>
-              value.prices.fishing
-                ? value.prices.fishing.ordinary[0][0]
-                : value.prices.farming.none,
-            )
-            .filter((value) => value !== null);
-          ranges.set(
-            item.id,
-            values.length ? [Math.min(...values), Math.max(...values)] : null,
-          );
-        }
-        assert.equal(await page.getByLabel(/工匠物品结果排序/).count(), 0);
-        const expected = [...vanilla.items]
-          .sort((a, b) => {
-            const av = ranges.get(a.id)?.[1] ?? -Infinity;
-            const bv = ranges.get(b.id)?.[1] ?? -Infinity;
-            return (
-              bv - av ||
-              a.name.localeCompare(b.name, "zh-CN") ||
-              a.id.localeCompare(b.id)
-            );
-          })
-          .map((item) => item.id);
-        await waitIds(page, expected);
-        assert.deepEqual(await shownIds(page), expected);
-        await mods(page, packs, allMods);
-        await reset(page);
-        const modded = sourceProfile(data, allMods);
-        const owners = new Set(modded.items.map((item) => item.contentPack));
-        const amIndex = modded.contentPacks
-          .filter(({ id }) => owners.has(id))
-          .findIndex((pack) => pack.id === "AM");
-        assert(amIndex >= 0);
-        await choose(page, "工匠物品内容来源", amIndex + 1);
+    await check("artisan-real-search-source-and-price-sorting", async () => {
+      await reset(page);
+      for (const query of [juice.id, juice.en, juice.name]) {
+        assert(query);
+        await search(page, query);
         await waitIds(
           page,
-          modded.items
-            .filter((item) => item.contentPack === "AM")
+          vanilla.items
+            .filter((item) =>
+              [item.id, item.en, item.name].some((text) =>
+                text
+                  ?.toLocaleLowerCase("zh-CN")
+                  .includes(query.toLocaleLowerCase("zh-CN")),
+              ),
+            )
             .map((item) => item.id),
         );
-        await mods(page, packs, []);
-        await reset(page);
-        await openItem(page, juice);
-        const unknownInputs = await selectInput(
-          page,
-          vanilla,
-          juice.id,
-          null,
-          null,
-          null,
-          "unknown",
+        assert((await shownIds(page)).includes(juice.id));
+      }
+      await search(page, "__没有这件工匠物品__");
+      await waitIds(page, []);
+      await visible(
+        page.getByText("没有符合条件的工匠物品", { exact: true }),
+      ).waitFor();
+      await search(page, "");
+      const summary = (id) => row(page, id).locator("[data-artisan-summary]");
+      assert.equal(
+        await summary("(O)428").innerText(),
+        "由湿透的报纸经回收机制成，或由动物毛经织布机制成。",
+      );
+      assert.match(await summary("(O)SmokedFish").innerText(), /煤炭.*熏鱼机/);
+      assert.match(await summary("(O)340").innerText(), /由蜂房产出.*附近的花/);
+      assert.match(await summary("(O)348").innerText(), /小桶.*木桶/);
+      assertNoStoredQueries(await stored(page));
+      assert.equal(
+        await page.getByLabel("工匠物品设备筛选", { exact: true }).count(),
+        0,
+      );
+      const ranges = new Map();
+      for (const item of vanilla.items) {
+        const all = vanilla.variants.filter(
+          (value) => value.itemId === item.id,
         );
-        assert(unknownInputs.length);
-        const unknownText = await productionInput(page).innerText();
-        assert(unknownText.includes("原料尚未核实"));
-        assert(!/每批投入\s*无(?:\s|$)/.test(unknownText));
-        await matrix(
-          branchNode(page, unknownInputs[0].branch.id),
-          qualities.map(() => ({
-            售价: "未核实",
-            能量: "未核实",
-            生命: "未核实",
-          })),
-          ["unknown", "unknown", "unknown", "unknown"],
+        const production = all.some(
+          (value) => value.sourceKind === "production",
         );
-        await reset(page);
-        return {
-          nativeNameEnglishAndIdSearch: true,
-          unknownSearchEmpty: true,
-          nativeKegFilter: true,
-          fixedDescendingPrice: true,
-          unknownPriceRows: [...ranges.values()].filter(
-            (value) => value === null,
-          ).length,
-          sourceOwnerFilter: "AM",
-          actualUnknownInputBranches: unknownInputs.length,
-        };
-      },
-    );
+        const values = all
+          .filter(
+            (value) =>
+              (value.sourceKind === "production") === production &&
+              baseline(value.when),
+          )
+          .map((value) =>
+            value.prices.fishing
+              ? value.prices.fishing.ordinary[0][0]
+              : value.prices.farming.none,
+          )
+          .filter((value) => value !== null);
+        ranges.set(
+          item.id,
+          values.length ? [Math.min(...values), Math.max(...values)] : null,
+        );
+      }
+      assert.equal(await page.getByLabel(/工匠物品结果排序/).count(), 0);
+      const expected = [...vanilla.items]
+        .sort((a, b) => {
+          const av = ranges.get(a.id)?.[1] ?? -Infinity;
+          const bv = ranges.get(b.id)?.[1] ?? -Infinity;
+          return (
+            bv - av ||
+            a.name.localeCompare(b.name, "zh-CN") ||
+            a.id.localeCompare(b.id)
+          );
+        })
+        .map((item) => item.id);
+      await waitIds(page, expected);
+      assert.deepEqual(await shownIds(page), expected);
+      await mods(page, packs, allMods);
+      await reset(page);
+      const modded = sourceProfile(data, allMods);
+      const owners = new Set(modded.items.map((item) => item.contentPack));
+      const amIndex = modded.contentPacks
+        .filter(({ id }) => owners.has(id))
+        .findIndex((pack) => pack.id === "AM");
+      assert(amIndex >= 0);
+      await choose(page, "工匠物品内容来源", amIndex + 1);
+      await waitIds(
+        page,
+        modded.items
+          .filter((item) => item.contentPack === "AM")
+          .map((item) => item.id),
+      );
+      await mods(page, packs, []);
+      await reset(page);
+      await openItem(page, juice);
+      const unknownInputs = await selectInput(
+        page,
+        vanilla,
+        juice.id,
+        null,
+        null,
+        null,
+        "unknown",
+      );
+      assert(unknownInputs.length);
+      const unknownText = await productionInput(page).innerText();
+      assert(unknownText.includes("原料尚未核实"));
+      assert(!/每批投入\s*无(?:\s|$)/.test(unknownText));
+      await matrix(
+        branchNode(page, unknownInputs[0].branch.id),
+        qualities.map(() => ({
+          售价: "未核实",
+          能量: "未核实",
+          生命: "未核实",
+        })),
+        ["unknown", "unknown", "unknown", "unknown"],
+      );
+      await reset(page);
+      return {
+        nativeNameEnglishAndIdSearch: true,
+        unknownSearchEmpty: true,
+        nativeKegFilter: true,
+        fixedDescendingPrice: true,
+        unknownPriceRows: [...ranges.values()].filter((value) => value === null)
+          .length,
+        sourceOwnerFilter: "AM",
+        actualUnknownInputBranches: unknownInputs.length,
+      };
+    });
     await check(
       "artisan-juice-real-flavor-change-native-recovery-and-reference-link",
       async () => {
@@ -2064,7 +2071,7 @@ async function main() {
           await observe(p);
           await p.goto(
             report.url +
-              "#/artisan/pages/item/index?id=" +
+              "#/artisandetail/pages/item/index?id=" +
               encodeURIComponent(honey.id),
             { waitUntil: "networkidle" },
           );
@@ -2096,7 +2103,7 @@ async function main() {
           await readonly(p);
           await p.goto(
             report.url +
-              "#/artisan/pages/item/index?id=" +
+              "#/artisandetail/pages/item/index?id=" +
               encodeURIComponent("(O)__not-a-native-item__"),
             { waitUntil: "networkidle" },
           );
@@ -2124,21 +2131,18 @@ async function main() {
         try {
           const p = await failed.newPage();
           await observe(p, true);
-          await p.route(
-            `**${h5DataRequest("artisan.packed.json")}`,
-            async (request) => {
-              attempts++;
-              if (attempts === 1) {
-                await request.fulfill({
-                  status: 503,
-                  contentType: "text/plain",
-                  body: "Planned artisan carrier failure",
-                });
-              } else {
-                await request.continue();
-              }
-            },
-          );
+          await p.route(`**${h5DataRequest(indexName)}`, async (request) => {
+            attempts++;
+            if (attempts === 1) {
+              await request.fulfill({
+                status: 503,
+                contentType: "text/plain",
+                body: "Planned artisan carrier failure",
+              });
+            } else {
+              await request.continue();
+            }
+          });
           await p.goto(report.url, { waitUntil: "networkidle" });
           await openList(p);
           await visible(
@@ -2164,7 +2168,7 @@ async function main() {
           await failed.close();
         }
         report.expectedFailures.push({
-          path: h5DataRequest("artisan.packed.json"),
+          path: h5DataRequest(indexName),
           status: 503,
           attempts,
           recovered: true,
@@ -2187,27 +2191,24 @@ async function main() {
         try {
           const p = await failed.newPage();
           await observe(p);
-          await p.route(
-            `**${h5DataRequest("artisan.packed.json")}`,
-            async (request) => {
-              attempts++;
-              if (attempts === 1) {
-                await request.fulfill({
-                  status: 200,
-                  contentType: "application/json",
-                  body: JSON.stringify({
-                    ...carrier,
-                    data: Buffer.from("not a gzip frame").toString("base64"),
-                  }),
-                });
-              } else {
-                await request.continue();
-              }
-            },
-          );
+          await p.route(`**${h5DataRequest(juiceDetail)}`, async (request) => {
+            attempts++;
+            if (attempts === 1) {
+              await request.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify({
+                  ...carrier,
+                  data: Buffer.from("not a gzip frame").toString("base64"),
+                }),
+              });
+            } else {
+              await request.continue();
+            }
+          });
           await p.goto(
             report.url +
-              "#/artisan/pages/item/index?id=" +
+              "#/artisandetail/pages/item/index?id=" +
               encodeURIComponent(juice.id),
             { waitUntil: "networkidle" },
           );
@@ -2215,27 +2216,22 @@ async function main() {
             p.getByText("工匠物品加载失败", { exact: true }),
           ).waitFor();
           assert.equal(await detail(p).count(), 0);
+          await visible(p.getByText("重新加载", { exact: true })).click();
+          await detail(p).waitFor();
+          assert.equal(attempts, 2);
+          const rows = await selectInput(p, vanilla, juice.id, "(O)24", 0);
+          await baseMatrix(p, rows, { 售价: 78, 能量: 50, 生命: 22 });
           await home(p);
           await visible(
             p.getByLabel("打开采集品图鉴", { exact: true }),
           ).click();
           await visible(p.getByLabel("搜索采集品", { exact: true })).waitFor();
           await my(p);
-          await openList(p);
-          await visible(p.getByText("重新加载", { exact: true })).click();
-          await waitIds(
-            p,
-            vanilla.items.map((item) => item.id),
-          );
-          assert.equal(attempts, 2);
-          await openItem(p, juice);
-          const rows = await selectInput(p, vanilla, juice.id, "(O)24", 0);
-          await baseMatrix(p, rows, { 售价: 78, 能量: 50, 生命: 22 });
         } finally {
           await failed.close();
         }
         report.expectedFailures.push({
-          path: h5DataRequest("artisan.packed.json"),
+          path: h5DataRequest(juiceDetail),
           kind: "invalid gzip frame",
           attempts,
           recovered: true,

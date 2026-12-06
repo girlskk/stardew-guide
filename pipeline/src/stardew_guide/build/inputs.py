@@ -24,6 +24,7 @@ MOBILE_INPUTS = (
     "pipeline/src/stardew_guide/data/mobile_forage.py",
     "pipeline/src/stardew_guide/data/mobile_equipment.py",
     "pipeline/src/stardew_guide/data/mobile_artisan.py",
+    "pipeline/src/stardew_guide/data/mobile_artisan_codec.py",
     "pipeline/src/stardew_guide/data/mobile_plants.py",
     "pipeline/src/stardew_guide/data/mobile_devices.py",
     "pipeline/src/stardew_guide/data/mobile_animals.py",

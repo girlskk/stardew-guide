@@ -134,13 +134,15 @@ export function ItemIcon({
   large = false,
   fit = "scaleToFill",
   imageSize = "default",
+  artisanPackage,
 }: {
   path: string | null;
   large?: boolean;
   fit?: "scaleToFill" | "aspectFit";
   imageSize?: "default" | "compact";
+  artisanPackage?: "artisandetail" | "honey" | undefined;
 }) {
-  const url = assetUrl(path);
+  const url = assetUrl(path, artisanPackage);
   const heroClass =
     imageSize === "compact" ? styles.compactHeroImage : styles.heroImage;
   return (
@@ -254,8 +256,8 @@ const detailPages = {
   cooking: "/cooking/pages/item",
   monster: "/monsters/pages/item",
   equipment: "/equipment/pages/item",
-  artisan: "/artisan/pages/item",
-  honey: "/artisan/pages/honey",
+  artisan: "/artisandetail/pages/item",
+  honey: "/artisandetail/pages/honey",
   device: "/devices/pages/item",
   animal: "/animals/pages/animal",
   "animal-product": "/animals/pages/product",

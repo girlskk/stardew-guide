@@ -3,6 +3,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { gunzipSync } from "node:zlib";
 import datasets from "../web/mobile/datasets.json";
+import { writeArtisanDelivery } from "./mobile-artisan-data";
 import { parseMobileFishData } from "../web/core/domains/fish/validation";
 import { selectContentProfile } from "../web/core/domains/fish/content";
 import { parseMobileCropData } from "../web/core/domains/crops/validation";
@@ -32,9 +33,11 @@ import {
   defaultsTrinketQuery,
   queryTrinkets,
 } from "../web/core/domains/equipment/trinkets";
+import { unpackArtisanDetail } from "../web/core/domains/artisan/detail-data";
 import { parseMobileArtisanData } from "../web/core/domains/artisan/validation";
 import { selectArtisanProfile } from "../web/core/domains/artisan/content";
 import { honeyEntries } from "../web/core/domains/artisan/honey";
+import { parseArtisanListData } from "../web/core/domains/artisan/list-data";
 import { parseMobilePlantsData } from "../web/core/domains/plants/validation";
 import { selectPlantsProfile } from "../web/core/domains/plants/content";
 import {
@@ -190,7 +193,12 @@ export function buildCatalogueCounts(root: string): CatalogueCountsOutput {
   const cropData = verify("crops", parseMobileCropData);
   const forageData = verify("forage", parseMobileForageData);
   const equipmentData = verify("equipment", parseMobileEquipmentData);
-  const artisanData = verify("artisan", parseMobileArtisanData);
+  const artisanData = parseMobileArtisanData(
+    unpackArtisanDetail(read("artisan.json")),
+  );
+  writeArtisanDelivery(directory, artisanData);
+  verify("artisan-index", (value) => parseArtisanListData(value, "artisan"));
+  verify("honey-index", (value) => parseArtisanListData(value, "honey"));
   const plantsData = verify("plants", parseMobilePlantsData);
   const deviceData = verify("devices", parseMobileDeviceData);
   const animalData = verify("animals", parseMobileAnimalData);

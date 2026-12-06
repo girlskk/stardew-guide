@@ -41,6 +41,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const { randomUUID } = require("node:crypto");
+const {
+  unpackArtisanDetail,
+} = require("../../web/core/domains/artisan/detail-data.ts");
 const options = {};
 for (let i = 2; i < process.argv.length; i += 2) {
   options[process.argv[i]] = process.argv[i + 1];
@@ -68,7 +71,7 @@ if (retained) {
       Date.parse(retained.startedAt),
   );
   assert(
-    fs.statSync(path.join(artifact, h5DataPath("artisan.packed.json")))
+    fs.statSync(path.join(artifact, h5DataPath("honey-index.packed.json")))
       .mtimeMs <= Date.parse(retained.startedAt),
   );
 }
@@ -83,9 +86,9 @@ const id = (item, preserve) => JSON.stringify(["honey", item, preserve]);
 const wild = id("(O)340", null);
 const rose = id("(O)340", "(O)595");
 const peach = id("(O)MadDog.HashtagBearFam_FerskenPeach_Honey", null);
-const list = "#/artisan/pages/honey-list/index";
+const list = "#/honey/pages/list/index";
 const detail = (value) =>
-  "#/artisan/pages/honey/index?id=" + encodeURIComponent(value);
+  "#/artisandetail/pages/honey/index?id=" + encodeURIComponent(value);
 const settings = "#/pages/settings/index";
 const requests = [];
 let failed = false;
@@ -97,7 +100,7 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
-  if (failed && u.pathname === h5DataRequest("artisan.packed.json")) {
+  if (failed && u.pathname === h5DataRequest("honey-index.packed.json")) {
     res.writeHead(503);
     res.end("expected isolated503");
     return;
@@ -124,7 +127,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 const count = () =>
-  requests.filter((x) => x === h5DataRequest("artisan.packed.json")).length;
+  requests.filter((x) => x === h5DataRequest("honey-index.packed.json")).length;
 async function choose(page, name, index) {
   if (name.includes("内容来源")) {
     return selectCatalogueSource(page, index);
@@ -223,15 +226,18 @@ async function main() {
       .first()
       .waitFor();
   };
-  const packs = JSON.parse(
-    fs.readFileSync(
-      path.join(root, ".build/mobile/inputs/current/data/artisan.json"),
-      "utf8",
+  const packs = unpackArtisanDetail(
+    JSON.parse(
+      fs.readFileSync(
+        path.join(root, ".build/mobile/inputs/current/data/artisan.json"),
+        "utf8",
+      ),
     ),
   ).profiles.modded.contentPacks.filter((p) => p.id !== "V");
   try {
     await check("cold-honey-directory-and-native-seven-flavors", async (p) => {
       const before = count();
+      const offset = requests.length;
       await p.goto(base);
       await label(p, "打开花蜜图鉴").waitFor();
       assert.equal(count(), before);
@@ -242,12 +248,34 @@ async function main() {
       assert.equal(await rows(p).locator('[class*="footer"]').count(), 7);
       await entry(p, wild).getByLabel("售价 100 g", { exact: true }).waitFor();
       await entry(p, rose).getByLabel("售价 680 g", { exact: true }).waitFor();
+      const detailRequests = () =>
+        requests
+          .slice(offset)
+          .filter(
+            (request) =>
+              request.startsWith(h5DataRequest("honey-detail/")) ||
+              request.startsWith(h5DataRequest("artisan-detail/")),
+          );
+      assert.deepEqual(detailRequests(), []);
+      assert(
+        !requests
+          .slice(offset)
+          .includes(h5DataRequest("artisan-index.packed.json")),
+      );
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      return { flavors: 7, sharedRequests: 1, cardFooters: 7 };
+      await p.goto(base + detail(rose));
+      await visible(p.getByText("玫瑰仙子蜂蜜", { exact: true }))
+        .first()
+        .waitFor();
+      const key = Buffer.from("(O)340", "utf8").toString("base64url");
+      assert.deepEqual(detailRequests(), [
+        h5DataRequest(`honey-detail/${key}.packed.json`),
+      ]);
+      return { flavors: 7, honeyIndexRequests: 1, honeyDetailRequests: 1 };
     });
     await check(
       "nectar-flower-growth-season-filters-native-flavors",
@@ -433,7 +461,7 @@ async function main() {
         [rose, detail(rose)],
         [
           "(O)306",
-          "#/artisan/pages/item/index?id=" + encodeURIComponent("(O)306"),
+          "#/artisandetail/pages/item/index?id=" + encodeURIComponent("(O)306"),
         ],
         ["889", "#/crop/pages/crop/index?id=889"],
       ];

@@ -14,7 +14,6 @@ export const artisanQualities: readonly ArtisanQuality[] = [0, 1, 2, 4];
 export const defaultsArtisanQuery: ArtisanQuery = Object.freeze({
   search: "",
   contentPack: "all",
-  deviceId: "all",
 });
 export function normalizeArtisanQuery(value: unknown): ArtisanQuery {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -27,23 +26,7 @@ export function normalizeArtisanQuery(value: unknown): ArtisanQuery {
       typeof input.contentPack === "string" && input.contentPack
         ? input.contentPack
         : "all",
-    deviceId:
-      typeof input.deviceId === "string" && input.deviceId
-        ? input.deviceId
-        : "all",
   };
-}
-export function artisanDevices(
-  profile: MobileArtisanProfile,
-): readonly { readonly id: string; readonly name: string }[] {
-  const devices = new Map<string, string>();
-  for (const branch of profile.branches) {
-    devices.set(branch.machineId, branch.machineName);
-  }
-  return [...devices].map(([id, name]) => ({ id, name }));
-}
-export function artisanEntityId(item: Pick<ArtisanItem, "id">): string {
-  return item.id;
 }
 export function effectiveArtisanEvents(
   conditions: ArtisanConditions,
@@ -70,7 +53,7 @@ export function artisanWhenMatches(
 }
 /** 选用 Python 明确提供的单价，售价计算统一由 Python 负责。 */
 export function selectArtisanPrice(
-  variant: ArtisanVariant,
+  variant: Pick<ArtisanVariant, "prices">,
   conditions: ArtisanConditions,
 ): number | null {
   const farming = conditions.professions.farming;
@@ -164,146 +147,6 @@ export function getArtisanDetail(
       }
     : undefined;
 }
-export interface ArtisanListEntry {
-  readonly item: ArtisanItem;
-  readonly priceRange: readonly [number, number] | null;
-  readonly branches: readonly ArtisanBranch[];
-  readonly byproductMachines: readonly string[];
-}
-export function queryArtisan(
-  profile: MobileArtisanProfile,
-  query: ArtisanQuery,
-  conditions: ArtisanConditions,
-  pinnedIds: readonly string[],
-): {
-  readonly pinned: readonly ArtisanListEntry[];
-  readonly others: readonly ArtisanListEntry[];
-  readonly total: number;
-} {
-  const active = effectiveArtisanEvents(conditions);
-  const matches = (when: Readonly<Partial<ArtisanEvents>>) =>
-    (Object.keys(when) as (keyof ArtisanEvents)[]).every(
-      (key) => when[key] === active[key],
-    );
-  const branchesByItem = new Map<string, ArtisanBranch[]>();
-  const selectedCases = new Set<string>();
-  for (const branch of profile.branches) {
-    if (query.deviceId === "all" || branch.machineId === query.deviceId) {
-      const branches = branchesByItem.get(branch.itemId) ?? [];
-      branches.push(branch);
-      branchesByItem.set(branch.itemId, branches);
-      for (const row of branch.cases) {
-        selectedCases.add(row.id);
-      }
-    }
-  }
-  const byproducts = byproductSources([...branchesByItem.values()].flat());
-  type Bounds = {
-    production: boolean;
-    productionMin: number | null;
-    productionMax: number | null;
-    referenceMin: number | null;
-    referenceMax: number | null;
-  };
-  const bounds = new Map<string, Bounds>();
-  for (const row of profile.variants) {
-    if (
-      query.deviceId !== "all" &&
-      row.sourceKind === "production" &&
-      !row.sourceCaseIds.some((id) => selectedCases.has(id))
-    ) {
-      continue;
-    }
-    const entry = bounds.get(row.itemId) ?? {
-      production: false,
-      productionMin: null,
-      productionMax: null,
-      referenceMin: null,
-      referenceMax: null,
-    };
-    if (row.sourceKind === "production") {
-      entry.production = true;
-    }
-    if (matches(row.when)) {
-      const price = selectArtisanPrice(row, conditions);
-      if (price !== null) {
-        if (row.sourceKind === "production") {
-          entry.productionMin =
-            entry.productionMin === null
-              ? price
-              : Math.min(entry.productionMin, price);
-          entry.productionMax =
-            entry.productionMax === null
-              ? price
-              : Math.max(entry.productionMax, price);
-        } else {
-          entry.referenceMin =
-            entry.referenceMin === null
-              ? price
-              : Math.min(entry.referenceMin, price);
-          entry.referenceMax =
-            entry.referenceMax === null
-              ? price
-              : Math.max(entry.referenceMax, price);
-        }
-      }
-    }
-    bounds.set(row.itemId, entry);
-  }
-  const search = query.search.trim().toLocaleLowerCase("zh-CN");
-  const rows: ArtisanListEntry[] = profile.items
-    .filter(
-      (item) =>
-        (query.contentPack === "all" ||
-          item.contentPack === query.contentPack) &&
-        (query.deviceId === "all" ||
-          branchesByItem.has(item.id) ||
-          byproducts.has(item.id)) &&
-        (!search ||
-          [item.id, item.name, item.en].some((text) =>
-            text?.toLocaleLowerCase("zh-CN").includes(search),
-          )),
-    )
-    .map((item) => {
-      const values = bounds.get(item.id);
-      const production = values?.production ?? false;
-      const min = production ? values?.productionMin : values?.referenceMin;
-      const max = production ? values?.productionMax : values?.referenceMax;
-      return {
-        item,
-        branches: branchesByItem.get(item.id) ?? [],
-        byproductMachines: [
-          ...new Set(
-            Array.from(
-              byproducts.get(item.id)?.values() ?? [],
-              ({ branch }) => branch.machineName,
-            ),
-          ),
-        ],
-        priceRange:
-          min === null || min === undefined || max === null || max === undefined
-            ? null
-            : [min, max],
-      };
-    });
-  rows.sort((a, b) => {
-    const leftPrice = a.priceRange?.[1] ?? null;
-    const rightPrice = b.priceRange?.[1] ?? null;
-    return (
-      Number(leftPrice === null) - Number(rightPrice === null) ||
-      (rightPrice ?? 0) - (leftPrice ?? 0) ||
-      a.item.name.localeCompare(b.item.name, "zh-CN") ||
-      a.item.id.localeCompare(b.item.id)
-    );
-  });
-  const pins = new Set(pinnedIds);
-  return {
-    pinned: rows.filter((row) => pins.has(row.item.id)),
-    others: rows.filter((row) => !pins.has(row.item.id)),
-    total: rows.length,
-  };
-}
-
 export function artisanInputId(
   branch: ArtisanBranch,
   row: ArtisanCase,

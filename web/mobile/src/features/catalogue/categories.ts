@@ -10,7 +10,7 @@ export interface CatalogueCategory {
     | "/forage/pages/list/index"
     | "/equipment/pages/list/index"
     | "/artisan/pages/list/index"
-    | "/artisan/pages/honey-list/index"
+    | "/honey/pages/list/index"
     | "/devices/pages/list/index"
     | "/animals/pages/list/index"
     | "/animals/pages/products/index"
@@ -54,7 +54,7 @@ export const catalogueGroups: readonly CatalogueGroup[] = [
         id: "honey",
         label: "花蜜",
         description: "蜂房、花源与花蜜资料",
-        route: "/artisan/pages/honey-list/index",
+        route: "/honey/pages/list/index",
       },
       {
         id: "trees",

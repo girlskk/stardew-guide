@@ -25,7 +25,8 @@ const fish = read("catalogue");
 const crops = read("crops");
 const forage = read("forage");
 const equipment = read("equipment");
-const artisan = read("artisan");
+const artisan = read("artisan-index");
+const honey = read("honey-index");
 const plants = read("plants");
 const devices = read("devices");
 const animals = read("animals");
@@ -37,7 +38,7 @@ const cookingIds = new Set(
   ),
 );
 const complete = (preferences) =>
-  availablePreferences(preferences, fish, ...domains, cookingIds);
+  availablePreferences(preferences, fish, ...domains, cookingIds, null, honey);
 const current = (value) =>
   parsePreferences({ schemaVersion: preferencesSchemaVersion, ...value });
 test("monster pins retain native IDs and are checked after the lazy catalogue loads", () => {
@@ -235,8 +236,15 @@ test("live list queries legalize source changes independently without becoming s
     .map((p) => p.id);
   const modFish = fish.profiles.modded.fish.find((r) => r.contentPack !== "V");
   const modSite = fish.profiles.modded.sites.find((r) => r.contentPack !== "V");
-  assert(modFish && modSite);
+  const modArtisan = artisan.profiles.modded.items.find((item) =>
+    allMods.includes(item.contentPack),
+  );
+  const modHoney = honey.profiles.modded.items.find(
+    (item) => item.honey && allMods.includes(item.contentPack),
+  );
+  assert(modFish && modSite && modArtisan && modHoney);
   let queries = defaultListQueries();
+  assert.equal(Object.hasOwn(queries.artisanQuery, "deviceId"), false);
   queries = {
     ...queries,
     query: {
@@ -253,7 +261,14 @@ test("live list queries legalize source changes independently without becoming s
     artisanQuery: {
       ...queries.artisanQuery,
       search: "蜂蜜",
+      contentPack: modArtisan.contentPack,
       deviceId: "(BC)missing",
+    },
+    honeyQuery: {
+      ...queries.honeyQuery,
+      search: "桃子",
+      season: "summer",
+      contentPack: modHoney.contentPack,
     },
     plantQueries: {
       ...queries.plantQueries,
@@ -265,17 +280,31 @@ test("live list queries legalize source changes independently without becoming s
     },
   };
   const before = JSON.stringify(queries);
-  const modded = availableListQueries(queries, allMods, fish, ...domains);
+  const modded = availableListQueries(
+    queries,
+    allMods,
+    fish,
+    ...domains,
+    honey,
+  );
   assert.equal(modded.query.contentPack, modFish.contentPack);
   assert.equal(modded.query.siteId, modSite.id);
-  const vanilla = availableListQueries(queries, [], fish, ...domains);
+  assert.equal(modded.artisanQuery.contentPack, modArtisan.contentPack);
+  assert.equal(modded.honeyQuery.contentPack, modHoney.contentPack);
+  const pendingHoney = availableListQueries(queries, [], fish, ...domains);
+  assert.equal(pendingHoney.artisanQuery.contentPack, "all");
+  assert.equal(pendingHoney.honeyQuery.contentPack, modHoney.contentPack);
+  const vanilla = availableListQueries(queries, [], fish, ...domains, honey);
   assert.equal(vanilla.query.contentPack, "all");
   assert.equal(vanilla.query.siteId, "all");
   assert.equal(vanilla.query.search, "太阳鱼");
   assert.equal(vanilla.query.season, "winter");
   assert.equal(vanilla.cropQuery.sort, "growth-asc");
-  assert.equal(vanilla.artisanQuery.deviceId, "all");
+  assert.equal(Object.hasOwn(vanilla.artisanQuery, "deviceId"), false);
   assert.equal(vanilla.artisanQuery.search, "蜂蜜");
+  assert.equal(vanilla.honeyQuery.contentPack, "all");
+  assert.equal(vanilla.honeyQuery.search, "桃子");
+  assert.equal(vanilla.honeyQuery.season, "summer");
   assert.equal(vanilla.plantQueries.tree.contentPack, "all");
   assert.equal(vanilla.plantQueries.tree.search, "橡");
   assert.equal(JSON.stringify(queries), before);
@@ -519,25 +548,39 @@ test("device building and animal composite pins retain independent lazy-domain i
   assert.equal(loaded.artifactBook, true);
 });
 
-test("honey flavor pins remain independent and need only artisan data for validation", () => {
+test("honey flavor pins await their own index and validate independently of artisan pins", () => {
   const wild = JSON.stringify(["honey", "(O)340", null]);
   const rose = JSON.stringify(["honey", "(O)340", "(O)595"]);
   const invalid = JSON.stringify(["honey", "(O)340", "(O)missing"]);
-  const mod = artisan.profiles.modded.variants.find(
+  const mod = honey.profiles.modded.values.find(
     (v) =>
-      v.itemId === "(O)340" &&
-      v.preserve &&
-      v.contentPacks.some((p) => p !== "V"),
+      v.itemId === "(O)340" && v.preserve && v.packs.some((p) => p !== "V"),
   );
   assert(mod);
   const modPin = JSON.stringify(["honey", "(O)340", mod.preserve]);
-  const value = current({ pinnedIds: [wild, rose, modPin, invalid] });
+  const native = "(O)340";
+  const missingNative = "(O)missing";
+  const value = current({
+    pinnedIds: [wild, rose, modPin, invalid, native, missingNative],
+  });
   assert.deepEqual(
     availablePreferences(value, fish).pinnedIds,
     value.pinnedIds,
   );
   assert.deepEqual(
-    availablePreferences(value, fish, null, null, null, artisan).pinnedIds,
-    [wild, rose, modPin],
+    availablePreferences(value, fish, ...domains, cookingIds).pinnedIds,
+    [wild, rose, modPin, invalid, native],
   );
+  assert.deepEqual(
+    availablePreferences(
+      value,
+      null,
+      ...domains.map(() => null),
+      null,
+      null,
+      honey,
+    ).pinnedIds,
+    [wild, rose, modPin, native, missingNative],
+  );
+  assert.deepEqual(complete(value).pinnedIds, [wild, rose, modPin, native]);
 });

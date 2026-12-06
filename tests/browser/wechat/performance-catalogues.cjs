@@ -40,14 +40,7 @@ module.exports = [
     "郁金香",
     spring,
   ),
-  fixture(
-    "honey",
-    "/artisan/pages/honey-list/index",
-    54,
-    "郁金香",
-    "郁金香",
-    original,
-  ),
+  fixture("honey", "/honey/pages/list/index", 54, "郁金香", "郁金香", original),
   fixture(
     "trees",
     "/plants/pages/list/index?kind=tree",
