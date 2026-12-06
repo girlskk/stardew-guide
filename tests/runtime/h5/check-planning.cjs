@@ -69,13 +69,17 @@ const output =
 const server = createH5Server(product);
 
 const {
+  plantingComparisonHeaders,
+  plantingComparisonDirectHeaders,
+  waterComparisonHeaders,
+  livestockComparisonHeaders,
   plantingTopics: topicFixtures,
   planningJourneys: views,
 } = require("../../fixtures/mobile-planning.cjs");
 
 const topicDetails = {
   woody: {
-    anchor: "植株",
+    anchor: "名称",
     sorts: ["直卖利润／年", "加工增值／年", "售价"],
     facts: [
       ["产季", /春\s*夏\s*秋/],
@@ -149,6 +153,8 @@ async function readLayout(page) {
 }
 
 const visible = (locator) => locator.filter({ visible: true });
+const comparisonCell = (row, key) =>
+  row.locator(`[role="cell"][data-planning-column="${key}"]`);
 
 async function assertSingleLine(locator) {
   const measurements = await locator.evaluateAll((elements) =>
@@ -178,6 +184,16 @@ async function assertSingleLine(locator) {
   for (const { text, oneLine, fits } of measurements) {
     assert(oneLine && fits, `One line without clipping: ${text}`);
   }
+}
+
+async function comparisonCellByLabel(table, row, label) {
+  const header = table.getByRole("columnheader", { name: label, exact: true });
+  const key = await header.getAttribute("data-planning-column");
+  assert(key, `${label} 有独立对比列`);
+  const cell = row.locator(
+    `[role="cell"][data-planning-column=${JSON.stringify(key)}]`,
+  );
+  return (await cell.innerText()).trim();
 }
 const selectionTrigger = (page, name) =>
   visible(page.getByLabel(new RegExp(`^${name}，`)));
@@ -310,7 +326,7 @@ async function selectChoice(page, name, choice, expectedOptions) {
   );
 }
 
-async function checkWheatSeasonTags(row) {
+async function checkSummerFallSeasonTags(row) {
   const seasons = await row.locator("[data-season]").evaluateAll((tags) =>
     tags.map((tag) => ({
       id: tag.getAttribute("data-season"),
@@ -407,6 +423,21 @@ async function verifyTopicSources(page, open) {
   );
 }
 
+async function setTopicProcessing(page, action) {
+  const close = await openPlantingSettings(page);
+  const panel = await openSelection(page, "加工方式");
+  if (action === "小桶") {
+    await option(panel, action).click();
+  } else {
+    await panelButton(panel, action).click();
+  }
+  await panelButton(panel, "应用").click();
+  await panel.waitFor({ state: "hidden" });
+  const selected = { 清空: 0, 小桶: 1 }[action];
+  await assertProcessingSelection(page, "vanilla", selected);
+  await close();
+}
+
 async function verifyWoodyLocations(page, search, row) {
   const tea = row("251");
   const cherry = row("628");
@@ -431,19 +462,10 @@ async function verifyWoodyLocations(page, search, row) {
       annual + "g／年（" + daily + "g／日）",
     );
   }
-  async function setProcessing(action) {
-    const close = await openPlantingSettings(page);
-    const panel = await openSelection(page, "加工方式");
-    await panelButton(panel, action).click();
-    await panelButton(panel, "应用").click();
-    await panel.waitFor({ state: "hidden" });
-    await close();
-  }
-
   assert.match(await place.innerText(), /室外/);
   assert.deepEqual(await seasonTags(tea), seasons.slice(0, 3));
   assert.equal((await field(tea, "加工增值").innerText()).trim(), "—");
-  await setProcessing("全选");
+  await setTopicProcessing(page, "全选");
   await verifyProfit(tea, "直卖利润", "1,050", 9);
   await verifyProfit(tea, "加工增值", "3,150", 28);
   await tea.getByLabel("展开茶叶明细").click();
@@ -476,9 +498,49 @@ async function verifyWoodyLocations(page, search, row) {
   assert.deepEqual(await seasonTags(cherry), seasons);
   await sortTo(page, "结果排序", "加工增值／年");
   await visible(page.getByLabel("切换为列表展示", { exact: true })).click();
-  await cherry.getByRole("cell").first().waitFor();
-  assert.deepEqual(await seasonTags(cherry), seasons);
-  assert.match(await cherry.innerText(), /26,880\s*g／年\s*（240\s*g／日）/);
+  const table = visible(page.getByRole("table", { name: "名称列表" }));
+  await table.waitFor();
+  const headers = table.getByRole("columnheader");
+  assert.deepEqual(
+    await headers.allTextContents(),
+    plantingComparisonHeaders.果树与灌木,
+  );
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  try {
+    for (const [key, expected] of [
+      ["direct", ["8,960g/年", "（80g/日）"]],
+      ["processed", ["26,880g/年", "（240g/日）"]],
+    ]) {
+      const cell = comparisonCell(cherry, key);
+      const parts = cell.locator('[class*="__profitPart"]');
+      assert.deepEqual(await parts.allTextContents(), expected);
+      await assertSingleLine(parts);
+      const [annual, daily, outer] = await Promise.all([
+        parts.nth(0).boundingBox(),
+        parts.nth(1).boundingBox(),
+        cell.boundingBox(),
+      ]);
+      assert(annual && daily && outer);
+      assert(annual.y + annual.height <= daily.y + 1);
+      for (const line of [annual, daily]) {
+        assert(line.x >= outer.x - 1);
+        assert(line.x + line.width <= outer.x + outer.width + 1);
+      }
+    }
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+  assert.deepEqual(await seasonTags(cherry), []);
+  assert.equal(await cherry.getByRole("rowheader").innerText(), "樱桃");
+  assert.match(await comparisonCell(cherry, "sale").innerText(), /^80\s*g$/);
+  assert.match(
+    await comparisonCell(cherry, "harvests").innerText(),
+    /^112\s*次$/,
+  );
+  assert.match(await comparisonCell(cherry, "route").innerText(), /小桶|果酒/);
+  assert.match(await comparisonCell(cherry, "steps").innerText(), /\d/);
+  assert.equal(await comparisonCell(cherry, "first").innerText(), "春季 1 日");
   await visible(page.getByLabel("切换为卡片展示", { exact: true })).click();
   await selectChoice(page, "种植地点", "室外");
   await verifyProfit(cherry, "直卖利润", "2,240", 20);
@@ -486,10 +548,23 @@ async function verifyWoodyLocations(page, search, row) {
   assert.deepEqual(await seasonTags(cherry), ["spring"]);
   await sortTo(page, "结果排序", "直卖利润／年");
   await search("茶叶");
-  await setProcessing("清空");
+  await setTopicProcessing(page, "清空");
   await field(tea, "加工增值").filter({ hasText: "—" }).waitFor();
+  await visible(page.getByLabel("切换为列表展示", { exact: true })).click();
+  await table.waitFor();
+  assert.deepEqual(
+    await headers.allTextContents(),
+    plantingComparisonDirectHeaders.果树与灌木,
+  );
+  assert.deepEqual(
+    await comparisonCell(tea, "direct")
+      .locator('[class*="__profitPart"]')
+      .allTextContents(),
+    ["1,050g/年", "（9g/日）"],
+  );
+  await visible(page.getByLabel("切换为卡片展示", { exact: true })).click();
   report.checks.push(
-    "木本三种地点、产季色标、直卖与加工年利润和日均、温室果树与灌木及清空加工方式",
+    "木本三种地点、产季色标、年利润和日均、加工列与已选方式联动",
   );
 }
 
@@ -613,10 +688,61 @@ async function checkTask(page, label) {
     }
     if (topic.route === "transition") {
       assert.doesNotMatch(await sample.innerText(), /采用方式|日均收益/);
-      await checkWheatSeasonTags(sample);
+      await checkSummerFallSeasonTags(sample);
+      await visible(page.getByLabel("切换为列表展示", { exact: true })).click();
+      const table = visible(page.getByRole("table", { name: "保肥作物列表" }));
+      await table.waitFor();
+      const headers = table.getByRole("columnheader");
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonDirectHeaders.换季保肥,
+      );
+      assert.equal(await comparisonCell(sample, "daily").innerText(), "3g");
+      assert.match(
+        await comparisonCell(sample, "harvests").innerText(),
+        /^[1-9]\d*\s*次$/,
+      );
+      assert.equal(
+        await comparisonCell(sample, "harvest-type").innerText(),
+        "单收",
+      );
+      assert.match(
+        await comparisonCell(sample, "sale").innerText(),
+        /^25\s*g$/,
+      );
+      await checkSummerFallSeasonTags(sample);
+      await setTopicProcessing(page, "小桶");
+      await table.waitFor();
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonHeaders.换季保肥,
+      );
+      assert.match(await comparisonCell(sample, "route").innerText(), /小桶/);
+      assert.equal(
+        await comparisonCell(sample, "steps").innerText(),
+        "小桶：1.1 天",
+      );
+      await setTopicProcessing(page, "清空");
+      await table.waitFor();
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonDirectHeaders.换季保肥,
+      );
+      assert.equal(await comparisonCell(sample, "daily").innerText(), "3g");
+      await visible(page.getByLabel("切换为卡片展示", { exact: true })).click();
+    }
+    if (topic.route === "honey") {
       await visible(page.getByLabel("切换为列表展示", { exact: true })).click();
       await visible(page.locator("[data-planning-result-list]")).waitFor();
-      await checkWheatSeasonTags(sample);
+      assert.equal(await comparisonCell(sample, "daily").innerText(), "40g");
+      assert.match(
+        await comparisonCell(sample, "sale").innerText(),
+        /^160\s*g／批$/,
+      );
+      assert.match(
+        await comparisonCell(sample, "honey").innerText(),
+        /郁金香.*蜂蜜/,
+      );
       await visible(page.getByLabel("切换为卡片展示", { exact: true })).click();
     }
     if (topic.route === "aging") {
@@ -642,6 +768,22 @@ async function checkTask(page, label) {
           const cell = sample.getByRole("cell").filter({ hasText: expected });
           await assertSingleLine(cell);
         }
+        assert.match(
+          await comparisonCell(sample, "return").innerText(),
+          /[\d,]+\s*g／份主料/,
+        );
+        assert.match(
+          await comparisonCell(sample, "sale").innerText(),
+          /[\d,]+\s*g/,
+        );
+        assert.match(
+          await comparisonCell(sample, "qty").innerText(),
+          /[1-9]\d*\s*份/,
+        );
+        assert.match(
+          await comparisonCell(sample, "route").innerText(),
+          /果酒.*铱星陈酿/,
+        );
         await visible(
           page.getByLabel("切换为卡片展示", { exact: true }),
         ).click();
@@ -778,8 +920,48 @@ async function checkTask(page, label) {
       await parsnip.getByLabel("展开防风草明细", { exact: true }).click();
       assert.match(await parsnip.innerText(), /采用方式\s*直卖/);
       await parsnip.getByLabel("收起防风草明细", { exact: true }).click();
+      await page.getByLabel("切换为列表展示", { exact: true }).click();
+      const parsnipTable = visible(
+        page.getByRole("table", { name: "作物列表" }),
+      );
+      await parsnipTable.waitFor();
+      const headers = parsnipTable.getByRole("columnheader");
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonDirectHeaders.种植规划,
+      );
+      assert.match(
+        await comparisonCell(parsnip, "sale").innerText(),
+        /^35\s*g$/,
+      );
+      assert.equal(await comparisonCell(parsnip, "steps").count(), 0);
+      closeSettings = await openPlantingSettings(page);
+      panel = await openSelection(page, "加工方式");
+      await option(panel, "小桶").click();
+      await panelButton(panel, "应用").click();
+      await assertProcessingSelection(page, "vanilla", 1);
+      await closeSettings();
+      await parsnipTable.waitFor();
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonHeaders.种植规划,
+      );
+      assert.match(await comparisonCell(parsnip, "route").innerText(), /小桶/);
+      assert.match(await comparisonCell(parsnip, "steps").innerText(), /\d/);
+      closeSettings = await openPlantingSettings(page);
+      panel = await openSelection(page, "加工方式");
+      await panelButton(panel, "清空").click();
+      await panelButton(panel, "应用").click();
+      await assertProcessingSelection(page, "vanilla", 0);
+      await closeSettings();
+      await parsnipTable.waitFor();
+      assert.deepEqual(
+        await headers.allTextContents(),
+        plantingComparisonDirectHeaders.种植规划,
+      );
+      await page.getByLabel("切换为卡片展示", { exact: true }).click();
       await search("搜索作物、种苗或路线", "");
-      report.checks.push("种植规划取消加工草稿保留原方案，清空后采用直卖");
+      report.checks.push("种植规划空选隐藏三个加工列，单选后恢复");
       for (const label of ["种苗渠道", "日期判定", "收获截止日"]) {
         assert.equal(await visible(page.getByLabel(label)).count(), 0);
       }
@@ -918,13 +1100,25 @@ async function checkTask(page, label) {
       await page.getByLabel("切换为列表展示", { exact: true }).click();
       const list = visible(page.locator('[data-planning-result-list="true"]'));
       await list.waitFor();
-      assert.deepEqual(await list.getByRole("columnheader").allTextContents(), [
-        "作物",
-        ...coreFields,
-      ]);
+      const cornComparison = list.locator('[data-planning-row="487"]');
       assert.match(
-        await list.locator('[data-planning-row="487"]').innerText(),
-        /夏季 15 日/,
+        await comparisonCell(cornComparison, "daily").innerText(),
+        /^-?[\d,]+g$/,
+      );
+      assert.match(
+        await comparisonCell(cornComparison, "harvests").innerText(),
+        /^4\s*次$/,
+      );
+      assert.equal(
+        await comparisonCell(cornComparison, "first").innerText(),
+        "夏季 15 日",
+      );
+      assert.equal(await comparisonCell(cornComparison, "route").count(), 0);
+      assert.equal(await comparisonCell(cornComparison, "steps").count(), 0);
+      await checkSummerFallSeasonTags(cornComparison);
+      assert.equal(
+        await cornComparison.getByLabel(/(?:展开|收起).*明细/).count(),
+        0,
       );
       const dimensions = await readLayout(page);
       assert(dimensions.scrollWidth <= dimensions.width + 1);
@@ -1119,6 +1313,14 @@ async function checkTask(page, label) {
       await panelButton(panel, "全选").click();
       await panelButton(panel, "应用").click();
       await closeSettings();
+      const detail = routes.filter({ hasText: "78 g/份原料" });
+      await detail.getByLabel(/^展开.*明细$/).click();
+      await detail.getByText("辅料", { exact: true }).waitFor();
+      assert.equal(
+        await detail.getByText("每份原料辅料成本", { exact: true }).count(),
+        0,
+      );
+      assert.doesNotMatch(await detail.innerText(), removedCropDetails);
       await visible(page.locator("#processing-view-toggle")).click();
       const list = visible(page.locator("[data-planning-result-list]"));
       await list.waitFor();
@@ -1148,22 +1350,35 @@ async function checkTask(page, label) {
         Math.abs((await amount.boundingBox()).x - amountX + scrollLeft) < 2,
         "金额列随横向滚动移动",
       );
-      const detail = routes.filter({ hasText: "78 g/份原料" });
-      assert.match(await detail.innerText(), /11 g\/设备日/);
-      await detail.getByLabel(/^展开.*明细$/).click();
-      await detail.getByText("辅料", { exact: true }).waitFor();
+      const routeRow = list.locator("[data-planning-row]").filter({
+        hasText: "78 g/份原料",
+      });
       assert.equal(
-        await detail.getByText("每份原料辅料成本", { exact: true }).count(),
-        0,
+        await comparisonCellByLabel(list, routeRow, "每设备日增值"),
+        "11 g/设备日",
       );
-      assert.doesNotMatch(await detail.innerText(), removedCropDetails);
+      assert.equal(
+        await comparisonCellByLabel(list, routeRow, "辅料成本"),
+        "0 g/份原料",
+      );
+      assert.equal(
+        await comparisonCellByLabel(list, routeRow, "净回款"),
+        "78 g/份原料",
+      );
+      assert.equal(
+        await comparisonCellByLabel(list, routeRow, "设备路线"),
+        "小桶",
+      );
+      assert.equal(await routeRow.getByLabel(/^展开.*明细$/).count(), 0);
       await visible(page.locator("#processing-view-toggle")).click();
       await detail.getByText("辅料", { exact: true }).waitFor();
       assert.equal(
         await detail.getByText("每份原料辅料成本", { exact: true }).count(),
         0,
       );
-      report.checks.push("加工逐路线列表固定首列，切换保留同一路线明细");
+      report.checks.push(
+        "加工每条路线固定首列，直接对照金钱及设备数据，切换恢复卡片明细",
+      );
       break;
     }
     case "畜产品加工路线": {
@@ -1190,6 +1405,20 @@ async function checkTask(page, label) {
       const list = visible(page.locator("[data-planning-result-list]"));
       await list.waitFor();
       assert.match(await sorter.getAttribute("aria-label"), /每设备日增值$/);
+      const cheese = list
+        .locator("[data-planning-row]")
+        .filter({
+          has: page.getByRole("cell", { name: "压酪机", exact: true }),
+        })
+        .first();
+      assert.equal(
+        await comparisonCellByLabel(list, cheese, "设备路线"),
+        "压酪机",
+      );
+      assert.match(
+        await comparisonCellByLabel(list, cheese, "累计设备占用"),
+        /设备天$/,
+      );
       const closeSettings = await openPlantingSettings(page);
       await assertProcessingSelection(page, "vanilla");
       await closeSettings();
@@ -1271,12 +1500,21 @@ async function checkTask(page, label) {
       await table
         .getByRole("columnheader", { name: "择优期望", exact: true })
         .waitFor();
-      await table
-        .getByLabel(/^展开.*明细$/)
-        .first()
-        .click();
-      await table.getByText("时段／水深", { exact: true }).waitFor();
+      const siteRow = table.locator("[data-planning-row]").first();
+      assert.match(
+        await comparisonCellByLabel(table, siteRow, "覆盖鱼种"),
+        /^\d+／\d+$/,
+      );
+      assert.equal(await comparisonCellByLabel(table, siteRow, "水深"), "5 格");
+      assert.match(
+        await comparisonCellByLabel(table, siteRow, "天气"),
+        /^(非雨天|雨天)$/,
+      );
+      assert.equal(await table.getByLabel(/^展开.*明细$/).count(), 0);
       await toggle.click();
+      const card = visible(page.locator("[data-planning-row]")).first();
+      await card.getByLabel(/^展开.*明细$/).click();
+      await card.getByText("时段／水深", { exact: true }).waitFor();
       break;
     }
     case "熏鱼比较": {
@@ -1316,18 +1554,27 @@ async function checkTask(page, label) {
       assert.equal(await text("查看明细").count(), 0);
       const toggle = visible(page.locator("#waters-smoking-view-toggle"));
       await toggle.click();
-      const table = visible(
-        page.getByRole("table", { name: "鱼种／品质列表" }),
-      );
+      const table = visible(page.getByRole("table", { name: "鱼种列表" }));
       await table
         .getByRole("columnheader", { name: "加工增值", exact: true })
         .waitFor();
-      const silverAnchor = table
-        .getByRole("rowheader")
-        .filter({ has: page.getByLabel("银星品质", { exact: true }) });
-      await silverAnchor.getByLabel(/^展开.*明细$/).click();
-      await table.getByLabel("鲟鱼鱼类图鉴", { exact: true }).waitFor();
+      const silverId = JSON.stringify(["698", 1]);
+      const silverRow = table.locator(
+        `[data-planning-row=${JSON.stringify(silverId)}]`,
+      );
+      assert.equal(
+        await comparisonCellByLabel(table, silverRow, "品质"),
+        "银星",
+      );
+      assert.match(
+        await comparisonCellByLabel(table, silverRow, "扣煤净回款"),
+        /^-?[\d,]+ g\/条$/,
+      );
+      assert.equal(await table.getByLabel(/^展开.*明细$/).count(), 0);
       await toggle.click();
+      await visible(page.getByLabel("鲟鱼鱼类图鉴", { exact: true }))
+        .first()
+        .waitFor();
       break;
     }
     case "鱼塘赚钱": {
@@ -1378,6 +1625,18 @@ async function checkTask(page, label) {
         .getByRole("columnheader", { name: "鱼群", exact: true })
         .waitFor();
       assert.match(await table.innerText(), /713 g\/塘\/日/);
+      assert.equal(
+        await comparisonCellByLabel(table, sturgeon, "鱼群"),
+        "10／10 条",
+      );
+      assert.match(
+        await comparisonCellByLabel(table, sturgeon, "鱼卵加工"),
+        /^\d+ g\/塘\/日$/,
+      );
+      assert.match(
+        await comparisonCellByLabel(table, sturgeon, "材料出售"),
+        /^\d+ g\/塘\/日$/,
+      );
       const closeSettings = await openPlantingSettings(page);
       await closeSettings();
       await table.waitFor();
@@ -1443,7 +1702,19 @@ async function checkTask(page, label) {
       await table
         .getByRole("columnheader", { name: "最低鱼群", exact: true })
         .waitFor();
-      assert.match(await table.innerText(), /还差\s*8\s*条/);
+      const lavaGeode = table.locator("[data-planning-row]").first();
+      assert.equal(
+        await comparisonCellByLabel(table, lavaGeode, "最低鱼群"),
+        "9 条",
+      );
+      assert.equal(
+        await comparisonCellByLabel(table, lavaGeode, "当前鱼群"),
+        "1 条",
+      );
+      assert.equal(
+        await comparisonCellByLabel(table, lavaGeode, "平均产出间隔"),
+        "不产出",
+      );
       await toggle.click();
       break;
     }
@@ -1488,16 +1759,32 @@ async function checkTask(page, label) {
           .locator("[data-planning-result-count]")
           .isVisible(),
       );
+      await firstAnimal.getByLabel(/^展开.*明细$/).click();
+      const feedCost = (
+        await firstAnimal
+          .getByText("饲料成本", { exact: true })
+          .locator("xpath=following-sibling::*[1]")
+          .innerText()
+      ).trim();
       await toggle.click();
       const farm = visible(page.getByRole("table", { name: "动物列表" }));
-      await farm
-        .getByRole("columnheader", { name: "日均净收益", exact: true })
-        .waitFor();
-      await farm
-        .getByLabel(/^展开.*明细$/)
-        .first()
-        .click();
-      await farm.getByText("饲料成本", { exact: true }).waitFor();
+      await farm.waitFor();
+      assert.deepEqual(
+        await farm.getByRole("columnheader").allTextContents(),
+        livestockComparisonHeaders.farm,
+      );
+      assert.equal(await farm.getByLabel(/^展开.*明细$/).count(), 0);
+      assert.equal(
+        (
+          await farm
+            .locator("[data-planning-row]")
+            .first()
+            .getByRole("cell")
+            .nth(4)
+            .innerText()
+        ).trim(),
+        feedCost,
+      );
       await toggle.click();
       assert.equal(await selectionTrigger(page, "允许的加工设备").count(), 0);
 
@@ -1553,15 +1840,29 @@ async function checkTask(page, label) {
       const products = visible(
         page.getByRole("table", { name: "畜产品／品质列表" }),
       );
-      await products
-        .getByRole("columnheader", { name: "加工增值", exact: true })
-        .waitFor();
-      await products
+      await products.waitFor();
+      assert.deepEqual(
+        await products.getByRole("columnheader").allTextContents(),
+        livestockComparisonHeaders.products,
+      );
+      const agedCells = products
         .locator("[data-planning-row]")
         .filter({ hasText: "335 g／份主料" })
-        .getByLabel(/^展开.*明细$/)
-        .click();
-      await products.getByText("畜产品资料", { exact: true }).waitFor();
+        .getByRole("cell");
+      assert.match(await agedCells.first().innerText(), /压酪机 → 木桶陈酿/);
+      assert.equal(
+        (await agedCells.nth(3).innerText()).trim(),
+        "460 g／份主料",
+      );
+      assert.equal(
+        (await agedCells.nth(4).innerText()).trim(),
+        "335 g／份主料",
+      );
+      assert.equal(await products.getByLabel(/^展开.*明细$/).count(), 0);
+      assert.equal(
+        await products.getByText("畜产品资料", { exact: true }).count(),
+        0,
+      );
       await toggle.click();
       report.checks.push(
         "养殖和畜产品共用规划齿轮，直卖、单步与独立选择的完整加工链按实际回款比较",
@@ -1582,9 +1883,11 @@ async function checkTask(page, label) {
       await readSortCycle(sortControl(page, "史莱姆屋结果排序"));
       await toggle.click();
       const eggs = visible(page.getByRole("table", { name: "史莱姆蛋列表" }));
-      await eggs
-        .getByRole("columnheader", { name: "压蛋概率", exact: true })
-        .waitFor();
+      await eggs.waitFor();
+      assert.deepEqual(
+        await eggs.getByRole("columnheader").allTextContents(),
+        livestockComparisonHeaders.slime,
+      );
       assert.equal(await eggs.locator("[data-planning-row]").count(), 4);
       await toggle.click();
       const close = await openPlantingSettings(page);
@@ -1612,6 +1915,13 @@ async function checkTask(page, label) {
       await selectChoice(page, "比较装备大类", "鞋子");
       await readSortCycle(sortControl(page, "候选排序"));
       await visible(page.getByLabel("切换为列表展示", { exact: true })).click();
+      const table = visible(page.getByRole("table", { name: "候选装备列表" }));
+      await table.waitFor();
+      assert.deepEqual(
+        await table.getByRole("columnheader").allTextContents(),
+        ["候选装备", "防御", "免疫", "效果及条件", "使用方式"],
+      );
+      assert.equal(await table.getByLabel(/^展开.*明细$/).count(), 0);
       const buttons = visible(page.getByLabel(/^加入 · /));
       await buttons.nth(0).click();
       const filters = await openPlanningCondition(page, "equipment");
@@ -1810,7 +2120,7 @@ async function verifyRouteSorts(page, title) {
   );
 }
 
-async function verifyResultToolbar(page, title) {
+async function verifyResultToolbar(page, title, hasProcessing = true) {
   const count = visible(
     page.locator('[data-planning-result-count="true"]'),
   ).first();
@@ -1888,9 +2198,46 @@ async function verifyResultToolbar(page, title) {
   await toggle.click();
   const results = visible(page.locator("[data-planning-result-list]")).first();
   await results.waitFor();
+  const headers = results.getByRole("columnheader");
+  const labels = await headers.allTextContents();
+  const expected =
+    (!hasProcessing && plantingComparisonDirectHeaders[title]) ||
+    plantingComparisonHeaders[title] ||
+    waterComparisonHeaders[title];
+  if (expected) {
+    assert.deepEqual(
+      labels,
+      expected,
+      `${title} uses direct comparison columns`,
+    );
+  }
+  assert(labels.length > 1, title);
+  const comparisonUsesSeasons = title === "种植规划" || title === "换季保肥";
+  assert(
+    !labels.some(
+      (label) =>
+        /^(季节|种苗|种苗获取|内容来源)$/.test(label) ||
+        (label === "产季" && !comparisonUsesSeasons),
+    ),
+    title,
+  );
+  assert.equal(
+    await results.getByText("查看明细", { exact: true }).count(),
+    0,
+    title,
+  );
+  const keys = (nodes) =>
+    nodes.map((node) => node.getAttribute("data-planning-column"));
+  assert.deepEqual(
+    await results
+      .locator("[data-planning-row]")
+      .first()
+      .getByRole("cell")
+      .evaluateAll(keys),
+    (await headers.evaluateAll(keys)).slice(1),
+    `${title} columns align with the same field keys`,
+  );
   if (compactFields) {
-    const headers = results.getByRole("columnheader");
-    const labels = await headers.allTextContents();
     const cells = results
       .locator("[data-planning-row]")
       .first()
@@ -1904,10 +2251,6 @@ async function verifyResultToolbar(page, title) {
     await page.setViewportSize(fullViewport);
   }
   if (routeIds) {
-    assert.deepEqual(
-      await results.getByRole("columnheader").allTextContents(),
-      ["加工路线", "原料直卖", "成品售价", "加工增值", "每设备日增值"],
-    );
     const listIds = await results
       .locator("[data-planning-row]")
       .evaluateAll((nodes) => nodes.map((node) => node.dataset.planningRow));
@@ -1917,11 +2260,6 @@ async function verifyResultToolbar(page, title) {
   const topic = plantingTopics.find((entry) => entry.title === title);
   if (topic) {
     assert.deepEqual(visitedSorts, topic.sorts);
-    const headers = await results.getByRole("columnheader").allTextContents();
-    assert.equal(headers[0], topic.anchor);
-    for (const [field] of topic.facts) {
-      assert(headers.includes(field), field);
-    }
   }
   assert.notEqual(await toggle.getAttribute("aria-label"), labelBefore);
   if (mealsBefore) {
@@ -2119,7 +2457,8 @@ async function run() {
         report.checks.push("种植规划清空后，作物加工读取同一选择并可恢复全选");
       }
       if (label !== "料理搭配") {
-        await verifyResultToolbar(page, label);
+        const hasProcessing = label !== "果树与灌木" && label !== "换季保肥";
+        await verifyResultToolbar(page, label, hasProcessing);
       }
       await checkTask(page, label);
       if (label === "料理搭配") {
@@ -2300,7 +2639,22 @@ async function run() {
       page.locator(`[data-planning-row=${JSON.stringify(fuelRouteId)}]`),
     );
     await target.getByLabel(/^展开.*明细$/).click();
-    await target.getByText("每份原料辅料成本", { exact: true }).waitFor();
+    const fuelCost = await target
+      .getByText("每份原料辅料成本", { exact: true })
+      .locator("xpath=following-sibling::*[1]")
+      .innerText();
+    assert.match(fuelCost, /^[1-9][\d,]* g$/);
+    const processingSwitch = visible(page.locator("#processing-view-toggle"));
+    await processingSwitch.click();
+    const fuelTable = visible(
+      page.getByRole("table", { name: "加工路线列表" }),
+    );
+    await fuelTable.waitFor();
+    assert.equal(
+      await comparisonCellByLabel(fuelTable, target, "辅料成本"),
+      `${fuelCost.trim()}/份原料`,
+    );
+    await processingSwitch.click();
     await cropSearch.fill("郁金香");
     let returnToRack = await openPlantingSettings(page);
     const environment = page.getByLabel("晾晒环境", { exact: true });

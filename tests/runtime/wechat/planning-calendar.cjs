@@ -11,6 +11,7 @@ module.exports = function calendarChecks({
   resultCount,
   selectNativePicker,
   tapButton,
+  verifyPlantingProcessing,
   verifyResultToolbar,
 }) {
   async function locateCalendarPickers(page) {
@@ -64,7 +65,10 @@ module.exports = function calendarChecks({
     assert(deadline.bottom <= place.top + 2);
     assert(Math.abs(place.top - other.top) <= 2);
     assert(place.left + place.width <= other.left + 2);
-    assert.equal(await page.$('view[class*="mobile-module__notice"]'), null);
+    assert(
+      !(await page.$('view[class*="mobile-module__notice"]')),
+      "种植规划首屏没有旧版提醒条",
+    );
     assert.doesNotMatch(await content(page), /当天新种/);
     const result = await eventually(() => resultCount(page));
     const firstCrop = await eventually(() =>
@@ -187,7 +191,7 @@ module.exports = function calendarChecks({
     await eventually(() => calendarCornCard(page));
     assert.match(await filters.text(), /其他筛选\s*全部/);
     let panel = await open();
-    assert.equal(await panel.$("#calendar-filter-packs"), null);
+    assert(!(await panel.$("#calendar-filter-packs")), "原版不显示来源筛选组");
     const reset = await eventually(() => button(panel, /^重置$/));
     const cancel = await eventually(() => button(panel, /^取消$/));
     const apply = await eventually(() => button(panel, /^应用$/));
@@ -232,10 +236,10 @@ module.exports = function calendarChecks({
     await expectSelection(panel, false);
     await tapButton(panel, /^重置$/);
     await expectSelection(panel, true);
-    assert.equal(await calendarCornCard(page), null, "重置先只更新草稿");
+    assert(!(await calendarCornCard(page)), "重置先只更新草稿");
     await close(panel, /^取消$/);
     assert.match(await filters.text(), /已筛\s*2\s*组/);
-    assert.equal(await calendarCornCard(page), null);
+    assert(!(await calendarCornCard(page)), "取消重置后保留已应用的筛选");
 
     panel = await open();
     await expectSelection(panel, false);
@@ -331,7 +335,15 @@ module.exports = function calendarChecks({
     await waitForCalendarDate(pickers, date);
 
     report.current.stage = "种植规划结果排序与列表";
-    const toolbar = await verifyResultToolbar(page, false, true);
+    const processing = await verifyPlantingProcessing(app, page, "种植规划");
+    const toolbar = await verifyResultToolbar(
+      page,
+      false,
+      true,
+      0,
+      "种植规划",
+      processing,
+    );
     const modes = ["加工增值", "售价", "日均收益"];
     assert.equal(toolbar.initialSort, modes[0]);
     assert.equal(toolbar.currentSort, modes[1]);

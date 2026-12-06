@@ -11,8 +11,8 @@ declare const styles: {
   readonly anchor: string;
   readonly cell: string;
   readonly singleLineCell: string;
+  readonly wideCell: string;
   readonly name: string;
   readonly header: string;
-  readonly inlineDetails: string;
 };
 export default styles;

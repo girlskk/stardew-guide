@@ -74,7 +74,7 @@ const money = (
   amountG: number | null,
   unit = " g",
 ): RowValue => ({ key, label, amountG, unit });
-const dateLabel = (start: Season, day: number) =>
+export const dateLabel = (start: Season, day: number) =>
   seasonLabel(start, Math.floor((day - 1) / 28)) +
   " " +
   (((day - 1) % 28) + 1) +
@@ -318,11 +318,12 @@ function woodyYear(
 ) {
   const totals = new Map<string, number>();
   let harvests = 0;
+  let first: number | null = null;
   if (rules.some((r) => r.dates === null && r.intervalDays !== 1)) {
-    return { harvests: null, plan: null };
+    return { harvests: null, plan: null, first };
   }
   let knownAmounts = true;
-  for (const season of seasons) {
+  for (const [offset, season] of seasons.entries()) {
     const active = rules.filter((r) => r.seasons.includes(season));
     for (let day = 1; day <= 28; day++) {
       let remaining = 1;
@@ -335,6 +336,7 @@ function woodyYear(
           continue;
         }
         remaining -= chance;
+        first ??= offset * 28 + day;
         harvests += chance;
         const id = r.itemIds[0];
         if (
@@ -356,8 +358,24 @@ function woodyYear(
     .map((item) => ({ ...item, amount: totals.get(item.item) ?? 0 }));
   return {
     harvests,
+    first,
     plan: knownAmounts && amounts.length === totals.size ? amounts : null,
   };
+}
+
+function harvestMethod(
+  result: Harvest,
+  machineNames: Readonly<Record<string, string>>,
+) {
+  return [
+    ...new Set(
+      result.selections.map(({ machines }) =>
+        machines.length
+          ? machines.map((id) => machineNames[id] ?? id).join(" → ")
+          : "直卖",
+      ),
+    ),
+  ].join("、");
 }
 
 function plantingWindow(
@@ -546,7 +564,7 @@ export function plantingRows(
         ) {
           continue;
         }
-        const { harvests, plan: annualPlan } = woodyYear(rules, plan);
+        const { harvests, first, plan: annualPlan } = woodyYear(rules, plan);
         const direct =
           annualPlan?.reduce(
             (total, item) => total + item.amount * item.raw,
@@ -581,7 +599,18 @@ export function plantingRows(
               : []),
           ],
           direct,
-          { harvests, sale, processed },
+          {
+            harvests,
+            first,
+            sale,
+            processed,
+            ...(processing && {
+              processingMethod: harvestMethod(
+                processing,
+                ctx.resolved.machineNames,
+              ),
+            }),
+          },
         );
         continue;
       }
@@ -702,17 +731,7 @@ export function plantingRows(
         amount("qty", "期望产量", plant.amount, " 份／次"),
       ];
       const route = best
-        ? [
-            ...new Set(
-              best.selections.map((s) =>
-                s.machines.length
-                  ? s.machines
-                      .map((id) => context.resolved.machineNames[id] ?? id)
-                      .join(" → ")
-                  : "直卖",
-              ),
-            ),
-          ].join("、")
+        ? harvestMethod(best, context.resolved.machineNames)
         : "无适用方式";
       if (q.scene === "transition" && window) {
         const harvestType = g ? (g.regrow > 0 ? "repeat" : "single") : null;
@@ -753,6 +772,7 @@ export function plantingRows(
             sale,
             daily: result?.daily ?? null,
             harvests: result?.count ?? null,
+            ...(usable && { processingTime: usable.time }),
           },
           [chosenRoute],
         );

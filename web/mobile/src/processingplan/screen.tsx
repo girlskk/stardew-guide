@@ -64,7 +64,16 @@ const sortOptions = [
   { value: "gain", label: "加工增值" },
   { value: "efficiency", label: "每设备日增值" },
 ] as const;
-const routeColumns = ["原料直卖", ...sortOptions.map((option) => option.label)];
+const routeColumns = [
+  { key: "raw", label: "原料直卖" },
+  { key: "sale", label: "成品售价" },
+  { key: "gain", label: "加工增值" },
+  { key: "efficiency", label: "每设备日增值", singleLine: true },
+  { key: "cost", label: "辅料成本" },
+  { key: "net", label: "净回款" },
+  { key: "work", label: "累计设备占用", wide: true },
+  { key: "machine", label: "设备路线", wide: true },
+] as const;
 type RouteSort = (typeof sortOptions)[number]["value"];
 type Evaluated = {
   r: PlanRoute;
@@ -210,6 +219,12 @@ function presentRoute(
   indoors: boolean,
 ): PlanningRow {
   const machine = r.steps.map((s) => data.machines[s.machine]).join(" → ");
+  const perInput = (amount: number | null) =>
+    amount === null ? "—" : formatGold(amount) + " g/份原料";
+  const net = v.sale === null ? null : v.sale - v.cost;
+  const efficiency =
+    v.efficiency === null ? "不适用" : formatGold(v.efficiency) + " g/设备日";
+  const work = r.bulk ? "批量隔夜" : formatNumber(v.work) + " 设备天";
   return {
     id: JSON.stringify([r.group, r.id]),
     title:
@@ -222,6 +237,16 @@ function presentRoute(
         )
         .join("、"),
     subtitle: r.group === "crop" ? machine : input.summary + " · " + machine,
+    table: {
+      raw: perInput(v.raw),
+      sale: perInput(v.sale),
+      gain: perInput(v.gain),
+      efficiency,
+      cost: perInput(v.cost),
+      net: perInput(net),
+      work,
+      machine,
+    },
     fields: [
       { label: "原料直卖", value: formatGold(v.raw) + " g/份原料" },
       ...sortOptions.map(({ value, label }) => {
@@ -229,10 +254,7 @@ function presentRoute(
           return {
             label,
             singleLine: true,
-            value:
-              v.efficiency === null
-                ? "不适用"
-                : formatGold(v.efficiency) + " g/设备日",
+            value: efficiency,
           };
         }
         return { label, value: formatGold(v[value]) + " g/份原料" };
@@ -244,9 +266,7 @@ function presentRoute(
         ? [
             {
               label: "每份净回款",
-              value:
-                formatGold(v.sale === null ? null : v.sale - v.cost) +
-                " g/份原料",
+              value: formatGold(net) + " g/份原料",
             },
           ]
         : []),
@@ -653,7 +673,7 @@ function Routes({
           getRows={getVisibleRoutes}
           showToolbar={false}
           listTitle="加工路线"
-          listColumns={routeColumns}
+          tableColumns={routeColumns}
           listMode={listMode}
         />
       )}

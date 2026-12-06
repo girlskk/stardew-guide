@@ -6,5 +6,6 @@ declare const styles: {
   readonly label: string;
   readonly summary: string;
   readonly profitPart: string;
+  readonly profitStack: string;
 };
 export default styles;

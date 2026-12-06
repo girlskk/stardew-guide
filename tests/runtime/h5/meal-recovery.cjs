@@ -84,12 +84,35 @@ module.exports = async function verifyRecovery(page, openPlanningCondition) {
   await table.waitFor();
   assert.deepEqual(
     await table.locator('[role="columnheader"]').allTextContents(),
-    ["食物", "单份回血", "单份回能", "生命／100g", "放弃售价"],
+    ["食物", "单份回血", "单份回能", "生命／100g", "放弃售价", "食用影响"],
   );
   assert.deepEqual(
     await ordinary("沙拉").locator('[role="cell"]').allTextContents(),
-    ["50", "113", "45.45", "110 g／份"],
+    ["50", "113", "45.45", "110 g／份", "保留普通食物和饮品增益"],
   );
+  assert.equal(await table.getByText("查看明细", { exact: true }).count(), 0);
+  await button("商店购买").click();
+  assert.deepEqual(await table.getByRole("columnheader").allTextContents(), [
+    "食物",
+    "单份回血",
+    "单份回能",
+    "生命／100g",
+    "购买单价",
+    "商店",
+    "供货方式",
+    "食用影响",
+  ]);
+  assert.equal(
+    await ordinary("沙拉")
+      .locator('[data-planning-column="price"]')
+      .innerText(),
+    "220 g／份",
+  );
+  assert.match(
+    await ordinary("沙拉").locator('[data-planning-column="shop"]').innerText(),
+    /星之果实酒吧/,
+  );
+  await button("吃掉已有物品").click();
   await visible(page.locator("#recovery-result-view-toggle")).click();
   await salad.getByText("45.45 生命／100g", { exact: true }).waitFor();
 

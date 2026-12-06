@@ -23,6 +23,15 @@ const groupOptions = [
 ] as const;
 type GroupMode = (typeof groupOptions)[number]["value"];
 
+const materialColumns = [
+  { key: "minimum", label: "最低鱼群" },
+  { key: "chance", label: "每日产出概率", singleLine: true },
+  { key: "mean", label: "当前日均产量", singleLine: true },
+  { key: "population", label: "当前鱼群" },
+  { key: "fullMean", label: "满塘日均产量", wide: true },
+  { key: "wait", label: "平均产出间隔", wide: true },
+] as const;
+
 function rate(value: number) {
   return value > 0 && value < 0.005 ? "<0.01" : formatNumber(value);
 }
@@ -79,6 +88,14 @@ function materialRows(
             title: r.fish.name + "鱼塘",
           },
     title: groupMode === "material" ? r.fish.name + "鱼塘" : r.product,
+    table: {
+      minimum: r.minimum + " 条",
+      chance: rate(r.chance * 100) + "%",
+      mean: rate(r.mean) + " 份/塘/日",
+      population: r.count + " 条",
+      fullMean: rate(r.fullMean) + " 份/塘/日",
+      wait: Number.isFinite(r.wait) ? formatNumber(r.wait) + " 天" : "不产出",
+    },
     ...(r.statusCode === "waiting"
       ? {
           subtitle:
@@ -172,7 +189,7 @@ function MaterialPlanner({
         empty="当前鱼种来源、搜索和目标产物下没有匹配的鱼塘。"
         listMode={listMode}
         listTitle={groupMode === "material" ? "来源鱼塘" : "产物"}
-        listColumns={["最低鱼群", "每日产出概率", "当前日均产量"]}
+        tableColumns={materialColumns}
         viewControl={
           <PlanningViewToggle
             id="waters-pond-materials-view-toggle"

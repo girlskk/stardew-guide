@@ -104,6 +104,28 @@ async function verifyMealContributions(page) {
   assert.deepEqual(attrs, ["运气", "速度", "采矿", "目标时长"]);
   await many.getByText("查看明细", { exact: true }).click();
   await many.getByRole("rowheader", { name: "攻击", exact: true }).waitFor();
+  const toggle = visible(page.locator('[aria-label="切换为列表展示"]'));
+  await toggle.click();
+  const table = visible(page.getByRole("table", { name: "生效料理列表" }));
+  assert.deepEqual(await table.getByRole("columnheader").allTextContents(), [
+    "生效料理",
+    "运气",
+    "速度",
+    "采矿",
+    "攻击",
+    "目标时长",
+    "加权得分",
+    "即时生命",
+    "即时体力",
+    "效果限制",
+  ]);
+  assert.match(
+    await many.locator('[data-planning-column="goal-Attack"]').innerText(),
+    /\+5/,
+  );
+  assert.equal(await table.getByText("查看明细", { exact: true }).count(), 0);
+  await visible(page.locator('[aria-label="切换为卡片展示"]')).click();
+  await many.getByRole("rowheader", { name: "攻击", exact: true }).waitFor();
   await sortTo(page, "结果排序", "共同持续时间");
   await many.waitFor();
   await press("钓鱼");

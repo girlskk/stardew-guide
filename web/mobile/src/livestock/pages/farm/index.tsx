@@ -95,10 +95,31 @@ const tableTitles = {
   products: "畜产品／品质",
   slime: "史莱姆蛋",
 };
-const tableFields = {
-  farm: ["日均净收益", "周期择优净收益", "周期直卖净收益", "周期产量"],
-  products: ["原料直卖价", "成品售价", "加工增值"],
-  slime: ["压蛋概率", "蛋售价", "相对直卖增值"],
+const tableColumns = {
+  farm: [
+    { key: "daily", label: "日均净收益" },
+    { key: "net", label: "周期择优净收益" },
+    { key: "raw", label: "周期直卖净收益" },
+    { key: "units", label: "周期产量" },
+    { key: "feed", label: "饲料成本" },
+    { key: "interval", label: "产出间隔" },
+    { key: "work", label: "设备占用" },
+    { key: "route", label: "采用方式", wide: true },
+  ],
+  products: [
+    { key: "route", label: "加工方式", wide: true },
+    { key: "raw", label: "原料直卖价" },
+    { key: "gross", label: "成品售价" },
+    { key: "net", label: "扣辅料后的回款" },
+    { key: "gain", label: "加工增值" },
+    { key: "batch", label: "单批耗时" },
+    { key: "work", label: "每份设备占用" },
+  ],
+  slime: [
+    { key: "probability", label: "压蛋概率" },
+    { key: "price", label: "蛋售价" },
+    { key: "gain", label: "相对直卖增值" },
+  ],
 };
 export default function FarmPage() {
   const state = usePlanningData(load);
@@ -321,172 +342,200 @@ function Scenario({ facts }: { facts: LivestockFacts }) {
     qualities.find((q) => q.value === String(id))?.label ?? "品质待核实";
   const rows: PlanningRow[] =
     tab === "farm"
-      ? farms.map(({ a, r }) => ({
-          id: a.id,
-          title: a.name,
-          subtitle:
-            r.equipmentStatus === "selected"
-              ? r.equipmentGroups.map((g) => routeName(g.machineIds)).join("、")
-              : r.equipmentStatus === "no-output"
-                ? "周期预计产量为 0"
-                : "当前条件无适用产物",
-          fields: [
-            { label: "日均净收益", value: formatGold(r.daily) + " g／只／日" },
-            {
-              label: "周期择优净收益",
-              value: formatGold(r.net) + " g／只／周期",
-            },
-            {
-              label: "周期直卖净收益",
-              value: formatGold(r.raw) + " g／只／周期",
-            },
-            { label: "周期产量", value: decimal(r.units) + " 个／只／周期" },
-          ],
-          details: [
-            { label: "饲料成本", value: formatGold(r.feed) + " g／只／周期" },
-            { label: "产出间隔", value: r.interval + " 天／次" },
-            {
-              label: "产物概率",
-              value: r.products
-                .map(
-                  (v) =>
-                    title(v.itemId) + " " + decimal(v.probability * 100) + "%",
-                )
-                .join("、"),
-            },
-            ...(r.equipmentStatus === "selected"
-              ? [
-                  {
-                    label: "各品质预计产物去向",
-                    value: (
-                      <View>
-                        {r.choices
-                          .filter((choice) => choice.quantity > 0)
-                          .map((choice) => (
-                            <StatLine
-                              key={JSON.stringify([choice.id, choice.quality])}
-                              label={
-                                title(choice.itemId) +
-                                "（" +
-                                qualityName(choice.quality) +
-                                "）"
-                              }
-                              value={
-                                "预计 " +
-                                (choice.quantity < 0.0001
-                                  ? "<0.0001"
-                                  : decimal(choice.quantity, 4)) +
-                                " 个／只／周期 · " +
-                                (choice.route
-                                  ? routeName(choice.route.machines) +
-                                    "（" +
-                                    choice.route.path +
-                                    "）"
-                                  : "直卖")
-                              }
-                            />
-                          ))}
-                      </View>
-                    ),
-                  },
-                ]
-              : []),
-            { label: "设备占用", value: decimal(r.work) + " 设备天／只／周期" },
-            {
-              label: "成熟／购入价",
-              value:
-                a.DaysToMature +
-                " 天 · " +
-                (a.buy === null
-                  ? "没有直接报价"
-                  : formatGold(a.buy) + " g／只"),
-            },
-            ...(a.id === "Pig"
-              ? [
-                  {
-                    label: "本周期可觅食",
-                    value:
-                      decimal(model.pigPlanning(conditions).forageDays) + " 天",
-                  },
-                ]
-              : []),
-          ],
-          actions: (
-            <Button
-              className={styles.linkButton}
-              onClick={() => openDetail("animal", a.id)}
-            >
-              动物资料
-            </Button>
-          ),
-        }))
-      : tab === "products"
-        ? products.map((r) => ({
-            id: r.id,
-            title: title(r.itemId) + "（" + qualityName(quality) + "）",
+      ? farms.map(({ a, r }) => {
+          const metrics = {
+            daily: formatGold(r.daily) + " g／只／日",
+            net: formatGold(r.net) + " g／只／周期",
+            raw: formatGold(r.raw) + " g／只／周期",
+            units: decimal(r.units) + " 个／只／周期",
+            feed: formatGold(r.feed) + " g／只／周期",
+            interval: r.interval + " 天／次",
+            work: decimal(r.work) + " 设备天／只／周期",
+            route:
+              r.equipmentStatus === "selected"
+                ? r.equipmentGroups
+                    .map((g) => routeName(g.machineIds))
+                    .join("、")
+                : "—",
+          };
+          return {
+            id: a.id,
+            title: a.name,
             subtitle:
-              routeName(r.route?.machines ?? []) +
-              (r.preferred ? " · 当前择优" : ""),
+              r.equipmentStatus === "selected"
+                ? metrics.route
+                : r.equipmentStatus === "no-output"
+                  ? "周期预计产量为 0"
+                  : "当前条件无适用产物",
             fields: [
-              { label: "原料直卖价", value: formatGold(r.raw) + " g／份主料" },
-              { label: "成品售价", value: formatGold(r.gross) + " g／份主料" },
-              { label: "加工增值", value: formatGold(r.gain) + " g／份主料" },
+              { label: "日均净收益", value: metrics.daily },
+              { label: "周期择优净收益", value: metrics.net },
+              { label: "周期直卖净收益", value: metrics.raw },
+              { label: "周期产量", value: metrics.units },
             ],
+            table: metrics,
             details: [
+              { label: "饲料成本", value: metrics.feed },
+              { label: "产出间隔", value: metrics.interval },
               {
-                label: "扣辅料后的回款",
-                value: formatGold(r.net) + " g／份主料",
-              },
-              {
-                label: "来源动物",
-                value: r.animalIds
+                label: "产物概率",
+                value: r.products
                   .map(
-                    (id) => facts.animals.find((a) => a.id === id)?.name ?? id,
+                    (v) =>
+                      title(v.itemId) +
+                      " " +
+                      decimal(v.probability * 100) +
+                      "%",
                   )
                   .join("、"),
               },
-              { label: "产出与步骤", value: r.route?.path ?? "直卖" },
+              ...(r.equipmentStatus === "selected"
+                ? [
+                    {
+                      label: "各品质预计产物去向",
+                      value: (
+                        <View>
+                          {r.choices
+                            .filter((choice) => choice.quantity > 0)
+                            .map((choice) => (
+                              <StatLine
+                                key={JSON.stringify([
+                                  choice.id,
+                                  choice.quality,
+                                ])}
+                                label={
+                                  title(choice.itemId) +
+                                  "（" +
+                                  qualityName(choice.quality) +
+                                  "）"
+                                }
+                                value={
+                                  "预计 " +
+                                  (choice.quantity < 0.0001
+                                    ? "<0.0001"
+                                    : decimal(choice.quantity, 4)) +
+                                  " 个／只／周期 · " +
+                                  (choice.route
+                                    ? routeName(choice.route.machines) +
+                                      "（" +
+                                      choice.route.path +
+                                      "）"
+                                    : "直卖")
+                                }
+                              />
+                            ))}
+                        </View>
+                      ),
+                    },
+                  ]
+                : []),
+              { label: "设备占用", value: metrics.work },
               {
-                label: "投入",
-                value: r.inputs
-                  .map((i) => title(i.itemId) + " × " + decimal(i.quantity))
-                  .join("、"),
-              },
-              {
-                label: "单批耗时／每份设备占用",
+                label: "成熟／购入价",
                 value:
-                  (r.batchMinutes === null
-                    ? "不适用"
-                    : decimal(r.batchMinutes) + " 游戏分钟") +
-                  " · " +
-                  decimal(r.work) +
-                  " 设备天／份",
+                  a.DaysToMature +
+                  " 天 · " +
+                  (a.buy === null
+                    ? "没有直接报价"
+                    : formatGold(a.buy) + " g／只"),
               },
+              ...(a.id === "Pig"
+                ? [
+                    {
+                      label: "本周期可觅食",
+                      value:
+                        decimal(model.pigPlanning(conditions).forageDays) +
+                        " 天",
+                    },
+                  ]
+                : []),
             ],
             actions: (
               <Button
                 className={styles.linkButton}
-                onClick={() => openDetail("animal-product", "(O)" + r.itemId)}
+                onClick={() => openDetail("animal", a.id)}
               >
-                畜产品资料
+                动物资料
               </Button>
             ),
-          }))
-        : eggs.map((e) => ({
-            id: e.id,
-            title: title(e.id),
-            fields: [
-              {
-                label: "压蛋概率",
-                value: decimal(e.probability * 100, 4) + "%",
-              },
-              { label: "蛋售价", value: formatGold(e.price) + " g／蛋" },
-              {
-                label: "相对直卖增值",
-                value: formatGold(e.gain) + " g／100 份史莱姆",
-              },
-            ],
-          }));
+          };
+        })
+      : tab === "products"
+        ? products.map((r) => {
+            const metrics = {
+              route:
+                routeName(r.route?.machines ?? []) +
+                (r.preferred ? " · 当前择优" : ""),
+              raw: formatGold(r.raw) + " g／份主料",
+              gross: formatGold(r.gross) + " g／份主料",
+              net: formatGold(r.net) + " g／份主料",
+              gain: formatGold(r.gain) + " g／份主料",
+              batch:
+                r.batchMinutes === null
+                  ? "不适用"
+                  : decimal(r.batchMinutes) + " 游戏分钟",
+              work: decimal(r.work) + " 设备天／份",
+            };
+            return {
+              id: r.id,
+              title: title(r.itemId) + "（" + qualityName(quality) + "）",
+              subtitle: metrics.route,
+              fields: [
+                { label: "原料直卖价", value: metrics.raw },
+                { label: "成品售价", value: metrics.gross },
+                { label: "加工增值", value: metrics.gain },
+              ],
+              table: metrics,
+              details: [
+                { label: "扣辅料后的回款", value: metrics.net },
+                {
+                  label: "来源动物",
+                  value: r.animalIds
+                    .map(
+                      (id) =>
+                        facts.animals.find((a) => a.id === id)?.name ?? id,
+                    )
+                    .join("、"),
+                },
+                { label: "产出与步骤", value: r.route?.path ?? "直卖" },
+                {
+                  label: "投入",
+                  value: r.inputs
+                    .map((i) => title(i.itemId) + " × " + decimal(i.quantity))
+                    .join("、"),
+                },
+                {
+                  label: "单批耗时／每份设备占用",
+                  value: metrics.batch + " · " + metrics.work,
+                },
+              ],
+              actions: (
+                <Button
+                  className={styles.linkButton}
+                  onClick={() => openDetail("animal-product", "(O)" + r.itemId)}
+                >
+                  畜产品资料
+                </Button>
+              ),
+            };
+          })
+        : eggs.map((e) => {
+            const metrics = {
+              probability: decimal(e.probability * 100, 4) + "%",
+              price: formatGold(e.price) + " g／蛋",
+              gain: formatGold(e.gain) + " g／100 份史莱姆",
+            };
+            return {
+              id: e.id,
+              title: title(e.id),
+              fields: [
+                { label: "压蛋概率", value: metrics.probability },
+                { label: "蛋售价", value: metrics.price },
+                { label: "相对直卖增值", value: metrics.gain },
+              ],
+              table: metrics,
+            };
+          });
   return (
     <View>
       <SearchField
@@ -714,7 +763,7 @@ function Scenario({ facts }: { facts: LivestockFacts }) {
         key={tab}
         rows={rows}
         listTitle={tableTitles[tab]}
-        listColumns={tableFields[tab]}
+        tableColumns={tableColumns[tab]}
         listMode={listMode}
         sortControl={
           <SortCycle

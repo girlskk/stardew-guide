@@ -221,6 +221,21 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
   );
   const priceLabel = basis === "purchase" ? "购买单价" : "放弃售价";
   const efficiencyUnit = target === "health" ? "生命／100g" : "能量／100g";
+  const tableColumns = [
+    { key: "health", label: "单份回血" },
+    { key: "energy", label: "单份回能" },
+    ...(sort === "efficiency"
+      ? [{ key: "efficiency", label: efficiencyUnit }]
+      : []),
+    { key: "price", label: priceLabel },
+    ...(basis === "purchase"
+      ? [
+          { key: "shop", label: "商店", wide: true },
+          { key: "supply", label: "供货方式", wide: true },
+        ]
+      : []),
+    { key: "impact", label: "食用影响", wide: true },
+  ];
   const getRows = useCallback(
     (limit: number): PlanningRow[] =>
       rows.slice(0, limit).map((row) => {
@@ -245,19 +260,11 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
                 ? "回满能量"
                 : energy + " 能量／份";
         const price = recoveryPrice(row, basis);
-        const fields = listMode
-          ? [
-              { label: "单份回血", value: health },
-              { label: "单份回能", value: energy },
-              ...(sort === "efficiency"
-                ? [{ label: efficiencyUnit, value: efficiency }]
-                : []),
-              { label: priceLabel, value: price },
-            ]
-          : [
-              { label: "每份恢复", value: `回血 ${health}　回能 ${energy}` },
-              { label: priceLabel, value: price },
-            ];
+        const tablePrice =
+          basis === "purchase" ? row.unitPurchase : row.salePrice;
+        const impact = row.impacts.length
+          ? row.impacts.join("、")
+          : "保留普通食物和饮品增益";
         return {
           id: row.id,
           title: row.name + "（" + row.qualityLabel + "）",
@@ -275,16 +282,30 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
           titleSuffix: (
             <>
               <SourceBadge packId={row.source} />
-              {!listMode && <Text className={styles.metric}>{metric}</Text>}
+              <Text className={styles.metric}>{metric}</Text>
             </>
           ),
-          fields,
+          tableTitleSuffix: <SourceBadge packId={row.source} />,
+          fields: [
+            { label: "每份恢复", value: `回血 ${health}　回能 ${energy}` },
+            { label: priceLabel, value: price },
+          ],
+          table: {
+            health,
+            energy,
+            efficiency,
+            price:
+              tablePrice === null
+                ? "待核实"
+                : formatNumber(tablePrice) + " g／份",
+            shop: row.offer?.shop,
+            supply: row.offer ? supplyLabel(row.offer) : null,
+            impact,
+          },
           details: [
             {
               label: "食用效果",
-              value: row.impacts.length
-                ? row.impacts.join("、")
-                : "保留普通食物和饮品增益",
+              value: impact,
             },
             ...(row.offers.length
               ? [
@@ -297,7 +318,7 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
           ],
         };
       }),
-    [rows, listMode, sort, basis, priceLabel, efficiencyUnit],
+    [rows, sort, basis, priceLabel, efficiencyUnit],
   );
   const resetKey = JSON.stringify([
     search,
@@ -387,12 +408,7 @@ function RecoveryResults({ data }: { data: RecoveryData }) {
         showToolbar={false}
         listMode={listMode}
         listTitle="食物"
-        listColumns={[
-          "单份回血",
-          "单份回能",
-          ...(sort === "efficiency" ? [efficiencyUnit] : []),
-          priceLabel,
-        ]}
+        tableColumns={tableColumns}
         empty={
           sort === "efficiency"
             ? "当前条件下没有可计算性价比的补给。可切换排序查看单份恢复量。"

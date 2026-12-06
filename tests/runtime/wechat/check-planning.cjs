@@ -102,6 +102,9 @@ async function attempt(app, title, run) {
 }
 
 const {
+  plantingComparisonHeaders,
+  plantingComparisonDirectHeaders,
+  waterComparisonHeaders,
   plantingTopics: topicFixtures,
   planningJourneys,
 } = require("../../fixtures/mobile-planning.cjs");
@@ -286,11 +289,69 @@ async function verifyResultTable(table) {
   };
 }
 
+async function comparisonHeaders(table) {
+  const header = await eventually(() =>
+    table.$("view[class*=results-module__header]"),
+  );
+  return Promise.all((await header.$$("text")).map((node) => node.text()));
+}
+
+async function verifyPlantingComparisonRow(table, title, labels) {
+  const [, first] = await table.$$("view[class*=results-module__line]");
+  const values = await first.$$("view[class*=results-module__cell]");
+  const cell = (label) => values[labels.indexOf(label) - 1];
+  assert.match((await cell("直卖售价").text()).trim(), /^[\d,]+\s*g$/);
+  if (
+    title === "换季保肥" &&
+    labels.includes("加工方式") &&
+    (await cell("加工方式").text()).trim() === "小桶"
+  ) {
+    assert.equal((await cell("加工时间").text()).trim(), "小桶：1.1 天");
+  }
+  if (title !== "果树与灌木") {
+    const tags = await cell("产季").$$("text[class*=season-tags-module__tag]");
+    assert.deepEqual(await Promise.all(tags.map((tag) => tag.text())), [
+      "夏",
+      "秋",
+    ]);
+    return;
+  }
+  const name = await first.$("view[class*=results-module__anchor]");
+  assert.equal((await name.text()).trim(), "茶叶");
+  assert.equal((await cell("首次收获").text()).trim(), "春季 22 日");
+  for (const label of ["直卖利润", "加工增值"].filter((label) =>
+    labels.includes(label),
+  )) {
+    const amount = cell(label);
+    if (label === "加工增值" && (await amount.text()).trim() === "—") {
+      continue;
+    }
+    const parts = await amount.$$("text[class*=__profitPart]");
+    const lines = await Promise.all(parts.map((part) => part.text()));
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^[\d,]+g\/年$/);
+    assert.match(lines[1], /^（[\d,]+g\/日）$/);
+    const [annual, daily, box] = await Promise.all([
+      rect(parts[0]),
+      rect(parts[1]),
+      rect(amount),
+    ]);
+    assert(annual.bottom <= daily.top + 2);
+    const oneLineLimit = Math.ceil((report.simulator.windowWidth * 42) / 750);
+    for (const line of [annual, daily]) {
+      assert(line.height > 0 && line.height <= oneLineLimit);
+      assert(line.left + line.width <= box.left + box.width + 2);
+    }
+  }
+}
+
 async function verifyResultToolbar(
   page,
   processing = false,
   plantingTopic = false,
   compactMetricCount = 0,
+  title,
+  plantingProcessing = true,
 ) {
   const view = await eventually(() =>
     page.$("button[class*=results-module__viewToggle]"),
@@ -348,8 +409,33 @@ async function verifyResultToolbar(
   const list = () => page.$("scroll-view[class*=results-module__scroll]");
   await view.tap();
   const table = await eventually(list);
+  const labels = await comparisonHeaders(table);
+  const expected =
+    (plantingProcessing ? null : plantingComparisonDirectHeaders[title]) ??
+    plantingComparisonHeaders[title] ??
+    waterComparisonHeaders[title];
+  if (expected) {
+    const groupHeaders =
+      title === "鱼塘得材料" && (await sorter.text()).trim() === "按鱼塘分组"
+        ? ["产物", ...expected.slice(1)]
+        : expected;
+    assert.deepEqual(labels, groupHeaders, `${title} comparison columns`);
+  }
+  assert(labels.length > 1);
+  const comparisonUsesSeasons = title === "种植规划" || title === "换季保肥";
+  assert(
+    !labels.some(
+      (label) =>
+        /^(季节|种苗|种苗获取|内容来源)$/.test(label) ||
+        (label === "产季" && !comparisonUsesSeasons),
+    ),
+  );
+  assert(!(await button(table, /^查看明细$/)), `${title} 表格没有查看明细`);
   const layout =
     processing || plantingTopic ? await verifyResultTable(table) : undefined;
+  if (["种植规划", "果树与灌木", "换季保肥"].includes(title)) {
+    await verifyPlantingComparisonRow(table, title, labels);
+  }
   if (compactMetricCount) {
     const [headerRow, resultRow] = await table.$$(
       "view[class*=results-module__line]",
@@ -383,15 +469,6 @@ async function verifyResultToolbar(
   }
   if (processing) {
     assert.equal(await nativeResultCount(page), routeCount);
-    const header = await table.$("view[class*=results-module__header]");
-    const labels = await header.$$("text");
-    assert.deepEqual(await Promise.all(labels.map((node) => node.text())), [
-      "加工路线",
-      "原料直卖",
-      "成品售价",
-      "加工增值",
-      "每设备日增值",
-    ]);
     assert(layout.moved > 0, "加工路线列表可以横向滚动");
     assert.equal((await sorter.text()).trim(), "加工增值");
     await sorter.tap();
@@ -408,6 +485,7 @@ async function verifyResultToolbar(
     currentSort: await sorter.text(),
     countAndSortAligned: true,
     listModeToggle: true,
+    comparisonHeaders: labels,
     ...(processing && { processingTable: layout, routeCount }),
     ...(plantingTopic && { plantingTable: layout }),
   };
@@ -476,6 +554,53 @@ async function enabledApply(page) {
     const disabled = await apply?.property("disabled");
     return disabled === false || disabled === "false" ? apply : null;
   });
+}
+
+async function verifyPlantingProcessing(app, page, title) {
+  let settings = await openPlantingSettings(app, page);
+  const trigger = () => eventually(() => button(settings, /^加工方式/));
+  const summary = (await (await trigger()).text()).match(/(\d+)／(\d+)/);
+  assert(summary && Number(summary[2]) > 0);
+  if (Number(summary[1]) > 0) {
+    await returnTo(app, page);
+    return true;
+  }
+
+  async function apply(action, count) {
+    await openProcessingPanel(settings);
+    await tapButton(settings, action);
+    await (await enabledApply(settings)).tap();
+    await eventually(async () => {
+      const latest = (await (await trigger()).text()).match(/(\d+)／(\d+)/);
+      return latest?.[1] === count;
+    });
+    await returnTo(app, page);
+  }
+
+  await apply(/^全选$/, summary[2]);
+  const view = await eventually(() =>
+    page.$("button[class*=results-module__viewToggle]"),
+  );
+  const list = () => page.$("scroll-view[class*=results-module__scroll]");
+  try {
+    await view.tap();
+    const table = await eventually(list);
+    const labels = await comparisonHeaders(table);
+    assert.deepEqual(
+      labels,
+      plantingComparisonHeaders[title],
+      `${title} 恢复加工列`,
+    );
+    await verifyPlantingComparisonRow(table, title, labels);
+  } finally {
+    if (await list()) {
+      await view.tap();
+      await eventually(async () => !(await list()));
+    }
+    settings = await openPlantingSettings(app, page);
+    await apply(/^清空$/, "0");
+  }
+  return false;
 }
 
 async function openNativeCondition(page, key) {
@@ -646,7 +771,7 @@ async function verifySelection(app, page, title, clear, initial, applied) {
   return { applyHeight: size.height, applyTop: position.top, viewport };
 }
 
-async function withTestModSelections(app, verify) {
+async function testModSelections(app) {
   const catalogue = require("../../../.build/mobile/inputs/current/data/catalogue.json");
   const packs = catalogue.profiles.modded.contentPacks.filter(
     (pack) => pack.id !== "V",
@@ -679,11 +804,19 @@ async function withTestModSelections(app, verify) {
     });
     await app.navigateBack();
   }
+  async function restore() {
+    await app.reLaunch("/pages/planning/index");
+    await setSelection(previous);
+  }
+  return { packs, previous, setSelection, restore };
+}
+
+async function withTestModSelections(app, verify) {
+  const { packs, setSelection, restore } = await testModSelections(app);
   try {
     return await verify(packs, setSelection);
   } finally {
-    await app.reLaunch("/pages/planning/index");
-    await setSelection(previous);
+    await restore();
   }
 }
 
@@ -940,6 +1073,7 @@ const { verifyCalendar } = require("./planning-calendar.cjs")({
   resultCount,
   selectNativePicker,
   tapButton,
+  verifyPlantingProcessing,
   verifyResultToolbar,
 });
 const { verifyPondProfiles, verifyPondSources } =
@@ -966,6 +1100,7 @@ const { verifyMealPages } = require("./planning-meals.cjs")({
 async function run() {
   const app = await automator.connect({ wsEndpoint: endpoint });
   app.on("exception", (error) => report.errors.push(JSON.stringify(error)));
+  let restoreMods;
   try {
     const { model, windowWidth, windowHeight, SDKVersion, version, platform } =
       await app.systemInfo();
@@ -978,13 +1113,16 @@ async function run() {
       platform,
     };
     if (mealsOnly) {
-      return await verifyMealPages(app);
+      return await withTestModSelections(app, async (_packs, setSelection) => {
+        await setSelection(new Set());
+        return verifyMealPages(app);
+      });
     }
     const home = await eventually(() => app.reLaunch("/pages/planning/index"));
     const planting = await eventually(() => button(home, "种植规划"));
     assert.match(await planting.text(), /按播种日期比较收获次数和种植收益/);
-    assert.equal(await button(home, "种植收益对比"), null);
-    assert.equal(await button(home, "跨季成熟株"), null);
+    assert(!(await button(home, "种植收益对比")), "旧种植收益对比入口已移除");
+    assert(!(await button(home, "跨季成熟株")), "旧跨季成熟株入口已移除");
     for (const topic of plantingTopics) {
       const entry = await eventually(() => button(home, topic.title));
       assert((await entry.text()).includes(topic.description), topic.title);
@@ -1030,6 +1168,11 @@ async function run() {
       selectedJourneys.length > 0,
       "No planning entries match the audit scope",
     );
+    const { previous, setSelection, restore } = await testModSelections(app);
+    if (previous.size) {
+      restoreMods = restore;
+      await setSelection(new Set());
+    }
     for (const [title, route, expected] of selectedJourneys) {
       report.current = { title, route };
       await attempt(app, title, async () => {
@@ -1158,7 +1301,10 @@ async function run() {
               /产季 22–28 日/.test(await screen.text()),
             );
           }
-          assert.equal(await button(page, /资料$|查看原料加工路线/), null);
+          assert(
+            !(await button(page, /资料$|查看原料加工路线/)),
+            `${title} 没有独立资料入口`,
+          );
           await tapButton(page, /^收起明细$/);
           if (topic.route !== "woody") {
             await selectNativePicker(page, topic.excludes);
@@ -1172,7 +1318,10 @@ async function run() {
               topic.route,
               async (panel) => {
                 if (topic.route === "aging") {
-                  assert.equal(await panel.$("#aging-filter-packs"), null);
+                  assert(
+                    !(await panel.$("#aging-filter-packs")),
+                    "仅原版时隐藏陈酿来源",
+                  );
                   for (const group of ["kinds", "types"]) {
                     assert(await panel.$("#aging-filter-" + group));
                   }
@@ -1245,7 +1394,10 @@ async function run() {
           await eventually(async () =>
             /直卖.*(?:参与|参加)/.test(await content(settings)),
           );
-          assert.equal(await button(settings, /^直卖$|^仅直卖$/), null);
+          assert(
+            !(await button(settings, /^直卖$|^仅直卖$/)),
+            "齿轮隐藏直卖选项",
+          );
           await tapButton(settings, /^取消$/);
           await eventually(async () => !(await button(settings, /^取消$/)));
           selection = await verifySelection(
@@ -1307,6 +1459,10 @@ async function run() {
         report.current.stage = "条件应用和恢复";
         const conditionResults = await verifyPageCondition(page, search, title);
         report.current.stage = "结果栏";
+        const plantingProcessing =
+          !calendar && plantingComparisonDirectHeaders[title]
+            ? await verifyPlantingProcessing(app, page, title)
+            : true;
         const toolbar = calendar
           ? undefined
           : await verifyResultToolbar(
@@ -1321,6 +1477,8 @@ async function run() {
                 鱼塘得材料: 2,
                 木桶陈酿: 3,
               }[title],
+              title,
+              plantingProcessing,
             );
         report.current.stage = "规划设置往返";
         const settings = await openPlantingSettings(app, page);
@@ -1351,7 +1509,11 @@ async function run() {
     delete report.current;
     assert.deepEqual(report.errors, []);
   } finally {
-    await app.disconnect();
+    try {
+      await restoreMods?.();
+    } finally {
+      await app.disconnect();
+    }
   }
 }
 

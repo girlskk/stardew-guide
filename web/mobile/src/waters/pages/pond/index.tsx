@@ -17,6 +17,15 @@ const sortOptions = [
   ["rawIncome", "全部直卖合计"],
   ["gain", "加工增值"],
 ] as const;
+const incomeColumns = [
+  { key: "income", label: "鱼卵加工合计", singleLine: true },
+  { key: "rawIncome", label: "全部直卖合计", singleLine: true },
+  { key: "gain", label: "加工增值" },
+  { key: "roeRawIncome", label: "鱼卵直卖" },
+  { key: "roeIncome", label: "鱼卵加工" },
+  { key: "materialIncome", label: "材料出售" },
+  { key: "population", label: "鱼群" },
+] as const;
 type Metric = (typeof sortOptions)[number][0];
 
 function Income({ query }: { query: PondQuery }) {
@@ -36,6 +45,15 @@ function Income({ query }: { query: PondQuery }) {
     .map((r) => ({
       id: r.id,
       title: r.name,
+      table: {
+        income: cash(r.income),
+        rawIncome: cash(r.rawIncome),
+        gain: cash(r.gain),
+        roeRawIncome: cash(r.roeRawIncome),
+        roeIncome: cash(r.roeIncome),
+        materialIncome: cash(r.materialIncome),
+        population: `${r.population}／${r.maxPopulation} 条`,
+      },
       fields: [
         ...sortOptions.map(([key, label]) => ({
           label,
@@ -80,7 +98,7 @@ function Income({ query }: { query: PondQuery }) {
       empty="当前鱼种与筛选条件下没有结果。"
       listMode={listMode}
       listTitle="鱼种"
-      listColumns={[...sortOptions.map(([, label]) => label), "鱼群"]}
+      tableColumns={incomeColumns}
       viewControl={
         <PlanningViewToggle
           id="waters-pond-view-toggle"

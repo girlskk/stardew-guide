@@ -5,7 +5,6 @@ declare const styles: {
   readonly weightRow: string;
   readonly weightInput: string;
   readonly caption: string;
-  readonly breakdown: string;
   readonly warning: string;
   readonly matrixScroll: string;
   readonly matrix: string;
@@ -14,7 +13,6 @@ declare const styles: {
   readonly metric: string;
   readonly member: string;
   readonly total: string;
-  readonly listTotal: string;
   readonly details: string;
 };
 export default styles;

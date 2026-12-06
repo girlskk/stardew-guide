@@ -571,6 +571,11 @@ assert.deepEqual(
   [wheat.harvests, wheat.sale, wheat.rank, wheat.daily],
   [6, 25, 80, 80 / 28],
 );
+const breweryWheat = subject("transition", {
+  season: "summer",
+  devices: ["raw", "12"],
+}).find((row) => row.id === "483");
+assert.equal(breweryWheat.processingTime, "小桶：1.1 天");
 const sunflower = allTransitions.find((r) => r.id === "431");
 assert.deepEqual([sunflower.harvests, sunflower.rank], [0, -200]);
 const ancient = allTransitions.find((r) => r.id === "499");
@@ -670,6 +675,11 @@ for (const [place, count, cherryCount] of [
   assert.deepEqual(
     [cherry.harvests, cherry.rank, cherry.processed, cherry.sale],
     [cherryCount, cherryCount * 80, cherryCount * 240, 80],
+  );
+  const peach = rows.find(({ id }) => id === "631");
+  assert.deepEqual(
+    [tea.first, cherry.first, peach.first, cherry.processingMethod],
+    [22, 1, place === "outdoor" ? 29 : 1, "小桶"],
   );
   const winter = subject("woody", { place, season: "winter" });
   assert.equal(

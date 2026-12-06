@@ -47,6 +47,15 @@ function contribution(member: Member, attr: Attribute) {
 function timing(comparison: Comparison) {
   return mealEngine.effectTime(comparison.jointDuration);
 }
+
+function recovered(values: Member["recovery"], resource: "health" | "energy") {
+  if (values[resource === "energy" ? "energyFull" : "healthFull"]) {
+    return "回满";
+  }
+  const value = values[resource];
+  return value === null ? "待核实" : amount(value, "number", true);
+}
+
 function caution(comparison: Comparison) {
   const first = comparison.penalties[0];
   const penalties =
@@ -83,16 +92,6 @@ function AttributeTable({
   recovery?: boolean;
 }) {
   const { members } = comparison;
-  const recovered = (
-    values: Member["recovery"],
-    resource: "health" | "energy",
-  ) => {
-    if (values[resource === "energy" ? "energyFull" : "healthFull"]) {
-      return "回满";
-    }
-    const value = values[resource];
-    return value === null ? "待核实" : amount(value, "number", true);
-  };
   return (
     <ScrollView scrollX className={style.matrixScroll}>
       <View
@@ -311,57 +310,34 @@ export function MealResults({
         showToolbar={false}
         pageSize={Number.MAX_SAFE_INTEGER}
         listTitle="生效料理"
-        listColumns={[...primary.map((a) => a.label), "目标时长", "加权得分"]}
-        rows={items.map(({ row, comparison, extra }) => ({
+        tableColumns={[
+          ...goals.map((goal) => ({
+            key: `goal-${goal.id}`,
+            label: goal.label,
+          })),
+          { key: "duration", label: "目标时长" },
+          { key: "score", label: "加权得分" },
+          { key: "health", label: "即时生命" },
+          { key: "energy", label: "即时体力" },
+          { key: "caution", label: "效果限制", wide: true },
+        ]}
+        rows={items.map(({ row, comparison }) => ({
           id: row.id,
           title: row.name,
-          subtitle: [
-            comparison.members.length === 1 ? "单品生效" : "同时生效",
-            caution(comparison),
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          fields: [
-            ...primary.map((a) => ({
-              label: a.label,
-              value: (
-                <View>
-                  <Text className={style.listTotal}>
-                    总计 {amount(target(row, a.id), a.unit, true)}
-                  </Text>
-                  {comparison.members.map((m) => (
-                    <Text className={style.breakdown} key={m.id}>
-                      {m.name} {contribution(m, a)}
-                    </Text>
-                  ))}
-                </View>
-              ),
-            })),
-            {
-              label: "目标时长",
-              value: (
-                <View>
-                  <Text className={style.listTotal}>
-                    共同 {timing(comparison)}
-                  </Text>
-                  {comparison.members.map((m) => (
-                    <Text className={style.breakdown} key={m.id}>
-                      {m.name} {duration(m)}
-                    </Text>
-                  ))}
-                </View>
-              ),
-            },
-            { label: "加权得分", value: decimal(row.weightedScore) },
-          ],
-          actions: (
-            <Details
-              row={row}
-              comparison={comparison}
-              extra={extra}
-              attrs={attrs}
-            />
-          ),
+          fields: [],
+          table: {
+            ...Object.fromEntries(
+              goals.map((goal) => [
+                `goal-${goal.id}`,
+                amount(target(row, goal.id), goal.unit, true),
+              ]),
+            ),
+            duration: timing(comparison),
+            score: decimal(row.weightedScore),
+            health: recovered(comparison.result.nominalRecovery, "health"),
+            energy: recovered(comparison.result.nominalRecovery, "energy"),
+            caution: caution(comparison) || "—",
+          },
         }))}
       />
     );

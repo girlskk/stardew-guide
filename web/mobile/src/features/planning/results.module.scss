@@ -119,6 +119,11 @@
   overflow-wrap: normal;
 }
 
+.wideCell {
+  flex-basis: 280px;
+  width: 280px;
+}
+
 .header {
   min-height: 66px;
   background: #edf2e9;
@@ -127,14 +132,4 @@
 
 .header .anchor {
   background: #edf2e9;
-}
-
-.inlineDetails {
-  box-sizing: border-box;
-  position: sticky;
-  left: 0;
-  width: calc(100vw - 64px);
-  padding: 8px 16px 18px;
-  border-bottom: 1px solid #e0e7de;
-  background: #fcfcf8;
 }

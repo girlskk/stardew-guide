@@ -131,8 +131,6 @@ const names: Record<string, string> = {
   ammo: "弹药",
   ammoDetails: "各弹药的基础伤害",
   trinket: "等级与随机分支",
-  acquisition: "获取",
-  source: "来源",
 };
 type Row = ReturnType<typeof equipmentComparisonItems>[number];
 function field(row: Row, k: string) {
@@ -146,18 +144,6 @@ function field(row: Row, k: string) {
         : k === "critMultiplier"
           ? decimal(n, 4) + "×"
           : decimal(n, 4);
-  }
-  if (k === "source") {
-    return item.contentPack === "V" ? "原版" : item.contentPack;
-  }
-  if (k === "acquisition") {
-    return (
-      item.acquisition.entries
-        .map((e) =>
-          [e.label, e.costText, e.conditionText].filter(Boolean).join(" · "),
-        )
-        .join("\n") || "获取资料待核实"
-    );
   }
   if (k === "slot") {
     return slots[record.slot] ?? record.slot;
@@ -254,22 +240,12 @@ function Matrix({
   rows,
   cat,
   highlight,
-  expanded,
 }: {
   rows: Row[];
   cat: string;
   highlight: boolean;
-  expanded: boolean;
 }) {
   const keys = columns[cat] ?? [];
-  const extras = expanded
-    ? [
-        ...keys,
-        ...(cat === "ranged" ? ["ammoDetails"] : []),
-        "source",
-        "acquisition",
-      ]
-    : keys.slice(0, cat === "melee" ? 6 : cat === "shields" ? 5 : 3);
   const diff = new Set(
     comparisonDifferences(
       rows.map((row) => ({
@@ -306,8 +282,9 @@ function Matrix({
           rows.map((r) => r.item.name),
           false,
         )}
-        {extras.map((k) =>
-          cells(
+        {keys.map((key) => {
+          const k = key === "ammo" ? "ammoDetails" : key;
+          return cells(
             names[k] ?? k,
             rows.map((r) => field(r, k)),
             highlight &&
@@ -351,8 +328,8 @@ function Matrix({
                       ),
                     ),
                   ).size > 1)),
-          ),
-        )}
+          );
+        })}
       </View>
     </ScrollView>
   );
@@ -423,13 +400,26 @@ function Comparison({ all }: { all: Row[] }) {
   }>({ ids: [], active: false });
   const [listMode, setListMode] = useState(false);
   const [highlight, setHighlight] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const [limit, setLimit] = useState(30);
   const choices = Object.entries(labels)
     .filter(([c]) => all.some((r) => r.record.categoryId === c))
     .map(([value, label]) => ({ value, label }));
   const candidates = all.filter((r) => r.record.categoryId === cat);
   const rows = ids.flatMap((id) => candidates.filter((r) => r.item.id === id));
+  const tableColumns = (columns[cat] ?? [])
+    .filter((key) => key !== "trinket")
+    .filter(
+      (key) =>
+        !Object.hasOwn(stats, key) ||
+        candidates.some(
+          ({ item }) => item.stats[key as keyof EquipmentStats] !== null,
+        ),
+    )
+    .map((key) => ({
+      key,
+      label: names[key] ?? key,
+      wide: ["effects", "mechanism", "ammo", "specialAction"].includes(key),
+    }));
   const metricOpts = (columns[cat] ?? [])
     .filter((key) => key !== "minDamage" && Object.hasOwn(stats, key))
     .filter((key) =>
@@ -554,7 +544,6 @@ function Comparison({ all }: { all: Row[] }) {
             setSort("name");
             setComparison({ ids: [], active: false });
             setLimit(30);
-            setExpanded(false);
           }}
         />
 
@@ -588,18 +577,7 @@ function Comparison({ all }: { all: Row[] }) {
           >
             {highlight ? "关闭" : "开启"}差异高亮
           </Button>
-          <Button
-            className={styles.linkButton}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? "收起" : "展开"}全部比较字段
-          </Button>
-          <Matrix
-            rows={rows}
-            cat={cat}
-            expanded={expanded}
-            highlight={highlight}
-          />
+          <Matrix rows={rows} cat={cat} highlight={highlight} />
           {rows.map((r) => (
             <Button
               className={styles.linkButton}
@@ -696,57 +674,64 @@ function Comparison({ all }: { all: Row[] }) {
             pageSize={Number.MAX_SAFE_INTEGER}
             listMode={listMode}
             listTitle="候选装备"
-            listColumns={["主要属性", "效果与补充属性", "来源"]}
-            rows={matches.slice(0, limit).map((r) => ({
-              id: r.item.id,
-              title: r.item.name,
-              titleSuffix: (
+            tableColumns={tableColumns}
+            rows={matches.slice(0, limit).map((r) => {
+              const selected = ids.includes(r.item.id);
+              const selectionButton = (
                 <Button
                   className={
-                    ids.includes(r.item.id)
-                      ? layout.selected
-                      : layout.selectCandidate
+                    selected ? layout.selected : layout.selectCandidate
                   }
-                  aria-label={
-                    (ids.includes(r.item.id) ? "移除 · " : "加入 · ") +
-                    r.item.name
-                  }
-                  aria-pressed={ids.includes(r.item.id)}
-                  disabled={!ids.includes(r.item.id) && ids.length >= 4}
+                  aria-label={(selected ? "移除 · " : "加入 · ") + r.item.name}
+                  aria-pressed={selected}
+                  disabled={!selected && ids.length >= 4}
                   onClick={() => changeSelection(r.item.id, "toggle")}
                 >
                   <Text
                     className={
-                      ids.includes(r.item.id)
-                        ? layout.selectedText
-                        : layout.selectText
+                      selected ? layout.selectedText : layout.selectText
                     }
                   >
-                    {ids.includes(r.item.id) ? "✓ 已选" : "加入对比"}
+                    {selected ? "✓ 已选" : "加入对比"}
                   </Text>
                 </Button>
-              ),
-              fields: [
-                { label: "主要属性", value: rowMetric(r.item) },
-                {
-                  label: "效果与补充属性",
-                  value: rowAttributes(r.item) || r.record.effectSummary || "—",
-                },
-                {
-                  label: "来源",
-                  value:
-                    r.item.contentPack === "V" ? "原版" : r.item.contentPack,
-                },
-              ],
-              actions: (
-                <Button
-                  className={styles.linkButton}
-                  onClick={() => openDetail("equipment", r.item.id)}
-                >
-                  资料与获取
-                </Button>
-              ),
-            }))}
+              );
+              return {
+                id: r.item.id,
+                title: r.item.name,
+                titleSuffix: selectionButton,
+                tableTitleSuffix: selectionButton,
+                table: Object.fromEntries(
+                  tableColumns.map(({ key }) => [
+                    key,
+                    key === "effects" && r.record.effectSummary
+                      ? r.record.effectSummary
+                      : field(r, key),
+                  ]),
+                ),
+                fields: [
+                  { label: "主要属性", value: rowMetric(r.item) },
+                  {
+                    label: "效果与补充属性",
+                    value:
+                      rowAttributes(r.item) || r.record.effectSummary || "—",
+                  },
+                  {
+                    label: "来源",
+                    value:
+                      r.item.contentPack === "V" ? "原版" : r.item.contentPack,
+                  },
+                ],
+                actions: (
+                  <Button
+                    className={styles.linkButton}
+                    onClick={() => openDetail("equipment", r.item.id)}
+                  >
+                    资料与获取
+                  </Button>
+                ),
+              };
+            })}
             empty="可调整装备大类、搜索或筛选条件。"
           />
           {matches.length > limit && (

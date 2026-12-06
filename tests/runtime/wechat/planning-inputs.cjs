@@ -1,6 +1,9 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const {
+  livestockComparisonHeaders,
+} = require("../../fixtures/mobile-planning.cjs");
 
 const equipmentRoute = "/equipment/pages/compare/index";
 const livestockRoute = "/livestock/pages/farm/index";
@@ -75,8 +78,21 @@ module.exports = async function verifyPlanningInputs({
     return result.count;
   }
 
-  await check("装备比较实际选择、四件上限、矩阵明细和差异高亮", async () => {
+  async function tableColumns(page) {
+    const head = await find(page, "view[class*=results-module__header]");
+    const labels = await head.$$("text");
+    return Promise.all(labels.map((label) => label.text()));
+  }
+
+  await check("装备比较表格选择、四件上限、全部比较项和差异高亮", async () => {
     const page = await open(equipmentRoute, /开始对比（0／4）/);
+    await (await find(page, "#equipment-result-view-toggle")).tap();
+    const candidateColumns = await tableColumns(page);
+    assert(candidateColumns.includes("最低基础伤害"));
+    assert(candidateColumns.includes("最高基础伤害"));
+    assert(candidateColumns.includes("暴击率"));
+    assert(!candidateColumns.includes("来源"));
+    assert.equal(await button(page, "查看明细"), null);
     const all = data("equipment").profiles.vanilla.items;
     const samples = [0, 11, 16, 65, 62].map((id) =>
       all.find((item) => item.id === `(W)${id}`),
@@ -119,12 +135,15 @@ module.exports = async function verifyPlanningInputs({
       async () =>
         (await page.$$("text[class*=matrix-module__different]")).length,
     );
-    await tap(page, "展开全部比较字段");
-    await content(page, "收起全部比较字段");
-    await settle("展开矩阵的获取字段", async () => {
-      const table = await page.$("view[class*=matrix-module__table]");
-      return (await table?.text())?.includes("获取");
-    });
+    const labels = await matrix.$$("text[class*=matrix-module__label]");
+    const comparisonFields = await Promise.all(
+      labels.map((label) => label.text()),
+    );
+    assert(comparisonFields.includes("击退"));
+    assert(comparisonFields.includes("效果及条件"));
+    assert(!comparisonFields.includes("获取"));
+    assert(!comparisonFields.includes("来源"));
+    assert.equal(await button(page, "展开全部比较字段"), null);
     await tap(page, "关闭差异高亮");
     await settle(
       "高亮清除",
@@ -156,7 +175,8 @@ module.exports = async function verifyPlanningInputs({
       selected: samples.slice(0, 4).map((item) => item.id),
       fifthDisabled: cap,
       highlights,
-      expandedAcquisition: true,
+      candidateColumns,
+      comparisonFields,
       twoColumnComparisonRetained: true,
       removalReturnsToCandidates: true,
     };
@@ -180,6 +200,10 @@ module.exports = async function verifyPlanningInputs({
       const units = Number((await text(page)).match(unitsPattern)?.[1]);
       return units >= 0 && units < before ? { units } : null;
     });
+    await (await find(page, "#livestock-view-toggle")).tap();
+    const farmColumns = await tableColumns(page);
+    assert.deepEqual(farmColumns, livestockComparisonHeaders.farm);
+    assert.equal(await button(page, "查看明细"), null);
     await choose(page, /养殖任务|饲养收益/, "畜产品加工");
     await openConditions(page, "farm");
     await tap(page, "畜棚");
@@ -190,12 +214,17 @@ module.exports = async function verifyPlanningInputs({
     await search(page, milk);
     await content(page, `${milk}（金星）`);
     await content(page, "加工增值");
+    const productColumns = await tableColumns(page);
+    assert.deepEqual(productColumns, livestockComparisonHeaders.products);
+    assert.equal(await button(page, "查看明细"), null);
     return {
       animalId: chicken.id,
       cycleDays: 7,
       cycleUnits: [before, after.units],
       productId: "184",
       quality: "金星",
+      farmColumns,
+      productColumns,
     };
   });
 
@@ -219,6 +248,11 @@ module.exports = async function verifyPlanningInputs({
       return result && Number(result[1].replaceAll(",", "")) === before / 4;
     });
     await content(page, "压蛋概率");
+    await (await find(page, "#livestock-view-toggle")).tap();
+    assert.deepEqual(
+      await tableColumns(page),
+      livestockComparisonHeaders.slime,
+    );
     return {
       balls: [4, 2, 1],
       cycleDays: [28, 7],

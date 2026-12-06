@@ -12,13 +12,22 @@ interface ResultField {
   readonly singleLine?: boolean;
 }
 
+export interface PlanningTableColumn {
+  readonly key: string;
+  readonly label: string;
+  readonly singleLine?: boolean;
+  readonly wide?: boolean;
+}
+
 export interface PlanningRow {
   readonly id: string;
   readonly title: string;
   readonly group?: { readonly id: string; readonly title: string };
   readonly titleSuffix?: ReactNode;
+  readonly tableTitleSuffix?: ReactNode;
   readonly subtitle?: string;
   readonly fields: readonly ResultField[];
+  readonly table?: Readonly<Record<string, ReactNode>>;
   readonly details?: readonly ResultField[];
   readonly actions?: ReactNode;
 }
@@ -63,14 +72,12 @@ function DetailsButton({
   row,
   expanded,
   onClick,
-  withActions = false,
 }: {
   row: PlanningRow;
   expanded: boolean;
   onClick: () => void;
-  withActions?: boolean;
 }) {
-  if (!row.details?.length && !(withActions && row.actions)) {
+  if (!row.details?.length) {
     return null;
   }
   return (
@@ -144,20 +151,20 @@ function ResultList({
   rows,
   columns,
   title,
-  expanded,
-  toggle,
 }: {
   rows: readonly PlanningRow[];
-  columns: readonly string[];
+  columns: readonly PlanningTableColumn[];
   title: string;
-  expanded: string | null;
-  toggle: (id: string) => void;
 }) {
-  const cells = columns.map((label, index) => ({
-    label,
-    className: rows[0]?.fields[index]?.singleLine
-      ? `${layout.cell} ${layout.singleLineCell}`
-      : layout.cell,
+  const cells = columns.map((column) => ({
+    ...column,
+    className: [
+      layout.cell,
+      column.singleLine && layout.singleLineCell,
+      column.wide && layout.wideCell,
+    ]
+      .filter(Boolean)
+      .join(" "),
   }));
   return (
     <ScrollView
@@ -170,8 +177,13 @@ function ResultList({
           <View className={layout.anchor} role="columnheader">
             <Text>{title}</Text>
           </View>
-          {cells.map(({ label, className }) => (
-            <View className={className} role="columnheader" key={label}>
+          {cells.map(({ key, label, className }) => (
+            <View
+              className={className}
+              role="columnheader"
+              data-planning-column={key}
+              key={key}
+            >
               <Text>{label}</Text>
             </View>
           ))}
@@ -184,31 +196,20 @@ function ResultList({
                 <View className={layout.anchor} role="rowheader">
                   <View className={catalogue.nameLine}>
                     <Text className={layout.name}>{row.title}</Text>
-                    {row.titleSuffix}
+                    {row.tableTitleSuffix}
                   </View>
-                  {row.subtitle && (
-                    <Text className={styles.english}>{row.subtitle}</Text>
-                  )}
-                  <DetailsButton
-                    row={row}
-                    expanded={expanded === row.id}
-                    onClick={() => toggle(row.id)}
-                    withActions
-                  />
                 </View>
-                {cells.map(({ label, className }, index) => (
-                  <View className={className} role="cell" key={label}>
-                    {row.fields[index]?.value ?? "—"}
+                {cells.map(({ key, className }) => (
+                  <View
+                    className={className}
+                    role="cell"
+                    data-planning-column={key}
+                    key={key}
+                  >
+                    {row.table?.[key] ?? "—"}
                   </View>
                 ))}
               </View>
-              {expanded === row.id &&
-                Boolean(row.details?.length || row.actions) && (
-                  <View className={layout.inlineDetails}>
-                    {row.details && <ResultDetails row={row} />}
-                    {row.actions}
-                  </View>
-                )}
             </View>
           ),
           columns.length + 1,
@@ -227,7 +228,7 @@ export function PlanningResults({
   sortControl,
   viewControl,
   listMode = false,
-  listColumns,
+  tableColumns,
   listTitle = "作物",
   showToolbar = true,
 }: {
@@ -236,7 +237,7 @@ export function PlanningResults({
   sortControl?: ReactNode;
   viewControl?: ReactNode;
   listMode?: boolean;
-  listColumns?: readonly string[];
+  tableColumns?: readonly PlanningTableColumn[];
   listTitle?: string;
   showToolbar?: boolean;
 } & (
@@ -275,14 +276,8 @@ export function PlanningResults({
           <Text className={styles.muted}>共 {count} 条结果</Text>
         ))}
       {emptyState}
-      {listMode && listColumns && shown.length > 0 ? (
-        <ResultList
-          rows={shown}
-          columns={listColumns}
-          title={listTitle}
-          expanded={expanded}
-          toggle={toggle}
-        />
+      {listMode && tableColumns && shown.length > 0 ? (
+        <ResultList rows={shown} columns={tableColumns} title={listTitle} />
       ) : (
         renderRows(shown, (row) => (
           <View

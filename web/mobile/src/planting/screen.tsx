@@ -43,8 +43,9 @@ import { SourceBadge } from "../ui/source-badge";
 import styles from "../ui/mobile.module.scss";
 import { selectedPlantingDevices, usePlantingPlanning } from "./data";
 import {
-  calendarColumns,
   calendarResultFields,
+  plantingTableColumns,
+  plantingTableFields,
   searchPlantingRows,
 } from "./results";
 import {
@@ -72,7 +73,7 @@ const tasks = {
   woody: {
     title: "果树与灌木",
     search: "搜索植株、果实或树苗",
-    anchor: "植株",
+    anchor: "名称",
     rank: "直卖利润／年",
   },
   transition: {
@@ -129,7 +130,7 @@ const dates = Array.from({ length: 28 }, (_, i) => ({
   value: String(i + 1),
   label: i + 1 + " 日",
 }));
-function fieldValue(f: RowValue) {
+function fieldValue(f: RowValue, inTable = false) {
   if ("seasons" in f) {
     return {
       label: f.label,
@@ -148,13 +149,14 @@ function fieldValue(f: RowValue) {
         f.amountG === null || f.dailyG === null ? (
           "—"
         ) : (
-          <View>
+          <View className={inTable ? layout.profitStack : ""}>
             <Text className={layout.profitPart}>
               {formatGold(f.amountG)}
-              {f.unit}
+              {inTable ? "g/年" : f.unit}
             </Text>
             <Text className={layout.profitPart}>
-              （{formatGold(f.dailyG)} g／日）
+              （{formatGold(f.dailyG)}
+              {inTable ? "g/日" : " g／日"}）
             </Text>
           </View>
         ),
@@ -219,6 +221,11 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
       ),
     ],
     [payload, conditions, preferences.processingWaySelections],
+  );
+  const hasProcessing = devices.length > 1;
+  const columns = useMemo(
+    () => plantingTableColumns(task, hasProcessing),
+    [task, hasProcessing],
   );
   const calendar = task === "calendar";
   const [search, setSearch] = useState("");
@@ -342,6 +349,27 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
     (limit: number) =>
       shown.slice(0, limit).map((r) => {
         const plant = r.plant;
+        const identity = {
+          id: r.id,
+          title: r.name,
+        };
+        const titleSuffix = plant.pack !== "V" && (
+          <SourceBadge packId={plant.pack} />
+        );
+        const fields = calendar ? calendarResultFields(r) : r.primary;
+        if (listMode) {
+          return {
+            ...identity,
+            tableTitleSuffix: titleSuffix,
+            fields: [],
+            table: Object.fromEntries(
+              plantingTableFields(task, r, fields, columns).map((field) => [
+                field.key,
+                fieldValue(field, true).value,
+              ]),
+            ),
+          };
+        }
         const subtitle =
           task === "aging"
             ? (profile.aging[r.id] ?? payload.profiles.vanilla.aging[r.id])
@@ -355,27 +383,21 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
                     ? "本期无法收获"
                     : "暂无法按日期推算"
                   : undefined;
-        const details = r.details.map((f) => fieldValue(f));
-        const fields = calendar ? calendarResultFields(r) : r.primary;
         return {
-          id: r.id,
-          title: r.name,
+          ...identity,
           ...(subtitle && { subtitle }),
-          titleSuffix:
-            plant.pack !== "V" ? (
-              <SourceBadge packId={plant.pack} />
-            ) : undefined,
+          titleSuffix,
           fields:
             task === "aging"
               ? fields.map((field) => ({
                   ...fieldValue(field),
                   singleLine: true,
                 }))
-              : fields.map(fieldValue),
-          details,
+              : fields.map((field) => fieldValue(field)),
+          details: r.details.map((field) => fieldValue(field)),
         };
       }),
-    [shown, task, profile, payload, calendar],
+    [shown, task, profile, payload, calendar, listMode, columns],
   );
   const activeFarming = skills.find((s) => s.id === "farming");
   const farming = preferences.professions.farming;
@@ -610,7 +632,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
           {task === "woody" && (
             <Text className={styles.muted}>
               成熟植株按全年 112 天折算日均。
-              {devices.length === 1 ? "未选加工方式。" : ""}
+              {!hasProcessing ? "未选加工方式。" : ""}
             </Text>
           )}
           {activeConditions && (
@@ -635,11 +657,7 @@ function Planner({ task, payload }: { task: Task; payload: Payload }) {
         }
         listMode={listMode}
         listTitle={tasks[task].anchor}
-        listColumns={
-          calendar
-            ? calendarColumns
-            : (rows[0]?.primary.map((f) => f.label) ?? [])
-        }
+        tableColumns={columns}
         viewControl={
           <PlanningViewToggle
             id={

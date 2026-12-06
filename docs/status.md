@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | PC 本地手册 | 原版和完整 Mod 共用根 `index.html` 正式入口。12 份独立报告直接从 `.build/pc/current/<环境>/outputs/` 查看和复验。 | [正式构建验收](../.build/pc/current/validation/pc-formal-acceptance.json) · [PC 运行合同](architecture/pc-runtime.md) |
 | PC 线上发布 | 本机最近一份发布记录为 2026-11-06 的 `57b22b1`，包含当次线上读回。后续更新可在当前正式本地入口查看。 | [线上发布验收](review/deployment-2026-11-06.md) |
-| 独立 H5 | 17 类图鉴与十五个规划入口，含怪物、料理及原料反查。图鉴按用途提供首屏筛选、底部面板、结果数及适用的排序。规划结果统一使用计数旁排序和卡片／列表切换，齿轮进入共用规划设置。 | [手机图鉴验收](review/mobile-list-details-2026-11-18.md#12-月-5-日图鉴首屏与次级筛选) · [手机规划验收](review/mobile-planning-2026-11-21.md) |
-| 微信小程序 | 正式产物位于 `.build/mobile/weapp/current/`，包含 53 个页面。主包 845,924 字节，主包及 23 个普通分包满足 2 MiB 预算，11 份 WXSS 通过原生编译。 | [手机产物检查](../.build/mobile/validation/mobile-artifacts.json) |
+| 独立 H5 | 17 类图鉴与十五个规划入口，含怪物、料理及原料反查。图鉴按用途提供首屏筛选、底部面板、结果数及适用的排序。规划支持卡片与固定首列的横向比较表，同页共享筛选与排序，齿轮进入共用规划设置。 | [手机图鉴验收](review/mobile-list-details-2026-11-18.md#12-月-5-日图鉴首屏与次级筛选) · [种植比较表验收](review/mobile-planning-2026-11-21.md#12-月-6-日种植三表的产季与加工时间) |
+| 微信小程序 | 正式产物位于 `.build/mobile/weapp/current/`，包含 53 个页面。主包 858,780 字节，主包及 23 个普通分包满足 2 MiB 预算，11 份 WXSS 通过原生编译。 | [手机产物检查](../.build/mobile/validation/mobile-artifacts.json) |
 | 旧网页手机端 | 旧共同网页的设计与验收记录保留原批次。现役手机交付由独立 Taro 工程负责。 | [历史范围](architecture/mobile-integration.md) |
 
 ### 测试目录与执行入口
@@ -195,8 +195,8 @@ H5 固定产物位于 `.build/mobile/h5/current/`。目录迁移的实际构建 
 
 12 月 4 日数值显示批次的双端构建通过 TypeScript、ESLint、格式、132 项核心规则和 17 项偏好检查。同批 H5 规划 36 组、料理图鉴与原料反查 9 组、设备 11 组、怪物 7 组、工匠 20 组通过。随后独立目录的微信构建已通过类型检查和上方的产物、模拟器专项。以下入口可以查看各用途的最新结果，微信模拟器回执属于各自执行的构建。
 
-[H5 规划](../.build/mobile/h5/validation/mobile-planning-browser.json) · [微信规划](../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json) · [最新手机质量](../.build/mobile/validation/mobile-quality.json) · [最新产物读回](../.build/mobile/validation/mobile-artifacts.json) · [最新 H5 料理定点](../.build/mobile/h5/validation/mobile-meals-browser.json) · [最新微信料理定点](../.build/mobile/weapp/validation/mobile-meals-wechat.json)
-<!-- docs-latest: ["../.build/mobile/h5/validation/mobile-planning-browser.json","../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json","../.build/mobile/validation/mobile-quality.json","../.build/mobile/validation/mobile-artifacts.json","../.build/mobile/h5/validation/mobile-meals-browser.json","../.build/mobile/weapp/validation/mobile-meals-wechat.json"] -->
+[H5 规划](../.build/mobile/h5/validation/mobile-planning-browser.json) · [微信规划全入口](../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json) · [H5 种植规划定点](../.build/mobile/h5/validation/mobile-calendar-browser.json) · [微信种植三表定点](../.build/mobile/weapp/validation/mobile-wechat-planning-followup-audit.json) · [最新手机质量](../.build/mobile/validation/mobile-quality.json) · [最新产物读回](../.build/mobile/validation/mobile-artifacts.json) · [最新 H5 料理定点](../.build/mobile/h5/validation/mobile-meals-browser.json) · [最新微信料理定点](../.build/mobile/weapp/validation/mobile-meals-wechat.json)
+<!-- docs-latest: ["../.build/mobile/h5/validation/mobile-planning-browser.json","../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json","../.build/mobile/h5/validation/mobile-calendar-browser.json","../.build/mobile/weapp/validation/mobile-wechat-planning-followup-audit.json","../.build/mobile/validation/mobile-quality.json","../.build/mobile/validation/mobile-artifacts.json","../.build/mobile/h5/validation/mobile-meals-browser.json","../.build/mobile/weapp/validation/mobile-meals-wechat.json"] -->
 
 领域接入及共用界面的历史验收仍按原批次保留：[怪物与通用掉落](review/mobile-monsters-2026-11-21.md)、[料理图鉴与原料反查](review/mobile-cooking-2026-11-21.md)、[列表与设置](review/mobile-list-details-2026-11-18.md)、[获取、设备与图标](review/mobile-detail-acquisition-2026-11-20.md)、[加工对照表布局](review/mobile-planning-2026-11-21.md#加工对照表实际布局复验)。模拟器操作、规则矩阵及性能采样分别记账；真机暂搁，帧率和全部合法 Mod／参数组合的交叉操作尚未完成。
 

@@ -180,11 +180,16 @@ export interface PlanningRow {
   details: RowValue[];
   rank: number | null;
   processed: number | null;
+  // 木本方案所用的设备或设备链，缺失表示没有可用的加工方案。
+  processingMethod?: string;
+  // 换季保肥方案的加工耗时，未产生收获时缺失。
+  processingTime?: string;
   daily: number | null;
   suitableDays: number | null;
   days: number | null;
   caskGain: number | null;
   harvests: number | null;
+  // 从查询起始季起算的首次收获日，木本年表从春季 1 日起算。
   first: number | null;
   sale: number | null;
   status: "ready" | "unknown" | "excluded";

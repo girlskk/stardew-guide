@@ -44,6 +44,14 @@ import qualityStyles from "../../../ui/quality.module.scss";
 const qualityMarks = [null, "silver", "gold", "iridium"] as const;
 const defaults = { season: "all", quality: "all", source: "all" };
 const panelId = "planning-condition-smoking";
+const smokingColumns = [
+  { key: "quality", label: "品质" },
+  { key: "raw", label: "原鱼直卖" },
+  { key: "smoked", label: "熏鱼售价" },
+  { key: "net", label: "扣煤净回款" },
+  { key: "gain", label: "加工增值" },
+] as const;
+const fishGold = (value: number) => formatGold(value) + " g/条";
 
 function Smoking({
   data,
@@ -110,6 +118,7 @@ function Smoking({
       )
       .map((row) => {
         const mark = qualityMarks[row.quality];
+        const qualityName = qualityLabel(row.quality === 3 ? 4 : row.quality);
         return {
           id: JSON.stringify([row.id, row.quality]),
           title: row.name,
@@ -121,19 +130,24 @@ function Smoking({
                   mode="scaleToFill"
                   className={qualityStyles.qualityMark}
                   style={{ position: "static", verticalAlign: "middle" }}
-                  aria-label={
-                    qualityLabel(row.quality === 3 ? 4 : row.quality) + "品质"
-                  }
+                  aria-label={qualityName + "品质"}
                 />
               )}
               <SourceBadge packId={row.contentPack} />
             </>
           ),
           fields: [
-            { label: "原鱼直卖", value: formatGold(row.raw) + " g/条" },
-            { label: "熏鱼售价", value: formatGold(row.smoked) + " g/条" },
-            { label: "加工增值", value: formatGold(row.gain) + " g/条" },
+            { label: "原鱼直卖", value: fishGold(row.raw) },
+            { label: "熏鱼售价", value: fishGold(row.smoked) },
+            { label: "加工增值", value: fishGold(row.gain) },
           ],
+          table: {
+            quality: qualityName,
+            raw: fishGold(row.raw),
+            smoked: fishGold(row.smoked),
+            net: fishGold(row.net),
+            gain: fishGold(row.gain),
+          },
           actions: habitats.has(row.id) && (
             <Button
               className={common.linkButton}
@@ -205,8 +219,8 @@ function Smoking({
         rows={rows}
         empty="当前条件下没有匹配的鱼。"
         listMode={listMode}
-        listTitle="鱼种／品质"
-        listColumns={["原鱼直卖", "熏鱼售价", "加工增值"]}
+        listTitle="鱼种"
+        tableColumns={smokingColumns}
         viewControl={
           <PlanningViewToggle
             id="waters-smoking-view-toggle"

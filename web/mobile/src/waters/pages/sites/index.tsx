@@ -36,6 +36,7 @@ import {
   FilterGroup,
   SourceFilterGroup,
 } from "../../../ui/filter-group";
+import styles from "../../../ui/mobile.module.scss";
 
 const clock = (hhmm: number) =>
   String(Math.floor(hhmm / 100) % 24).padStart(2, "0") +
@@ -59,6 +60,16 @@ const defaults = {
   bobbers: "0",
 };
 const panelId = "planning-condition-sites";
+const siteColumns = [
+  { key: "raw", label: "直卖期望" },
+  { key: "smoked", label: "全熏扣煤期望", singleLine: true },
+  { key: "best", label: "择优期望" },
+  { key: "weather", label: "天气" },
+  { key: "depth", label: "水深" },
+  { key: "coverage", label: "覆盖鱼种" },
+] as const;
+const expectedGold = (value: number | null) =>
+  value === null ? "—" : formatGold(value) + " g/条";
 
 function Sites({ p, data }: { p: Preferences; data: WaterProfile }) {
   const [listMode, setListMode] = useState(false);
@@ -135,6 +146,7 @@ function Sites({ p, data }: { p: Preferences; data: WaterProfile }) {
         return [
           {
             id: JSON.stringify([site.id, s.season, s.weather, s.depth]),
+            scenarioKey: JSON.stringify([site.id, s.weather, s.depth]),
             site,
             scenario: s,
             listed,
@@ -170,16 +182,37 @@ function Sites({ p, data }: { p: Preferences; data: WaterProfile }) {
       ),
     [ordered, activeSource, needle],
   );
+  const scenarioCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      counts.set(row.scenarioKey, (counts.get(row.scenarioKey) ?? 0) + 1);
+    }
+    return counts;
+  }, [rows]);
   const getRows = useCallback(
     (limit: number) =>
       rows.slice(0, limit).map((r) => ({
         id: r.id,
         title: r.site.name,
+        tableTitleSuffix:
+          (scenarioCounts.get(r.scenarioKey) ?? 0) > 1 ? (
+            <Text className={styles.muted}>
+              {seasonOptions.find(([id]) => id === r.scenario.season)?.[1]}
+            </Text>
+          ) : null,
         subtitle: [
           seasonOptions.find((o) => o[0] === r.scenario.season)?.[1],
           r.scenario.weather === "rain" ? "雨天" : "非雨天",
           ...(query.depth === "all" ? [r.scenario.depth + " 格水深"] : []),
         ].join(" · "),
+        table: {
+          raw: expectedGold(r.raw),
+          smoked: expectedGold(r.smoked),
+          best: expectedGold(r.best),
+          weather: r.scenario.weather === "rain" ? "雨天" : "非雨天",
+          depth: r.scenario.depth + " 格",
+          coverage: r.coverageCount + "／" + r.listed.length,
+        },
         fields: [
           { label: "直卖期望", value: formatGold(r.raw) + " g/条" },
           {
@@ -217,7 +250,7 @@ function Sites({ p, data }: { p: Preferences; data: WaterProfile }) {
             : []),
         ],
       })),
-    [rows, query.depth],
+    [rows, query.depth, scenarioCounts],
   );
   const invalidTime = draft !== null && +draft.query.start >= +draft.query.end;
   const summary = [
@@ -295,7 +328,7 @@ function Sites({ p, data }: { p: Preferences; data: WaterProfile }) {
       <PlanningResults
         listMode={listMode}
         listTitle="钓点／场景"
-        listColumns={["直卖期望", "全熏扣煤期望", "择优期望"]}
+        tableColumns={siteColumns}
         viewControl={
           <PlanningViewToggle
             id="waters-sites-view-toggle"

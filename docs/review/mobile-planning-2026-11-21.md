@@ -215,14 +215,45 @@ Windows Chrome 158.0.8127.89 的 iPhone 16 模拟视口 393 × 659 通过同批 
 
 H5 `2748dd5a-210a-433a-a76d-b46e70d53260` 通过 39 组规划操作、2 组参数边界测试，运行错误 0。核对原版来源隐藏后其余条件仍可操作、完整 Mod 来源有效以及鱼塘和熏鱼结果。规划操作原执行 `830387ae-190e-4d3d-8f8e-21d98284ecef`（同用途回执已覆盖）。H5 参数边界（原回执 `outputs/checks/current/mobile-planning-boundaries-browser.json` 已退出）
 
-微信 `541fdb40-7476-45a0-9ee7-e94abd252d69` 在 iPhone 16 开发者工具模拟器、基础库 3.18.1 通过全部 15 个规划入口、完整 Mod 装备及种植来源和鱼塘材料来源专项。熏鱼正常加载，页面运行错误 0。[微信规划操作](../../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json)
-<!-- docs-evidence: {"../../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json":{"runId":"62f5fe68-2af4-4adc-88c2-bea8c0aa704d","artifact":".build/mobile/weapp-projects/541fdb40-7476-45a0-9ee7-e94abd252d69/app.json","status":"passed"}} -->
+微信 `541fdb40-7476-45a0-9ee7-e94abd252d69` 在 iPhone 16 开发者工具模拟器、基础库 3.18.1 通过全部 15 个规划入口、完整 Mod 装备及种植来源和鱼塘材料来源专项。熏鱼正常加载，页面运行错误 0。原执行 `62f5fe68-2af4-4adc-88c2-bea8c0aa704d`，同用途回执已覆盖。
 
 ## 12 月 5 日规划卡片字段与单行结果
 
 种植、换季保肥及果树与灌木把产季放在卡片首行，种植和保肥把采用方式及日均收益移入明细。种植及保肥的「加工增值」沿用本期最优净收益，木本同名字段沿用年加工利润，计算与原有比较量保持一致。蜂房花蜜省去每批与野蜂蜜的差额，日均只显示金币。木桶陈酿的两个金额只显示金币，与额外占桶天数各占一行。鱼塘材料、鱼塘收益、钓点收益及两类加工路线按字段保持单行，列表对应表头和结果列对齐。作物加工仅在当前路线具有实际辅料时显示每份原料辅料成本。
 
-H5 `650b7119-6a89-428d-9ceb-f48571efd505` 在 Windows Chrome 158.0.8127.89 通过 39 组规划检查，运行错误 0。通过卡片与横表的字段、排序、明细和辅料样本核对。单行指标还以 320 × 568 视口测量文本是否换行或裁切。微信产物逐页核对可达 WXSS 的单行规则，11 份 WXSS 通过原生编译。[H5 规划回执](../../.build/mobile/h5/validation/mobile-planning-browser.json)
-<!-- docs-evidence: {"../../.build/mobile/h5/validation/mobile-planning-browser.json":{"runId":"864f5ee9-9e04-4f1d-9dfe-8fcbfd9078dc","dataRelease":"650b7119-6a89-428d-9ceb-f48571efd505","artifact":".build/mobile/h5/index.html","status":"passed"}} -->
+H5 `650b7119-6a89-428d-9ceb-f48571efd505` 在 Windows Chrome 158.0.8127.89 通过 39 组规划检查，运行错误 0。通过卡片与横表的字段、排序、明细和辅料样本核对。单行指标还以 320 × 568 视口测量文本是否换行或裁切。微信产物逐页核对可达 WXSS 的单行规则，11 份 WXSS 通过原生编译。H5 原执行 `864f5ee9-9e04-4f1d-9dfe-8fcbfd9078dc`，同用途回执已覆盖。
 
 微信 `5b081b61-96bc-46d0-ac4a-a1a7e5ad86ab` 在 iPhone 12/13 (Pro) 开发者工具模拟器、基础库 3.18.1 通过本次涉及的 10 个规划入口。卡片紧凑字段通过实际元素高度与宽度检查，横表表头与数据列对齐，运行错误 0。微信规划复验（原回执 `outputs/checks/current/mobile-wechat-planning-followup-audit.json` 已退出）
+
+## 12 月 6 日规划横表直接比较
+
+十五个规划入口按用途定义比较列。卡片沿用摘要及适用的明细，横表固定对象列，直接对齐计算值与比较条件，移除行内明细入口。种植表显示收获次数、首次收获和采用方式等指标，产季与种苗留在相关卡片或资料中。作物与畜产品加工每条路线一行，补出辅料成本、净回款、设备用时及设备路线。鱼塘、养殖和料理分别补出可直接核对的产量、成本、效果或时长。装备可在表格中直接加入或移除对比。钓点仅在相同地点、天气和水深产生多个季节场景时，在对象旁标明场景。
+
+正式 H5 在 Windows Chrome 158.0.8127.108 的 iPhone 16 模拟视口 393 × 659 通过 39 组规划检查，运行错误 0。覆盖所有入口、卡片和表格的筛选排序一致性、表头和列标识对齐、代表性单元格计算值、窄屏横向布局及完整 Mod 来源和加工。双端正式产物读回、158 项手机质量检查及本批源码格式检查通过。H5 构建 `9c944a71-c4bc-4be5-ba3c-aa9d06e23440`，原执行 `25f9f345-f691-4c96-8fb4-80c8ab71f26f`，同用途回执已覆盖。
+
+微信在 iPhone 12/13 (Pro) 开发者工具模拟器的 390 × 671 窗口、基础库 3.18.2 验收。全入口首轮 14 页通过，完整 Mod 装备和三个来源范围的鱼塘材料专项通过，运行错误 0。鱼塘得材料在切换为按鱼塘分组后，首列正确显示「产物」，原断言仍要求「来源鱼塘」。按当前分组核对表头后，使用同批产物进行定点复验。 [微信全入口回执](../../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json)
+<!-- docs-evidence: {"../../.build/mobile/weapp/validation/mobile-wechat-planning-audit.json":{"runId":"a1736ae9-8165-45fa-8fb0-4500cd238b07","artifact":".build/mobile/weapp/current/app.json","artifactBuildId":"2b21a75d-aaae-428e-aaf7-158b731ed5f4","status":"failed"}} -->
+
+同一产物的鱼塘得材料定点复验通过，合计覆盖十五个规划入口，运行错误 0。鱼塘材料原执行 `d9896680-810d-4630-ab54-2a0dea18c44e`，通用定点回执已覆盖。料理搭配和恢复性价比按原版条件另验两页通过，记录表格列、效果数值及购买／已有物品的计算。装备加入、移除、四件上限、属性高亮和史莱姆数量及水槽条件另经输入专项复验。微信实测范围为开发者工具模拟器。 [料理复验](../../.build/mobile/weapp/validation/mobile-meals-wechat.json) · [装备和史莱姆操作复验](../../.build/mobile/weapp/validation/mobile-wechat-planning-inputs-followup-audit.json)
+<!-- docs-evidence: {"../../.build/mobile/weapp/validation/mobile-meals-wechat.json":{"runId":"8b79172a-5109-47f9-8244-cd7636cd9bba","artifactBuildId":"2b21a75d-aaae-428e-aaf7-158b731ed5f4","status":"passed"},"../../.build/mobile/weapp/validation/mobile-wechat-planning-inputs-followup-audit.json":{"runId":"39154bc7-2fa6-44be-9c4e-21bf35dd5387","artifactBuildId":"2b21a75d-aaae-428e-aaf7-158b731ed5f4","status":"passed"}} -->
+
+## 12 月 6 日种植三表的产季与加工时间
+
+种植规划与换季保肥在表格中恢复产季色标，三张表直接列出金币售价、加工方式和加工时间。种植规划在加工方式空选时隐藏加工增值和加工方式，加工时间为短横线。木本表格的名称列省去植株类型，直卖利润和加工增值逐行显示年额及日均。首次收获按同一个全年模型取成熟植株在当前地点的最早可收获日期。
+
+正式 H5 在 Windows Chrome 158.0.8127.108 中通过 39 组规划检查，运行错误 0。专项核对三张表的列和值、应用空选与单选后的列变化，并在 320 × 568 视口实测木本年额和日均分行且各自无换行或裁切。木本模型另以原版茶叶、樱桃、桃子核对三种地点的最早产出日。双端产物读回、158 项手机质量检查及受影响文件的格式检查通过。H5 构建 `8f1e70e7-1cd6-48d1-965f-325d3839c849`，原执行 `8d4d2185-cd05-4401-a234-877a5fe47f55`，同用途回执已覆盖。
+
+微信开发者工具 iPhone 12/13 (Pro) 模拟器在 390 × 671 窗口、基础库 3.18.2 通过三个规划入口，运行错误 0。核对表头次序、产季标签、设置清空与恢复、木本两行金额、首次收获及横滑后的表头对齐。首轮种植规划检查沿用模拟器的 Mod 选择，引起原版来源选项断言失败。复验先应用原版验收条件，完成后恢复原选择。微信构建 `66591f0f-9db7-49b4-ac61-cb936981ef8d`，原执行 `18735753-2d5e-4535-aa81-3e6b66ef0d82`，同用途回执已覆盖。
+
+同日将种植规划的加工时间纳入加工列的显隐条件。空选时加工增值、加工方式和加工时间三列同时隐藏，应用可用方式后恢复。H5 日期专项 10 组通过，运行错误 0，实测清空、单选小桶、再次清空的三次表头和加工时间变化。双端产物读回、158 项手机质量检查及涉及源码的格式检查通过。 [H5 种植规划定点](../../.build/mobile/h5/validation/mobile-calendar-browser.json)
+<!-- docs-evidence: {"../../.build/mobile/h5/validation/mobile-calendar-browser.json":{"runId":"a18ed9c3-9cdd-4c8d-ae32-a66cb6e09e02","artifact":".build/mobile/h5/current/index.html","dataRelease":"e2b95bfe-22ef-4578-b570-b7e3f128ec8c","status":"passed"}} -->
+
+微信开发者工具 iPhone 12/13 (Pro) 模拟器通过种植规划定点复验。核对选中加工方式时完整表头、清空后六列及其对齐，运行错误 0。微信构建 `24782ddb-df3a-4181-a7df-f3ae77df41ba`，原执行 `7bdb03f0-7cc8-4b65-a82d-96e09fc0c143`，同用途回执已覆盖。
+
+同日将三列的显隐规则应用到果树与灌木、换季保肥。三个模块的表头与单元格共用同一列配置，由当前已应用且可用的加工方式决定显示状态。换季保肥从实际采用的方案取得加工时间，原版小麦使用小桶时显示 1.1 天。
+
+正式 H5 在 Windows Chrome 158.0.8127.108 通过 39 组规划检查，运行错误 0。三个模块均核对清空和应用已选方式时的表头及代表性数值，另实测换季保肥的小麦加工时间。双端正式产物读回、158 项手机质量检查、种植规划集成规则与本批源码格式检查通过。 [H5 规划验收](../../.build/mobile/h5/validation/mobile-planning-browser.json)
+<!-- docs-evidence: {"../../.build/mobile/h5/validation/mobile-planning-browser.json":{"runId":"edfb194b-5e80-4a13-bbbb-2c5561264ce6","artifact":".build/mobile/h5/current/index.html","dataRelease":"eb2bc1d6-27ea-4f7a-a25a-d8525a24a2cd","status":"passed"}} -->
+
+微信开发者工具 iPhone 12/13 (Pro) 模拟器通过三个模块的定点复验。应用设备后比对完整列，清空后分别读回 6、5、6 列并核对数据与表头对齐，运行错误 0。 [微信种植三表复验](../../.build/mobile/weapp/validation/mobile-wechat-planning-followup-audit.json)
+<!-- docs-evidence: {"../../.build/mobile/weapp/validation/mobile-wechat-planning-followup-audit.json":{"runId":"7cc13838-a9ee-486d-99f4-23f6d1eea09c","artifact":".build/mobile/weapp/current/app.json","artifactBuildId":"2a9b6727-c34f-44d9-91ae-262caa4a6411","status":"passed"}} -->
